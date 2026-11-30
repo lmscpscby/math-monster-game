@@ -13,8 +13,9 @@
  *   頁面登出同冇 session 都會再呼叫 `renderMonsterCollection()`。
  *
  * 斷言只讀 `renderMonsterCollection()` 寫入 `#monster-collection-grid` 嘅 HTML
- * （卡牌 innerHTML、空狀態、onclick 預覽）。祈願卡池常數仍然有全名，因為抽卡要用，
- * 但未擁有嘅名字唔可以出現喺圖鑑畫面。
+ * （卡牌 innerHTML、空狀態、onclick 預覽），以及放大故事 `openCardZoomModal()`。
+ * 祈願卡池常數仍然有全名，因為抽卡要用，但學生未擁有嘅名字唔可以出現喺圖鑑畫面。
+ * 管理員係 `currentUser.isAdmin`（登入時 `isBuiltInAdmin` 先會設，同各年級排行榜一樣）。
  *
  * node scripts/codex-ownership-test.js
  */
@@ -184,9 +185,13 @@ function loadGame() {
       user() { return currentUser; },
       render: renderMonsterCollection,
       filter: filterMonsters,
+      open: openCardZoomModal,
+      closeZoom: closeCardZoomModal,
       runtime: getMonsterRuntimeData,
       shanhai: SHANHAIJING_BEASTS,
-      star: STAR_TRAIL_BEASTS
+      star: STAR_TRAIL_BEASTS,
+      seasons: SEASON_LIMITED_BEASTS,
+      codexAdmin: codexViewerIsAdmin
     };
   `;
   vm.runInContext(script, sandbox, { filename: 'index.html' });
@@ -231,7 +236,7 @@ function owns(ids) {
   };
 }
 
-function assertHidden(rendered, label, names, ids) {
+function assertHidden(rendered, label, names, ids, allowReview) {
   names.forEach(function (name) {
     assert(rendered.indexOf(name) === -1, label + ' does not show name ' + name);
   });
@@ -244,6 +249,10 @@ function assertHidden(rendered, label, names, ids) {
       assert(value.indexOf(id) === -1, label + ' data attribute does not carry ' + id);
     });
   });
+  if (!allowReview) {
+    assert(rendered.indexOf('data-codex-review') === -1, label + ' has no admin review marker');
+    assert(rendered.indexOf('管理員檢視') === -1, label + ' has no admin review label');
+  }
 }
 
 function assertVisible(rendered, label, name, id) {
@@ -377,6 +386,136 @@ assertHidden(elementalTab, '八屬性', ['青龍', '應龍', '夔牛', '艾爾�
 const wiped = paint(null, 'all');
 assert(wiped.trim() === '尚未發現任何怪獸', 'logging out to guest clears previously rendered names');
 assertHidden(wiped, 'after logout', Object.values(STAR).concat(Object.values(SHAN), ['火寶寶', '聖光麒麟']), Object.keys(STAR).concat(Object.keys(SHAN), ['fire_base']));
+
+const codexFnStart = html.indexOf('function renderMonsterCollection()');
+const codexFnEnd = html.indexOf('let feedExpBusy', codexFnStart);
+const codexFn = html.slice(codexFnStart, codexFnEnd);
+assert(codexFn.includes('codexViewerIsAdmin()'), 'codex uses the shared admin check');
+assert(!codexFn.includes("nick === 'mr to'") && !codexFn.includes("nick === 'yin'"), 'codex does not add a second nickname allowlist');
+assert(html.includes('function codexViewerIsAdmin()') && html.includes('return !!(currentUser && currentUser.isAdmin);'), 'admin codex flag is currentUser.isAdmin');
+const loginFnStart = html.indexOf('function loginUserSuccess(');
+const loginFnEnd = html.indexOf('function logout(', loginFnStart);
+assert(html.slice(loginFnStart, loginFnEnd).includes('isBuiltInAdmin('), 'login still promotes the built-in admins with isBuiltInAdmin');
+assert(html.slice(html.indexOf('function logout('), html.indexOf('function saveCurrentUserData(', html.indexOf('function logout('))).includes('closeCardZoomModal()'), 'logout closes the codex detail view');
+
+const baseIds = Object.keys(ELEMENTAL);
+const shanBeasts = api.shanhai;
+const starBeasts = api.star;
+const seasonBeasts = api.seasons;
+const allIds = baseIds.concat(
+  shanBeasts.map(function (b) { return b.id; }),
+  seasonBeasts.map(function (b) { return b.id; }),
+  starBeasts.map(function (b) { return b.id; })
+);
+const allNames = Object.values(ELEMENTAL).concat(
+  shanBeasts.map(function (b) { return b.name; }),
+  seasonBeasts.map(function (b) { return b.name; }),
+  starBeasts.map(function (b) { return b.name; })
+);
+
+function reviewCount(rendered) {
+  return rendered.split('data-codex-review="unowned"').length - 1;
+}
+
+function assertFullBook(rendered, label, ids, names) {
+  const zooms = zoomIds(rendered);
+  assert(zooms.length === ids.length * 2, label + ' has two previews per entry, got ' + zooms.length);
+  ids.forEach(function (id, i) {
+    const hits = zooms.filter(function (found) { return found === id; }).length;
+    assert(hits === 2, label + ' previews ' + id + ' twice, got ' + hits);
+    assert(rendered.indexOf(names[i]) !== -1, label + ' shows ' + names[i]);
+  });
+  assert(rendered.indexOf('尚未發現') === -1, label + ' is not the empty state');
+  assert(reviewCount(rendered) === ids.length, label + ' marks every unowned entry for review');
+  hiddenChrome.forEach(function (token) {
+    assert(rendered.indexOf(token) === -1, label + ' has no locked chrome ' + token);
+  });
+}
+
+function adminUser(ids, nickname) {
+  const user = owns(ids);
+  user.isAdmin = true;
+  user.nickname = nickname;
+  return user;
+}
+
+['mr to', 'yin'].forEach(function (nickname) {
+  const book = paint(adminUser([], nickname), 'all');
+  assertFullBook(book, nickname + ' 全部', allIds, allNames);
+  assert(api.user().ownedMonsters.length === 0, nickname + ' review does not add monsters to the collection');
+  assert(book.indexOf('season_aurelion.mp4?v=982656ff') !== -1 && book.indexOf('data-aurelion-motion="codex"') !== -1, nickname + ' unowned aurelion card uses the owner motion clip');
+  assert(book.indexOf('凱薩爾') === -1, nickname + ' card keeps the poster name');
+});
+
+const adminMythic = paint(adminUser([], 'mr to'), 'mythic');
+const mythicIds = shanBeasts.map(function (b) { return b.id; }).concat(['season_kirin']);
+const mythicNames = shanBeasts.map(function (b) { return b.name; }).concat(['聖光麒麟']);
+assertFullBook(adminMythic, 'admin 山海經', mythicIds, mythicNames);
+assertHidden(adminMythic, 'admin 山海經 excludes other series', Object.values(STAR).concat(Object.values(ELEMENTAL), ['聖光龍王・奧瑞利安']), Object.keys(STAR).concat(baseIds, ['season_aurelion']), true);
+
+const adminStar = paint(adminUser([], 'yin'), 'star-trail');
+const starIds = starBeasts.map(function (b) { return b.id; }).concat(['season_aurelion']);
+const starNames = starBeasts.map(function (b) { return b.name; }).concat(['聖光龍王・奧瑞利安']);
+assertFullBook(adminStar, 'admin 星軌', starIds, starNames);
+assert(adminStar.indexOf('賽季神獸 · S2') !== -1, 'admin unowned aurelion card is marked S2');
+assert(adminStar.indexOf('data-aurelion-motion="codex"') !== -1, 'admin unowned aurelion card embeds the motion clip');
+assertHidden(adminStar, 'admin 星軌 excludes other series', Object.values(SHAN).concat(Object.values(ELEMENTAL), ['聖光麒麟']), Object.keys(SHAN).concat(baseIds, ['season_kirin']), true);
+
+const adminLines = paint(adminUser([], 'mr to'), 'elemental');
+assertFullBook(adminLines, 'admin 八屬性', baseIds, Object.values(ELEMENTAL));
+assertHidden(adminLines, 'admin 八屬性 excludes other series', Object.values(SHAN).concat(Object.values(STAR), ['聖光麒麟', '聖光龍王・奧瑞利安']), Object.keys(SHAN).concat(Object.keys(STAR), ['season_kirin', 'season_aurelion']), true);
+
+const adminPartial = adminUser(['fire_base'], 'yin');
+adminPartial.ownedMonsters[0].level = 35;
+const adminEvo = paint(adminPartial, 'elemental');
+assert(adminEvo.indexOf('火鳳凰') !== -1 && adminEvo.indexOf('Lv. 35') !== -1, 'admin keeps the owned evolution stage');
+assert(adminEvo.indexOf("feedExpPack('fire_base')") !== -1, 'admin can still feed an owned line');
+assert(adminEvo.indexOf("feedExpPack('water_base')") === -1, 'admin review does not attach feed actions to an unowned line');
+assert(reviewCount(adminEvo) === baseIds.length - 1, 'admin review marks only the unowned lines');
+assert(adminEvo.indexOf('水滴龜') !== -1 && adminEvo.indexOf('天使幼雛') !== -1, 'admin still sees the unowned evolution lines');
+assert(api.user().ownedMonsters.length === 1 && api.user().ownedMonsters[0].id === 'fire_base' && api.user().ownedMonsters[0].level === 35, 'review leaves the owned level untouched');
+
+const yinStudent = owns(['fire_base']);
+yinStudent.nickname = 'yin';
+yinStudent.isAdmin = false;
+const yinHidden = paint(yinStudent, 'all');
+assert(yinHidden.indexOf('火寶寶') !== -1, 'nickname yin without isAdmin still sees owned entries');
+assertHidden(yinHidden, 'yin without isAdmin', Object.values(SHAN).concat(Object.values(STAR), ['水滴龜', '聖光麒麟', '聖光龍王・奧瑞利安']), Object.keys(SHAN).concat(Object.keys(STAR), ['water_base', 'season_kirin', 'season_aurelion']));
+assert(yinHidden.indexOf('season_aurelion.mp4') === -1, 'non-admin unowned aurelion does not embed the motion clip');
+
+function zoomHtml() {
+  const el = game.__els['zoom-card-content'];
+  return el ? (el.innerHTML || '') : '';
+}
+
+api.setUser(owns(['sh1']));
+api.open('season_aurelion', 1);
+assert(zoomHtml() === '', 'student detail refuses an unowned aurelion entry');
+assert(zoomHtml().indexOf('season_aurelion.mp4') === -1, 'student detail does not embed the unowned motion clip');
+api.open('sh2', 1);
+assert(zoomHtml().indexOf('帝江') === -1, 'student detail refuses an unowned shan hai entry');
+api.open('sh1', 12);
+assert(zoomHtml().indexOf('青龍') !== -1, 'student detail still opens an owned entry');
+api.closeZoom();
+assert(zoomHtml() === '', 'closing the detail clears the owned entry');
+
+api.setUser(adminUser([], 'mr to'));
+api.open('season_aurelion', 1);
+const adminLore = zoomHtml();
+assert(adminLore.indexOf('聖光龍王・奧瑞利安') !== -1, 'admin detail shows the unowned season entry');
+assert(adminLore.indexOf('data-aurelion-motion="lore"') !== -1 && adminLore.indexOf('season_aurelion.mp4?v=982656ff') !== -1, 'admin lore uses the owner motion clip');
+assert(adminLore.indexOf('凱薩爾在白金帝國') !== -1, 'admin lore includes the season story');
+api.setUser(owns(['fire_base']));
+api.open('season_aurelion', 1);
+assert(zoomHtml() === '', 'a student open clears an admin lore view they cannot own');
+api.setUser(owns(['season_aurelion']));
+api.open('season_aurelion', 1);
+assert(zoomHtml().indexOf('data-aurelion-motion="lore"') !== -1, 'an owner still opens the season lore');
+
+const afterAdmin = paint(null, 'star-trail');
+assert(afterAdmin.trim() === '尚未發現此系列', 'guest star tab stays empty after an admin review');
+assert(afterAdmin.indexOf('season_aurelion.mp4') === -1, 'guest star tab does not keep the admin motion clip');
+assertHidden(afterAdmin, 'guest after admin', Object.values(STAR).concat(['聖光龍王・奧瑞利安']), Object.keys(STAR).concat(['season_aurelion']));
 
 if (process.exitCode) {
   console.error('codex ownership checks failed');
