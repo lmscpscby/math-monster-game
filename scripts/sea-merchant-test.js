@@ -28,11 +28,23 @@ function fileHash(rel) {
   ['assets/monsters/season_aurelion.jpg', '14a637b1'],
   ['assets/shop/shop-merchant.png', 'e49e24f0'],
   ['assets/shop/shop-potion.png', '5a574984'],
-  ['assets/shop/shop-exp-pack.png', '9cb92e73']
+  ['assets/shop/shop-exp-pack.png', '9cb92e73'],
+  ['assets/bg/ui-shop-sea-stall-scenic-1200.png', '8945799b']
 ].forEach(function (pair) {
   assert(fileHash(pair[0]) === pair[1], pair[0] + ' hash');
   assert(html.includes(pair[0] + '?v=' + pair[1]), pair[0] + ' cache-bust');
 });
+
+const shop = html.slice(html.indexOf('id="view-shop"'), html.indexOf('id="view-gacha"'));
+assert(shop.includes('class="shop-stall"'), 'shop stall stage exists');
+assert(shop.indexOf('shop-stall__scene') < shop.indexOf('shop-stall__merchant'), 'scenic stall is under the merchant');
+assert(shop.indexOf('shop-stall__merchant') < shop.indexOf('shop-stall__sign'), 'merchant is under the HTML shop name');
+assert(shop.includes('>海上商人</h2>'), 'shop name stays HTML on the blank sign');
+assert(!shop.includes('ui-shop-sea-stall-prop-transparent'), 'transparent stall prop is not the live background');
+assert(shop.includes('left: 37.25%') === false, 'alignment lives in CSS, not inline on the stall');
+const stallCss = html.slice(html.indexOf('#view-shop .shop-stall__merchant'), html.indexOf('#view-shop .shop-stall__merchant') + 280);
+assert(/left:\s*37\.25%/.test(stallCss) && /top:\s*33\.59%/.test(stallCss) && /width:\s*25\.67%/.test(stallCss), 'merchant overlay matches the scenic alignment');
+assert(!/gacha-open|temple-open|temple-hall/.test(shop), 'shop markup does not take the dark altar or temple header');
 
 assert(fileHash('assets/bg/ui-lobby-carousel-s2-1920.jpg') === '41e323e0', 'baked S2 plate file stays');
 assert(!html.includes('ui-lobby-carousel-s2-1920.jpg'), 'live page no longer references the baked S2 title plate');

@@ -1583,39 +1583,71 @@
             padding: 0.35rem 0.85rem;
             box-shadow: 0 4px 14px rgba(8, 50, 90, 0.15);
         }
-        /* 海上商人：羊皮紙貨架，圖用透明 PNG。 */
-        #view-shop .shop-sheet {
-            display: grid;
-            grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr);
-            gap: 1.25rem 1.5rem;
-            align-items: start;
-            color: #3a2412;
-        }
-        #view-shop .shop-merchant {
-            text-align: center;
-        }
-        #view-shop .shop-merchant img {
-            width: min(100%, 220px);
-            height: auto;
-            margin: 0 auto 0.6rem;
-            display: block;
-            filter: drop-shadow(0 10px 12px rgba(42, 24, 8, 0.28));
-        }
-        #view-shop .shop-merchant h2 {
+        /* 海上商人：1200×896 海港帳棚在下，現有透明立繪叠喺櫃檯前面。
+           木牌留空，店名用 HTML。百分比對齊 1200×896 預覽：
+           立繪畫布 left 37.25%、top 33.59%、寬 25.67%。
+           px 先寫，舊 iPad Safari 唔識 cqw 時店名仍然讀得到。 */
+        #view-shop .shop-stall {
+            position: relative;
+            width: 100%;
             margin: 0;
+            container-type: inline-size;
+            line-height: 0;
+            box-shadow: 0 10px 24px rgba(74, 48, 24, 0.28);
+        }
+        #view-shop .shop-stall__scene {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        #view-shop .shop-stall__merchant {
+            position: absolute;
+            z-index: 1;
+            left: 37.25%;
+            top: 33.59%;
+            width: 25.67%;
+            height: auto;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        #view-shop .shop-stall__sign {
+            position: absolute;
+            z-index: 2;
+            left: 49.5%;
+            top: 32.25%;
+            transform: translate(-50%, -50%);
+            width: 22%;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            line-height: 1;
+            white-space: nowrap;
+            pointer-events: none;
             font-family: "Noto Serif TC", serif;
             font-weight: 900;
-            font-size: 1.65rem;
+            font-size: 15px;
+            font-size: clamp(13px, 3.5cqw, 42px);
             letter-spacing: 0.12em;
-            color: #4b220d;
+            color: #3a220c;
+            text-shadow: 0 1px 0 rgba(255, 228, 190, 0.55);
         }
-        #view-shop .shop-merchant p {
-            margin: 0.35rem 0 0;
+        #view-shop .shop-sheet {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            color: #3a2412;
+        }
+        #view-shop .shop-intro {
+            text-align: center;
+        }
+        #view-shop .shop-intro p {
+            margin: 0;
             color: #6b4424;
             font-size: 0.92rem;
         }
         #view-shop .shop-wallet {
-            margin: 0.75rem 0 0;
+            margin: 0.45rem 0 0;
             font-weight: 800;
             color: #4b220d;
             font-size: 0.92rem;
@@ -1747,7 +1779,6 @@
             background: rgba(132, 24, 24, 0.06);
         }
         @media (max-width: 720px) {
-            #view-shop .shop-sheet,
             .season-lore { grid-template-columns: 1fr; }
             #view-shop .shop-good { grid-template-columns: 5.5rem minmax(0, 1fr); }
         }
@@ -5783,10 +5814,13 @@
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>返回大廳</span>
                 </button>
             </div>
+            <div class="shop-stall">
+                <img class="shop-stall__scene" src="assets/bg/ui-shop-sea-stall-scenic-1200.png?v=8945799b" alt="" width="1200" height="896" decoding="async" loading="lazy">
+                <img class="shop-stall__merchant" src="assets/shop/shop-merchant.png?v=e49e24f0" alt="海上商人" width="371" height="672" decoding="async" loading="lazy">
+                <h2 class="shop-stall__sign">海上商人</h2>
+            </div>
             <div class="ui-panel ui-parchment shop-sheet">
-                <div class="shop-merchant">
-                    <img src="assets/shop/shop-merchant.png?v=e49e24f0" alt="海上商人" loading="lazy">
-                    <h2>海上商人</h2>
+                <div class="shop-intro">
                     <p>遠洋海域入口 · 賣藥水同經驗包</p>
                     <p id="shop-wallet" class="shop-wallet">金幣 0 · 經驗包 0 · 藥水 0</p>
                 </div>
