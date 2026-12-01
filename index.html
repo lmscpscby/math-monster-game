@@ -4111,11 +4111,6 @@
             line-height: 1.45;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
         }
-        .season-lore__portrait--contain {
-            object-fit: contain;
-            object-position: center center;
-            background: #102033;
-        }
         .gacha-result-card:focus-visible {
             outline: 3px solid #ffe9a8;
             outline-offset: 2px;
@@ -8957,53 +8952,53 @@
             // 賽季限定只存 id；立繪唔使用 dataURL。
             season_kirin: 'assets/monsters/season_kirin.jpg',
             season_aurelion: 'assets/monsters/season_aurelion.jpg?v=14a637b1',
-            sh15: 'assets/monsters/ssr/sh15-qinglong-ex.jpg?v=1b4dd5f8',
-            sh16: 'assets/monsters/ssr/sh16-baihu.jpg?v=9a111b50',
-            sh17: 'assets/monsters/ssr/sh17-xuanwu.jpg?v=dbf58c63',
-            sh18: 'assets/monsters/ssr/sh18-zhuque.jpg?v=5ea80d3f',
-            st_silvas: 'assets/monsters/ssr/st-silvas.jpg?v=a31e6c0f',
-            st_calista: 'assets/monsters/ssr/st-calista.jpg?v=53be08e0',
-            st_baiqian: 'assets/monsters/ssr/st-baiqian.jpg?v=2d34a9ea',
-            st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=d43e887b'
+            sh15: 'assets/monsters/ssr/sh15-qinglong-ex.jpg?v=92c50edc',
+            sh16: 'assets/monsters/ssr/sh16-baihu.jpg?v=4c7557c2',
+            sh17: 'assets/monsters/ssr/sh17-xuanwu.jpg?v=20f56f17',
+            sh18: 'assets/monsters/ssr/sh18-zhuque.jpg?v=96f6e6cb',
+            st_silvas: 'assets/monsters/ssr/st-silvas.jpg?v=08e50178',
+            st_calista: 'assets/monsters/ssr/st-calista.jpg?v=4ba4cf3a',
+            st_baiqian: 'assets/monsters/ssr/st-baiqian.jpg?v=c52c40c5',
+            st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=63c7f628'
         };
 
         // 圖鑑卡、故事放大、大廳 S2 走馬燈，同組隊肖像，用動態立繪或海報。戰鬥圓框仍然讀 BEAST_IMAGES.season_aurelion。
         const AURELION_MOTION_SRC = 'assets/monsters/season_aurelion.mp4?v=982656ff';
         const AURELION_MOTION_POSTER = 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
 
-        // SSR 動態立繪。?v= 係檔案 SHA-256 前 8 碼。戰鬥圓框讀 BEAST_IMAGES 靜幀，組隊用海報。
+        // SSR 動態立繪。影片保持 16:9。圖鑑、組隊同戰鬥圓框都用 720 正方靜幀。?v= 係 SHA-256 前 8 碼。
         const SSR_MOTION = {
             sh15: {
                 video: 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b',
-                poster: 'assets/monsters/ssr/sh15-qinglong-ex-poster.jpg?v=24b86d63'
+                poster: 'assets/monsters/ssr/sh15-qinglong-ex-poster.jpg?v=92c50edc'
             },
             sh16: {
                 video: 'assets/monsters/ssr/sh16-baihu.mp4?v=c12b0866',
-                poster: 'assets/monsters/ssr/sh16-baihu-poster.jpg?v=ebbd3296'
+                poster: 'assets/monsters/ssr/sh16-baihu-poster.jpg?v=4c7557c2'
             },
             sh17: {
                 video: 'assets/monsters/ssr/sh17-xuanwu.mp4?v=180d03fe',
-                poster: 'assets/monsters/ssr/sh17-xuanwu-poster.jpg?v=0c3551c2'
+                poster: 'assets/monsters/ssr/sh17-xuanwu-poster.jpg?v=20f56f17'
             },
             sh18: {
                 video: 'assets/monsters/ssr/sh18-zhuque.mp4?v=15654e37',
-                poster: 'assets/monsters/ssr/sh18-zhuque-poster.jpg?v=5a523b6a'
+                poster: 'assets/monsters/ssr/sh18-zhuque-poster.jpg?v=96f6e6cb'
             },
             st_silvas: {
                 video: 'assets/monsters/ssr/st-silvas.mp4?v=4a7e3490',
-                poster: 'assets/monsters/ssr/st-silvas-poster.jpg?v=81851606'
+                poster: 'assets/monsters/ssr/st-silvas-poster.jpg?v=08e50178'
             },
             st_calista: {
                 video: 'assets/monsters/ssr/st-calista.mp4?v=d8191b2f',
-                poster: 'assets/monsters/ssr/st-calista-poster.jpg?v=48ca8fd2'
+                poster: 'assets/monsters/ssr/st-calista-poster.jpg?v=4ba4cf3a'
             },
             st_baiqian: {
                 video: 'assets/monsters/ssr/st-baiqian.mp4?v=7ff10c3e',
-                poster: 'assets/monsters/ssr/st-baiqian-poster.jpg?v=3635b29d'
+                poster: 'assets/monsters/ssr/st-baiqian-poster.jpg?v=c52c40c5'
             },
             st_noctis: {
                 video: 'assets/monsters/ssr/st-noctis.mp4?v=c6c26cd5',
-                poster: 'assets/monsters/ssr/st-noctis-poster.jpg?v=a8b5d3c5'
+                poster: 'assets/monsters/ssr/st-noctis-poster.jpg?v=63c7f628'
             }
         };
 
@@ -11266,7 +11261,7 @@
             const portrait = runtimeData.id === 'season_aurelion'
                 ? aurelionMotionTag('lore', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
                 : (SSR_MOTION[runtimeData.id]
-                    ? ssrMotionTag(runtimeData.id, 'detail', 'season-lore__portrait season-lore__portrait--contain', 576, 576, runtimeData.name)
+                    ? ssrMotionTag(runtimeData.id, 'detail', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
                     : `<img class="season-lore__portrait" src="${img}" alt="${runtimeData.name}" loading="lazy">`);
             return `
                 <div class="season-lore">
@@ -11314,7 +11309,7 @@
 
             const s1Kirin = runtimeData.id === 'season_kirin';
             const detailArt = SSR_MOTION[runtimeData.id]
-                ? ssrMotionTag(runtimeData.id, 'detail', 'monster-art w-full h-full', 576, 576, runtimeData.name)
+                ? ssrMotionTag(runtimeData.id, 'detail', 'monster-art monster-art--cover w-full h-full', 576, 576, runtimeData.name)
                 : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true });
             content.innerHTML = `
                 <div class="text-xs font-black px-3 py-1 bg-amber-500/30 text-amber-300 rounded-full inline-block mb-2">
@@ -11766,7 +11761,7 @@
                             ${runtimeData.id === 'season_aurelion'
                                 ? aurelionMotionTag('codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
                                 : (SSR_MOTION[runtimeData.id]
-                                    ? ssrMotionTag(runtimeData.id, 'codex', 'monster-art w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
+                                    ? ssrMotionTag(runtimeData.id, 'codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
                                     : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true }))}
                         </div>
 
@@ -13758,7 +13753,7 @@
             if (runtimeData && runtimeData.id === 'season_aurelion') {
                 inner = '<img class="monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md" src="' + AURELION_MOTION_POSTER + '" alt="' + name + '" decoding="async">';
             } else if (runtimeData && SSR_MOTION[runtimeData.id]) {
-                inner = '<img class="monster-art w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40" src="' + SSR_MOTION[runtimeData.id].poster + '" alt="' + name + '" decoding="async">';
+                inner = '<img class="monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40" src="' + SSR_MOTION[runtimeData.id].poster + '" alt="' + name + '" decoding="async">';
             } else {
                 inner = renderMonsterElement(runtimeData ? runtimeData.imgKey : '', name);
             }

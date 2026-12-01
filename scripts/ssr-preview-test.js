@@ -182,7 +182,14 @@ Object.keys(SSR).forEach(function (id) {
   assert(api.images[id].indexOf(spec.file + '.jpg?v=') !== -1, id + ' battle still is the jpg');
   assert(api.motion[id].video.indexOf(spec.file + '.mp4?v=') !== -1, id + ' motion video');
   assert(api.motion[id].poster.indexOf(spec.file + '-poster.jpg?v=') !== -1, id + ' team poster');
+  const still = fs.readFileSync(path.join(root, 'assets/monsters/ssr/' + spec.file + '.jpg'));
+  assert(still.readUInt16BE(still.indexOf(Buffer.from([0xff, 0xc0])) + 5) === 720, id + ' still is 720 square height');
+  assert(still.readUInt16BE(still.indexOf(Buffer.from([0xff, 0xc0])) + 7) === 720, id + ' still is 720 square width');
 });
+assert(!html.includes('season-lore__portrait--contain'), 'SSR detail portrait does not letterbox');
+assert(html.includes("ssrMotionTag(runtimeData.id, 'codex', 'monster-art monster-art--cover"), 'codex SSR clip covers the square');
+assert(html.includes("ssrMotionTag(runtimeData.id, 'detail', 'monster-art monster-art--cover"), 'non-lore detail covers the square');
+assert(html.includes("ssrMotionTag(runtimeData.id, 'detail', 'season-lore__portrait season-lore__portrait--cover"), 'lore detail covers the square');
 
 ['sh15', 'sh16', 'sh17', 'sh18'].forEach(function (id) {
   const beast = shan.find(function (b) { return b.id === id; });
@@ -246,9 +253,9 @@ assert(api.pity('star-trail', function () { return 0.5; }).id === 'st_malakor', 
 });
 
 const portrait = api.portrait(api.runtime('sh15', 1));
-assert(portrait.indexOf('sh15-qinglong-ex-poster.jpg?v=24b86d63') !== -1 && portrait.indexOf('.mp4') === -1, 'team pick uses the poster still');
+assert(portrait.indexOf('monster-art--cover') !== -1 && portrait.indexOf('sh15-qinglong-ex-poster.jpg?v=92c50edc') !== -1 && portrait.indexOf('.mp4') === -1, 'team pick covers the square poster');
 const battle = api.art('sh15', '青龍EX');
-assert(battle.indexOf('sh15-qinglong-ex.jpg?v=1b4dd5f8') !== -1 && battle.indexOf('.mp4') === -1, 'battle portrait helper stays on the jpg');
+assert(battle.indexOf('sh15-qinglong-ex.jpg?v=92c50edc') !== -1 && battle.indexOf('.mp4') === -1, 'battle portrait helper stays on the square jpg');
 
 api.setUser({
   nickname: '訪客',
