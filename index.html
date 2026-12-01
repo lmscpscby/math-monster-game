@@ -26,7 +26,10 @@
         body {
             font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Outfit', sans-serif;
             user-select: none;
-            background: linear-gradient(180deg, #4a301c 0%, #2a1a10 48%, #140e0a 100%);
+            /* Cream ground for rooms with no sky of their own (shop, codex, cloud duel).
+               Lobby, ranked, adventure, battle, gacha, and temple paint their own backgrounds. */
+            background-color: #f6e7c8;
+            background-image: none;
             background-attachment: fixed;
             color: #f8fafc;
         }
@@ -122,7 +125,8 @@
             .monster-filter-btn.ui-btn--primary,
             .monster-filter-btn.ui-btn--secondary { border-width: 7px 10px; }
         }
-        /* 系列一張都未擁有：只講呢句，唔列出未發現嘅名字。 */
+        /* 系列一張都未擁有：只講呢句，唔列出未發現嘅名字。
+           頁底改做奶油色之後，淺金會融進去，所以改用羊皮紙上嘅啡色。 */
         .codex-empty {
             grid-column: 1 / -1;
             margin: 0.75rem 0 1.25rem;
@@ -130,7 +134,7 @@
             text-align: center;
             font-weight: 800;
             letter-spacing: 0.16em;
-            color: #f6e2b4;
+            color: #6b4424;
         }
 
         .avatar-preset-btn.is-selected {
@@ -994,7 +998,7 @@
             background-color: transparent;
             background-image: none;
             box-shadow: none;
-            color: #fff8ec;
+            color: #fff8e6;
             text-shadow: 0 1px 1px rgba(42, 20, 6, 0.85);
             font-weight: 900;
             font-size: clamp(13px, 1.8cqi, 17px);
@@ -1068,14 +1072,20 @@
             #view-battle #quiz-options-grid > button { transition: none; }
         }
 
-        /* Lobby island hub — softer sea chrome only while the home view is up */
+        /* Lobby island hub — sea sky only while the home view is up.
+           Header and footer use the same wood plate as the other daily rooms. */
         body.lobby-open {
             background: linear-gradient(180deg, #d7f1ff 0%, #8fd0f0 32%, #3f97c9 68%, #1a6b9e 100%);
             background-attachment: fixed;
         }
         body.lobby-open > header.glass-panel {
-            background: rgba(12, 78, 118, 0.82);
-            border-bottom-color: rgba(186, 230, 253, 0.38);
+            background: rgba(54, 34, 18, 0.92);
+            border-bottom-color: rgba(212, 168, 74, 0.38);
+        }
+        body.lobby-open > footer {
+            background: rgba(28, 16, 8, 0.55);
+            border-top-color: rgba(212, 168, 74, 0.28);
+            color: #e7d3b0;
         }
         /* Lobby hero is a wood-framed carousel. Slide art is 1920×720. */
         #view-home .lobby-carousel {
@@ -1323,7 +1333,7 @@
             border-width: 11px 26px;
             border-image: url('assets/bg/ui-shared-btn-primary.png') 22 40 fill stretch;
             background: transparent;
-            color: #fff8ec;
+            color: #fff8e6;
             font-weight: 900;
             font-size: 0.95rem;
             line-height: 1.2;
@@ -1660,7 +1670,7 @@
             border-width: 8px 16px;
             border-image: url('assets/bg/ui-shared-btn-primary.png') 22 40 fill stretch;
             background: transparent;
-            color: #fff8ec;
+            color: #fff8e6;
             font-weight: 900;
             font-size: 0.72rem;
             line-height: 1.2;
@@ -2802,7 +2812,7 @@
             padding: 0 8%;
             border: 0;
             background: url('assets/bg/ui-shared-btn-primary.png') center / 100% 100% no-repeat;
-            color: #fff8ec;
+            color: #fff8e6;
             font-weight: 900;
             font-size: clamp(0.6875rem, 2.2cqi, 0.8125rem);
             line-height: 1.12;
@@ -3008,7 +3018,7 @@
             padding: 0 0.75rem 1px;
             border: 0;
             background: url('assets/bg/ui-shared-btn-primary.png') center / 100% 100% no-repeat;
-            color: #fff8ec;
+            color: #fff8e6;
             font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
             font-weight: 900;
             font-size: 14px;
@@ -3086,7 +3096,7 @@
             border-style: solid;
             border-color: transparent;
             background: transparent;
-            color: #fff8ec;
+            color: #fff8e6;
             font-weight: 900;
             text-shadow: 0 1px 1px rgba(42, 20, 6, 0.85);
             cursor: pointer;
@@ -3223,7 +3233,7 @@
             border: 0;
             padding: 0 1rem 2px;
             background: url('assets/bg/ui-shared-btn-primary.png') center / 100% 100% no-repeat;
-            color: #fff8ec;
+            color: #fff8e6;
             font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
             font-weight: 900;
             font-size: 18px;
@@ -3431,7 +3441,13 @@
             background-image: none;
             -webkit-text-fill-color: #f8ecd4;
             color: #f8ecd4;
+            font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            header.glass-panel > div > .cursor-pointer:hover {
+                opacity: 0.9;
+            }
         }
         header.glass-panel h1 + p {
             color: #f3e0bc;
@@ -3529,7 +3545,7 @@
             color: #f8ecd4;
             text-shadow: 0 1px 1px rgba(20, 10, 4, 0.75);
             font-size: 0.8rem;
-            font-weight: 800;
+            font-weight: 900;
             line-height: 1.35;
             background-color: #6b4424;
             border-style: solid;
@@ -3574,7 +3590,7 @@
         .ui-btn--primary {
             border-width: 12px 30px;
             border-image: url('assets/bg/ui-shared-btn-primary.png') 22 40 fill stretch;
-            color: #fff8ec;
+            color: #fff8e6;
             text-shadow: 0 1px 1px rgba(42, 20, 6, 0.85);
             min-height: 48px;
             padding: 0 0.35rem;
@@ -3583,7 +3599,7 @@
             width: 100%;
             border-width: 14px 36px;
             border-image: url('assets/bg/ui-shared-btn-primary-lg.png') 22 42 fill stretch;
-            color: #fff8ec;
+            color: #fff8e6;
             text-shadow: 0 1px 1px rgba(42, 20, 6, 0.88);
             min-height: 54px;
             padding: 0 0.5rem;
@@ -3936,7 +3952,7 @@
         }
         .gacha-series-tab.is-active {
             border-image: url('assets/bg/ui-shared-btn-primary.png') 22 40 fill stretch;
-            color: #fff8ec;
+            color: #fff8e6;
             text-shadow: 0 1px 1px rgba(42, 20, 6, 0.85);
         }
         @media (hover: hover) and (pointer: fine) {
@@ -5339,9 +5355,9 @@
     </div>
 
     <!-- HEADER NAVBAR -->
-    <header class="sticky top-0 z-30 glass-panel border-b border-purple-500/20 px-4 py-3">
+    <header class="sticky top-0 z-30 glass-panel border-b px-4 py-3">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center space-x-3 cursor-pointer hover:opacity-90 transition-opacity" onclick="switchView('home')">
+            <div class="flex items-center space-x-3 cursor-pointer transition-opacity" onclick="switchView('home')">
                 <div class="ui-icon ui-icon--ornate" aria-hidden="true">
                     <i class="fa-solid fa-dragon"></i>
                 </div>
