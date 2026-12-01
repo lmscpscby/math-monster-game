@@ -83,6 +83,8 @@ headerNames.forEach(function (pair) {
 assert(header.includes('>屬性相克</span>'), 'element chart keeps the visible 屬性相克 label');
 assert(header.includes('>換頭像</button>'), 'avatar text button keeps 換頭像');
 assert(header.includes('>每日打卡</span>'), 'daily claim keeps 每日打卡');
+assert(!header.includes('hover:opacity-90'), 'title cluster hover is not an unguarded Tailwind utility');
+assert(!header.includes('border-purple-500/20'), 'shared header no longer carries the purple border utility');
 assert(!header.includes('全畫面 toggle'), 'fullscreen tooltip is no longer mixed English');
 assert(!/aria-label="[^"]*[A-Za-z][^"]*"/.test(header), 'header aria-labels stay Traditional Chinese');
 
@@ -137,6 +139,7 @@ const hoverSelectors = [
   '.climb-start:hover',
   '.ui-btn:hover',
   '.ui-icon:hover',
+  'header.glass-panel > div > .cursor-pointer:hover',
   '.gacha-back:hover',
   '.gacha-series-tab:hover',
   '.gacha-summon:hover',
