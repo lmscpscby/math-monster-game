@@ -18,7 +18,7 @@ const EXPECTED = {
   'assets/bg/ui-gacha-info-pill.png': '88cefc94'
 };
 
-const HINT = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 個山海經怪獸卡！';
+const HINT = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。';
 
 function assert(cond, msg) {
   if (!cond) {
@@ -177,16 +177,20 @@ assert(draw.includes('const cost = count * singleCost'), 'cost scales with count
 assert(draw.includes('currentUser.gold -= cost'), 'gold is deducted');
 assert(draw.includes('if (count === 10)'), 'ten-pull branch remains');
 assert(draw.includes('guaranteedMythicPos'), 'ten-pull still forces a slot');
-assert(draw.includes('rand < 0.03'), 'single-pull mythic rate unchanged');
-assert(draw.includes('SHANHAIJING_BEASTS'), 'mythic cards still come from the live pool');
-assert(draw.includes('STAR_TRAIL_BEASTS'), 'star-trail draws would use its own roster');
+assert(draw.includes('pickGuaranteedSr'), 'ten-pull slot is a guaranteed SR');
+assert(draw.includes('pickWeightedGachaRow'), 'other slots use the per-monster weight table');
+assert(!draw.includes('rand < 0.03') && !draw.includes('0.03'), 'the old 3% uniform mythic roll is gone');
+const rateFns = html.slice(html.indexOf('function gachaRoster'), html.indexOf('function drawGacha'));
+assert(rateFns.includes('SHANHAIJING_BEASTS'), 'mythic cards still come from the live pool');
+assert(rateFns.includes('STAR_TRAIL_BEASTS'), 'star-trail draws use its own roster');
+assert(html.includes('const GACHA_SSR_PPM = 3000;') && html.includes('const GACHA_SR_PPM = 5000;'), 'SSR is 0.3% and SR is 0.5% per monster');
 assert(draw.includes('gachaGuaranteeBySeries[series]'), 'ten-pull window is stored per series');
 assert(!draw.includes('pity'), 'drawGacha does not grow a 100-pull pity counter');
 const closedGuard = draw.indexOf("series === 'star-trail'");
 const goldAt = draw.indexOf('currentUser.gold -= cost');
 assert(closedGuard >= 0 && goldAt > closedGuard, 'closed star-trail pool returns before gold is spent');
 assert(html.includes("series: 'star-trail'"), 'pool plumbing records series star-trail');
-const HINT_STAR = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 個星軌符文卡！保底同山海經分開計算。';
+const HINT_STAR = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。保底同山海經分開計算。';
 assert(html.includes(HINT_STAR), 'open star-trail hint matches the shanhaijing rate line');
 assert(!HINT_STAR.includes('卡池即將開放'), 'open hint does not say the pool is closed');
 assert(html.includes("'star-trail': { series: 'star-trail', open: true }"), 'star-trail pool is open');
@@ -369,11 +373,11 @@ const STAR_IDS = ['st_elden', 'st_elijah', 'st_fey', 'st_lucia', 'st_malakor', '
 const ELEMENTS = { st_elden: 'holy', st_elijah: 'psy', st_fey: 'grass', st_lucia: 'holy', st_malakor: 'rock', st_noah: 'fight', st_selina: 'psy', st_serafina: 'fire', st_thorin: 'thunder' };
 const NAMES = { st_elden: '艾爾德', st_elijah: '伊利亞', st_fey: '菲雅', st_lucia: '露西亞', st_malakor: '馬爾科斯', st_noah: '諾亞', st_selina: '席琳娜', st_serafina: '賽拉菲娜', st_thorin: '索倫' };
 
-assert(api.star.length === 9, 'STAR_TRAIL_BEASTS length is 9');
+assert(api.star.length === 13, 'STAR_TRAIL_BEASTS length is the nine SR plus four SSR');
 assert(api.poolOpen('star-trail') === true, 'gachaPoolOpen(star-trail) is true');
 assert(api.poolOpen('shanhaijing') === true, 'shanhaijing pool stays open');
 assert(api.hint === HINT_STAR, 'GACHA_HINT_STAR is the open-pool hint');
-assert(api.shanhai.length === 11, 'shanhaijing roster includes the five new mythics');
+assert(api.shanhai.length === 15, 'shanhaijing roster includes the eleven SR and four SSR');
 assert(!api.shanhai.some(function (b) { return b.id === 'sh7' || b.id === 'sh8'; }), 'sh7/sh8 stay reserved for the legacy migration');
 assert(fs.existsSync(path.join(root, '.nojekyll')), '.nojekyll is present so Pages skips Jekyll');
 [
@@ -450,8 +454,9 @@ Object.keys(NEW_SHAN).forEach(function (id) {
   assert(runtime && runtime.isMythic === true && runtime.name === spec.name && runtime.element === spec.element && runtime.imgKey === id, id + ' battle lookup');
 });
 
-api.star.forEach(function (beast, index) {
-  const id = STAR_IDS[index];
+assert(api.star.slice(0, STAR_IDS.length).map(function (b) { return b.id; }).join(',') === STAR_IDS.join(','), 'original nine stay in front of the SSR');
+STAR_IDS.forEach(function (id, index) {
+  const beast = api.star[index];
   assert(beast.id === id, 'roster order ' + id);
   assert(beast.imgKey === id, id + ' imgKey matches id');
   assert(beast.name === NAMES[id], id + ' display name');

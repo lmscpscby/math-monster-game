@@ -44,7 +44,11 @@ const STAR = {
   st_noah: '諾亞',
   st_selina: '席琳娜',
   st_serafina: '賽拉菲娜',
-  st_thorin: '索倫'
+  st_thorin: '索倫',
+  st_silvas: '荒野賢者：希爾瓦斯',
+  st_calista: '聖穹樞機：卡莉斯塔',
+  st_baiqian: '醉風武僧：白乾',
+  st_noctis: '永夜幻刃：諾克提斯'
 };
 const SHAN = {
   sh1: '青龍',
@@ -57,7 +61,11 @@ const SHAN = {
   sh10: '朱厭',
   sh11: '畢方',
   sh12: '白澤',
-  sh13: '夔牛'
+  sh13: '夔牛',
+  sh15: '青龍EX',
+  sh16: '白虎',
+  sh17: '玄武',
+  sh18: '朱雀'
 };
 const ELEMENTAL = {
   fire_base: '火寶寶',
@@ -277,7 +285,7 @@ assert(api.shanhai.some(function (b) { return b.id === 'sh13' && b.name === '夔
 assert(!api.shanhai.some(function (b) {
   return /夔|薕/.test((b.name + b.skillText + b.title + b.desc).split('夔牛').join(''));
 }), 'sh13 copy is 夔牛, not a bare 夔 or 薕');
-assert(api.star.map(function (b) { return b.id; }).join(',') === Object.keys(STAR).join(','), 'star-trail roster order st_elden … st_thorin');
+assert(api.star.map(function (b) { return b.id; }).join(',') === Object.keys(STAR).join(','), 'star-trail roster order st_elden … st_noctis');
 
 const hiddenChrome = ['未解鎖', 'grayscale', 'opacity-40', 'fa-lock', '尚未發現：'];
 
@@ -336,6 +344,8 @@ assertVisible(allOwned, '全部', '菲雅', 'st_fey');
 assertVisible(allOwned, '全部', '索倫', 'st_thorin');
 assertVisible(allOwned, '全部', '聖光麒麟', 'season_kirin');
 assert(allOwned.indexOf('夔牛') !== -1 && allOwned.split('夔牛').join('').indexOf('夔') === -1 && allOwned.indexOf('薕') === -1, 'owned sh13 renders as 夔牛');
+assert(allOwned.indexOf('青龍EX') === -1 && allOwned.indexOf('荒野賢者：希爾瓦斯') === -1 && allOwned.indexOf('聖穹樞機：卡莉斯塔') === -1, 'student codex hides unowned SSR names');
+assert(allOwned.indexOf('sh15-qinglong-ex.mp4') === -1 && allOwned.indexOf('st-silvas.mp4') === -1, 'student codex does not embed unowned SSR clips');
 assert(allOwned.indexOf('ui-shan-kui.png') !== -1, 'sh13 keeps the kui asset filename');
 assertHidden(
   allOwned,
