@@ -92,6 +92,12 @@ assert(/\.ui-field::placeholder\s*\{[^}]*color:\s*rgba\(90,\s*58,\s*28,\s*0\.82\
 assert(/\.ui-field::placeholder\s*\{[^}]*opacity:\s*1/.test(css), 'placeholder opacity stays 1');
 assert(/\.ui-field\s*\{[^}]*color:\s*#3a2412/.test(css), 'typed field color stays #3a2412');
 assert(!/\.ui-field::placeholder\s*\{[^}]*0\.55/.test(css), 'faint 0.55 placeholder alpha is gone');
+assert(/body\.lobby-open > footer\s*\{[^}]*rgba\(28,\s*16,\s*8,\s*0\.92\)/.test(css), 'lobby footer wood is 0.92');
+assert(/body:not\(\.lobby-open\):not\(\.ranked-open\):not\(\.gacha-open\):not\(\.temple-open\)/.test(css), 'daily header excludes gacha and temple');
+assert(/body\.temple-open > header\.glass-panel[\s\S]{0,420}rgba\(12,\s*8,\s*6,\s*0\.78\)/.test(css), 'temple header stays the dark bar');
+assert(/body\.gacha-open:not\(\.lobby-open\):not\(\.ranked-open\) > header\.glass-panel\s*\{[^}]*rgba\(6,\s*8,\s*20,\s*0\.78\)/.test(css), 'gacha header stays the dark bar');
+assert(/\.ui-stat\s*\{[^}]*#f4e4c8/.test(css) && /\.ui-stat\s*\{[^}]*#6b4424/.test(css), 'header chips use parchment and the locked ink');
+assert(header.includes('class="ui-stat"') && !header.includes('rounded-xl text-amber-300'), 'gold chip is no longer a Tailwind pill');
 
 function fontSizes(selector) {
   const at = css.indexOf(selector);

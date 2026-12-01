@@ -1,6 +1,6 @@
 /**
  * 聖光龍王動態立繪：只喺圖鑑卡、故事放大、大廳 S2 走馬燈播。
- * 戰鬥／組隊仍然用 BEAST_IMAGES 嘅官方 JPG。未顯示唔下載 mp4。
+ * 戰鬥圓框仍然用 BEAST_IMAGES 嘅官方 JPG。組隊肖像用海報靜幀，未顯示唔下載 mp4。
  * node scripts/aurelion-motion-test.js
  */
 const fs = require('fs');

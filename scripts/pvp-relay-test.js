@@ -409,7 +409,8 @@ async function testClient(roomMod) {
     const badScheme = loadClient({ rooms: new Map(), sockets: [] }, createMockWebSocket({ rooms: new Map(), sockets: [] }, roomMod), { relayUrl: 'https://example.test/relay' });
     try {
         badScheme.api.createRoom();
-        assert(badScheme.el('pvp-lobby-msg').textContent.indexOf('ws://') !== -1, 'a non-websocket URL is rejected, got ' + badScheme.el('pvp-lobby-msg').textContent);
+        assert(badScheme.el('pvp-lobby-msg').textContent.indexOf('暫時開唔到房') !== -1, 'a non-websocket URL is rejected, got ' + badScheme.el('pvp-lobby-msg').textContent);
+        assert(badScheme.el('pvp-lobby-msg').textContent.indexOf('ws://') === -1, 'the rejection does not name the scheme');
     } finally {
         badScheme.leave();
     }
@@ -431,7 +432,8 @@ async function testClient(roomMod) {
     try {
         down.api.createRoom();
         await tick();
-        assert(down.el('pvp-lobby-msg').textContent.indexOf('連唔到對戰中繼伺服器') !== -1, 'dead relay is honest, got ' + down.el('pvp-lobby-msg').textContent);
+        assert(down.el('pvp-lobby-msg').textContent.indexOf('連唔到對戰') !== -1, 'dead relay is honest, got ' + down.el('pvp-lobby-msg').textContent);
+        assert(down.el('pvp-lobby-msg').textContent.indexOf('中繼') === -1, 'dead relay message stays player-facing');
         assert(down.debug().phase === 'lobby', 'failed connect returns to the lobby');
     } finally {
         down.leave();
@@ -440,11 +442,13 @@ async function testClient(roomMod) {
 
 function testSources() {
     assert(peerSrc.indexOf("var MMG_PVP_RELAY_URL = 'wss://math-monster-pvp-relay.ayaxysew.workers.dev';") !== -1, 'relay URL is the deployed wss origin');
-    assert(peerSrc.indexOf('未設定對戰中繼網址') !== -1, 'a cleared constant still explains a missing URL');
+    assert(peerSrc.indexOf('暫時開唔到房。請陣間再試。') !== -1, 'a cleared constant still tells the player the room cannot open');
+    assert(peerSrc.indexOf('未設定對戰中繼網址') === -1, 'players are not told about the relay constant');
     assert(!/peerjs|new Peer\(|MMG_PVP_PEERJS|\bTURN\b|\bSTUN\b|WebRTC/i.test(peerSrc), 'client source has no PeerJS or TURN');
     assert(!/peerjs|PeerJS|\bTURN\b|\bNAT\b/.test(html), 'page has no PeerJS, TURN, or NAT wording');
     assert(!html.includes('unpkg.com/peerjs'), 'page does not load PeerJS');
-    assert(/<p class="pvp-footnote">[^<]*WebSocket[^<]*中繼[^<]*<\/p>/.test(html), 'footnote describes the WebSocket relay');
+    assert(/<p class="pvp-footnote">[^<]*同一間房[^<]*<\/p>/.test(html), 'footnote stays player-facing');
+    assert(!/<p class="pvp-footnote">[^<]*(?:WebSocket|wss|中繼)[^<]*<\/p>/.test(html), 'footnote hides the relay');
     assert(workerSrc.includes('class RoomRelay'), 'worker defines the Durable Object');
     assert(workerSrc.includes('new WebSocketPair()'), 'worker accepts WebSockets');
     assert(workerSrc.includes('idFromName'), 'one object per room code');

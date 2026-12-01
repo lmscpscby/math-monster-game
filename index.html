@@ -1083,7 +1083,7 @@
             border-bottom-color: rgba(212, 168, 74, 0.38);
         }
         body.lobby-open > footer {
-            background: rgba(28, 16, 8, 0.55);
+            background: rgba(28, 16, 8, 0.92);
             border-top-color: rgba(212, 168, 74, 0.28);
             color: #e7d3b0;
         }
@@ -3418,6 +3418,14 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        /* Same plate as the codex card: a square monster-art-frame, not a loose icon. */
+        .team-portrait {
+            width: 4.5rem;
+            height: 4.5rem;
+            margin: 0.2rem auto 0.15rem;
+            border-radius: 0.75rem;
+            flex: 0 0 auto;
+        }
 
         /* Shared kit (priority 2). Copy stays HTML; frames are 9-sliced.
            panel-modal -> .ui-modal
@@ -3428,7 +3436,8 @@
            icon square / circle / ornate -> .ui-icon--*
            Ranked keeps ui-ranked-*. Battle arena uses the dreamy stage kit.
            Header bar is a color plate, not a sliced frame: the medium asset is too short to wrap the whole navbar. */
-        body:not(.lobby-open):not(.ranked-open) > header.glass-panel {
+        /* Daily wood plate. Gacha and the temple keep their own bars, so this must not match those rooms. */
+        body:not(.lobby-open):not(.ranked-open):not(.gacha-open):not(.temple-open):not(.temple-hall):not(.temple-read) > header.glass-panel {
             background: rgba(54, 34, 18, 0.92);
             border-bottom-color: rgba(212, 168, 74, 0.38);
         }
@@ -3754,6 +3763,25 @@
         }
         .ui-nameplate #user-display-name { color: #3a2412; }
         .ui-nameplate #user-display-school { color: #6b4424; }
+        /* Header gold / 積分 / EXP. Same medium-panel wood as the nameplate, parchment #f4e4c8, ink #6b4424 (empty-codex / toast base). */
+        .ui-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            min-width: 0;
+            color: #6b4424;
+            background-color: #f4e4c8;
+            border-style: solid;
+            border-width: 8px 14px;
+            border-image: url('assets/bg/ui-shared-panel-medium.png') 22 26 fill stretch;
+            font-weight: 900;
+            font-size: 0.8rem;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .ui-stat i,
+        .ui-stat span { color: #6b4424; }
+        .ui-stat__label { font-size: 0.75rem; font-weight: 700; }
         @media (min-width: 640px) {
             .ui-nameplate { max-width: 17rem; }
         }
@@ -4195,8 +4223,11 @@
             background-size: cover;
             background-attachment: fixed;
         }
+        body.temple-open > header.glass-panel,
         body.temple-hall > header.glass-panel,
-        body.temple-read > header.glass-panel {
+        body.temple-read > header.glass-panel,
+        body.temple-read--star > header.glass-panel,
+        body.temple-read--shanhai > header.glass-panel {
             background: rgba(12, 8, 6, 0.78);
             border-bottom-color: rgba(229, 185, 92, 0.38);
         }
@@ -5382,19 +5413,19 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <div class="flex items-center space-x-1.5 bg-amber-500/20 border border-amber-400/40 px-3 py-1.5 rounded-xl text-amber-300 font-extrabold text-xs sm:text-sm">
-                        <i class="fa-solid fa-coins text-amber-400"></i>
+                    <div class="ui-stat">
+                        <i class="fa-solid fa-coins" aria-hidden="true"></i>
                         <span id="user-gold">0</span>
                     </div>
-                    <div class="flex items-center space-x-1.5 bg-amber-950/55 border border-amber-400/40 px-3 py-1.5 rounded-xl text-amber-100 font-extrabold text-xs sm:text-sm">
-                        <i class="fa-solid fa-trophy text-amber-300"></i>
+                    <div class="ui-stat">
+                        <i class="fa-solid fa-trophy" aria-hidden="true"></i>
                         <span id="user-rank-score">0</span>
-                        <span class="text-[10px] text-amber-100 hidden md:inline">積分</span>
+                        <span class="ui-stat__label hidden md:inline">積分</span>
                     </div>
-                    <div class="flex items-center space-x-1.5 bg-emerald-500/20 border border-emerald-400/40 px-3 py-1.5 rounded-xl text-emerald-300 font-extrabold text-xs sm:text-sm">
-                        <i class="fa-solid fa-box-open"></i>
+                    <div class="ui-stat">
+                        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
                         <span id="user-exp-packs">0</span>
-                        <span class="text-[10px] text-emerald-300 hidden md:inline">EXP包</span>
+                        <span class="ui-stat__label hidden md:inline">EXP包</span>
                     </div>
                 </div>
 
@@ -6173,7 +6204,7 @@
                     </div>
                 </div>
 
-                <p class="pvp-footnote">對戰訊息經加密 WebSocket（wss，443）送到中繼伺服器，再轉去同一間房嘅對手，唔使兩部機直接連線。未填中繼網址，或者連唔上伺服器，畫面會直接講明。</p>
+                <p class="pvp-footnote">對戰訊息會送到同一間房嘅對手，唔使兩部機直接連線。連唔上就會喺畫面講明。</p>
             </div>
         </section>
 
@@ -8881,7 +8912,7 @@
             season_aurelion: 'assets/monsters/season_aurelion.jpg?v=14a637b1'
         };
 
-        // 圖鑑卡、故事放大、大廳 S2 走馬燈先用。戰鬥／組隊仍然讀 BEAST_IMAGES.season_aurelion。
+        // 圖鑑卡、故事放大、大廳 S2 走馬燈，同組隊肖像，用動態立繪或海報。戰鬥圓框仍然讀 BEAST_IMAGES.season_aurelion。
         const AURELION_MOTION_SRC = 'assets/monsters/season_aurelion.mp4?v=982656ff';
         const AURELION_MOTION_POSTER = 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
 
@@ -13422,6 +13453,17 @@
             document.getElementById('team-select-modal').classList.add('hidden');
         }
 
+        function teamPortraitHtml(runtimeData) {
+            const name = String((runtimeData && runtimeData.name) || '怪獸').replace(/"/g, '');
+            let inner;
+            if (runtimeData && runtimeData.id === 'season_aurelion') {
+                inner = '<img class="monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md" src="' + AURELION_MOTION_POSTER + '" alt="' + name + '" decoding="async">';
+            } else {
+                inner = renderMonsterElement(runtimeData ? runtimeData.imgKey : '', name);
+            }
+            return '<div class="monster-art-frame team-portrait">' + inner + '</div>';
+        }
+
         function renderTeamSelectModal() {
             const slotsContainer = document.getElementById('team-selection-slots');
             slotsContainer.innerHTML = '';
@@ -13449,16 +13491,16 @@
                     if (isRankedMode) {
                         slot.innerHTML = `
                             <div class="ranked-team-slot__lv">位置 ${i+1} (Lv.${monLevel})</div>
-                            <div class="w-12 h-12 my-1">${renderMonsterElement(runtimeData.imgKey, runtimeData.name)}</div>
+                            ${teamPortraitHtml(runtimeData)}
                             <div class="ranked-team-slot__name">${runtimeData.name}</div>
                             <button type="button" onclick="removeFromTeam(${i})" class="ranked-team-slot__remove">移除</button>
                         `;
                     } else {
                         slot.innerHTML = `
                             <div class="text-[9px] text-pink-300 font-bold">位置 ${i+1} (Lv.${monLevel})</div>
-                            <div class="w-12 h-12 my-1">${renderMonsterElement(runtimeData.imgKey, runtimeData.name)}</div>
+                            ${teamPortraitHtml(runtimeData)}
                             <div class="text-[10px] font-black text-white truncate w-full">${runtimeData.name}</div>
-                            <button onclick="removeFromTeam(${i})" class="text-[9px] text-rose-400 hover:text-rose-300 mt-1">移除</button>
+                            <button onclick="removeFromTeam(${i})" class="text-[9px] text-rose-400 mt-1">移除</button>
                         `;
                     }
                 } else if (isRankedMode) {
@@ -13495,13 +13537,13 @@
                 if (isRankedMode) {
                     item.innerHTML = `
                         <span class="ranked-team-mon__lv">Lv.${monLevel}</span>
-                        <div class="w-10 h-10 mx-auto mt-1">${renderMonsterElement(runtimeData.imgKey, runtimeData.name)}</div>
+                        ${teamPortraitHtml(runtimeData)}
                         <div class="ranked-team-mon__name">${runtimeData.name}</div>
                     `;
                 } else {
                     item.innerHTML = `
                         <span class="absolute top-1 right-1 bg-amber-500 text-slate-950 text-[8px] font-black px-1 rounded">Lv.${monLevel}</span>
-                        <div class="w-10 h-10 mx-auto mt-1">${renderMonsterElement(runtimeData.imgKey, runtimeData.name)}</div>
+                        ${teamPortraitHtml(runtimeData)}
                         <div class="text-[9px] font-bold text-white truncate mt-1">${runtimeData.name}</div>
                     `;
                 }
@@ -15090,6 +15132,7 @@
         function pvpBeastImageSrc(imgKey) {
             if (!/^[a-z0-9_]{1,40}$/.test(String(imgKey || ''))) return '';
             var src = (typeof BEAST_IMAGES !== 'undefined' && BEAST_IMAGES) ? BEAST_IMAGES[imgKey] : '';
+            if (imgKey === 'season_aurelion') src = 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
             if (typeof src !== 'string') return '';
             if (src.length > 180 || src.indexOf('..') !== -1) return '';
             if (/[\u0000-\u001f\\"'<>]/.test(src)) return '';
