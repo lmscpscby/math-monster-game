@@ -4070,6 +4070,54 @@
             border-color: #f59e0b;
             box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
         }
+        .gacha-result-card--ssr {
+            border-color: #f6d98a;
+            box-shadow: 0 0 22px rgba(246, 217, 138, 0.72);
+        }
+        .rarity-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 2.1rem;
+            margin-top: 0.2rem;
+            padding: 0.05rem 0.4rem;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            line-height: 1.45;
+        }
+        .rarity-badge--r {
+            color: #5c5146;
+            background: rgba(232, 224, 210, 0.9);
+            border: 1px solid rgba(140, 124, 104, 0.4);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .rarity-badge--sr {
+            color: #e7f0ff;
+            background: rgba(88, 132, 204, 0.42);
+            border: 1px solid rgba(198, 220, 255, 0.75);
+        }
+        .rarity-badge--ssr {
+            color: #3b2204;
+            background: linear-gradient(180deg, #ffe7a3, #f5b942);
+            border: 1px solid #fff1c4;
+            box-shadow: 0 0 10px rgba(245, 185, 66, 0.45);
+        }
+        .codex-card--ssr {
+            border-color: rgba(246, 217, 138, 0.95);
+        }
+        .gacha-rates {
+            margin: 0;
+            width: 100%;
+            color: #fff4d2;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.45;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+        }
         .gacha-result-card:focus-visible {
             outline: 3px solid #ffe9a8;
             outline-offset: 2px;
@@ -5863,7 +5911,7 @@
                             <div class="gacha-pill__value" id="gacha-gold-value">0</div>
                         </div>
                     </div>
-                    <div class="gacha-pill" id="gacha-pity-pill" title="十連抽 10 張內必得 1 張山海經">
+                    <div class="gacha-pill" id="gacha-pity-pill" title="十連抽 10 張內必得 1 張 SR。SSR 唔受保底。">
                         <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
                         <div>
                             <div class="gacha-pill__label">距離必出次數</div>
@@ -5877,6 +5925,7 @@
                 <button type="button" class="gacha-series-tab is-active" role="tab" id="gacha-tab-shanhaijing" data-gacha-series="shanhaijing" aria-selected="true" onclick="setGachaSeries('shanhaijing')">山海經神獸</button>
                 <button type="button" class="gacha-series-tab" role="tab" id="gacha-tab-star-trail" data-gacha-series="star-trail" aria-selected="false" onclick="setGachaSeries('star-trail')">星軌命途：符文紀元</button>
             </div>
+            <p class="gacha-rates" id="gacha-rates">山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· R 共 93.3%（8 條）· 十連必出 1 張 SR</p>
 
             <h2 class="gacha-title" id="gacha-altar-title" hidden>怪獸祈願召喚</h2>
 
@@ -5903,7 +5952,7 @@
                         <span class="gacha-summon__price"><i class="fa-solid fa-coins" aria-hidden="true"></i> 2000 金幣</span>
                     </button>
                 </div>
-                <p class="gacha-hint" id="gacha-hint">單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 個山海經怪獸卡！</p>
+                <p class="gacha-hint" id="gacha-hint">單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。</p>
             </div>
         </section>
 
@@ -8909,12 +8958,56 @@
             st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.png?v=20e69c07',
             // 賽季限定只存 id；立繪唔使用 dataURL。
             season_kirin: 'assets/monsters/season_kirin.jpg',
-            season_aurelion: 'assets/monsters/season_aurelion.jpg?v=14a637b1'
+            season_aurelion: 'assets/monsters/season_aurelion.jpg?v=14a637b1',
+            sh15: 'assets/monsters/ssr/sh15-qinglong-ex.jpg?v=92c50edc',
+            sh16: 'assets/monsters/ssr/sh16-baihu.jpg?v=4c7557c2',
+            sh17: 'assets/monsters/ssr/sh17-xuanwu.jpg?v=20f56f17',
+            sh18: 'assets/monsters/ssr/sh18-zhuque.jpg?v=96f6e6cb',
+            st_silvas: 'assets/monsters/ssr/st-silvas.jpg?v=08e50178',
+            st_calista: 'assets/monsters/ssr/st-calista.jpg?v=4ba4cf3a',
+            st_baiqian: 'assets/monsters/ssr/st-baiqian.jpg?v=c52c40c5',
+            st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=63c7f628'
         };
 
         // 圖鑑卡、故事放大、大廳 S2 走馬燈，同組隊肖像，用動態立繪或海報。戰鬥圓框仍然讀 BEAST_IMAGES.season_aurelion。
         const AURELION_MOTION_SRC = 'assets/monsters/season_aurelion.mp4?v=982656ff';
         const AURELION_MOTION_POSTER = 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
+
+        // SSR 動態立繪。影片保持 16:9。圖鑑、組隊同戰鬥圓框都用 720 正方靜幀。?v= 係 SHA-256 前 8 碼。
+        const SSR_MOTION = {
+            sh15: {
+                video: 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b',
+                poster: 'assets/monsters/ssr/sh15-qinglong-ex-poster.jpg?v=92c50edc'
+            },
+            sh16: {
+                video: 'assets/monsters/ssr/sh16-baihu.mp4?v=c12b0866',
+                poster: 'assets/monsters/ssr/sh16-baihu-poster.jpg?v=4c7557c2'
+            },
+            sh17: {
+                video: 'assets/monsters/ssr/sh17-xuanwu.mp4?v=180d03fe',
+                poster: 'assets/monsters/ssr/sh17-xuanwu-poster.jpg?v=20f56f17'
+            },
+            sh18: {
+                video: 'assets/monsters/ssr/sh18-zhuque.mp4?v=15654e37',
+                poster: 'assets/monsters/ssr/sh18-zhuque-poster.jpg?v=96f6e6cb'
+            },
+            st_silvas: {
+                video: 'assets/monsters/ssr/st-silvas.mp4?v=4a7e3490',
+                poster: 'assets/monsters/ssr/st-silvas-poster.jpg?v=08e50178'
+            },
+            st_calista: {
+                video: 'assets/monsters/ssr/st-calista.mp4?v=d8191b2f',
+                poster: 'assets/monsters/ssr/st-calista-poster.jpg?v=4ba4cf3a'
+            },
+            st_baiqian: {
+                video: 'assets/monsters/ssr/st-baiqian.mp4?v=7ff10c3e',
+                poster: 'assets/monsters/ssr/st-baiqian-poster.jpg?v=c52c40c5'
+            },
+            st_noctis: {
+                video: 'assets/monsters/ssr/st-noctis.mp4?v=c6c26cd5',
+                poster: 'assets/monsters/ssr/st-noctis-poster.jpg?v=63c7f628'
+            }
+        };
 
         const SEASON_LIMITED_BEASTS = [
             {
@@ -9312,7 +9405,11 @@
             { id: 'sh10', name: '朱厭', element: 'fight', title: '天下大戰凶獸 (格鬥)', color: '#f97316', hp: 240, atk: 122, def: 85, spd: 100, skillText: '朱厭大戰咆哮！', imgKey: 'sh10', desc: '白首赤足，其出現則天下大兵。' },
             { id: 'sh11', name: '畢方', element: 'fire', title: '焚林獨足神鳥 (火)', color: '#dc2626', hp: 175, atk: 124, def: 72, spd: 122, skillText: '畢方焚林之焰！', imgKey: 'sh11', desc: '狀如鶴，獨足，所到之處山林自燃。' },
             { id: 'sh12', name: '白澤', element: 'holy', title: '通曉鬼神瑞獸 (聖光)', color: '#fde047', hp: 200, atk: 100, def: 105, spd: 95, skillText: '白澤逢凶化吉！', imgKey: 'sh12', desc: '白身多目，能言鬼神，見者逢凶化吉。' },
-            { id: 'sh13', name: '夔牛', element: 'thunder', title: '一足聲震雷獸 (雷)', color: '#eab308', hp: 250, atk: 115, def: 100, spd: 90, skillText: '夔牛鼓聲震五百里！', imgKey: 'sh13', desc: '蒼身一足，出入水則風雨，其聲如雷。' }
+            { id: 'sh13', name: '夔牛', element: 'thunder', title: '一足聲震雷獸 (雷)', color: '#eab308', hp: 250, atk: 115, def: 100, spd: 90, skillText: '夔牛鼓聲震五百里！', imgKey: 'sh13', desc: '蒼身一足，出入水則風雨，其聲如雷。' },
+            { id: 'sh15', name: '青龍EX', element: 'grass', rarity: 'SSR', title: '遊戲設計草稿 · 青龍EX (草)', color: '#22c55e', hp: 272, atk: 134, def: 110, spd: 120, skillText: '青木破軍龍吟！', imgKey: 'sh15', desc: '遊戲設計草稿。青木系青龍EX，與水系青龍並存。' },
+            { id: 'sh16', name: '白虎', element: 'rock', rarity: 'SSR', title: '遊戲設計草稿 · 白虎 (岩)', color: '#78716c', hp: 258, atk: 132, def: 126, spd: 104, skillText: '白虎裂甲一擊！', imgKey: 'sh16', desc: '遊戲設計草稿。岩系白虎。' },
+            { id: 'sh17', name: '玄武', element: 'water', rarity: 'SSR', title: '遊戲設計草稿 · 玄武 (水)', color: '#3b82f6', hp: 298, atk: 112, def: 132, spd: 88, skillText: '玄武玄甲守護！', imgKey: 'sh17', desc: '遊戲設計草稿。水系玄武。' },
+            { id: 'sh18', name: '朱雀', element: 'fire', rarity: 'SSR', title: '遊戲設計草稿 · 朱雀 (火)', color: '#dc2626', hp: 248, atk: 140, def: 98, spd: 130, skillText: '朱雀炎羽焚天！', imgKey: 'sh18', desc: '遊戲設計草稿。火系朱雀。' }
         ];
 
         // 星軌命途：符文紀元。能力值同山海經核心同一檔。學生圖鑑「星軌命途」分頁只列出已擁有。
@@ -9327,8 +9424,109 @@
             { id: 'st_noah', name: '諾亞', element: 'fight', title: '符文機工士：諾亞', color: '#f97316', hp: 230, atk: 118, def: 88, spd: 96, skillText: '符文機工連擊！', imgKey: 'st_noah', desc: '符文機工士以機關臂鎧連打，把星軌符文敲成破甲衝擊。' },
             { id: 'st_selina', name: '席琳娜', element: 'psy', title: '星穹魔導士：席琳娜', color: '#6366f1', hp: 168, atk: 124, def: 72, spd: 116, skillText: '星穹魔導詠唱！', imgKey: 'st_selina', desc: '星穹魔導士展開夜空符文陣，將星光凝成念力光束。' },
             { id: 'st_serafina', name: '賽拉菲娜', element: 'fire', title: '紅蓮熾舞姬：賽拉菲娜', color: '#dc2626', hp: 164, atk: 125, def: 70, spd: 124, skillText: '紅蓮熾舞焚天！', imgKey: 'st_serafina', desc: '紅蓮熾舞姬踏著符文舞步，熾焰沿星軌燒成一圈火環。' },
-            { id: 'st_thorin', name: '索倫', element: 'thunder', title: '雷霆召喚者：索倫', color: '#eab308', hp: 205, atk: 120, def: 84, spd: 112, skillText: '雷霆召喚天罰！', imgKey: 'st_thorin', desc: '雷霆召喚者召來符文雷靈，電弧順著星軌直劈敵陣。' }
+            { id: 'st_thorin', name: '索倫', element: 'thunder', title: '雷霆召喚者：索倫', color: '#eab308', hp: 205, atk: 120, def: 84, spd: 112, skillText: '雷霆召喚天罰！', imgKey: 'st_thorin', desc: '雷霆召喚者召來符文雷靈，電弧順著星軌直劈敵陣。' },
+            {
+                id: 'st_silvas',
+                name: '荒野賢者：希爾瓦斯',
+                element: 'grass',
+                rarity: 'SSR',
+                title: '荒野賢者：希爾瓦斯',
+                color: '#22c55e',
+                hp: 295,
+                atk: 118,
+                def: 128,
+                spd: 90,
+                skillText: '暴熊森怒一擊！',
+                imgKey: 'st_silvas',
+                desc: '沉睡地底的德魯伊導師，為治癒大地創痕而重臨。',
+                lore: {
+                    story: '曾是精靈議會最古老的德魯伊導師，見證過世界樹的繁盛與腐化。當凡人貪婪地開採符文碎片撕裂地脈時，他選擇沉睡於地底；星軌崩解的劇震將他喚醒，為了治癒大地創痕而重臨塵世。',
+                    personality: '外表看似蒼老寡言的苦修者，戰鬥時卻擁有化身遠古暴熊的狂野破壞力；極度厭惡破壞自然的機械，但對迷途的幼小生靈有著近乎父輩的溺愛。',
+                    bonds: [
+                        { name: '菲雅', badge: '遠古長老・叛逆遊俠', text: '希爾瓦斯是看著菲雅長大的森林大長老。菲雅當年打破禁令私自持弓出走森林時，希爾瓦斯暗中為她平息了族內追捕；重逢時，菲雅傲嬌地稱其為「老木頭」，戰場上兩人弓杖相合，能喚醒整片森林之怒。' },
+                        { name: '諾亞', badge: '大地自然・科技蒸汽', text: '希爾瓦斯視諾亞的蒸汽火槍與柴油機關為「世界的毒瘤」，動輒以藤蔓纏住諾亞的齒輪；諾亞則千方百計想研究希爾瓦斯鹿角上的高純度自然晶石，是一對雞飛狗跳的歡喜冤家。' }
+                    ],
+                    creed: '「草木知生亦知死，凡踏碎平衡者，大地將收回他的呼吸。」'
+                }
+            },
+            {
+                id: 'st_calista',
+                name: '聖穹樞機：卡莉斯塔',
+                element: 'holy',
+                rarity: 'SSR',
+                title: '聖穹樞機：卡莉斯塔',
+                color: '#fde047',
+                hp: 258,
+                atk: 128,
+                def: 130,
+                spd: 108,
+                skillText: '天秤神光裁決！',
+                imgKey: 'st_calista',
+                desc: '晨曦聖堂的大祭司，以鐵律守住神光之下的秩序。',
+                lore: {
+                    story: '晨曦聖堂地位最高的大祭司兼宗教裁判所執法長老。她一手主導了聖殿的秩序律法，將「神聖集權」視為抗擊黑暗的唯一出路。在她眼中，艾爾德的仁慈是婦人之仁，而國王凱薩爾的王權亦必須臣服於神明意志之下。',
+                    personality: '高居雲端、鐵血冷酷的政治神官。她對待瀆神者與異端絕不留情，但內心並非為個人謀私權，而是深知在末日降臨時唯有鐵律能遏制人性的貪婪與潰敗。',
+                    bonds: [
+                        { name: '露西亞', badge: '嚴苛導師・叛逆聖女', text: '卡莉斯塔是露西亞在修道院時的最高導師。她認為露西亞的治癒太過濫施於弱者與異端，數次責罰露西亞；但當露西亞陷入危險時，卡莉斯塔又會毫不猶豫降下極限神光護短。' },
+                        { name: '凱薩爾', badge: '教權神聖・皇權霸道', text: '帝國年輕皇帝凱薩爾試圖以鐵血王權收編教會，卡莉斯塔則堅持神權高於王權。兩人每逢議事必針鋒相對，是政局角力中最危險的對手，卻在共同對抗深淵魔潮時維持著高度理性的默契。' }
+                    ],
+                    creed: '「神光之下，萬物皆有其罪；余之天秤，即為終焉判詞。」'
+                }
+            },
+            {
+                id: 'st_baiqian',
+                name: '醉風武僧：白乾',
+                element: 'fight',
+                rarity: 'SSR',
+                title: '醉風武僧：白乾',
+                color: '#f97316',
+                hp: 250,
+                atk: 138,
+                def: 100,
+                spd: 130,
+                skillText: '濁酒一杖破塵！',
+                imgKey: 'st_baiqian',
+                desc: '遠洋浪人，以濁酒與竹杖穿梭戰火。',
+                lore: {
+                    story: '來自遠洋彼端「迷霧蓬萊」的隱世浪人。為了追尋釀造「天地混沌酒」的至純星軌原石殘渣，他隻身漂洋過海踏上這片戰火紛飛的大陸，以放蕩不羈的姿態穿梭於各方勢力之間。',
+                    personality: '豪邁爽朗、插科打諢的酒瘋子。表面上貪杯好鬥、漫不經心，但酒醒之時，其武道哲理與敏銳的洞察力往往能一語點醒深陷迷局的同伴。',
+                    bonds: [
+                        { name: '沃里克', badge: '以柔克剛・醉狂酒友', text: '白乾的借力打力太極醉拳是暴躁狂戰士沃里克的唯一剋星。沃里克每每暴怒揮斧，總被白乾用竹杖輕巧卸力摔個七葷八素。打累之後，兩人便席地而坐狂飲烈酒，結成了脾氣最古怪的鐵哥們。' }
+                    ],
+                    creed: '「千杯濁酒笑風雲，世上本無煩惱事，一杖揮去皆浮塵！」'
+                }
+            },
+            {
+                id: 'st_noctis',
+                name: '永夜幻刃：諾克提斯',
+                element: 'psy',
+                rarity: 'SSR',
+                title: '永夜幻刃：諾克提斯',
+                color: '#6366f1',
+                hp: 240,
+                atk: 144,
+                def: 98,
+                spd: 134,
+                skillText: '暗影終局一刃！',
+                imgKey: 'st_noctis',
+                desc: '夜裔精靈刺客，以暗影完成契約。',
+                lore: {
+                    story: '生存於地底虛空界隙的夜裔精靈刺客首領。他的家族曾在古代帝國政變中被凱薩爾的先祖滅門，他被烙上奴隸影印，在黑暗角鬥場浴血殺戮數十年方才重獲自由，是一把為了復仇而生的影之利刃。',
+                    personality: '優雅而致命的冷血獵手。他神經質般地警惕任何光線與承諾，言語如刀鋒般陰冷刺骨；然而一旦認定契約成立，他便是至死方休的死士。',
+                    bonds: [
+                        { name: '凱薩爾', badge: '刺客宿敵・暗影利刃', text: '諾克提斯曾數次潛入白金皇宮行刺凱薩爾，但均被凱薩爾的帝皇威壓識破。凱薩爾欣賞他的身手，並以「替夜裔精靈平反族名、洗刷冤屈」為籌碼將其招攬為帝國暗影執行官，形成了微妙的君臣博弈。' },
+                        { name: '馬爾科斯', badge: '暗影死境・靈魂擺渡', text: '兩位深邃的暗系法職者對生死有著截然不同的見解。諾克提斯掌控暗影肉身刺殺，馬爾科斯主宰亡靈歸宿，戰鬥時幽魂與影刃交織成無解的死局，私下卻常常在廢墟中默默對坐無言。' }
+                    ],
+                    creed: '「光芒只會引來飛蛾，唯有黑暗，能賜予獵物最慈悲的終局。」'
+                }
+            }
         ];
+        SHANHAIJING_BEASTS.forEach(function (beast) {
+            if (beast && beast.rarity !== 'SSR') beast.rarity = 'SR';
+        });
+        STAR_TRAIL_BEASTS.forEach(function (beast) {
+            if (beast && beast.rarity !== 'SSR') beast.rarity = 'SR';
+        });
         const GACHA_POOLS = {
             shanhaijing: { series: 'shanhaijing', open: true },
             'star-trail': { series: 'star-trail', open: true }
@@ -9436,6 +9634,9 @@
                 ]
             }
         };
+        Object.keys(ELEMENTAL_EVO_FAMILIES).forEach(function (id) {
+            ELEMENTAL_EVO_FAMILIES[id].rarity = 'R';
+        });
 
         const GRADE_UNITS = {
             'G1': [
@@ -9694,11 +9895,13 @@
                     title: mythic.title || '上古神獸',
                     color: mythic.color || '#3b82f6',
                     isMythic: true,
+                    rarity: mythic.rarity || 'SR',
                     level: level,
                     hp, atk, def, spd,
                     skillText: mythic.skillText || '神獸衝擊！',
                     imgKey: mythic.imgKey,
-                    desc: mythic.desc || '山海經靈獸'
+                    desc: mythic.desc || '山海經靈獸',
+                    lore: mythic.lore || null
                 };
             }
 
@@ -9712,6 +9915,7 @@
                     title: starTrail.title || '星軌符文',
                     color: starTrail.color || '#f6d98a',
                     isMythic: true,
+                    rarity: starTrail.rarity || 'SR',
                     series: 'star-trail',
                     level: level,
                     hp: Math.floor(Number(starTrail.hp) * lvlFactor),
@@ -9720,7 +9924,8 @@
                     spd: Math.floor(Number(starTrail.spd) * lvlFactor),
                     skillText: starTrail.skillText || '',
                     imgKey: starTrail.imgKey || starTrail.id,
-                    desc: starTrail.desc || ''
+                    desc: starTrail.desc || '',
+                    lore: starTrail.lore || null
                 };
             }
 
@@ -9758,6 +9963,7 @@
                     title: level >= 30 ? '🔥 終極突破巨龍' : `${elemName}進化怪獸`,
                     color: family.color || '#ef4444',
                     isMythic: false,
+                    rarity: family.rarity || 'R',
                     level: level,
                     hp, atk, def, spd,
                     skillText: currentStage.skillText || ' elemental attack',
@@ -10918,14 +11124,23 @@
             });
         }
 
+        function motionClipKind(video) {
+            if (!video || typeof video.getAttribute !== 'function') return '';
+            return video.getAttribute('data-aurelion-motion') || video.getAttribute('data-ssr-motion') || '';
+        }
+
         function aurelionMotionHostActive(video) {
-            var kind = video.getAttribute('data-aurelion-motion');
+            var kind = motionClipKind(video);
             if (kind === 'lobby') {
                 var slide = video.closest ? video.closest('[data-lobby-slide]') : null;
                 var home = document.getElementById('view-home');
                 var slideOn = !!(slide && slide.classList && slide.classList.contains('is-active'));
                 var homeOn = !!(home && home.classList && !home.classList.contains('hidden'));
                 return slideOn && homeOn;
+            }
+            if (kind === 'detail') {
+                var detailModal = document.getElementById('card-zoom-modal');
+                return !!(detailModal && detailModal.classList && !detailModal.classList.contains('hidden'));
             }
             if (kind === 'lore') {
                 var modal = document.getElementById('card-zoom-modal');
@@ -10957,7 +11172,7 @@
             var scope = root && typeof root.querySelectorAll === 'function' ? root : document;
             var nodes;
             try {
-                nodes = scope.querySelectorAll('video[data-aurelion-motion]');
+                nodes = scope.querySelectorAll('video[data-aurelion-motion], video[data-ssr-motion]');
             } catch (e) {
                 return;
             }
@@ -10996,7 +11211,7 @@
             if (typeof IntersectionObserver !== 'function') return;
             var videos;
             try {
-                videos = root.querySelectorAll('video[data-aurelion-motion="codex"]');
+                videos = root.querySelectorAll('video[data-aurelion-motion="codex"], video[data-ssr-motion="codex"]');
             } catch (e) {
                 return;
             }
@@ -11029,6 +11244,24 @@
             return '<video class="' + className + '" width="' + width + '" height="' + height + '" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="' + AURELION_MOTION_POSTER + '" data-src="' + AURELION_MOTION_SRC + '" data-aurelion-motion="' + kind + '" aria-label="' + safeAlt + '"></video>';
         }
 
+        function ssrMotionTag(id, kind, className, width, height, alt) {
+            var art = SSR_MOTION[id];
+            if (!art) return '';
+            var safeAlt = String(alt || '').replace(/"/g, '');
+            if (prefersReducedMotion()) {
+                return '<img class="' + className + '" src="' + art.poster + '" alt="' + safeAlt + '" width="' + width + '" height="' + height + '" decoding="async" loading="lazy">';
+            }
+            return '<video class="' + className + '" width="' + width + '" height="' + height + '" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="' + art.poster + '" data-src="' + art.video + '" data-ssr-motion="' + kind + '" aria-label="' + safeAlt + '"></video>';
+        }
+
+        function rarityBadgeHtml(rarity) {
+            if (rarity !== 'R' && rarity !== 'SR' && rarity !== 'SSR') return '';
+            var cls = rarity === 'SSR'
+                ? 'rarity-badge rarity-badge--ssr'
+                : (rarity === 'SR' ? 'rarity-badge rarity-badge--sr' : 'rarity-badge rarity-badge--r');
+            return '<span class="' + cls + '">' + rarity + '</span>';
+        }
+
         function seasonLoreHtml(runtimeData) {
             const lore = runtimeData && runtimeData.lore;
             if (!lore) return '';
@@ -11040,7 +11273,9 @@
             const img = BEAST_IMAGES[runtimeData.imgKey] || '';
             const portrait = runtimeData.id === 'season_aurelion'
                 ? aurelionMotionTag('lore', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
-                : `<img class="season-lore__portrait" src="${img}" alt="${runtimeData.name}" loading="lazy">`;
+                : (SSR_MOTION[runtimeData.id]
+                    ? ssrMotionTag(runtimeData.id, 'detail', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
+                    : `<img class="season-lore__portrait" src="${img}" alt="${runtimeData.name}" loading="lazy">`);
             return `
                 <div class="season-lore">
                     ${portrait}
@@ -11086,13 +11321,17 @@
             }
 
             const s1Kirin = runtimeData.id === 'season_kirin';
+            const detailArt = SSR_MOTION[runtimeData.id]
+                ? ssrMotionTag(runtimeData.id, 'detail', 'monster-art monster-art--cover w-full h-full', 576, 576, runtimeData.name)
+                : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true });
             content.innerHTML = `
                 <div class="text-xs font-black px-3 py-1 bg-amber-500/30 text-amber-300 rounded-full inline-block mb-2">
                     ${runtimeData.title} (${elemText})
                 </div>
+                ${rarityBadgeHtml(runtimeData.rarity)}
                 <div class="relative w-48 h-48 mx-auto my-3">
                     <div class="monster-art-frame absolute inset-0 rounded-2xl">
-                        ${renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true })}
+                        ${detailArt}
                     </div>
                     ${s1Kirin ? '<img class="codex-s1-badge codex-s1-badge--on-art" src="assets/bg/ui-codex-badge-s1-season.png" alt="" decoding="async" loading="lazy">' : ''}
                 </div>
@@ -11107,6 +11346,7 @@
                 <div class="mt-4 text-xs text-amber-300 font-bold">技能: ${runtimeData.skillText}</div>
             `;
             document.getElementById('card-zoom-modal').classList.remove('hidden');
+            try { syncAurelionMotion(); } catch (e) {}
         }
 
         function closeCardZoomModal() {
@@ -11189,9 +11429,9 @@
 
         /**
          * 距離必出次數。
-         * 正式池冇跨抽保底計數。硬保底只喺十連：10 張入面必定 1 張
-         * （drawGacha 嘅 guaranteedMythicPos）。倒數因此係十連窗口剩餘張數，
-         * 未抽同抽完都係 10。單抽維持 3%，唔推進呢個數，亦唔用 100 抽 UR。
+         * 正式池冇跨抽保底計數。硬保底只喺十連：10 張入面必定 1 張 SR
+         * （drawGacha 嘅 guaranteedMythicPos，只抽現有 SR）。倒數因此係十連窗口剩餘張數，
+         * 未抽同抽完都係 10。單抽唔推進呢個數。SSR 每隻 0.3%，唔受呢個保底。
          * 山海經同星軌各有自己嘅窗口（gachaGuaranteeBySeries），數值而家都係 10。
          */
         /* GACHA_GUARANTEE_REMAINING_START */
@@ -11201,8 +11441,14 @@
         }
         /* GACHA_GUARANTEE_REMAINING_END */
 
-        const GACHA_HINT_SHANHAI = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 個山海經怪獸卡！';
-        const GACHA_HINT_STAR = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 個星軌符文卡！保底同山海經分開計算。';
+        const GACHA_HINT_SHANHAI = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。';
+        const GACHA_HINT_STAR = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。保底同山海經分開計算。';
+        const GACHA_RATES_SHANHAI = '山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· R 共 93.3%（8 條）· 十連必出 1 張 SR';
+        const GACHA_RATES_STAR = '星軌：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（9 隻）· R 共 94.3%（8 條）· 十連必出 1 張 SR';
+        const GACHA_BASE_POOL = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'];
+        const GACHA_SSR_PPM = 3000;
+        const GACHA_SR_PPM = 5000;
+        const GACHA_PPM_SCALE = 1000000;
 
         function updateGachaAltarHud() {
             const goldEl = document.getElementById('gacha-gold-value');
@@ -11262,6 +11508,8 @@
             if (poolStatus) poolStatus.hidden = !(star && !open);
             const hint = document.getElementById('gacha-hint');
             if (hint) hint.textContent = star ? GACHA_HINT_STAR : GACHA_HINT_SHANHAI;
+            const rates = document.getElementById('gacha-rates');
+            if (rates) rates.textContent = star ? GACHA_RATES_STAR : GACHA_RATES_SHANHAI;
             const idle = document.getElementById('gacha-idle-state');
             const idleCopy = document.getElementById('gacha-idle-copy');
             if (star && !open) {
@@ -11272,8 +11520,8 @@
             const pityPill = document.getElementById('gacha-pity-pill');
             if (pityPill) {
                 pityPill.title = star
-                    ? '星軌十連窗口，同山海經分開計算'
-                    : '十連抽 10 張內必得 1 張山海經';
+                    ? '星軌十連窗口必得 1 張 SR，同山海經分開計算。SSR 唔受保底。'
+                    : '十連抽 10 張內必得 1 張 SR。SSR 唔受保底。';
             }
             syncGachaDrawButtons(false);
             updateGachaAltarHud();
@@ -11293,6 +11541,51 @@
             }
             activeGachaSeries = series === 'star-trail' ? 'star-trail' : 'shanhaijing';
             switchView('gacha');
+        }
+
+        function gachaRoster(series) {
+            return series === 'star-trail' ? STAR_TRAIL_BEASTS : SHANHAIJING_BEASTS;
+        }
+
+        function gachaFeaturedRarity(beast) {
+            return beast && beast.rarity === 'SSR' ? 'SSR' : 'SR';
+        }
+
+        function gachaRateTable(series) {
+            const rows = [];
+            let used = 0;
+            gachaRoster(series).forEach(function (beast) {
+                const rarity = gachaFeaturedRarity(beast);
+                const ppm = rarity === 'SSR' ? GACHA_SSR_PPM : GACHA_SR_PPM;
+                rows.push({ id: beast.id, ppm: ppm, rarity: rarity });
+                used += ppm;
+            });
+            const leftover = GACHA_PPM_SCALE - used;
+            const each = Math.floor(leftover / GACHA_BASE_POOL.length);
+            let extra = leftover - each * GACHA_BASE_POOL.length;
+            GACHA_BASE_POOL.forEach(function (id, index) {
+                rows.push({ id: id, ppm: each + (index < extra ? 1 : 0), rarity: 'R' });
+            });
+            return rows;
+        }
+
+        function pickWeightedGachaRow(series, rand) {
+            const rows = gachaRateTable(series);
+            const ticket = Math.floor(rand() * GACHA_PPM_SCALE);
+            let cursor = 0;
+            for (let i = 0; i < rows.length; i++) {
+                cursor += rows[i].ppm;
+                if (ticket < cursor || i === rows.length - 1) return rows[i];
+            }
+            return rows[rows.length - 1];
+        }
+
+        function pickGuaranteedSr(series, rand) {
+            const srs = gachaRoster(series).filter(function (beast) {
+                return gachaFeaturedRarity(beast) !== 'SSR';
+            });
+            const idx = Math.min(srs.length - 1, Math.floor(rand() * srs.length));
+            return srs[idx];
         }
 
         function drawGacha(count) {
@@ -11316,36 +11609,20 @@
             const results = [];
             let convertedExpCount = 0;
 
-            const poolables = [
-                { id: 'fire_base', isMythic: false },
-                { id: 'water_base', isMythic: false },
-                { id: 'grass_base', isMythic: false },
-                { id: 'thunder_base', isMythic: false },
-                { id: 'fight_base', isMythic: false },
-                { id: 'rock_base', isMythic: false },
-                { id: 'psy_base', isMythic: false },
-                { id: 'holy_base', isMythic: false }
-            ];
-
             let guaranteedMythicPos = -1;
             if (count === 10) {
                 guaranteedMythicPos = Math.floor(Math.random() * 10);
             }
             gachaGuaranteeBySeries[series] = 10;
 
-            const mythicRoster = series === 'star-trail' ? STAR_TRAIL_BEASTS : SHANHAIJING_BEASTS;
-
             for (let i = 0; i < count; i++) {
-                const rand = Math.random();
-                let drawnItemData;
-
-                if (i === guaranteedMythicPos || rand < 0.03) {
-                    const beast = mythicRoster[Math.floor(Math.random() * mythicRoster.length)];
-                    drawnItemData = getMonsterRuntimeData(beast.id, 1);
+                let drawnId;
+                if (i === guaranteedMythicPos) {
+                    drawnId = pickGuaranteedSr(series, Math.random).id;
                 } else {
-                    const baseItem = poolables[Math.floor(Math.random() * poolables.length)];
-                    drawnItemData = getMonsterRuntimeData(baseItem.id, 1);
+                    drawnId = pickWeightedGachaRow(series, Math.random).id;
                 }
+                const drawnItemData = getMonsterRuntimeData(drawnId, 1);
                 drawnItemData.series = series;
 
                 const exists = currentUser.ownedMonsters.some(m => m.id === drawnItemData.id);
@@ -11379,7 +11656,10 @@
 
             results.forEach(item => {
                 const card = document.createElement('div');
-                card.className = 'gacha-result-card' + (item.isMythic ? ' gacha-result-card--mythic mythic-glow gacha-shanhai-flash' : '');
+                const rarityClass = item.rarity === 'SSR'
+                    ? ' gacha-result-card--ssr'
+                    : (item.isMythic ? ' gacha-result-card--mythic mythic-glow gacha-shanhai-flash' : '');
+                card.className = 'gacha-result-card' + rarityClass;
                 card.setAttribute('role', 'button');
                 card.tabIndex = 0;
                 card.onclick = () => openCardZoomModal(item.id, item.level);
@@ -11394,6 +11674,7 @@
                         ${renderMonsterElement(item.imgKey, item.name)}
                     </div>
                     <div class="font-extrabold text-xs text-white mt-1">${item.name}</div>
+                    ${rarityBadgeHtml(item.rarity)}
                     ${item.isMythic ? `<span class="text-[10px] bg-amber-500/40 text-amber-200 font-bold px-2 py-0.5 rounded mt-1 shadow">✨ ${item.series === 'star-trail' ? '星軌符文' : '山海經神獸'}</span>` : ''}
                     ${item.isDuplicate ? `<span class="text-[10px] bg-emerald-500/30 text-emerald-300 font-bold px-2 py-0.5 rounded mt-1">+${DUPLICATE_MONSTER_EXP} EXP包 (重複)</span>` : '<span class="text-[10px] bg-pink-500/30 text-pink-200 font-bold px-2 py-0.5 rounded mt-1">NEW 新獲得</span>'}
                 `;
@@ -11464,7 +11745,8 @@
                 const card = document.createElement('div');
                 const s1Kirin = mId === 'season_kirin';
                 const s2Aurelion = mId === 'season_aurelion';
-                card.className = `glass-card p-4 rounded-3xl flex flex-col justify-between relative border ${s1Kirin ? 'codex-card--s1 ' : ''}${runtimeData.isMythic ? 'border-amber-400/80 bg-amber-950/30 mythic-glow' : 'border-amber-700/50 opacity-100'}`;
+                const rarityClass = runtimeData.rarity === 'SSR' ? ' codex-card--ssr' : '';
+                card.className = `glass-card p-4 rounded-3xl flex flex-col justify-between relative border ${s1Kirin ? 'codex-card--s1 ' : ''}${runtimeData.isMythic ? 'border-amber-400/80 bg-amber-950/30 mythic-glow' : 'border-amber-700/50 opacity-100'}${rarityClass}`;
 
                 const elemBadge = getElementBadgeClass(runtimeData.element);
                 const seasonSubtitle = String(mId).indexOf('season_') !== 0
@@ -11486,11 +11768,14 @@
                                 Lv. ${monLevel} ${monLevel >= 40 ? '(MAX)' : ''}
                             </span>
                         </div>
+                        ${rarityBadgeHtml(runtimeData.rarity)}
 
                         <div onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})" class="monster-art-frame w-28 h-28 mx-auto my-2 overflow-hidden rounded-2xl cursor-pointer hover:scale-105 transition-transform" title="點擊放大觀看">
                             ${runtimeData.id === 'season_aurelion'
                                 ? aurelionMotionTag('codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
-                                : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true })}
+                                : (SSR_MOTION[runtimeData.id]
+                                    ? ssrMotionTag(runtimeData.id, 'codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
+                                    : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true }))}
                         </div>
 
                         <div class="font-black text-sm text-white text-center cursor-pointer" onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})">
@@ -13480,6 +13765,8 @@
             let inner;
             if (runtimeData && runtimeData.id === 'season_aurelion') {
                 inner = '<img class="monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md" src="' + AURELION_MOTION_POSTER + '" alt="' + name + '" decoding="async">';
+            } else if (runtimeData && SSR_MOTION[runtimeData.id]) {
+                inner = '<img class="monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40" src="' + SSR_MOTION[runtimeData.id].poster + '" alt="' + name + '" decoding="async">';
             } else {
                 inner = renderMonsterElement(runtimeData ? runtimeData.imgKey : '', name);
             }
@@ -15155,6 +15442,7 @@
             if (!/^[a-z0-9_]{1,40}$/.test(String(imgKey || ''))) return '';
             var src = (typeof BEAST_IMAGES !== 'undefined' && BEAST_IMAGES) ? BEAST_IMAGES[imgKey] : '';
             if (imgKey === 'season_aurelion') src = 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
+            if (typeof SSR_MOTION !== 'undefined' && SSR_MOTION[imgKey] && SSR_MOTION[imgKey].poster) src = SSR_MOTION[imgKey].poster;
             if (typeof src !== 'string') return '';
             if (src.length > 180 || src.indexOf('..') !== -1) return '';
             if (/[\u0000-\u001f\\"'<>]/.test(src)) return '';
