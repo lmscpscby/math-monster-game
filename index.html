@@ -4087,6 +4087,13 @@
             letter-spacing: 0.06em;
             line-height: 1.45;
         }
+        .rarity-badge--r {
+            color: #5c5146;
+            background: rgba(232, 224, 210, 0.9);
+            border: 1px solid rgba(140, 124, 104, 0.4);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
         .rarity-badge--sr {
             color: #e7f0ff;
             background: rgba(88, 132, 204, 0.42);
@@ -5918,7 +5925,7 @@
                 <button type="button" class="gacha-series-tab is-active" role="tab" id="gacha-tab-shanhaijing" data-gacha-series="shanhaijing" aria-selected="true" onclick="setGachaSeries('shanhaijing')">山海經神獸</button>
                 <button type="button" class="gacha-series-tab" role="tab" id="gacha-tab-star-trail" data-gacha-series="star-trail" aria-selected="false" onclick="setGachaSeries('star-trail')">星軌命途：符文紀元</button>
             </div>
-            <p class="gacha-rates" id="gacha-rates">山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· 基礎卡 93.3% · 十連必出 1 張 SR</p>
+            <p class="gacha-rates" id="gacha-rates">山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· R 共 93.3%（8 條）· 十連必出 1 張 SR</p>
 
             <h2 class="gacha-title" id="gacha-altar-title" hidden>怪獸祈願召喚</h2>
 
@@ -9627,6 +9634,9 @@
                 ]
             }
         };
+        Object.keys(ELEMENTAL_EVO_FAMILIES).forEach(function (id) {
+            ELEMENTAL_EVO_FAMILIES[id].rarity = 'R';
+        });
 
         const GRADE_UNITS = {
             'G1': [
@@ -9953,6 +9963,7 @@
                     title: level >= 30 ? '🔥 終極突破巨龍' : `${elemName}進化怪獸`,
                     color: family.color || '#ef4444',
                     isMythic: false,
+                    rarity: family.rarity || 'R',
                     level: level,
                     hp, atk, def, spd,
                     skillText: currentStage.skillText || ' elemental attack',
@@ -11244,8 +11255,10 @@
         }
 
         function rarityBadgeHtml(rarity) {
-            if (rarity !== 'SR' && rarity !== 'SSR') return '';
-            var cls = rarity === 'SSR' ? 'rarity-badge rarity-badge--ssr' : 'rarity-badge rarity-badge--sr';
+            if (rarity !== 'R' && rarity !== 'SR' && rarity !== 'SSR') return '';
+            var cls = rarity === 'SSR'
+                ? 'rarity-badge rarity-badge--ssr'
+                : (rarity === 'SR' ? 'rarity-badge rarity-badge--sr' : 'rarity-badge rarity-badge--r');
             return '<span class="' + cls + '">' + rarity + '</span>';
         }
 
@@ -11430,8 +11443,8 @@
 
         const GACHA_HINT_SHANHAI = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。';
         const GACHA_HINT_STAR = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。保底同山海經分開計算。';
-        const GACHA_RATES_SHANHAI = '山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· 基礎卡 93.3% · 十連必出 1 張 SR';
-        const GACHA_RATES_STAR = '星軌：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（9 隻）· 基礎卡 94.3% · 十連必出 1 張 SR';
+        const GACHA_RATES_SHANHAI = '山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· R 共 93.3%（8 條）· 十連必出 1 張 SR';
+        const GACHA_RATES_STAR = '星軌：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（9 隻）· R 共 94.3%（8 條）· 十連必出 1 張 SR';
         const GACHA_BASE_POOL = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'];
         const GACHA_SSR_PPM = 3000;
         const GACHA_SR_PPM = 5000;
@@ -11551,7 +11564,7 @@
             const each = Math.floor(leftover / GACHA_BASE_POOL.length);
             let extra = leftover - each * GACHA_BASE_POOL.length;
             GACHA_BASE_POOL.forEach(function (id, index) {
-                rows.push({ id: id, ppm: each + (index < extra ? 1 : 0), rarity: '' });
+                rows.push({ id: id, ppm: each + (index < extra ? 1 : 0), rarity: 'R' });
             });
             return rows;
         }

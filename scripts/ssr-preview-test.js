@@ -223,16 +223,26 @@ function rowsOf(series, rarity) {
   const sr = rowsOf(series, 'SR');
   assert(ssr.length === 4 && ssr.every(function (row) { return row.ppm === 3000; }), series + ' SSR is 0.3% each');
   assert(sr.every(function (row) { return row.ppm === 5000; }), series + ' SR is 0.5% each');
-  const bases = table.filter(function (row) { return !row.rarity; });
-  assert(bases.length === 8, series + ' remainder is the 8 base cards');
+  const bases = table.filter(function (row) { return row.rarity === 'R'; });
+  assert(bases.length === 8, series + ' remainder is the 8 R lines');
   const basePpm = bases[0].ppm;
   assert(bases.every(function (row) { return row.ppm === basePpm; }), series + ' base cards split the remainder evenly');
   assert(!table.some(function (row) { return String(row.id).indexOf('season_') === 0; }), series + ' does not include season cards');
 });
 assert(rowsOf('shanhaijing', 'SR').length === 11, 'shan hai SR count');
 assert(rowsOf('star-trail', 'SR').length === 9, 'star-trail SR count');
-const shanBases = api.rates('shanhaijing').filter(function (row) { return row.rarity === ''; });
-const starBases = api.rates('star-trail').filter(function (row) { return row.rarity === ''; });
+const shanBases = api.rates('shanhaijing').filter(function (row) { return row.rarity === 'R'; });
+const starBases = api.rates('star-trail').filter(function (row) { return row.rarity === 'R'; });
+const R_LINES = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'];
+R_LINES.forEach(function (id) {
+  [1, 10, 30].forEach(function (level) {
+    const runtime = api.runtime(id, level);
+    assert(runtime.rarity === 'R' && runtime.isMythic === false && runtime.id === id, id + ' Lv.' + level + ' stays R');
+  });
+});
+assert(api.runtime('fire_base', 1).name === '火寶寶' && api.runtime('fire_base', 10).name === '火豬' && api.runtime('fire_base', 30).name === '火鳳凰', 'fire line stages stay the same card');
+assert(html.includes('R 共 93.3%（8 條）') && html.includes('R 共 94.3%（8 條）'), 'rate copy names the R share');
+assert(html.indexOf('基礎卡') === -1, 'rate copy no longer says only 基礎卡');
 assert(shanBases[0].ppm === 116625 && sumPpm(shanBases) === 933000, 'shan hai base share is 93.3%');
 assert(starBases[0].ppm === 117875 && sumPpm(starBases) === 943000, 'star-trail base share is 94.3%');
 
@@ -256,6 +266,24 @@ const portrait = api.portrait(api.runtime('sh15', 1));
 assert(portrait.indexOf('monster-art--cover') !== -1 && portrait.indexOf('sh15-qinglong-ex-poster.jpg?v=92c50edc') !== -1 && portrait.indexOf('.mp4') === -1, 'team pick covers the square poster');
 const battle = api.art('sh15', '青龍EX');
 assert(battle.indexOf('sh15-qinglong-ex.jpg?v=92c50edc') !== -1 && battle.indexOf('.mp4') === -1, 'battle portrait helper stays on the square jpg');
+
+api.setUser({
+  nickname: 'r-line',
+  isAdmin: false,
+  ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }]
+});
+api.setFilter('elemental');
+api.render();
+const baby = cardHtml(game);
+assert(baby.indexOf('火寶寶') !== -1 && baby.indexOf('rarity-badge--r') !== -1 && baby.indexOf('>R<') !== -1, '火寶寶 card shows the R badge');
+api.setUser({
+  nickname: 'r-line',
+  isAdmin: false,
+  ownedMonsters: [{ id: 'fire_base', level: 35, exp: 0 }]
+});
+api.render();
+const phoenix = cardHtml(game);
+assert(phoenix.indexOf('火鳳凰') !== -1 && phoenix.indexOf('rarity-badge--r') !== -1 && phoenix.indexOf('rarity-badge--sr') === -1, '火鳳凰 stays R on the same card');
 
 api.setUser({
   nickname: '訪客',
