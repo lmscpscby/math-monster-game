@@ -615,19 +615,19 @@
         if (!url) {
             showStep('lobby');
             setBusy(false);
-            setMsg('pvp-lobby-msg', '未設定對戰中繼網址。請喺 pvp-peer.js 填 MMG_PVP_RELAY_URL，部署中繼之後先開得到房。', 'error');
+            setMsg('pvp-lobby-msg', '暫時開唔到房。請陣間再試。', 'error');
             return false;
         }
         if (!/^wss:\/\//i.test(url) && !/^ws:\/\//i.test(url)) {
             showStep('lobby');
             setBusy(false);
-            setMsg('pvp-lobby-msg', '對戰中繼網址要係 ws:// 或 wss://。請檢查 MMG_PVP_RELAY_URL。', 'error');
+            setMsg('pvp-lobby-msg', '暫時開唔到房。請陣間再試。', 'error');
             return false;
         }
         if (typeof WebSocket !== 'function') {
             showStep('lobby');
             setBusy(false);
-            setMsg('pvp-lobby-msg', '你部瀏覽器未支援 WebSocket。用新版 Chrome 或 Edge 再試。', 'error');
+            setMsg('pvp-lobby-msg', '呢部瀏覽器暫時打唔到對戰。請換一部再試。', 'error');
             return false;
         }
         return true;
@@ -640,7 +640,7 @@
         if (eventName === 'invalid-code') return '房號格式有問題。請再開一次房。';
         if (eventName === 'bad-role') return '入房角色有問題。請離開再開一次。';
         if (eventName === 'host-gone') return '房主離開咗房間。請返去大廳，等新房號再開。';
-        if (eventName === 'wrong-room') return '房號同中繼對唔上。請離開再開一次。';
+        if (eventName === 'wrong-room') return '房號對唔上。請離開再開一次。';
         return '連線失敗。請再試一次。';
     }
 
@@ -664,7 +664,7 @@
         clearConnectTimer();
         state.connectTimer = setTimeout(function () {
             if (state.token !== token || state.socket !== socket || state.welcomed) return;
-            fail('連唔到對戰中繼伺服器。請檢查網絡，陣間再試。');
+            fail('連唔到對戰。請檢查網絡，陣間再試。');
         }, CONNECT_WAIT_MS);
     }
 
@@ -707,7 +707,9 @@
         if (!beast) return;
         var src = beastSrc(beast);
         if (src) {
+            if (el.classList) el.classList.add('monster-art-frame');
             var img = document.createElement('img');
+            img.className = 'monster-art' + (beast.imgKey === 'season_aurelion' ? ' monster-art--cover' : '');
             img.src = src;
             img.alt = beast.name;
             el.appendChild(img);
@@ -1435,10 +1437,10 @@
         socket.onclose = function () {
             if (state.token !== token || state.socket !== socket) return;
             if (!state.welcomed) {
-                fail('連唔到對戰中繼伺服器。請檢查網絡，陣間再試。');
+                fail('連唔到對戰。請檢查網絡，陣間再試。');
                 return;
             }
-            fail('同對戰中繼伺服器嘅連線中斷。請再試一次。');
+            fail('連線中斷。請再試一次。');
         };
     }
 
@@ -1462,7 +1464,7 @@
         state.welcomed = false;
         state.connected = false;
         paintCode('');
-        setMsg('pvp-room-msg', '等緊對戰中繼伺服器開房…');
+        setMsg('pvp-room-msg', '等緊開房…');
         bindSocket(socket, token);
     }
 
@@ -1503,7 +1505,7 @@
         showStep('room');
         paintCode(code);
         setMsg('pvp-lobby-msg', '');
-        setMsg('pvp-room-msg', '等緊對戰中繼伺服器，跟住入房 ' + code + '…');
+        setMsg('pvp-room-msg', '等緊入房 ' + code + '…');
         bindSocket(socket, token);
     }
 
