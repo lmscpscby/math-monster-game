@@ -1072,10 +1072,14 @@
             #view-battle #quiz-options-grid > button { transition: none; }
         }
 
-        /* Lobby island hub — sea sky only while the home view is up.
+        /* Lobby island hub — cream parchment sky only while the home view is up.
            Header and footer use the same wood plate as the other daily rooms. */
         body.lobby-open {
-            background: linear-gradient(180deg, #d7f1ff 0%, #8fd0f0 32%, #3f97c9 68%, #1a6b9e 100%);
+            background-color: #f6e7c8;
+            background-image: url('assets/bg/ui-lobby-sky-cream-1920.jpg?v=c1893fb2');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
             background-attachment: fixed;
         }
         body.lobby-open > header.glass-panel {
@@ -1095,7 +1099,7 @@
             border-style: solid;
             border-width: 18px 22px 16px;
             border-image: url('assets/bg/ui-shared-panel-medium.png') 32 36 fill stretch;
-            box-shadow: 0 16px 28px rgba(8, 50, 90, 0.28);
+            box-shadow: 0 16px 28px rgba(74, 48, 24, 0.24);
         }
         .lobby-carousel__viewport {
             position: relative;
@@ -1423,7 +1427,7 @@
             max-width: 1100px;
             margin-inline: auto;
             aspect-ratio: 1296 / 830;
-            filter: drop-shadow(0 16px 28px rgba(8, 50, 90, 0.35));
+            filter: drop-shadow(0 16px 28px rgba(74, 48, 24, 0.28));
         }
         .island-stage__bg {
             position: absolute;
@@ -1576,12 +1580,12 @@
             text-align: center;
             font-size: 12px;
             font-weight: 800;
-            color: #08314d;
-            background: rgba(255, 255, 255, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.95);
+            color: #3d2914;
+            background: rgba(255, 248, 232, 0.88);
+            border: 1px solid rgba(139, 90, 40, 0.35);
             border-radius: 999px;
             padding: 0.35rem 0.85rem;
-            box-shadow: 0 4px 14px rgba(8, 50, 90, 0.15);
+            box-shadow: 0 4px 14px rgba(74, 48, 24, 0.16);
         }
         /* 海上商人：1200×896 海港帳棚在下，現有透明立繪叠喺櫃檯前面。
            木牌留空，店名用 HTML。百分比對齊 1200×896 預覽：
@@ -3703,6 +3707,14 @@
         .ui-icon--square { background-image: url('assets/bg/ui-shared-btn-icon-square.png'); }
         .ui-icon--circle { background-image: url('assets/bg/ui-shared-btn-icon-circle.png'); }
         .ui-icon--ornate { background-image: url('assets/bg/ui-shared-btn-icon-ornate.png'); }
+        .ui-icon--ornate > .ui-lobby-crest {
+            width: 68%;
+            height: 68%;
+            object-fit: contain;
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(0 1px 1px rgba(20, 10, 4, 0.75));
+        }
         .ui-icon--lg { width: 72px; height: 72px; font-size: 1.7rem; }
         .ui-icon--danger { color: #fb7185; }
         .ui-icon--avatar { width: 36px; height: 36px; position: relative; }
@@ -5659,7 +5671,7 @@
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center space-x-3 cursor-pointer transition-opacity" onclick="switchView('home')">
                 <div class="ui-icon ui-icon--ornate" aria-hidden="true">
-                    <i class="fa-solid fa-dragon"></i>
+                    <img class="ui-lobby-crest" src="assets/bg/ui-lobby-crest-256.png?v=41331da0" alt="" width="256" height="256" decoding="async">
                 </div>
                 <div>
                     <h1 class="font-black text-lg md:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-pink-300 via-purple-200 to-indigo-200">
