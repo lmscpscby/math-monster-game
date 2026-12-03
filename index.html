@@ -5173,12 +5173,202 @@
             }
         }
 
+        /* 每日任務預覽。羊皮紙木框跟圖鑑／商店同一套；呢度係一頁，唔係 ARIA tablist。 */
+        .missions-sheet {
+            min-inline-size: 0;
+        }
+        .missions-sheet__bar {
+            margin: 0 0 0.75rem;
+        }
+        .missions-board {
+            container: missions / inline-size;
+            overflow-wrap: break-word;
+            color: #3a2412;
+        }
+        .missions-board .missions-kicker {
+            margin: 0;
+            font-family: Cinzel, "Noto Serif TC", serif;
+            font-weight: 600;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #8d5a28;
+        }
+        .missions-board h2 {
+            margin: 0.2rem 0 0.45rem;
+            font-size: 1.65rem;
+            font-weight: 900;
+            text-wrap: balance;
+        }
+        .missions-badge {
+            display: inline-block;
+            margin-inline-start: 0.45rem;
+            padding: 0.12rem 0.5rem;
+            border: 1px solid #8d5a28;
+            border-radius: 999px;
+            font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            line-height: 1.2;
+            vertical-align: middle;
+        }
+        .missions-draft,
+        .missions-meta,
+        .missions-reward,
+        .missions-fragment,
+        .mission-card p {
+            text-wrap: pretty;
+        }
+        .missions-draft,
+        .missions-meta,
+        .missions-reward,
+        .missions-fragment {
+            margin: 0.35rem 0;
+            color: #5c4128;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+        .missions-reward {
+            font-weight: 700;
+        }
+        .missions-meter-label {
+            display: block;
+            margin-top: 0.65rem;
+            font-weight: 700;
+            color: #3a2412;
+        }
+        .missions-meter {
+            display: block;
+            width: 100%;
+            min-width: 100%;
+            height: 0.9rem;
+            margin: 0.35rem 0 0.2rem;
+            accent-color: #8d5a28;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(107, 68, 36, 0.16);
+            border: 1px solid rgba(107, 68, 36, 0.35);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .missions-meter::-webkit-meter-bar {
+            background: rgba(107, 68, 36, 0.16);
+            border: 0;
+            border-radius: 999px;
+        }
+        .missions-meter::-webkit-meter-optimum-value {
+            background: linear-gradient(90deg, #9a6328, #c48a34);
+            border-radius: 999px;
+        }
+        .missions-meter::-moz-meter-bar {
+            background: linear-gradient(90deg, #9a6328, #c48a34);
+            border-radius: 999px;
+        }
+        .missions-count {
+            margin: 0 0 0.75rem;
+            font-weight: 700;
+        }
+        .missions-list {
+            list-style: none;
+            margin: 0.25rem 0 0.75rem;
+            padding-inline-start: 0;
+            display: grid;
+            gap: 0.65rem;
+        }
+        .mission-card {
+            min-inline-size: 0;
+            display: grid;
+            gap: 0.2rem 0.75rem;
+            padding: 0.65rem 0.75rem;
+            background: rgba(255, 248, 232, 0.72);
+            border: 1px solid rgba(107, 68, 36, 0.35);
+        }
+        .mission-card.is-done {
+            border-inline-start: 4px solid #1f6b3a;
+        }
+        .mission-card h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-wrap: balance;
+        }
+        .mission-card__head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.25rem 0.75rem;
+        }
+        .missions-board .mission-card__reward {
+            margin: 0;
+            font-weight: 900;
+            color: #6b3a12;
+        }
+        .mission-card__hint,
+        .mission-card__meta {
+            margin: 0;
+            color: #5c4128;
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+        .mission-card.is-done .mission-card__meta::before {
+            content: "✓ ";
+        }
+        .missions-go,
+        .missions-lobby-btn,
+        #daily-missions-btn {
+            touch-action: manipulation;
+        }
+        .missions-go {
+            justify-self: start;
+            margin-top: 0.35rem;
+        }
+        .missions-lobby-btn {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0.85rem auto 0;
+            max-width: 100%;
+        }
+        .missions-lobby-btn__meta {
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .missions-footnote {
+            margin: 0.35rem 0 0;
+            color: #6b4424;
+            font-size: 0.78rem;
+            line-height: 1.45;
+        }
+        @container missions (inline-size > 40rem) {
+            .mission-card {
+                grid-template-columns: minmax(0, 1fr) 9.5rem;
+                align-items: center;
+            }
+            .mission-card .mission-card__head,
+            .mission-card .mission-card__hint,
+            .mission-card .mission-card__meta {
+                grid-column: 1;
+            }
+            .mission-card .missions-go {
+                grid-column: 2;
+                grid-row: 1 / span 3;
+                justify-self: end;
+                margin-top: 0;
+            }
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .mission-card:hover {
+                border-color: rgba(141, 90, 40, 0.85);
+            }
+        }
+
         /* first-party-room-hide: rooms and dialogs that toggle class "hidden".
            !important beats same-element display:flex (especially .ranked-view)
            when the Tailwind Play CDN is blocked, slow, or injected later.
            Not a global .hidden rule — hidden sm:block / hidden md:inline /
            hidden sm:inline must stay overridable by Tailwind responsive utilities. */
         #view-home.hidden,
+        #view-missions.hidden,
         #view-ranked.hidden,
         .ranked-view.hidden,
         #view-shop.hidden,
@@ -5447,7 +5637,7 @@
                 </div>
             </div>
 
-            <div id="player-dashboard" class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 min-w-0 flex-1 basis-full sm:basis-auto sm:flex-initial">
+            <div id="player-dashboard" class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 flex-1 basis-full sm:basis-auto sm:flex-initial">
                 <div class="ui-nameplate">
                     <button type="button" id="header-avatar-btn" onclick="openAvatarPicker()" class="ui-icon ui-icon--circle ui-icon--avatar" title="撳一下換大廳頭像" aria-label="更換大廳頭像" aria-haspopup="dialog">
                         <i id="header-avatar-fallback" class="fa-solid fa-user-astronaut" aria-hidden="true"></i>
@@ -5460,7 +5650,7 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <div class="ui-stat">
                         <i class="fa-solid fa-coins" aria-hidden="true"></i>
                         <span id="user-gold">0</span>
@@ -5482,9 +5672,14 @@
                     <span id="daily-claim-label">每日打卡</span>
                 </button>
 
+                <button type="button" id="daily-missions-btn" onclick="switchView('missions')" class="ui-btn ui-btn--secondary ui-btn--compact text-xs" title="每日任務草案，香港時間午夜重置" aria-label="每日任務">
+                    <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+                    <span id="daily-missions-label">每日任務</span>
+                </button>
+
                 <button type="button" id="element-chart-btn" onclick="toggleElementChartModal()" class="ui-btn ui-btn--secondary ui-btn--compact text-xs" title="屬性相克表" aria-label="屬性相克">
                     <i class="fa-solid fa-bolt text-yellow-400" aria-hidden="true"></i>
-                    <span class="hidden md:inline">屬性相克</span>
+                    <span class="hidden xl:inline">屬性相克</span>
                 </button>
 
                 <button type="button" onclick="toggleFullScreen()" id="fullscreen-btn" class="ui-icon ui-icon--square" title="切換全畫面" aria-label="切換全畫面">
@@ -5654,6 +5849,11 @@
                     </button>
                 </div>
                 <p id="home-season-line" class="island-season-line">賽季載入中…</p>
+                <button type="button" id="missions-lobby-btn" class="missions-lobby-btn ui-btn ui-btn--primary" onclick="switchView('missions')">
+                    <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+                    <span>每日任務</span>
+                    <span id="missions-lobby-meta" class="missions-lobby-btn__meta">草案 · 0/6</span>
+                </button>
             </nav>
 
             <div class="island-admin-wrap">
@@ -5714,6 +5914,30 @@
                     <div id="admin-season-status" class="text-xs text-slate-300"></div>
                     <div id="admin-season-preview" class="text-xs text-slate-200 space-y-2"></div>
                 </div>
+            </div>
+        </section>
+
+        <section id="view-missions" class="missions-sheet hidden" aria-label="每日任務">
+            <div class="missions-sheet__bar">
+                <button type="button" class="ui-btn ui-btn--secondary text-xs" onclick="switchView('home')">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>返回大廳</span>
+                </button>
+            </div>
+            <div class="ui-panel ui-parchment missions-board">
+                <p class="missions-kicker">Daily Missions</p>
+                <h2 id="missions-title">每日任務 <span class="missions-badge">草案</span></h2>
+                <p class="missions-draft">草案：以下六項任務係草稿，等老師確認。獎勵數字照方案（每項 10 個經驗包，六項共 60 個）。方向係鼓勵新同學登入、玩同埋學，以訓練場、冒險塔、積分爭霸同知識聖殿為主，唔會逼你抽卡。</p>
+                <p class="missions-meta" id="missions-reset-line">香港時間 00:00 重置。</p>
+                <p class="missions-reward" id="missions-pack-line" aria-live="polite">已領經驗包 0 / 60（每項 10 個）</p>
+                <label class="missions-meter-label" for="missions-meter">今日完成</label>
+                <meter id="missions-meter" class="missions-meter" min="0" max="6" value="0">0／6</meter>
+                <p class="missions-count" id="missions-count">0／6 項</p>
+                <ol id="missions-list" class="missions-list"></ol>
+                <p class="missions-fragment" id="missions-fragment-note">
+                    <span id="missions-fragment-copy">完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。</span>
+                    <span id="missions-fragment-status"></span>
+                </p>
+                <p class="missions-footnote">任務進度會隨帳戶同步雲端，並按伺服器香港時間 00:00 重置及發放經驗包（跨機唔會重複領取）。碎片兌換稍後先做，而家唔會入袋。</p>
             </div>
         </section>
 
@@ -8092,7 +8316,7 @@
         let dailyClaimInFlight = false;
 
         function hasClaimedDailyToday() {
-            var today = getHongKongDateString();
+            var today = typeof dailyMissionToday === 'function' ? dailyMissionToday() : getHongKongDateString();
             var local = currentUser && currentUser.lastDailyClaimDate;
             var cloud = lastCloudProfile && lastCloudProfile.lastDailyClaimDate;
             return String(local || '') === today || String(cloud || '') === today;
@@ -8119,6 +8343,394 @@
             }
         }
 
+        /* DAILY_MISSIONS_PREVIEW_START
+           進度存於帳戶 profile.dailyMissions（同步雲端並以伺服器香港時間為準），
+           同時喺 localStorage（mmg_daily_missions_preview_v1）保留本機備份以支援離線及單機測試。
+           雲端模式（dailyMissionsServerManaged）由伺服器核對 paid 帳本發放經驗包，防雙機重複領取及改檔篡改。
+           碎片兌換稍後先做，唔入庫。
+        */
+        var DAILY_MISSION_PACKS = 10;
+        var DAILY_MISSION_ALL_FRAGMENTS = 5;
+        var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
+        var dailyMissionsServerManaged = false;
+        var DAILY_MISSION_DEFS = [
+            { id: 'login', label: '今日登入', hint: '今日登入遊戲就計完成。', goal: 1, go: '', goLabel: '' },
+            { id: 'training', label: '訓練場完成 1 場', hint: '打完一場訓練場，勝或負都計。', goal: 1, go: 'training', goLabel: '去訓練場' },
+            { id: 'correct', label: '答對 5 題（任何模式）', hint: '訓練場、冒險塔、積分爭霸同雲霄決鬥都計。唔使抽卡。', goal: 5, go: 'training', goLabel: '去練習' },
+            { id: 'tower', label: '冒險塔挑戰 1 層', hint: '打完冒險塔一層，勝、負或無限結束都計。', goal: 1, go: 'adventure', goLabel: '去冒險塔' },
+            { id: 'ranked', label: '積分爭霸完成 1 場', hint: '打完一場積分爭霸，勝或負都計。', goal: 1, go: 'ranked', goLabel: '去積分爭霸' },
+            { id: 'temple', label: '進知識聖殿看 1 則故事', hint: '翻開星軌命途或山海經，睇到一則故事就計。', goal: 1, go: 'temple', goLabel: '去知識聖殿' }
+        ];
+        var dailyMissionStoryObserver = null;
+
+        function dailyMissionNow() {
+            return new Date(typeof seasonNowMs === 'function' ? seasonNowMs() : Date.now());
+        }
+
+        function dailyMissionToday() {
+            return getHongKongDateString(dailyMissionNow());
+        }
+
+        function dailyMissionAccountKey() {
+            if (typeof activeUserKey === 'string' && activeUserKey) return activeUserKey;
+            if (currentUser && currentUser.nickname) return 'user_' + currentUser.nickname;
+            return '';
+        }
+
+        function dailyMissionBlank(account, date) {
+            var progress = {};
+            var claimed = {};
+            var paid = {};
+            DAILY_MISSION_DEFS.forEach(function (def) {
+                progress[def.id] = 0;
+                claimed[def.id] = false;
+                paid[def.id] = false;
+            });
+            return { date: date, account: account, progress: progress, claimed: claimed, paid: paid };
+        }
+
+        function dailyMissionLoadMap() {
+            try {
+                var raw = localStorage.getItem(DAILY_MISSION_STORAGE_KEY);
+                if (!raw) return {};
+                var parsed = JSON.parse(raw);
+                if (!parsed || parsed.v !== 1 || !parsed.byAccount || typeof parsed.byAccount !== 'object') return {};
+                return parsed.byAccount;
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function dailyMissionSanitizeRow(row, today) {
+            var progress = {};
+            var claimed = {};
+            var paid = {};
+            var sameDay = !!(row && row.date === today);
+            DAILY_MISSION_DEFS.forEach(function (def) {
+                var n = 0;
+                var wasClaimed = false;
+                var wasPaid = false;
+                if (sameDay && row.progress) {
+                    n = Math.floor(Number(row.progress[def.id]) || 0);
+                    wasClaimed = !!(row.claimed && row.claimed[def.id]);
+                    wasPaid = !!(row.paid && row.paid[def.id]);
+                }
+                if (!(n >= 0)) n = 0;
+                if (n > def.goal) n = def.goal;
+                if (wasPaid) wasClaimed = true;
+                if (wasClaimed) n = def.goal;
+                progress[def.id] = n;
+                claimed[def.id] = wasClaimed;
+                paid[def.id] = wasPaid;
+            });
+            return { date: today, progress: progress, claimed: claimed, paid: paid };
+        }
+
+        function dailyMissionMergeRows(rowA, rowB, today, preferBPaid) {
+            var a = dailyMissionSanitizeRow(rowA, today);
+            var b = dailyMissionSanitizeRow(rowB, today);
+            var progress = {};
+            var claimed = {};
+            var paid = {};
+            DAILY_MISSION_DEFS.forEach(function (def) {
+                var id = def.id;
+                var n = Math.max(a.progress[id] || 0, b.progress[id] || 0);
+                var c = !!(a.claimed[id] || b.claimed[id]);
+                var p = preferBPaid ? !!b.paid[id] : !!(a.paid[id] || b.paid[id]);
+                if (p) c = true;
+                if (c) n = def.goal;
+                progress[id] = n;
+                claimed[id] = c;
+                paid[id] = p;
+            });
+            return { date: today, progress: progress, claimed: claimed, paid: paid };
+        }
+
+        function dailyMissionIsCloudServerManaged() {
+            return !!(
+                typeof SHEET_REPORT_URL === 'string' && SHEET_REPORT_URL &&
+                typeof activePassword === 'string' && activePassword &&
+                typeof activeUserKey === 'string' && activeUserKey &&
+                dailyMissionsServerManaged === true
+            );
+        }
+
+        function dailyMissionRead() {
+            var account = dailyMissionAccountKey();
+            var today = dailyMissionToday();
+            if (!account) return dailyMissionBlank(account, today);
+            var profileRow = (currentUser && currentUser.dailyMissions) ? currentUser.dailyMissions : null;
+            // 雲端伺服器管理模式：只信帳戶 profile 內嘅今日狀態，唔俾本機舊快取復活
+            if (dailyMissionIsCloudServerManaged()) {
+                return dailyMissionSanitizeRow(profileRow, today);
+            }
+            var localRow = dailyMissionLoadMap()[account];
+            return dailyMissionMergeRows(localRow, profileRow, today, false);
+        }
+
+        function dailyMissionPersist(account, row) {
+            if (!account || !row) return;
+            var today = row.date;
+            var clean = dailyMissionSanitizeRow(row, today);
+            if (currentUser) {
+                currentUser.dailyMissions = {
+                    date: today,
+                    progress: clean.progress,
+                    claimed: clean.claimed,
+                    paid: clean.paid
+                };
+            }
+            var prev = dailyMissionLoadMap();
+            var next = {};
+            Object.keys(prev).forEach(function (key) {
+                if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+                var item = prev[key];
+                if (!item || item.date !== today || key === account) return;
+                next[key] = item;
+            });
+            next[account] = {
+                date: today,
+                progress: clean.progress,
+                claimed: clean.claimed,
+                paid: clean.paid
+            };
+            try {
+                localStorage.setItem(DAILY_MISSION_STORAGE_KEY, JSON.stringify({ v: 1, byAccount: next }));
+            } catch (e) {}
+        }
+
+        function dailyMissionCompletedCount(state) {
+            var n = 0;
+            if (!state) return 0;
+            DAILY_MISSION_DEFS.forEach(function (def) {
+                if ((state.progress[def.id] || 0) >= def.goal) n += 1;
+            });
+            return n;
+        }
+
+        function dailyMissionEarnedPacks(state) {
+            var n = 0;
+            if (!state) return 0;
+            DAILY_MISSION_DEFS.forEach(function (def) {
+                if (state.claimed && state.claimed[def.id]) n += DAILY_MISSION_PACKS;
+            });
+            return n;
+        }
+
+        function updateDailyMissionsHeader() {
+            var done = 0;
+            if (currentUser) {
+                try { done = dailyMissionCompletedCount(dailyMissionRead()); } catch (e) { done = 0; }
+            }
+            var text = currentUser ? ('每日任務 ' + done + '/6') : '每日任務';
+            var label = document.getElementById('daily-missions-label');
+            if (label) label.textContent = text;
+            var lobby = document.getElementById('missions-lobby-meta');
+            if (lobby) lobby.textContent = currentUser ? ('草案 · ' + done + '/6 · 最多 60 經驗包') : '草案 · 請先登入';
+            var btn = document.getElementById('daily-missions-btn');
+            if (btn) btn.setAttribute('aria-label', currentUser ? ('每日任務，已完成 ' + done + ' 項，共 6 項') : '每日任務');
+        }
+
+        function bindDailyMissionList() {
+            var list = document.getElementById('missions-list');
+            if (!list || list.getAttribute('data-bound') === '1') return;
+            list.setAttribute('data-bound', '1');
+            list.addEventListener('click', function (ev) {
+                var node = ev.target;
+                while (node && node !== list) {
+                    if (node.getAttribute && node.getAttribute('data-mission-go')) {
+                        dailyMissionGo(node.getAttribute('data-mission-go'));
+                        return;
+                    }
+                    node = node.parentNode;
+                }
+            });
+        }
+
+        function renderDailyMissions() {
+            updateDailyMissionsHeader();
+            var list = document.getElementById('missions-list');
+            var loggedIn = !!currentUser;
+            var state = loggedIn ? dailyMissionRead() : dailyMissionBlank('', dailyMissionToday());
+            var doneCount = dailyMissionCompletedCount(state);
+            var earned = dailyMissionEarnedPacks(state);
+            var pack = document.getElementById('missions-pack-line');
+            if (pack) pack.textContent = '已領經驗包 ' + earned + ' / 60（每項 10 個）';
+            var reset = document.getElementById('missions-reset-line');
+            if (reset) {
+                reset.textContent = loggedIn
+                    ? ('香港時間 00:00 重置 · 今日 ' + state.date)
+                    : '請先登入。任務按香港時間 00:00 重置。';
+            }
+            var count = document.getElementById('missions-count');
+            if (count) count.textContent = doneCount + '／6 項';
+            var meter = document.getElementById('missions-meter');
+            if (meter) {
+                meter.value = doneCount;
+                meter.textContent = doneCount + '／6';
+            }
+            var fragStatus = document.getElementById('missions-fragment-status');
+            if (fragStatus) {
+                fragStatus.textContent = doneCount >= DAILY_MISSION_DEFS.length
+                    ? ('今日六項已完成。' + DAILY_MISSION_ALL_FRAGMENTS + ' 塊碎片兌換稍後先開放，預覽唔會入袋。')
+                    : '';
+            }
+            if (!list) return;
+            bindDailyMissionList();
+            while (list.firstChild) list.removeChild(list.firstChild);
+            DAILY_MISSION_DEFS.forEach(function (def) {
+                var progress = state.progress[def.id] || 0;
+                var complete = progress >= def.goal;
+                var li = document.createElement('li');
+                li.className = 'mission-card' + (complete ? ' is-done' : '');
+                var head = document.createElement('div');
+                head.className = 'mission-card__head';
+                var title = document.createElement('h3');
+                title.textContent = def.label;
+                var reward = document.createElement('p');
+                reward.className = 'mission-card__reward';
+                reward.textContent = '+' + DAILY_MISSION_PACKS + ' 經驗包';
+                head.appendChild(title);
+                head.appendChild(reward);
+                var hint = document.createElement('p');
+                hint.className = 'mission-card__hint';
+                hint.textContent = def.hint;
+                var meta = document.createElement('p');
+                meta.className = 'mission-card__meta';
+                meta.textContent = (complete ? '已完成' : '未完成') + ' · 進度 ' + progress + '／' + def.goal;
+                li.appendChild(head);
+                li.appendChild(hint);
+                li.appendChild(meta);
+                if (def.go && !complete && loggedIn) {
+                    var go = document.createElement('button');
+                    go.type = 'button';
+                    go.className = 'ui-btn ui-btn--secondary missions-go';
+                    go.setAttribute('data-mission-go', def.go);
+                    go.textContent = def.goLabel;
+                    li.appendChild(go);
+                }
+                list.appendChild(li);
+            });
+        }
+
+        function dailyMissionGo(dest) {
+            if (dest === 'training') enterTraining();
+            else if (dest === 'adventure') enterAdventure();
+            else if (dest === 'ranked' || dest === 'temple') switchView(dest);
+        }
+
+        function noteDailyMission(id, amount) {
+            if (!currentUser) return null;
+            var def = null;
+            for (var i = 0; i < DAILY_MISSION_DEFS.length; i++) {
+                if (DAILY_MISSION_DEFS[i].id === id) def = DAILY_MISSION_DEFS[i];
+            }
+            if (!def) return null;
+            var account = dailyMissionAccountKey();
+            if (!account) return null;
+            var add = Math.floor(Number(amount) || 0);
+            if (add < 1) return null;
+            if (add > def.goal) add = def.goal;
+            var state = dailyMissionRead();
+            if (state.claimed[id]) return state;
+            var before = state.progress[id] || 0;
+            var next = before + add;
+            if (next > def.goal) next = def.goal;
+            if (next === before) return state;
+            state.progress[id] = next;
+            var granted = 0;
+            if (next >= def.goal) {
+                state.claimed[id] = true;
+                state.progress[id] = def.goal;
+                granted = DAILY_MISSION_PACKS;
+            }
+            dailyMissionPersist(account, state);
+            var serverManaged = dailyMissionIsCloudServerManaged();
+            if (granted && !serverManaged) {
+                currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + granted;
+            }
+            if (granted || serverManaged) {
+                try { saveCurrentUserData(); } catch (e) {}
+                if (granted && serverManaged && typeof cloudSaveCurrentUserNow === 'function') {
+                    try {
+                        if (typeof cloudSaveTimer !== 'undefined' && cloudSaveTimer) {
+                            clearTimeout(cloudSaveTimer);
+                            cloudSaveTimer = null;
+                        }
+                        cloudSaveCurrentUserNow();
+                    } catch (e) {}
+                }
+            }
+            try { renderDailyMissions(); } catch (e) {}
+            if (granted && !serverManaged) {
+                try {
+                    var done = dailyMissionCompletedCount(state);
+                    if (done >= DAILY_MISSION_DEFS.length) {
+                        showSyncToast('六項草案任務完成，經驗包 +' + granted + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(state) + ' 個經驗包。');
+                    } else {
+                        showSyncToast('每日任務完成：' + def.label + '，經驗包 +' + granted);
+                    }
+                } catch (e) {}
+            }
+            return state;
+        }
+
+        function noteDailyMissionLogin() {
+            noteDailyMission('login', 1);
+        }
+
+        function dailyMissionOnClock() {
+            if (currentUser) noteDailyMission('login', 1);
+            else {
+                try { renderDailyMissions(); } catch (e) {}
+            }
+        }
+
+        function initDailyMissions() {
+            try { renderDailyMissions(); } catch (e) {}
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState !== 'visible') return;
+                try { dailyMissionOnClock(); } catch (e) {}
+            });
+            setInterval(function () {
+                try { dailyMissionOnClock(); } catch (e) {}
+            }, 30000);
+        }
+
+        function stopDailyMissionStories() {
+            if (!dailyMissionStoryObserver) return;
+            try { dailyMissionStoryObserver.disconnect(); } catch (e) {}
+            dailyMissionStoryObserver = null;
+        }
+
+        function watchDailyMissionStories() {
+            stopDailyMissionStories();
+            var root = null;
+            var star = document.getElementById('view-temple-star');
+            var shan = document.getElementById('view-temple-shanhai');
+            if (star && star.classList && !star.classList.contains('hidden')) root = star;
+            else if (shan && shan.classList && !shan.classList.contains('hidden')) root = shan;
+            if (!root || !root.querySelectorAll) return;
+            var articles = root.querySelectorAll('article.hero-scroll');
+            if (!articles || !articles.length || typeof IntersectionObserver !== 'function') {
+                noteDailyMission('temple', 1);
+                return;
+            }
+            dailyMissionStoryObserver = new IntersectionObserver(function (entries) {
+                for (var i = 0; i < entries.length; i++) {
+                    var entry = entries[i];
+                    var box = entry.intersectionRect;
+                    if (entry.isIntersecting && box && box.height >= 48) {
+                        noteDailyMission('temple', 1);
+                        stopDailyMissionStories();
+                        return;
+                    }
+                }
+            }, { threshold: [0, 0.01, 0.2] });
+            for (var j = 0; j < articles.length; j++) dailyMissionStoryObserver.observe(articles[j]);
+        }
+        /* DAILY_MISSIONS_PREVIEW_END */
+
         function claimDailyReward() {
             if (!currentUser) {
                 showSyncToast('請先登入再打卡');
@@ -8133,7 +8745,7 @@
             }
             dailyClaimInFlight = true;
             try {
-                var today = getHongKongDateString();
+                var today = dailyMissionToday();
                 // 寫入標記先，避免連撳；之後經 saveCurrentUserData → 雲端 sync
                 currentUser.lastDailyClaimDate = today;
                 currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + 200;
@@ -8421,12 +9033,44 @@
          * - preferCloudProgress／progressEpoch／起步雲端 vs 富本機：跟雲端（老師清戶後）
          * grantsGold／grantsExp：老師剛發放、已寫入 cloud 數值時唔好重複加；若合併選咗本機，就要補加。
          */
+        function mergeDailyMissionsIntoProfile(target, local, cloud, preferCloud) {
+            if (!target || typeof target !== 'object') return target;
+            var hasLocal = !!(local && local.dailyMissions && typeof local.dailyMissions === 'object');
+            var hasCloud = !!(cloud && cloud.dailyMissions && typeof cloud.dailyMissions === 'object');
+            if (!hasLocal && !hasCloud) return target;
+            var today = typeof dailyMissionToday === 'function' ? dailyMissionToday() : getHongKongDateString();
+            if (preferCloud) {
+                target.dailyMissions = typeof dailyMissionSanitizeRow === 'function'
+                    ? dailyMissionSanitizeRow(cloud ? cloud.dailyMissions : null, today)
+                    : (cloud ? cloud.dailyMissions : null);
+            } else if (typeof dailyMissionMergeRows === 'function') {
+                target.dailyMissions = dailyMissionMergeRows(
+                    local ? local.dailyMissions : null,
+                    cloud ? cloud.dailyMissions : null,
+                    today,
+                    false
+                );
+            }
+            return target;
+        }
+
+        function dailyMissionsFingerprint(p) {
+            var dm = p && p.dailyMissions;
+            if (!dm || typeof dm !== 'object') return '';
+            var today = typeof dailyMissionToday === 'function' ? dailyMissionToday() : getHongKongDateString();
+            if (dm.date !== today) return '';
+            if (typeof dailyMissionSanitizeRow !== 'function') return JSON.stringify(dm);
+            var clean = dailyMissionSanitizeRow(dm, today);
+            return clean.date + ':' + JSON.stringify(clean.progress) + ':' + JSON.stringify(clean.claimed) + ':' + JSON.stringify(clean.paid);
+        }
+
         function mergeProgressProfiles(localP, cloudP, opts) {
             var local = localP && typeof localP === 'object' ? localP : {};
             var cloud = cloudP && typeof cloudP === 'object' ? cloudP : {};
             opts = opts || {};
             var grantG = Math.max(0, Math.floor(Number(opts.grantedGold) || 0));
             var grantX = Math.max(0, Math.floor(Number(opts.grantedExp) || 0));
+            var grantM = Math.max(0, Math.floor(Number(opts.grantedMissionPacks) || 0));
 
             var cloudEpProg = progressEpochOf(cloud);
             var localEpProg = progressEpochOf(local);
@@ -8456,6 +9100,7 @@
                     if (cloud.accountEpoch != null) baseCloud.accountEpoch = Math.max(0, Math.floor(Number(cloud.accountEpoch) || 0));
                 }
                 baseCloud.lastDailyClaimDate = laterDailyClaimDate(local.lastDailyClaimDate, cloud.lastDailyClaimDate);
+                mergeDailyMissionsIntoProfile(baseCloud, local, cloud, true);
                 if (Object.prototype.hasOwnProperty.call(cloud, 'trainingRecentQuestions')) {
                     baseCloud.trainingRecentQuestions = normalizeTrainingQuestionWindow(cloud.trainingRecentQuestions);
                 } else if (Object.prototype.hasOwnProperty.call(local, 'trainingRecentQuestions')) {
@@ -8529,7 +9174,7 @@
                 base.gold = cloudGold;
                 base.hpPotions = cloudHasPotions ? cloudPotions : localPotions;
             }
-            if (packsFollowLocal) base.expPacks = localPacks + grantX;
+            if (packsFollowLocal) base.expPacks = localPacks + grantX + grantM;
             else base.expPacks = cloudPacks;
             if (!isFinite(base.gold) || base.gold < 0) base.gold = 0;
             if (!isFinite(base.expPacks) || base.expPacks < 0) base.expPacks = 0;
@@ -8555,6 +9200,7 @@
                 base.progressEpoch = Math.max(cloudEpProg, localEpProg);
             }
             base.lastDailyClaimDate = laterDailyClaimDate(local.lastDailyClaimDate, cloud.lastDailyClaimDate);
+            mergeDailyMissionsIntoProfile(base, local, cloud, false);
             var mergedTrainingWindow = mergeTrainingQuestionWindow(local.trainingRecentQuestions, cloud.trainingRecentQuestions, localNewer);
             if (mergedTrainingWindow.length
                 || Object.prototype.hasOwnProperty.call(local, 'trainingRecentQuestions')
@@ -8638,6 +9284,7 @@
             if (readClimbBest(a) !== readClimbBest(b)) return true;
             if (adventureProgressFingerprint(a) !== adventureProgressFingerprint(b)) return true;
             if (trainingWindowFingerprint(a) !== trainingWindowFingerprint(b)) return true;
+            if (dailyMissionsFingerprint(a) !== dailyMissionsFingerprint(b)) return true;
             return false;
         }
 
@@ -8655,6 +9302,16 @@
             if (Object.prototype.hasOwnProperty.call(user, 'avatarData')) {
                 p.avatarData = sanitizeAvatarData(user.avatarData);
             }
+            if (p.dailyMissions && typeof p.dailyMissions === 'object') {
+                var dmToday = typeof dailyMissionToday === 'function' ? dailyMissionToday() : getHongKongDateString();
+                var dmClean = typeof dailyMissionSanitizeRow === 'function'
+                    ? dailyMissionSanitizeRow(p.dailyMissions, dmToday)
+                    : Object.assign({}, p.dailyMissions);
+                if (typeof dailyMissionIsCloudServerManaged === 'function' && dailyMissionIsCloudServerManaged()) {
+                    dmClean.serverManaged = true;
+                }
+                p.dailyMissions = dmClean;
+            }
             return p;
         }
 
@@ -8668,7 +9325,18 @@
             });
             const text = await res.text();
             try {
-                return JSON.parse(text);
+                const parsed = JSON.parse(text);
+                if (parsed && typeof parsed === 'object') {
+                    if (parsed.season && typeof parsed.season === 'object') {
+                        try { noteServerSeason(parsed.season); } catch (e) {}
+                    } else if (isFinite(Number(parsed.serverNowMs))) {
+                        try { noteServerSeason({ serverNowMs: Number(parsed.serverNowMs) }); } catch (e) {}
+                    }
+                    if (parsed.dailyMissionsServerManaged === true) {
+                        dailyMissionsServerManaged = true;
+                    }
+                }
+                return parsed;
             } catch (e) {
                 throw new Error('bad_bridge_json');
             }
@@ -8703,6 +9371,8 @@
             }
             var grantG = meta && meta.grantedGold ? Number(meta.grantedGold) : 0;
             var grantX = meta && meta.grantedExp ? Number(meta.grantedExp) : 0;
+            var grantM = meta && meta.grantedMissionPacks ? Number(meta.grantedMissionPacks) : 0;
+            var tamperClamped = !!(meta && meta.tamperClamped);
             var before = {
                 gold: currentUser.gold,
                 expPacks: currentUser.expPacks,
@@ -8714,16 +9384,27 @@
                 avatarData: currentUser.avatarData,
                 ownedMonsters: currentUser.ownedMonsters,
                 adventureProgress: currentUser.adventureProgress,
-                trainingRecentQuestions: currentUser.trainingRecentQuestions
+                trainingRecentQuestions: currentUser.trainingRecentQuestions,
+                dailyMissions: currentUser.dailyMissions
             };
             var merged = mergeProgressProfiles(currentUser, profile, {
                 grantedGold: grantG,
-                grantedExp: grantX
+                grantedExp: grantX,
+                grantedMissionPacks: grantM
             });
-            // 再保險：同 epoch 積分只升唔跌；雲端 epoch 較高＝重置，唔好本機舊分救返
+            if (tamperClamped) {
+                // 伺服器糾正異常改檔數值時，直接採信伺服器經濟值，唔留被改大咗嘅本機數
+                merged.gold = Math.max(0, Math.floor(Number(profile.gold) || 0));
+                merged.expPacks = Math.max(0, Math.floor(Number(profile.expPacks) || 0));
+                merged.rankScore = Math.max(0, Math.floor(Number(profile.rankScore) || 0));
+                if (profile.lastDailyClaimDate !== undefined) merged.lastDailyClaimDate = profile.lastDailyClaimDate;
+            }
+            // 再保險：同 epoch 積分只升唔跌（除非伺服器糾正）；雲端 epoch 較高＝重置，唔好本機舊分救返
             var beforeEp = Math.max(0, Math.floor(Number(before.leaderboardEpoch) || 0));
             var mergedEp = Math.max(0, Math.floor(Number(merged.leaderboardEpoch) || 0));
-            if (mergedEp > beforeEp) {
+            if (tamperClamped) {
+                // keep server-clamped rankScore
+            } else if (mergedEp > beforeEp) {
                 // keep merged.rankScore / leaderboardEpoch from merge (cloud reset)
             } else if (beforeEp > mergedEp) {
                 merged.rankScore = Math.max(0, Math.floor(Number(before.rankScore) || 0));
@@ -8745,10 +9426,10 @@
             var potionsAfter = Math.max(0, Math.floor(Number(merged.hpPotions) || 0));
             var avatarChanged = canonicalAvatarId(before.avatarId) !== canonicalAvatarId(merged.avatarId);
             // 唔好把金幣／EXP 下降當「較新」：保留原本 updatedAt，避免之後再被舊雲端蓋。
-            // 頭像有變就保留合併後時間戳，等只改頭像都會被當成更新寫入。
-            if (!avatarChanged && (goldAfter < goldBefore || packsAfter < packsBefore || potionsAfter < potionsBefore) && before.updatedAt) {
+            // 頭像有變、伺服器新發每日任務包、或伺服器糾正異常改檔時，保留合併／伺服器時間戳。
+            if (!avatarChanged && !tamperClamped && !(grantM > 0) && (goldAfter < goldBefore || packsAfter < packsBefore || potionsAfter < potionsBefore) && before.updatedAt) {
                 merged.updatedAt = before.updatedAt;
-            } else if (!avatarChanged && goldAfter === goldBefore && packsAfter === packsBefore && potionsAfter === potionsBefore && before.updatedAt) {
+            } else if (!avatarChanged && !tamperClamped && !(grantM > 0) && goldAfter === goldBefore && packsAfter === packsBefore && potionsAfter === potionsBefore && before.updatedAt) {
                 // 經濟無變：保留本機時間戳，唔因 merge 亂 stamp
                 merged.updatedAt = before.updatedAt;
             }
@@ -8763,6 +9444,12 @@
             var keptAvatar = canonicalAvatarId(merged.avatarId);
             if (keptAvatar) currentUser.avatarId = keptAvatar;
             else delete currentUser.avatarId;
+            if (currentUser.dailyMissions && typeof dailyMissionPersist === 'function' && typeof dailyMissionAccountKey === 'function') {
+                try {
+                    var accKey = dailyMissionAccountKey();
+                    if (accKey) dailyMissionPersist(accKey, currentUser.dailyMissions);
+                } catch (e) {}
+            }
             try { lastCloudProfile = Object.assign({}, profileForCloud(currentUser)); } catch (e) {}
             if (changed) {
                 try {
@@ -8773,10 +9460,21 @@
                 try { updateUserDashboardUI(); } catch (e) {}
                 try { renderLeaderboard(); } catch (e) {}
                 try { renderMonsterCollection(); } catch (e) {}
+                try { renderDailyMissions(); } catch (e) {}
                 var grantToast = describeGrantToast(meta || {});
                 if (grantToast) {
                     try { console.log('[發放]', grantToast); } catch (e) {}
                     showSyncToast(grantToast);
+                } else if (grantM > 0) {
+                    try {
+                        var dmState = dailyMissionRead();
+                        var doneCount = dailyMissionCompletedCount(dmState);
+                        if (doneCount >= DAILY_MISSION_DEFS.length) {
+                            showSyncToast('六項草案任務完成，經驗包 +' + grantM + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(dmState) + ' 個經驗包。');
+                        } else {
+                            showSyncToast('每日任務完成，經驗包 +' + grantM);
+                        }
+                    } catch (e) {}
                 }
             }
             try { renderHeaderAvatar(); } catch (e) {}
@@ -10835,6 +11533,7 @@
                 goldDelta: ''
             }));
             try { if (window.MmgPvp) MmgPvp.offerHashJoin(); } catch (e) {}
+            try { noteDailyMissionLogin(); } catch (e) {}
         }
 
         function logout() {
@@ -10851,6 +11550,7 @@
             try { closeAvatarPicker(); } catch (e) {}
             try { renderHeaderAvatar(); } catch (e) {}
             try { updateDailyClaimButton(); } catch (e) {}
+            try { renderDailyMissions(); } catch (e) {}
             updateAdminUiVisibility();
             closeAdminStatsPanel();
             try { closeCardZoomModal(); } catch (e) {}
@@ -11003,6 +11703,7 @@
             try { startSeasonCountdown(); } catch (e) {}
             try { renderHeaderAvatar(); } catch (e) {}
             try { updateDailyClaimButton(); } catch (e) {}
+            try { initDailyMissions(); } catch (e) {}
             const activeSessionNick = localStorage.getItem('math_monster_active_session');
             const db = getUsersDatabase();
             const sessionKey = activeSessionNick ? `user_${activeSessionNick}` : '';
@@ -11367,7 +12068,7 @@
 
             if (viewName === 'grade-boards' && !currentUser.isAdmin) viewName = 'home';
 
-            const views = ['home', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards'];
+            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards'];
             const enteringTemple = viewName === 'temple' || viewName === 'temple-star' || viewName === 'temple-shanhai';
             const templeWasOpen = document.body.classList.contains('temple-open');
             views.forEach(v => {
@@ -11377,6 +12078,7 @@
             const target = document.getElementById(`view-${viewName}`);
             if (target) target.classList.remove('hidden');
             document.body.classList.toggle('lobby-open', viewName === 'home');
+            document.body.classList.toggle('missions-open', viewName === 'missions');
             document.body.classList.toggle('ranked-open', viewName === 'ranked' || viewName === 'grade-boards');
             document.body.classList.toggle('staff-boards-open', viewName === 'grade-boards');
             document.body.classList.toggle('adventure-open', viewName === 'adventure' || viewName === 'training');
@@ -11413,6 +12115,17 @@
             if (viewName === 'ranked') renderLeaderboard();
             if (viewName === 'grade-boards') renderStaffGradeBoards();
             if (viewName === 'home') updateAdminUiVisibility();
+            if (viewName === 'missions') {
+                try { window.scrollTo(0, 0); } catch (e) {}
+                try { renderDailyMissions(); } catch (e) {}
+            }
+            if (viewName === 'temple-star' || viewName === 'temple-shanhai') {
+                requestAnimationFrame(function () {
+                    try { watchDailyMissionStories(); } catch (e) {}
+                });
+            } else {
+                try { stopDailyMissionStories(); } catch (e) {}
+            }
             if (viewName === 'adventure') renderAdventureScreen();
             if (viewName === 'training') renderStrandsGrid();
             if (viewName === 'gacha') {
@@ -12797,6 +13510,7 @@
                 adventureCombo += 1;
                 adventureCorrect += 1;
                 quizScore = adventureCorrect;
+                try { noteDailyMission('correct', 1); } catch (e) {}
                 playSFX(1046.5, 'sine', 0.2);
                 if (adventureEndless) {
                     const gain = adventureEndlessHitReward(adventureCombo, adventureWave);
@@ -12881,6 +13595,7 @@
                 });
                 return;
             }
+            try { noteDailyMission('tower', 1); } catch (e) {}
             if (adventureEndless) {
                 adventureLastWin = true;
                 const goldReward = adventureGoldRun;
@@ -14956,6 +15671,7 @@
 
             if (userAns === currentQuestionObj.correctAnswer) {
                 quizScore++;
+                try { noteDailyMission('correct', 1); } catch (e) {}
                 playSFX(1046.5, 'sine', 0.2);
 
                 const elemMult = getElementAdvantageMultiplier(activePlayerMonster.element, activeEnemy.element);
@@ -15059,6 +15775,7 @@
             }
 
             saveCurrentUserData();
+            try { noteDailyMission(isRankedMode ? 'ranked' : 'training', 1); } catch (e) {}
 
             reportToTeacherSheet(buildStudentReportExtra(
                 adventureBattleReportExtra('勝利', quizScore, currentQuizIndex, goldReward)
@@ -15080,6 +15797,7 @@
             clearInterval(bossTimer);
             const optionsGrid = document.getElementById('quiz-options-grid');
             if (optionsGrid) optionsGrid.innerHTML = '';
+            try { noteDailyMission(isRankedMode ? 'ranked' : 'training', 1); } catch (e) {}
 
             reportToTeacherSheet(buildStudentReportExtra(
                 adventureBattleReportExtra('失敗', quizScore, currentQuizIndex, 0)
