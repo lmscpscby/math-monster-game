@@ -59,7 +59,7 @@ labels.forEach(function (label) {
 assert(block.indexOf('var DAILY_MISSION_PACKS = 10;') !== -1, 'each mission is 10 packs');
 assert(block.indexOf('var DAILY_MISSION_ALL_FRAGMENTS = 5;') !== -1, 'all-clear fragment count stays 5');
 assert(html.indexOf('完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。') !== -1, 'deferred fragment sentence');
-assert(html.indexOf('>草案<') !== -1, 'draft badge is visible');
+assert(html.indexOf('>草案<') === -1 && html.indexOf('草案：') === -1, 'draft badge and draft intro copy are removed');
 assert(html.indexOf('六項共 60 個') !== -1, 'sixty packs are stated');
 assert(html.indexOf('香港時間 00:00 重置') !== -1, 'Hong Kong midnight reset is stated');
 assert(block.indexOf('ssrFragments') === -1 && block.indexOf('fragmentBag') === -1, 'preview logic has no fragment inventory');
