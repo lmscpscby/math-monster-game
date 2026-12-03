@@ -5672,7 +5672,7 @@
                     <span id="daily-claim-label">每日打卡</span>
                 </button>
 
-                <button type="button" id="daily-missions-btn" onclick="switchView('missions')" class="ui-btn ui-btn--secondary ui-btn--compact text-xs" title="每日任務草案，香港時間午夜重置" aria-label="每日任務">
+                <button type="button" id="daily-missions-btn" onclick="switchView('missions')" class="ui-btn ui-btn--secondary ui-btn--compact text-xs" title="每日任務，香港時間午夜重置" aria-label="每日任務">
                     <i class="fa-solid fa-scroll" aria-hidden="true"></i>
                     <span id="daily-missions-label">每日任務</span>
                 </button>
@@ -5852,7 +5852,7 @@
                 <button type="button" id="missions-lobby-btn" class="missions-lobby-btn ui-btn ui-btn--primary" onclick="switchView('missions')">
                     <i class="fa-solid fa-scroll" aria-hidden="true"></i>
                     <span>每日任務</span>
-                    <span id="missions-lobby-meta" class="missions-lobby-btn__meta">草案 · 0/6</span>
+                    <span id="missions-lobby-meta" class="missions-lobby-btn__meta">0/6 · 最多 60 經驗包</span>
                 </button>
             </nav>
 
@@ -5925,8 +5925,8 @@
             </div>
             <div class="ui-panel ui-parchment missions-board">
                 <p class="missions-kicker">Daily Missions</p>
-                <h2 id="missions-title">每日任務 <span class="missions-badge">草案</span></h2>
-                <p class="missions-draft">草案：以下六項任務係草稿，等老師確認。獎勵數字照方案（每項 10 個經驗包，六項共 60 個）。方向係鼓勵新同學登入、玩同埋學，以訓練場、冒險塔、積分爭霸同知識聖殿為主，唔會逼你抽卡。</p>
+                <h2 id="missions-title">每日任務</h2>
+                <p class="missions-draft">完成每日六項任務，每項可獲 10 個經驗包，六項共 60 個。鼓勵同學每日登入、練習同埋挑戰訓練場、冒險塔、積分爭霸與知識聖殿。</p>
                 <p class="missions-meta" id="missions-reset-line">香港時間 00:00 重置。</p>
                 <p class="missions-reward" id="missions-pack-line" aria-live="polite">已領經驗包 0 / 60（每項 10 個）</p>
                 <label class="missions-meter-label" for="missions-meter">今日完成</label>
@@ -8526,7 +8526,7 @@
             var label = document.getElementById('daily-missions-label');
             if (label) label.textContent = text;
             var lobby = document.getElementById('missions-lobby-meta');
-            if (lobby) lobby.textContent = currentUser ? ('草案 · ' + done + '/6 · 最多 60 經驗包') : '草案 · 請先登入';
+            if (lobby) lobby.textContent = currentUser ? (done + '/6 · 最多 60 經驗包') : '請先登入';
             var btn = document.getElementById('daily-missions-btn');
             if (btn) btn.setAttribute('aria-label', currentUser ? ('每日任務，已完成 ' + done + ' 項，共 6 項') : '每日任務');
         }
@@ -8572,7 +8572,7 @@
             var fragStatus = document.getElementById('missions-fragment-status');
             if (fragStatus) {
                 fragStatus.textContent = doneCount >= DAILY_MISSION_DEFS.length
-                    ? ('今日六項已完成。' + DAILY_MISSION_ALL_FRAGMENTS + ' 塊碎片兌換稍後先開放，預覽唔會入袋。')
+                    ? ('今日六項已完成。' + DAILY_MISSION_ALL_FRAGMENTS + ' 塊碎片兌換稍後開放，現時暫不入袋。')
                     : '';
             }
             if (!list) return;
@@ -8666,7 +8666,7 @@
                 try {
                     var done = dailyMissionCompletedCount(state);
                     if (done >= DAILY_MISSION_DEFS.length) {
-                        showSyncToast('六項草案任務完成，經驗包 +' + granted + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(state) + ' 個經驗包。');
+                        showSyncToast('今日六項任務完成，經驗包 +' + granted + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(state) + ' 個經驗包。');
                     } else {
                         showSyncToast('每日任務完成：' + def.label + '，經驗包 +' + granted);
                     }
@@ -9470,7 +9470,7 @@
                         var dmState = dailyMissionRead();
                         var doneCount = dailyMissionCompletedCount(dmState);
                         if (doneCount >= DAILY_MISSION_DEFS.length) {
-                            showSyncToast('六項草案任務完成，經驗包 +' + grantM + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(dmState) + ' 個經驗包。');
+                            showSyncToast('今日六項任務完成，經驗包 +' + grantM + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(dmState) + ' 個經驗包。');
                         } else {
                             showSyncToast('每日任務完成，經驗包 +' + grantM);
                         }
