@@ -1172,6 +1172,11 @@
         if (state.question.options.indexOf(choice) === -1) return;
         state.myChoice = choice;
         state.myMs = answerMs();
+        if (choice === state.question.answer) {
+            try {
+                if (typeof noteDailyMission === 'function') noteDailyMission('correct', 1);
+            } catch (eMission) {}
+        }
         paintOptions();
         if (canSend()) {
             var payload = { v: 2, t: 'answer', roundId: state.question.roundId, choice: choice };

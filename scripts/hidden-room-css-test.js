@@ -39,6 +39,7 @@ const rule = css.slice(ruleStart, ruleEnd);
 
 const covered = [
   '#view-home.hidden',
+  '#view-missions.hidden',
   '#view-ranked.hidden',
   '.ranked-view.hidden',
   '#view-shop.hidden',
