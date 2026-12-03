@@ -164,6 +164,178 @@
             letter-spacing: 0.16em;
             color: #6b4424;
         }
+        /* 6 人主戰陣容面版與隊伍羈絆徽章（沿用暖羊皮紙與深木色系） */
+        .deck-panel {
+            padding: 1rem 1.15rem;
+            border-radius: 1.25rem;
+            color: #3a2412;
+        }
+        .deck-panel__head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            margin-bottom: 0.75rem;
+        }
+        .deck-panel__title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #2e1d10;
+        }
+        .deck-panel__sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b4424;
+            margin-top: 0.15rem;
+        }
+        .deck-panel__actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .deck-slots {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.6rem;
+        }
+        @media (min-width: 640px) {
+            .deck-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .deck-slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
+        .deck-slot {
+            border-radius: 1rem;
+            padding: 0.6rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            gap: 0.35rem;
+            min-height: 148px;
+        }
+        .deck-slot--filled {
+            background: linear-gradient(180deg, rgba(255, 250, 238, 0.96), rgba(244, 224, 186, 0.94));
+            border: 1.5px solid rgba(180, 120, 42, 0.55);
+            box-shadow: 0 3px 10px rgba(74, 44, 18, 0.1);
+        }
+        .deck-slot--empty {
+            background: rgba(246, 231, 200, 0.45);
+            border: 1.5px dashed rgba(141, 90, 40, 0.42);
+            color: #7c4a12;
+        }
+        .deck-slot__order {
+            font-size: 11px;
+            font-weight: 900;
+            color: #7c4a12;
+            background: rgba(232, 184, 84, 0.32);
+            border: 1px solid rgba(180, 120, 42, 0.35);
+            padding: 0.1rem 0.45rem;
+            border-radius: 999px;
+        }
+        .deck-slot__art {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            border: 1.5px solid rgba(180, 120, 42, 0.55);
+            background: rgba(54, 34, 18, 0.12);
+        }
+        .deck-slot__name {
+            font-size: 12px;
+            font-weight: 900;
+            color: #2e1d10;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .deck-slot__controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            width: 100%;
+        }
+        .deck-slot__btn {
+            min-width: 34px;
+            min-height: 34px;
+            padding: 0 0.45rem;
+            border-radius: 0.55rem;
+            border: 1px solid rgba(141, 90, 40, 0.45);
+            background: rgba(255, 248, 234, 0.92);
+            color: #3a2412;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .deck-slot__btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+        .deck-slot__btn--remove {
+            background: rgba(185, 28, 28, 0.12);
+            border-color: rgba(185, 28, 28, 0.35);
+            color: #881337;
+        }
+        .deck-bonds-bar {
+            margin-top: 0.75rem;
+            padding-top: 0.7rem;
+            border-top: 1px solid rgba(141, 90, 40, 0.25);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .bond-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.26rem 0.65rem;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+        .bond-pill--active {
+            background: linear-gradient(180deg, rgba(254, 240, 199, 0.98), rgba(246, 209, 126, 0.9));
+            border: 1px solid #b45309;
+            color: #5c2808;
+            box-shadow: 0 1px 4px rgba(146, 64, 14, 0.18);
+        }
+        .bond-pill--summary {
+            background: rgba(54, 34, 18, 0.9);
+            border: 1px solid rgba(217, 159, 64, 0.65);
+            color: #fff6dc;
+        }
+        .bond-pill--hint {
+            background: rgba(246, 231, 200, 0.65);
+            border: 1px dashed rgba(141, 90, 40, 0.42);
+            color: #6b4424;
+            font-weight: 700;
+        }
+        .team-deck-banner {
+            padding: 0.6rem 0.75rem;
+            border-radius: 0.9rem;
+            background: rgba(255, 248, 232, 0.9);
+            border: 1px solid rgba(180, 120, 42, 0.42);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            color: #3a2412;
+            font-size: 12px;
+        }
+        .team-deck-banner__bonds {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+        }
 
         .avatar-preset-btn.is-selected {
             border-color: #c9923e;
@@ -886,6 +1058,11 @@
             background: rgba(78, 122, 58, 0.14);
             color: #2f5a28;
             border-color: rgba(70, 110, 48, 0.38);
+        }
+        .battle-chip--bond {
+            background: rgba(245, 185, 66, 0.22);
+            color: #6d360c;
+            border-color: rgba(180, 108, 24, 0.5);
         }
         #pokemon-battle-arena .battle-foot-glow {
             background: radial-gradient(ellipse at center, rgba(214, 164, 72, 0.55), transparent 70%) !important;
@@ -6314,6 +6491,8 @@
                 </div>
             </div>
 
+            <div id="monster-deck-panel" class="ui-panel ui-parchment deck-panel hidden" aria-label="我的主戰陣容"></div>
+
             <div id="monster-collection-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             </div>
         </section>
@@ -6395,6 +6574,7 @@
                         <i class="fa-solid fa-arrow-left"></i><span>退出</span>
                     </button>
                     <span id="battle-strand-tag" class="battle-chip truncate max-w-[42vw] sm:max-w-[16rem]">單元挑戰</span>
+                    <span id="battle-bond-chip" class="battle-chip battle-chip--bond hidden" title="主戰陣容羈絆加成"></span>
                     <h3 id="battle-title" class="battle-topbar__title hidden md:inline">數學關卡挑戰</h3>
                 </div>
 
@@ -8070,10 +8250,12 @@
                 <button type="button" onclick="closeTeamSelectModal()" class="ui-icon ui-icon--circle" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
+            <div id="team-deck-banner" class="team-deck-banner hidden"></div>
+
             <div id="team-selection-slots" class="grid grid-cols-3 gap-3 p-1">
             </div>
 
-            <div class="text-xs font-semibold text-slate-300 team-select-hint">點擊下方擁有怪獸加入/替換陣容（怪獸上帶有等級標籤）：</div>
+            <div id="team-select-hint" class="text-xs font-semibold text-slate-300 team-select-hint">點擊下方擁有怪獸加入/替換陣容（怪獸上帶有等級標籤）：</div>
             
             <div id="team-available-monsters" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 max-h-60 overflow-y-auto p-1">
             </div>
@@ -9177,6 +9359,230 @@
             return clean.date + ':' + JSON.stringify(clean.progress) + ':' + JSON.stringify(clean.claimed) + ':' + JSON.stringify(clean.paid);
         }
 
+        /* TEAM_DECK_BONDS_START */
+        const MAX_BATTLE_DECK_SIZE = 6;
+        const BOND_MAX_BONUS_PCT = 30;
+        const STORY_BOND_RULES = [
+            {
+                id: 'imperial_oath',
+                name: '君臣之義',
+                ids: ['season_aurelion', 'st_elden'],
+                tiers: [{ count: 2, atkPct: 8, defPct: 15 }]
+            },
+            {
+                id: 'star_destiny',
+                name: '星王推演',
+                ids: ['season_aurelion', 'st_selina', 'st_thorin'],
+                tiers: [
+                    { count: 2, atkPct: 14, defPct: 4 },
+                    { count: 3, atkPct: 20, defPct: 8 }
+                ]
+            },
+            {
+                id: 'sacred_grace',
+                name: '聖殿雙壁',
+                ids: ['st_calista', 'st_lucia'],
+                tiers: [{ count: 2, atkPct: 6, defPct: 16 }]
+            },
+            {
+                id: 'forest_guardians',
+                name: '翠林師徒',
+                ids: ['st_silvas', 'st_fey'],
+                tiers: [{ count: 2, atkPct: 12, defPct: 10 }]
+            },
+            {
+                id: 'shadow_pact',
+                name: '暗影行者',
+                ids: ['st_noctis', 'st_malakor'],
+                tiers: [{ count: 2, atkPct: 15, defPct: 4 }]
+            },
+            {
+                id: 'four_symbols',
+                name: '東方四象',
+                ids: ['sh15', 'sh16', 'sh17', 'sh18'],
+                tiers: [
+                    { count: 2, atkPct: 10, defPct: 10 },
+                    { count: 3, atkPct: 15, defPct: 15 },
+                    { count: 4, atkPct: 22, defPct: 22 }
+                ]
+            },
+            {
+                id: 'dragon_ancients',
+                name: '太古龍魂',
+                ids: ['sh1', 'sh9', 'sh3'],
+                tiers: [
+                    { count: 2, atkPct: 12, defPct: 8 },
+                    { count: 3, atkPct: 18, defPct: 12 }
+                ]
+            },
+            {
+                id: 'starter_trinity',
+                name: '御三家齊心',
+                ids: ['fire_base', 'water_base', 'grass_base'],
+                tiers: [
+                    { count: 2, atkPct: 6, defPct: 8 },
+                    { count: 3, atkPct: 12, defPct: 14 }
+                ]
+            }
+        ];
+        const ELEMENT_BOND_CONFIG = {
+            fire:    { label: '烈焰共鳴', icon: '🔥', atk2: 8, def2: 4, atk3: 12, def3: 6 },
+            thunder: { label: '雷霆共鳴', icon: '⚡', atk2: 8, def2: 4, atk3: 12, def3: 6 },
+            fight:   { label: '鬥志共鳴', icon: '🥊', atk2: 8, def2: 4, atk3: 12, def3: 6 },
+            psy:     { label: '星穹共鳴', icon: '🔮', atk2: 8, def2: 4, atk3: 12, def3: 6 },
+            water:   { label: '潮汐共鳴', icon: '💧', atk2: 4, def2: 8, atk3: 6, def3: 12 },
+            grass:   { label: '森羅共鳴', icon: '🌿', atk2: 4, def2: 8, atk3: 6, def3: 12 },
+            rock:    { label: '磐石共鳴', icon: '🪨', atk2: 4, def2: 8, atk3: 6, def3: 12 },
+            holy:    { label: '聖輝共鳴', icon: '✨', atk2: 4, def2: 8, atk3: 6, def3: 12 }
+        };
+
+        function normalizeBattleDeck(rawDeck, ownedMonsters) {
+            var arr = Array.isArray(rawDeck) ? rawDeck : [];
+            var ownedSet = null;
+            if (Array.isArray(ownedMonsters)) {
+                ownedSet = Object.create(null);
+                ownedMonsters.forEach(function (om) {
+                    if (om && om.id) ownedSet[String(om.id)] = true;
+                });
+            }
+            var seen = Object.create(null);
+            var out = [];
+            for (var i = 0; i < arr.length && out.length < MAX_BATTLE_DECK_SIZE; i++) {
+                var id = String(arr[i] || '').trim();
+                if (!id || seen[id]) continue;
+                if (ownedSet && !ownedSet[id]) continue;
+                seen[id] = true;
+                out.push(id);
+            }
+            return out;
+        }
+
+        function battleDeckFingerprint(profile) {
+            var deck = normalizeBattleDeck(profile && profile.battleDeck, profile && profile.ownedMonsters);
+            return deck.join(',');
+        }
+
+        function mergeBattleDeck(local, cloud, localNewer, mergedOwned) {
+            var lHas = !!(local && Object.prototype.hasOwnProperty.call(local, 'battleDeck'));
+            var cHas = !!(cloud && Object.prototype.hasOwnProperty.call(cloud, 'battleDeck'));
+            var lDeck = normalizeBattleDeck(local && local.battleDeck, mergedOwned);
+            var cDeck = normalizeBattleDeck(cloud && cloud.battleDeck, mergedOwned);
+            if (!lHas && !cHas) return [];
+            if (localNewer) {
+                return (lHas && (lDeck.length > 0 || !cDeck.length)) ? lDeck : cDeck;
+            }
+            return (cHas && (cDeck.length > 0 || !lDeck.length)) ? cDeck : lDeck;
+        }
+
+        function getTeamCandidateIds(user) {
+            if (!user || !Array.isArray(user.ownedMonsters)) return [];
+            var deck = normalizeBattleDeck(user.battleDeck, user.ownedMonsters);
+            if (deck.length > 0) return deck;
+            var seen = Object.create(null);
+            var fallback = [];
+            user.ownedMonsters.forEach(function (om) {
+                if (!om || !om.id || seen[om.id]) return;
+                seen[om.id] = true;
+                fallback.push(om.id);
+            });
+            return fallback;
+        }
+
+        function resolveElementForBond(monsterId) {
+            if (typeof getMonsterRuntimeData === 'function') {
+                var rt = getMonsterRuntimeData(monsterId, 1, false);
+                if (rt && rt.element) return String(rt.element);
+            }
+            return '';
+        }
+
+        function evaluateTeamBonds(teamIds, elementLookup) {
+            var uniq = [];
+            var seen = Object.create(null);
+            (Array.isArray(teamIds) ? teamIds : []).forEach(function (id) {
+                var key = String(id || '').trim();
+                if (!key || seen[key]) return;
+                seen[key] = true;
+                uniq.push(key);
+            });
+            var elemFn = typeof elementLookup === 'function' ? elementLookup : resolveElementForBond;
+            var active = [];
+            var nearHints = [];
+            var rawAtkPct = 0;
+            var rawDefPct = 0;
+
+            STORY_BOND_RULES.forEach(function (rule) {
+                var matchedIds = rule.ids.filter(function (id) { return !!seen[id]; });
+                var count = matchedIds.length;
+                var bestTier = null;
+                rule.tiers.forEach(function (tier) {
+                    if (count >= tier.count) bestTier = tier;
+                });
+                if (bestTier) {
+                    rawAtkPct += bestTier.atkPct || 0;
+                    rawDefPct += bestTier.defPct || 0;
+                    active.push({
+                        id: rule.id,
+                        kind: 'story',
+                        name: rule.name,
+                        count: count,
+                        required: rule.ids.length,
+                        atkPct: bestTier.atkPct || 0,
+                        defPct: bestTier.defPct || 0
+                    });
+                } else if (count === 1 && rule.tiers.length) {
+                    nearHints.push({
+                        id: rule.id,
+                        name: rule.name,
+                        count: count,
+                        need: rule.tiers[0].count
+                    });
+                }
+            });
+
+            var elemCounts = Object.create(null);
+            uniq.forEach(function (id) {
+                var el = elemFn(id);
+                if (!el) return;
+                elemCounts[el] = (elemCounts[el] || 0) + 1;
+            });
+            Object.keys(ELEMENT_BOND_CONFIG).forEach(function (el) {
+                var cnt = elemCounts[el] || 0;
+                if (cnt < 2) return;
+                var cfg = ELEMENT_BOND_CONFIG[el];
+                var atkPct = cnt >= 3 ? cfg.atk3 : cfg.atk2;
+                var defPct = cnt >= 3 ? cfg.def3 : cfg.def2;
+                rawAtkPct += atkPct;
+                rawDefPct += defPct;
+                active.push({
+                    id: 'elem_' + el,
+                    kind: 'element',
+                    element: el,
+                    name: cfg.icon + ' ' + cfg.label + '×' + cnt,
+                    count: cnt,
+                    atkPct: atkPct,
+                    defPct: defPct
+                });
+            });
+
+            return {
+                deckCount: uniq.length,
+                active: active,
+                nearHints: nearHints.slice(0, 2),
+                atkPct: Math.min(BOND_MAX_BONUS_PCT, rawAtkPct),
+                defPct: Math.min(BOND_MAX_BONUS_PCT, rawDefPct)
+            };
+        }
+
+        function applyDefMitigation(rawDamage, defValue) {
+            var base = Math.max(0, Math.floor(Number(rawDamage) || 0));
+            var def = Math.max(0, Number(defValue) || 0);
+            if (base <= 0 || def <= 0) return base;
+            var mitigation = Math.min(0.30, def / (def + 260));
+            return Math.max(1, Math.round(base * (1 - mitigation)));
+        }
+        /* TEAM_DECK_BONDS_END */
+
         function mergeProgressProfiles(localP, cloudP, opts) {
             var local = localP && typeof localP === 'object' ? localP : {};
             var cloud = cloudP && typeof cloudP === 'object' ? cloudP : {};
@@ -9226,6 +9632,10 @@
                 baseCloud.adventureProgress = coerceAdventureProgress(
                     cloud.adventureProgress ? cloud.adventureProgress : baseCloud.adventureProgress
                 );
+                var prefCloudDeck = mergeBattleDeck(local, cloud, false, baseCloud.ownedMonsters);
+                if (prefCloudDeck.length || Object.prototype.hasOwnProperty.call(cloud, 'battleDeck') || Object.prototype.hasOwnProperty.call(local, 'battleDeck')) {
+                    baseCloud.battleDeck = prefCloudDeck;
+                }
                 stampUpdatedAt(baseCloud);
                 return baseCloud;
             }
@@ -9323,6 +9733,10 @@
             applyResolvedAvatar(base, localNewer ? local : cloud, localNewer ? cloud : local);
             applyAdventureClimbMax(base, local, cloud);
             base.adventureProgress = maxAdventureProgress(local.adventureProgress, cloud.adventureProgress);
+            var mergedDeck = mergeBattleDeck(local, cloud, localNewer, base.ownedMonsters);
+            if (mergedDeck.length || Object.prototype.hasOwnProperty.call(local, 'battleDeck') || Object.prototype.hasOwnProperty.call(cloud, 'battleDeck')) {
+                base.battleDeck = mergedDeck;
+            }
             stampUpdatedAt(base);
             return base;
         }
@@ -9398,6 +9812,7 @@
             if (adventureProgressFingerprint(a) !== adventureProgressFingerprint(b)) return true;
             if (trainingWindowFingerprint(a) !== trainingWindowFingerprint(b)) return true;
             if (dailyMissionsFingerprint(a) !== dailyMissionsFingerprint(b)) return true;
+            if (battleDeckFingerprint(a) !== battleDeckFingerprint(b)) return true;
             return false;
         }
 
@@ -9424,6 +9839,9 @@
                     dmClean.serverManaged = true;
                 }
                 p.dailyMissions = dmClean;
+            }
+            if (Object.prototype.hasOwnProperty.call(user, 'battleDeck')) {
+                p.battleDeck = normalizeBattleDeck(user.battleDeck, user.ownedMonsters);
             }
             return p;
         }
@@ -9498,7 +9916,8 @@
                 ownedMonsters: currentUser.ownedMonsters,
                 adventureProgress: currentUser.adventureProgress,
                 trainingRecentQuestions: currentUser.trainingRecentQuestions,
-                dailyMissions: currentUser.dailyMissions
+                dailyMissions: currentUser.dailyMissions,
+                battleDeck: currentUser.battleDeck
             };
             var merged = mergeProgressProfiles(currentUser, profile, {
                 grantedGold: grantG,
@@ -11683,6 +12102,9 @@
             normalizeHpPotions(currentUser);
             currentUser.rankScore = Math.floor(Number(currentUser.rankScore) || 0);
             normalizeAdventureClimb(currentUser);
+            if (Object.prototype.hasOwnProperty.call(currentUser, 'battleDeck')) {
+                currentUser.battleDeck = normalizeBattleDeck(currentUser.battleDeck, currentUser.ownedMonsters);
+            }
             var canonAvatar = canonicalAvatarId(currentUser.avatarId);
             if (canonAvatar) currentUser.avatarId = canonAvatar;
             else delete currentUser.avatarId;
@@ -12527,8 +12949,163 @@
             renderMonsterCollection();
         }
 
+        function deckBondSummaryHtml(bondReport) {
+            if (!bondReport || !bondReport.deckCount) {
+                return '<span class="bond-pill bond-pill--hint">放入 2 隻以上怪獸即有機會觸發屬性共鳴或故事羈絆</span>';
+            }
+            const parts = [];
+            if (bondReport.atkPct > 0 || bondReport.defPct > 0) {
+                parts.push(`<span class="bond-pill bond-pill--summary">總加成：攻 +${bondReport.atkPct}% · 防 +${bondReport.defPct}%</span>`);
+            }
+            bondReport.active.forEach(b => {
+                const statBits = [];
+                if (b.atkPct > 0) statBits.push(`攻+${b.atkPct}%`);
+                if (b.defPct > 0) statBits.push(`防+${b.defPct}%`);
+                parts.push(`<span class="bond-pill bond-pill--active" title="已啟動羈絆">${b.name}（${statBits.join(' ')}）</span>`);
+            });
+            if (!bondReport.active.length) {
+                parts.push('<span class="bond-pill bond-pill--hint">未啟動羈絆（試下同屬性 2 隻以上，或湊齊拍檔組合）</span>');
+            }
+            if (bondReport.nearHints && bondReport.nearHints.length) {
+                bondReport.nearHints.forEach(h => {
+                    parts.push(`<span class="bond-pill bond-pill--hint">就快啟動「${h.name}」${h.count}/${h.need}</span>`);
+                });
+            }
+            return parts.join('');
+        }
+
+        function addMonsterToBattleDeck(monId) {
+            if (!currentUser || !Array.isArray(currentUser.ownedMonsters)) return;
+            const owns = currentUser.ownedMonsters.some(m => m && m.id === monId);
+            if (!owns) return;
+            const deck = normalizeBattleDeck(currentUser.battleDeck, currentUser.ownedMonsters);
+            if (deck.indexOf(monId) !== -1) return;
+            if (deck.length >= MAX_BATTLE_DECK_SIZE) {
+                alert('主戰陣容最多 6 張卡！請先喺上方陣容欄移出其中一張再加入。');
+                return;
+            }
+            deck.push(monId);
+            currentUser.battleDeck = deck;
+            saveCurrentUserData();
+            renderMonsterCollection();
+        }
+
+        function removeMonsterFromBattleDeck(monId) {
+            if (!currentUser) return;
+            const deck = normalizeBattleDeck(currentUser.battleDeck, currentUser.ownedMonsters).filter(id => id !== monId);
+            currentUser.battleDeck = deck;
+            saveCurrentUserData();
+            renderMonsterCollection();
+        }
+
+        function moveBattleDeckSlot(index, delta) {
+            if (!currentUser) return;
+            const deck = normalizeBattleDeck(currentUser.battleDeck, currentUser.ownedMonsters);
+            const target = index + delta;
+            if (index < 0 || index >= deck.length || target < 0 || target >= deck.length) return;
+            const tmp = deck[index];
+            deck[index] = deck[target];
+            deck[target] = tmp;
+            currentUser.battleDeck = deck;
+            saveCurrentUserData();
+            renderMonsterCollection();
+        }
+
+        function autoFillBattleDeck() {
+            if (!currentUser || !Array.isArray(currentUser.ownedMonsters) || !currentUser.ownedMonsters.length) return;
+            const deck = normalizeBattleDeck(currentUser.battleDeck, currentUser.ownedMonsters);
+            const sorted = currentUser.ownedMonsters.slice().sort((a, b) => {
+                const rtB = getMonsterRuntimeData(b.id, b.level || 1);
+                const rtA = getMonsterRuntimeData(a.id, a.level || 1);
+                const powerB = (rtB.atk || 0) + (rtB.def || 0) + (rtB.hp || 0) * 0.5;
+                const powerA = (rtA.atk || 0) + (rtA.def || 0) + (rtA.hp || 0) * 0.5;
+                return powerB - powerA;
+            });
+            for (let i = 0; i < sorted.length && deck.length < MAX_BATTLE_DECK_SIZE; i++) {
+                const id = sorted[i] && sorted[i].id;
+                if (id && deck.indexOf(id) === -1) deck.push(id);
+            }
+            currentUser.battleDeck = deck;
+            saveCurrentUserData();
+            renderMonsterCollection();
+        }
+
+        function clearBattleDeck() {
+            if (!currentUser) return;
+            currentUser.battleDeck = [];
+            saveCurrentUserData();
+            renderMonsterCollection();
+        }
+
+        function renderBattleDeckPanel() {
+            const panel = document.getElementById('monster-deck-panel');
+            if (!panel || !panel.classList) return;
+            const ownedList = (currentUser && Array.isArray(currentUser.ownedMonsters)) ? currentUser.ownedMonsters : [];
+            if (!currentUser || !ownedList.length) {
+                panel.classList.add('hidden');
+                panel.innerHTML = '';
+                return;
+            }
+            panel.classList.remove('hidden');
+            const deck = normalizeBattleDeck(currentUser.battleDeck, ownedList);
+            const bondReport = evaluateTeamBonds(deck.length ? deck : []);
+            const slotsHtml = [];
+            for (let i = 0; i < MAX_BATTLE_DECK_SIZE; i++) {
+                const monId = deck[i];
+                if (monId) {
+                    const om = ownedList.find(m => m && m.id === monId) || { id: monId, level: 1 };
+                    const monLv = Math.min(40, om.level || 1);
+                    const rt = getMonsterRuntimeData(monId, monLv);
+                    const artHtml = (rt.id === 'season_aurelion')
+                        ? `<img class="monster-art monster-art--cover w-full h-full" src="${AURELION_MOTION_POSTER}" alt="${rt.name}">`
+                        : (typeof SSR_MOTION !== 'undefined' && SSR_MOTION[rt.id])
+                            ? `<img class="monster-art monster-art--cover w-full h-full" src="${SSR_MOTION[rt.id].poster}" alt="${rt.name}">`
+                            : renderMonsterElement(rt.imgKey, rt.name, { lazy: true });
+                    slotsHtml.push(`
+                        <div class="deck-slot deck-slot--filled">
+                            <span class="deck-slot__order">${i + 1} 號位 · Lv.${monLv}</span>
+                            <div class="deck-slot__art">${artHtml}</div>
+                            <div class="deck-slot__name" title="${rt.name}">${rt.name}</div>
+                            <div class="deck-slot__controls">
+                                <button type="button" class="deck-slot__btn" onclick="moveBattleDeckSlot(${i}, -1)" ${i === 0 ? 'disabled' : ''} aria-label="前移">←</button>
+                                <button type="button" class="deck-slot__btn" onclick="moveBattleDeckSlot(${i}, 1)" ${i >= deck.length - 1 ? 'disabled' : ''} aria-label="後移">→</button>
+                                <button type="button" class="deck-slot__btn deck-slot__btn--remove" onclick="removeMonsterFromBattleDeck('${monId}')">移出</button>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    slotsHtml.push(`
+                        <div class="deck-slot deck-slot--empty">
+                            <span class="deck-slot__order">${i + 1} 號位</span>
+                            <div class="w-12 h-12 rounded-xl border border-dashed border-amber-800/40 flex items-center justify-center text-amber-800/60"><i class="fa-solid fa-plus"></i></div>
+                            <div class="text-[11px] font-bold">空位</div>
+                            <div class="text-[11px] opacity-75">下方選卡加入</div>
+                        </div>
+                    `);
+                }
+            }
+            const statusText = deck.length
+                ? `已鎖定 ${deck.length}/6 張出戰候選（訓練場、四神塔、排位賽及決鬥場只會在呢 ${deck.length} 張入面選）`
+                : '尚未編隊：點擊下方卡片「加入主戰隊」（最多 6 隻，可排次序），選好後各場館只會從中選派';
+            panel.innerHTML = `
+                <div class="deck-panel__head">
+                    <div>
+                        <h3 class="deck-panel__title"><i class="fa-solid fa-shield-halved mr-1.5 text-amber-700" aria-hidden="true"></i>我的主戰陣容（最多 6 張 · 可排次序）</h3>
+                        <p class="deck-panel__sub">${statusText}</p>
+                    </div>
+                    <div class="deck-panel__actions">
+                        <button type="button" onclick="autoFillBattleDeck()" class="ui-btn ui-btn--secondary text-xs">一鍵補滿 6 張</button>
+                        ${deck.length ? '<button type="button" onclick="clearBattleDeck()" class="ui-btn ui-btn--secondary-alt text-xs">清空陣容</button>' : ''}
+                    </div>
+                </div>
+                <div class="deck-slots">${slotsHtml.join('')}</div>
+                <div class="deck-bonds-bar">${deckBondSummaryHtml(bondReport)}</div>
+            `;
+        }
+
         function renderMonsterCollection() {
             updateMonsterFilterButtons();
+            renderBattleDeckPanel();
             const container = document.getElementById('monster-collection-grid');
             if (!container) return;
             container.innerHTML = '';
@@ -12655,6 +13232,14 @@
                                 const nextName = getMonsterRuntimeData(runtimeData.id, nextEvoLv).name;
                                 const can = (currentUser.expPacks || 0) >= packsNeed;
                                 return `<button onclick="feedExpPackToNextEvo('${runtimeData.id}')" class="ui-btn ${can ? 'ui-btn--primary' : 'ui-btn--secondary'} w-full text-xs"><i class="fa-solid fa-dna"></i>升級到進化級別（Lv.${nextEvoLv} ${nextName}・${packsNeed}包）</button>`;
+                            })()}
+                            ${(() => {
+                                const deckList = normalizeBattleDeck(currentUser.battleDeck, ownedList);
+                                const deckPos = deckList.indexOf(runtimeData.id);
+                                if (deckPos >= 0) {
+                                    return `<button type="button" onclick="removeMonsterFromBattleDeck('${runtimeData.id}')" class="ui-btn ui-btn--secondary-alt w-full text-xs"><i class="fa-solid fa-check"></i>主戰第 ${deckPos + 1} 位（移出）</button>`;
+                                }
+                                return `<button type="button" onclick="addMonsterToBattleDeck('${runtimeData.id}')" class="ui-btn ui-btn--primary w-full text-xs"><i class="fa-solid fa-plus"></i>加入主戰隊（1–6）</button>`;
                             })()}`}
                     </div>
                 `;
@@ -13632,15 +14217,19 @@
                     showSkillPopup('player-skill-popup', '金幣 +' + gain.gold);
                 } else {
                     const dmg = adventureHitDamage(activeEnemy.maxHp);
-                    activeEnemy.hp = Math.max(0, activeEnemy.hp - dmg);
+                    const bondAtk = (activePlayerMonster && activePlayerMonster.bondSummary) ? activePlayerMonster.bondSummary.atkPct : 0;
+                    const boostedDmg = bondAtk > 0 ? Math.min(activeEnemy.hp, Math.round(dmg * (1 + Math.min(20, bondAtk * 0.6) / 100))) : dmg;
+                    activeEnemy.hp = Math.max(0, activeEnemy.hp - boostedDmg);
                     triggerHurtEffect('enemy-svg-container');
                     playElementAttackVfx(activePlayerMonster.element, 'enemy');
-                    showSkillPopup('player-skill-popup', '命中 -' + dmg + ' HP');
+                    showSkillPopup('player-skill-popup', '命中 -' + boostedDmg + ' HP' + (boostedDmg > dmg ? '（羈絆加成）' : ''));
                 }
             } else {
                 adventureCombo = 0;
                 playSFX(220, 'sawtooth', 0.3);
-                const dmg = adventureWrongDamage(adventureEndless, adventureWave);
+                const rawWrong = adventureWrongDamage(adventureEndless, adventureWave);
+                const bondDef = (activePlayerMonster && activePlayerMonster.bondSummary) ? activePlayerMonster.bondSummary.defPct : 0;
+                const dmg = bondDef > 0 ? Math.max(12, Math.round(rawWrong * (1 - Math.min(24, bondDef * 0.8) / 100))) : rawWrong;
                 activePlayerMonster.currentHp = Math.max(0, activePlayerMonster.currentHp - dmg);
                 triggerHurtEffect('player-svg-container');
                 playElementAttackVfx(activeEnemy.element, 'player');
@@ -14572,9 +15161,10 @@
             document.getElementById('team-select-modal-title').innerText = teamTitle;
 
             selectedBattleTeam = [];
-            for (let om of currentUser.ownedMonsters) {
+            const candidateIds = getTeamCandidateIds(currentUser);
+            for (let cid of candidateIds) {
                 if (selectedBattleTeam.length < maxAllowedTeamSize) {
-                    selectedBattleTeam.push(om.id);
+                    selectedBattleTeam.push(cid);
                 }
             }
 
@@ -14601,9 +15191,48 @@
             return '<div class="monster-art-frame team-portrait">' + inner + '</div>';
         }
 
+        function openDeckEditorFromTeamModal() {
+            closeTeamSelectModal();
+            switchView('monsters');
+        }
+
+        function moveSelectedTeamSlot(index, delta) {
+            const target = index + delta;
+            if (index < 0 || index >= selectedBattleTeam.length || target < 0 || target >= selectedBattleTeam.length) return;
+            const tmp = selectedBattleTeam[index];
+            selectedBattleTeam[index] = selectedBattleTeam[target];
+            selectedBattleTeam[target] = tmp;
+            renderTeamSelectModal();
+        }
+
         function renderTeamSelectModal() {
             const slotsContainer = document.getElementById('team-selection-slots');
             slotsContainer.innerHTML = '';
+            const ownedList = Array.isArray(currentUser && currentUser.ownedMonsters) ? currentUser.ownedMonsters : [];
+            const activeDeck = normalizeBattleDeck(currentUser && currentUser.battleDeck, ownedList);
+            const candidateIds = getTeamCandidateIds(currentUser);
+            const bondSource = activeDeck.length ? activeDeck : selectedBattleTeam;
+            const bondReport = evaluateTeamBonds(bondSource);
+            const banner = document.getElementById('team-deck-banner');
+            if (banner) {
+                banner.classList.remove('hidden');
+                const deckLabel = activeDeck.length
+                    ? `<span class="font-extrabold">已套用主戰陣容（${activeDeck.length}/6 張）</span>`
+                    : '<span class="font-bold">未設定主戰陣容（暫顯示全部擁有怪獸）</span>';
+                banner.innerHTML = `
+                    <div class="space-y-1 flex-1 min-w-[200px]">
+                        <div>${deckLabel}</div>
+                        <div class="team-deck-banner__bonds">${deckBondSummaryHtml(bondReport)}</div>
+                    </div>
+                    <button type="button" onclick="openDeckEditorFromTeamModal()" class="ui-btn ui-btn--secondary text-xs">編輯 6 人陣容</button>
+                `;
+            }
+            const hintEl = document.getElementById('team-select-hint');
+            if (hintEl) {
+                hintEl.textContent = activeDeck.length
+                    ? `僅從你的 ${activeDeck.length} 張主戰陣容內揀選 ${maxAllowedTeamSize} 隻出戰（可用 ← → 調整上場先後）：`
+                    : `點擊下方擁有怪獸加入／替換陣容（上限 ${maxAllowedTeamSize} 隻，可用 ← → 調整先後）：`;
+            }
             if (isRankedMode) {
                 slotsContainer.className = maxAllowedTeamSize === 2
                     ? 'ranked-team-slots ranked-team-slots--2'
@@ -14622,7 +15251,7 @@
                     : 'ui-slot p-2 flex flex-col items-center justify-between min-h-[90px]';
 
                 if (monId) {
-                    const om = currentUser.ownedMonsters.find(m => m.id === monId);
+                    const om = ownedList.find(m => m.id === monId);
                     const monLevel = om ? om.level : 1;
                     const runtimeData = getMonsterRuntimeData(monId, monLevel);
                     if (isRankedMode) {
@@ -14630,14 +15259,22 @@
                             <div class="ranked-team-slot__lv">位置 ${i+1} (Lv.${monLevel})</div>
                             ${teamPortraitHtml(runtimeData)}
                             <div class="ranked-team-slot__name">${runtimeData.name}</div>
-                            <button type="button" onclick="removeFromTeam(${i})" class="ranked-team-slot__remove">移除</button>
+                            <div class="flex items-center justify-center gap-1 mt-1">
+                                <button type="button" onclick="moveSelectedTeamSlot(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="deck-slot__btn" aria-label="前移">←</button>
+                                <button type="button" onclick="moveSelectedTeamSlot(${i}, 1)" ${i >= selectedBattleTeam.length - 1 ? 'disabled' : ''} class="deck-slot__btn" aria-label="後移">→</button>
+                                <button type="button" onclick="removeFromTeam(${i})" class="ranked-team-slot__remove">移除</button>
+                            </div>
                         `;
                     } else {
                         slot.innerHTML = `
                             <div class="text-[11px] text-amber-300 font-bold">位置 ${i+1} (Lv.${monLevel})</div>
                             ${teamPortraitHtml(runtimeData)}
                             <div class="text-[12px] font-black text-white truncate w-full">${runtimeData.name}</div>
-                            <button type="button" onclick="removeFromTeam(${i})" class="min-h-[32px] inline-flex items-center justify-center text-[11px] font-bold text-rose-200 mt-1 px-3 rounded bg-rose-950/75 touch-manipulation">移除</button>
+                            <div class="flex items-center justify-center gap-1 mt-1">
+                                <button type="button" onclick="moveSelectedTeamSlot(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="deck-slot__btn" aria-label="前移">←</button>
+                                <button type="button" onclick="moveSelectedTeamSlot(${i}, 1)" ${i >= selectedBattleTeam.length - 1 ? 'disabled' : ''} class="deck-slot__btn" aria-label="後移">→</button>
+                                <button type="button" onclick="removeFromTeam(${i})" class="min-h-[32px] inline-flex items-center justify-center text-[11px] font-bold text-rose-200 px-2.5 rounded bg-rose-950/75 touch-manipulation">移除</button>
+                            </div>
                         `;
                     }
                 } else if (isRankedMode) {
@@ -14659,7 +15296,9 @@
             const availContainer = document.getElementById('team-available-monsters');
             availContainer.innerHTML = '';
 
-            currentUser.ownedMonsters.forEach(om => {
+            candidateIds.forEach(monId => {
+                const om = ownedList.find(m => m && m.id === monId);
+                if (!om) return;
                 const monLevel = om.level || 1;
                 const runtimeData = getMonsterRuntimeData(om.id, monLevel);
                 const isSelected = selectedBattleTeam.includes(om.id);
@@ -14795,9 +15434,18 @@
             const monId = selectedBattleTeam[currentMonsterIndex] || (currentUser.ownedMonsters[0] ? currentUser.ownedMonsters[0].id : 'fire_base');
             const om = currentUser.ownedMonsters.find(m => m.id === monId) || { id: monId, level: 1, exp: 0 };
             const runtimeData = getMonsterRuntimeData(monId, om ? om.level : 1);
+            const activeDeck = normalizeBattleDeck(currentUser && currentUser.battleDeck, currentUser && currentUser.ownedMonsters);
+            const bondReport = evaluateTeamBonds(activeDeck.length ? activeDeck : selectedBattleTeam);
+            const atkBuffed = Math.round((runtimeData.atk || 0) * (1 + (bondReport.atkPct || 0) / 100));
+            const defBuffed = Math.round((runtimeData.def || 0) * (1 + (bondReport.defPct || 0) / 100));
 
             activePlayerMonster = {
                 ...runtimeData,
+                baseAtk: runtimeData.atk,
+                baseDef: runtimeData.def,
+                atk: atkBuffed,
+                def: defBuffed,
+                bondSummary: bondReport,
                 currentHp: runtimeData.hp,
                 maxHp: runtimeData.hp
             };
@@ -14862,6 +15510,20 @@
                 : (isClimbMode && adventureTowerId
                     ? (adventureEndless ? ('波次 ' + Math.max(adventureWave, 1)) : ('題數 ' + Math.max(adventureAsked, 1) + '/5'))
                     : 'BOSS 1/1');
+            const bondChip = document.getElementById('battle-bond-chip');
+            if (bondChip && bondChip.classList) {
+                const bs = activePlayerMonster.bondSummary;
+                if (bs && (bs.atkPct > 0 || bs.defPct > 0)) {
+                    const bits = [];
+                    if (bs.atkPct > 0) bits.push(`攻+${bs.atkPct}%`);
+                    if (bs.defPct > 0) bits.push(`防+${bs.defPct}%`);
+                    bondChip.textContent = `羈絆 ${bits.join(' · ')}`;
+                    bondChip.title = bs.active.map(b => b.name).join('、');
+                    bondChip.classList.remove('hidden');
+                } else {
+                    bondChip.classList.add('hidden');
+                }
+            }
         }
 
         function resetBossTimer() {
@@ -14891,10 +15553,11 @@
             if (!activePlayerMonster || !activeEnemy) return;
 
             const elemMult = getElementAdvantageMultiplier(activeEnemy.element, activePlayerMonster.element);
-            // 超時同樣有足夠懲罰（約最大 HP 18%）
+            // 超時同樣有足夠懲罰（約最大 HP 18%），並由我方 DEF 與防禦羈絆減傷（保留保底）
             const hpChunk = Math.floor((activePlayerMonster.maxHp || 100) * 0.18);
-            const bossPart = Math.max(8, Math.floor((activeEnemy.atk - activePlayerMonster.def * 0.1) * elemMult));
-            const dmg = Math.max(hpChunk, bossPart);
+            const bossPart = Math.max(8, Math.floor(activeEnemy.atk * elemMult));
+            const rawDmg = Math.max(hpChunk, bossPart);
+            const dmg = Math.max(Math.max(8, Math.floor((activePlayerMonster.maxHp || 100) * 0.12)), applyDefMitigation(rawDmg, activePlayerMonster.def));
             activePlayerMonster.currentHp -= dmg;
 
             triggerHurtEffect('player-svg-container');
@@ -15827,11 +16490,12 @@
                 playSFX(220, 'sawtooth', 0.3);
 
                 const elemMult = getElementAdvantageMultiplier(activeEnemy.element, activePlayerMonster.element);
-                // 答錯必須痛：約玩家最大 HP 22–28%，再加 BOSS 攻擊，高等級亂答會很快全滅
+                // 答錯必須痛：約玩家最大 HP 22–28% 或 BOSS 攻擊，再以防禦力減傷（保留 14% 保底）
                 const pct = 0.22 + Math.min(0.08, (activePlayerMonster.level || 1) * 0.0015);
                 const hpChunk = Math.floor((activePlayerMonster.maxHp || 100) * pct);
                 const bossPart = Math.max(12, Math.floor(activeEnemy.atk * elemMult * 1.15));
-                const dmg = Math.max(hpChunk, bossPart);
+                const rawIncoming = Math.max(hpChunk, bossPart);
+                const dmg = Math.max(Math.max(10, Math.floor((activePlayerMonster.maxHp || 100) * 0.14)), applyDefMitigation(rawIncoming, activePlayerMonster.def));
                 activePlayerMonster.currentHp -= dmg;
 
                 triggerHurtEffect('player-svg-container');
@@ -16244,6 +16908,11 @@
             var owned = (typeof currentUser !== 'undefined' && currentUser && Array.isArray(currentUser.ownedMonsters))
                 ? currentUser.ownedMonsters
                 : [];
+            var deckList = (typeof normalizeBattleDeck === 'function' && currentUser)
+                ? normalizeBattleDeck(currentUser.battleDeck, owned)
+                : [];
+            var deckOrder = {};
+            deckList.forEach(function (id, i) { deckOrder[id] = i + 1; });
             var partyOrder = {};
             if (typeof selectedBattleTeam !== 'undefined' && Array.isArray(selectedBattleTeam)) {
                 selectedBattleTeam.forEach(function (id, i) { partyOrder[id] = i + 1; });
@@ -16252,10 +16921,12 @@
             var seen = {};
             owned.forEach(function (om) {
                 if (!om || seen[om.id]) return;
+                if (deckList.length > 0 && !deckOrder[om.id]) return;
                 var beast = resolvePvpBeast(om.id, om.level || 1);
                 if (!beast) return;
                 seen[beast.id] = 1;
                 if (partyOrder[beast.id]) beast.party = partyOrder[beast.id];
+                else if (deckOrder[beast.id]) beast.party = deckOrder[beast.id];
                 list.push(beast);
             });
             list.sort(function (a, b) {

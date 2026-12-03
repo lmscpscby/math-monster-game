@@ -733,12 +733,34 @@ function parseMonsterIdList_(raw) {
   var parts = text.split(/[,，\s]+/);
   var out = [];
   var seen = {};
-  parts.forEach(function (part) {
-    var id = String(part || '').trim();
-    if (!isSafeMonsterId_(id) || seen[id]) return;
+  for (var i = 0; i < parts.length; i++) {
+    var id = String(parts[i] || '').trim();
+    if (!isSafeMonsterId_(id) || seen[id]) continue;
     seen[id] = true;
     out.push(id);
-  });
+  }
+  return out;
+}
+
+function sanitizeBattleDeck_(rawDeck, ownedMonsters) {
+  if (!Array.isArray(rawDeck)) return [];
+  var ownedMap = {};
+  var hasOwned = Array.isArray(ownedMonsters);
+  if (hasOwned) {
+    for (var i = 0; i < ownedMonsters.length; i++) {
+      var om = ownedMonsters[i];
+      if (om && om.id) ownedMap[String(om.id)] = true;
+    }
+  }
+  var out = [];
+  var seen = {};
+  for (var j = 0; j < rawDeck.length && out.length < 6; j++) {
+    var id = String(rawDeck[j] || '').trim();
+    if (!isSafeMonsterId_(id) || seen[id]) continue;
+    if (hasOwned && !ownedMap[id]) continue;
+    seen[id] = true;
+    out.push(id);
+  }
   return out;
 }
 
@@ -1063,6 +1085,14 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
   }
 
   next.ownedMonsters = mergeOwnedMonsterLists_(base.ownedMonsters, next.ownedMonsters);
+  if (Object.prototype.hasOwnProperty.call(next, 'battleDeck')) {
+    var cleanNextDeck = sanitizeBattleDeck_(next.battleDeck, next.ownedMonsters);
+    if (cleanNextDeck.length > 0 || (Array.isArray(next.battleDeck) && next.battleDeck.length === 0)) {
+      next.battleDeck = cleanNextDeck;
+    }
+  } else if (Object.prototype.hasOwnProperty.call(base, 'battleDeck')) {
+    next.battleDeck = sanitizeBattleDeck_(base.battleDeck, next.ownedMonsters);
+  }
   if (normalizeTrainingQuestionWindow_(base.trainingRecentQuestions).length
       || normalizeTrainingQuestionWindow_(next.trainingRecentQuestions).length
       || Object.prototype.hasOwnProperty.call(base, 'trainingRecentQuestions')
