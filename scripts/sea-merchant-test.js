@@ -29,7 +29,7 @@ function fileHash(rel) {
   ['assets/shop/shop-merchant.png', 'e49e24f0'],
   ['assets/shop/shop-potion.png', '5a574984'],
   ['assets/shop/shop-exp-pack.png', '9cb92e73'],
-  ['assets/bg/ui-shop-sea-stall-scenic-1200.png', '8945799b']
+  ['assets/bg/ui-shop-sea-stall-scenic-1200.jpg', '7c000ecc']
 ].forEach(function (pair) {
   assert(fileHash(pair[0]) === pair[1], pair[0] + ' hash');
   assert(html.includes(pair[0] + '?v=' + pair[1]), pair[0] + ' cache-bust');

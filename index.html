@@ -72,13 +72,41 @@
         .codex-card--s1 > div > .codex-card__head {
             padding-right: 3.15rem;
         }
+        /* 圖鑑卡片：配合奶油頁底改用暖羊皮紙卡片同深木字色，保留木金統計條 */
+        #view-monsters #monster-collection-grid > .glass-card {
+            background: linear-gradient(180deg, rgba(255, 249, 236, 0.94), rgba(244, 224, 186, 0.92));
+            border-color: rgba(139, 90, 40, 0.48);
+            box-shadow: 0 8px 20px rgba(74, 48, 24, 0.14);
+            color: #3a2412;
+        }
+        #view-monsters #monster-collection-grid > .glass-card.mythic-glow {
+            background: linear-gradient(180deg, rgba(255, 246, 218, 0.98), rgba(246, 218, 152, 0.94));
+            border-color: #c9923e;
+        }
+        #view-monsters #monster-collection-grid > .glass-card .text-white {
+            color: #2e1d10;
+        }
+        #view-monsters #monster-collection-grid > .glass-card .text-amber-300,
+        #view-monsters #monster-collection-grid > .glass-card .text-amber-200 {
+            color: #7c4a12;
+        }
+        #view-monsters #monster-collection-grid > .glass-card .text-slate-300 {
+            color: #5c4128;
+        }
+        #view-monsters #monster-collection-grid > .glass-card .grid.bg-slate-900\/90 {
+            background: rgba(54, 34, 18, 0.92);
+            border-color: rgba(212, 168, 74, 0.42);
+        }
+        #view-monsters #monster-collection-grid > .glass-card .grid.bg-slate-900\/90 .text-white {
+            color: #fff8e6;
+        }
         .codex-s1-label {
             margin-top: 0.25rem;
             text-align: center;
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 800;
             letter-spacing: 0.12em;
-            color: rgba(253, 230, 138, 0.78);
+            color: #7c4a12;
         }
         .codex-s1-badge--on-art {
             top: -0.4rem;
@@ -116,8 +144,8 @@
         .monster-filter-btn.ui-btn--primary,
         .monster-filter-btn.ui-btn--secondary {
             border-width: 8px 14px;
-            min-height: 36px;
-            padding: 0 0.2rem;
+            min-height: 44px;
+            padding: 0 0.35rem;
         }
         @media (max-width: 720px) {
             .monster-filter-row { justify-content: flex-start; }
@@ -819,7 +847,22 @@
             font-size: 0.95rem;
             color: #3a2412;
         }
-        .battle-exit { min-height: 40px; min-width: 5.4rem; }
+        .battle-exit { min-height: 44px; min-width: 5.4rem; }
+        @media (max-height: 820px) and (min-width: 720px) {
+            #pokemon-battle-arena.neon-stage.poke-stage {
+                height: clamp(205px, 28vh, 250px);
+                min-height: 205px;
+            }
+            .battle-quiz {
+                min-height: 275px;
+                height: clamp(275px, 38vh, 315px);
+                aspect-ratio: auto;
+            }
+            .battle-quiz__hint { top: 12%; }
+            .battle-quiz__prompt { top: 19%; height: 34%; }
+            .battle-quiz__options { top: 54%; bottom: 9%; gap: 0.28rem 0.65rem; }
+            #view-battle #quiz-options-grid > button { min-height: 2.45rem; }
+        }
         .battle-chip {
             display: inline-flex;
             align-items: center;
@@ -3386,16 +3429,16 @@
         }
         .ranked-team-slot__lv,
         .ranked-team-slot__empty {
-            font-size: 9px;
+            font-size: 11px;
             font-weight: 800;
-            color: #8a5a28;
+            color: #7c4a12;
         }
         .ranked-team-slot__name {
             width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 900;
             color: #2e1d10;
         }
@@ -3404,9 +3447,12 @@
             border: 0;
             background: transparent;
             color: #9a3412;
-            font-size: 9px;
+            font-size: 11px;
             font-weight: 800;
+            min-height: 32px;
+            padding: 0.2rem 0.5rem;
             cursor: pointer;
+            touch-action: manipulation;
         }
         .ranked-team-slot__plus {
             width: 3rem;
@@ -3428,6 +3474,7 @@
             cursor: pointer;
             border: 1px solid rgba(120, 78, 40, 0.28);
             background: rgba(255, 248, 232, 0.8);
+            touch-action: manipulation;
         }
         #team-available-monsters .ranked-team-mon.is-selected {
             border-color: #c9923e;
@@ -3439,14 +3486,14 @@
             right: 0.2rem;
             background: #c9923e;
             color: #3a220c;
-            font-size: 8px;
+            font-size: 11px;
             font-weight: 900;
-            padding: 0 0.2rem;
+            padding: 0.05rem 0.28rem;
             border-radius: 4px;
         }
         #team-available-monsters .ranked-team-mon__name {
-            margin-top: 0.15rem;
-            font-size: 9px;
+            margin-top: 0.2rem;
+            font-size: 11px;
             font-weight: 800;
             color: #2e1d10;
             overflow: hidden;
@@ -3481,12 +3528,20 @@
             border-top-color: rgba(212, 168, 74, 0.28);
             color: #e7d3b0;
         }
+        header.glass-panel {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        body > footer {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
         header.glass-panel h1 {
-            background-image: none;
-            -webkit-text-fill-color: #f8ecd4;
-            color: #f8ecd4;
+            background-image: linear-gradient(180deg, #fff8e6 0%, #f3d085 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #fff3d2;
             font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+            filter: drop-shadow(0 1px 2px rgba(18, 9, 3, 0.72));
         }
         @media (hover: hover) and (pointer: fine) {
             header.glass-panel > div > .cursor-pointer:hover {
@@ -3512,7 +3567,7 @@
         .ui-panel {
             position: relative;
             color: #3d2914;
-            background-color: #f4e4c8;
+            background-color: transparent;
             border-style: solid;
             border-radius: 0;
             box-shadow: 0 16px 36px rgba(20, 10, 4, 0.4);
@@ -3563,8 +3618,12 @@
         .ui-parchment input[type="radio"] {
             accent-color: #a87420;
         }
-        .ui-modal > .ui-icon {
+        .ui-modal button.ui-icon {
             z-index: 2;
+            min-width: 44px;
+            min-height: 44px;
+            width: 44px;
+            height: 44px;
         }
         .ui-parchment .bg-slate-900\/80,
         .ui-parchment .bg-slate-900\/90,
@@ -3896,7 +3955,7 @@
             background-color: #070b16;
             background-image:
                 linear-gradient(180deg, rgba(5, 7, 18, 0.62) 0%, rgba(5, 7, 18, 0.12) 16%, rgba(5, 7, 18, 0.04) 46%, rgba(5, 7, 18, 0.55) 100%),
-                url('assets/bg/ui-gacha-stage-mystic-1920.png?v=fc0682f0');
+                url('assets/bg/ui-gacha-stage-mystic-1920.jpg?v=8e591648');
             background-repeat: no-repeat;
             background-position: center center;
             background-size: cover;
@@ -3937,18 +3996,21 @@
         .gacha-back {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 0.4rem;
+            min-height: 44px;
             border: 1px solid rgba(243, 156, 18, 0.5);
             background: rgba(8, 10, 24, 0.78);
             color: #ffe9a8;
             border-radius: 999px;
-            padding: 0.45rem 0.95rem;
+            padding: 0.5rem 1rem;
             font-size: 12px;
             font-weight: 800;
             line-height: 1;
             cursor: pointer;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
         @media (hover: hover) and (pointer: fine) {
             .gacha-back:hover { filter: brightness(1.08); }
@@ -4379,7 +4441,10 @@
         }
         .temple-back-row--end { margin-top: 36px; margin-bottom: 0; }
         .temple-back {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
             color: #f7e7c4;
             background: rgba(36, 20, 14, 0.85);
             border: 1px solid #e5b95c;
@@ -4391,6 +4456,7 @@
             letter-spacing: 0.08em;
             cursor: pointer;
             line-height: 1.4;
+            touch-action: manipulation;
         }
         .temple-back:hover { background: #e5b95c; color: #2b1408; }
         .temple-back:focus-visible {
@@ -4399,7 +4465,7 @@
         }
         #view-temple .temple-hall__head {
             text-align: center;
-            margin-bottom: 28px;
+            margin-bottom: 14px;
         }
         #view-temple .temple-hall__ministry {
             font-family: "Cinzel", serif;
@@ -4423,7 +4489,7 @@
         }
         #view-temple .temple-hall__sub {
             margin: 0;
-            color: #c9b089;
+            color: #ead6b0;
             font-family: "Noto Serif TC", serif;
             font-weight: 400;
             font-size: 1.05rem;
@@ -4432,13 +4498,14 @@
         #view-temple .temple-books {
             display: flex;
             justify-content: center;
-            align-items: flex-end;
+            align-items: flex-start;
             gap: clamp(36px, 7vw, 120px);
             flex-wrap: wrap;
             width: 100%;
             max-width: 1100px;
             margin-top: auto;
-            padding-top: 12px;
+            margin-bottom: auto;
+            padding-top: 8px;
         }
         #view-temple .temple-book {
             appearance: none;
@@ -4478,7 +4545,7 @@
             text-decoration: none;
         }
         #view-temple .temple-book__art {
-            height: min(46vh, 500px);
+            height: min(31vh, 350px);
             width: auto;
             max-width: 100%;
             object-fit: contain;
@@ -4489,7 +4556,7 @@
         }
         #view-temple .temple-book__title {
             display: block;
-            margin-top: 18px;
+            margin-top: 14px;
             text-align: center;
             font-family: "Cinzel Decorative", "Noto Serif TC", serif;
             font-weight: 700;
@@ -5475,11 +5542,11 @@
                     <span>登入方式：</span>
                     <div class="space-x-3">
                         <label class="inline-flex items-center cursor-pointer" for="login-mode-nickname-radio">
-                            <input type="radio" id="login-mode-nickname-radio" name="login-mode" value="nickname" checked onchange="toggleLoginMode('nickname')" class="text-pink-600 focus:ring-0">
+                            <input type="radio" id="login-mode-nickname-radio" name="login-mode" value="nickname" checked onchange="toggleLoginMode('nickname')" class="accent-amber-700 focus:ring-0">
                             <span class="ml-1 text-slate-200">個人別號</span>
                         </label>
                         <label class="inline-flex items-center cursor-pointer" for="login-mode-school-radio">
-                            <input type="radio" id="login-mode-school-radio" name="login-mode" value="school" onchange="toggleLoginMode('school')" class="text-pink-600 focus:ring-0">
+                            <input type="radio" id="login-mode-school-radio" name="login-mode" value="school" onchange="toggleLoginMode('school')" class="accent-amber-700 focus:ring-0">
                             <span class="ml-1 text-slate-200">學校/班別</span>
                         </label>
                     </div>
@@ -5674,7 +5741,7 @@
                     <img class="ui-lobby-crest" src="assets/bg/ui-lobby-crest-256.png?v=41331da0" alt="" width="256" height="256" decoding="async">
                 </div>
                 <div>
-                    <h1 class="font-black text-lg md:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-pink-300 via-purple-200 to-indigo-200">
+                    <h1 class="font-black text-lg md:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-amber-50 via-amber-200 to-amber-400">
                         無限召喚：數理之王
                     </h1>
                 </div>
@@ -5689,7 +5756,7 @@
                     <button type="button" id="header-avatar-change-btn" onclick="openAvatarPicker()" class="ui-btn ui-btn--secondary-alt ui-btn--compact" title="更換大廳頭像" aria-haspopup="dialog">換頭像</button>
                     <div class="text-xs min-w-0">
                         <div id="user-display-name" class="font-bold text-slate-100 truncate">未登入</div>
-                        <div id="user-display-school" class="text-[10px] text-pink-200/70 truncate hidden sm:block">訪客模式</div>
+                        <div id="user-display-school" class="text-[10px] text-amber-100/80 truncate hidden sm:block">訪客模式</div>
                     </div>
                 </div>
 
@@ -6130,7 +6197,7 @@
                 </button>
             </div>
             <div class="shop-stall">
-                <img class="shop-stall__scene" src="assets/bg/ui-shop-sea-stall-scenic-1200.png?v=8945799b" alt="" width="1200" height="896" decoding="async" loading="lazy">
+                <img class="shop-stall__scene" src="assets/bg/ui-shop-sea-stall-scenic-1200.jpg?v=7c000ecc" alt="" width="1200" height="896" decoding="async" loading="lazy">
                 <img class="shop-stall__merchant" src="assets/shop/shop-merchant.png?v=e49e24f0" alt="海上商人" width="371" height="672" decoding="async" loading="lazy">
                 <h2 class="shop-stall__sign">海上商人</h2>
             </div>
@@ -6201,8 +6268,8 @@
 
             <div id="gacha-display-area" class="gacha-stage-core">
                 <div id="gacha-series-banner" class="gacha-series-banner">
-                    <img id="gacha-banner-shanhai" src="assets/bg/ui-gacha-banner-shanhai-1920.png?v=ae623e9b" alt="山海經：神獸之戰" loading="lazy">
-                    <img id="gacha-banner-star" src="assets/bg/ui-gacha-banner-star-trail-1920.png?v=cbe7d30f" alt="星軌命途：符文紀元" hidden loading="lazy">
+                    <img id="gacha-banner-shanhai" src="assets/bg/ui-gacha-banner-shanhai-1920.jpg?v=3ab33a87" alt="山海經：神獸之戰" loading="lazy">
+                    <img id="gacha-banner-star" src="assets/bg/ui-gacha-banner-star-trail-1920.jpg?v=f562b9a1" alt="星軌命途：符文紀元" hidden loading="lazy">
                 </div>
                 <p id="gacha-pool-status" class="gacha-pool-status" hidden>卡池即將開放</p>
                 <div id="gacha-idle-state" class="gacha-idle">
@@ -6324,7 +6391,7 @@
         <section id="view-battle" class="hidden battle-view">
             <div class="battle-topbar">
                 <div class="flex items-center gap-2 min-w-0">
-                    <button onclick="exitBattle()" class="ui-btn ui-btn--secondary ui-btn--compact battle-exit text-xs">
+                    <button onclick="exitBattle()" class="ui-btn ui-btn--secondary battle-exit text-xs">
                         <i class="fa-solid fa-arrow-left"></i><span>退出</span>
                     </button>
                     <span id="battle-strand-tag" class="battle-chip truncate max-w-[42vw] sm:max-w-[16rem]">單元挑戰</span>
@@ -6440,7 +6507,7 @@
         <section id="view-pvp" class="hidden" data-pvp="1">
             <div class="ui-panel ui-parchment pvp-sheet">
                 <div class="pvp-sheet__bar">
-                    <button type="button" class="ui-btn ui-btn--secondary ui-btn--compact" onclick="switchView('home')">
+                    <button type="button" class="ui-btn ui-btn--secondary" onclick="switchView('home')">
                         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>返回大廳</span>
                     </button>
                     <p class="pvp-kicker">雲霄決鬥場</p>
@@ -10776,7 +10843,7 @@
             40: 'thunder'
         };
         const RANKED_ATTRIBUTE_STAGE_BG = {
-            water:   { path: 'assets/bg/ui-battle-stage-bg-water-1920.png',   v: '3070bcae' },
+            water:   { path: 'assets/bg/ui-battle-stage-bg-water-1920.jpg',   v: 'b1e1a36f' },
             fire:    { path: 'assets/bg/ui-battle-stage-bg-fire-1920.png',    v: '9b29a09d' },
             grass:   { path: 'assets/bg/ui-battle-stage-bg-grass-1920.png',   v: '47f4f3a3' },
             thunder: { path: 'assets/bg/ui-battle-stage-bg-thunder-1920.png', v: '0024070f' }
@@ -12542,7 +12609,7 @@
                         </div>
                         ${seasonSubtitle}
 
-                        <div class="grid grid-cols-4 gap-1 my-2 bg-slate-900/90 p-1.5 rounded-2xl text-center text-[9px] font-mono border border-slate-800">
+                        <div class="grid grid-cols-4 gap-1 my-2 bg-slate-900/90 p-1.5 rounded-2xl text-center text-[11px] font-mono border border-slate-800">
                             <div>
                                 <div class="text-rose-400 font-bold">HP</div>
                                 <div class="text-white font-bold">${runtimeData.hp}</div>
@@ -14567,10 +14634,10 @@
                         `;
                     } else {
                         slot.innerHTML = `
-                            <div class="text-[9px] text-pink-300 font-bold">位置 ${i+1} (Lv.${monLevel})</div>
+                            <div class="text-[11px] text-amber-300 font-bold">位置 ${i+1} (Lv.${monLevel})</div>
                             ${teamPortraitHtml(runtimeData)}
-                            <div class="text-[10px] font-black text-white truncate w-full">${runtimeData.name}</div>
-                            <button onclick="removeFromTeam(${i})" class="text-[9px] text-rose-400 mt-1">移除</button>
+                            <div class="text-[12px] font-black text-white truncate w-full">${runtimeData.name}</div>
+                            <button type="button" onclick="removeFromTeam(${i})" class="min-h-[32px] inline-flex items-center justify-center text-[11px] font-bold text-rose-200 mt-1 px-3 rounded bg-rose-950/75 touch-manipulation">移除</button>
                         `;
                     }
                 } else if (isRankedMode) {
@@ -14581,9 +14648,9 @@
                     `;
                 } else {
                     slot.innerHTML = `
-                        <div class="text-[9px] text-slate-500 font-bold">位置 ${i+1}</div>
-                        <div class="w-12 h-12 my-1 border border-dashed border-slate-700 rounded-xl flex items-center justify-center text-slate-600 text-xs"><i class="fa-solid fa-plus"></i></div>
-                        <div class="text-[10px] text-slate-500">未選擇</div>
+                        <div class="text-[11px] text-amber-200/75 font-bold">位置 ${i+1}</div>
+                        <div class="w-12 h-12 my-1 border border-dashed border-slate-700 rounded-xl flex items-center justify-center text-slate-500 text-xs"><i class="fa-solid fa-plus"></i></div>
+                        <div class="text-[11px] text-amber-200/70">未選擇</div>
                     `;
                 }
                 slotsContainer.appendChild(slot);
@@ -14612,9 +14679,9 @@
                     `;
                 } else {
                     item.innerHTML = `
-                        <span class="absolute top-1 right-1 bg-amber-500 text-slate-950 text-[8px] font-black px-1 rounded">Lv.${monLevel}</span>
+                        <span class="absolute top-1 right-1 bg-amber-500 text-slate-950 text-[11px] font-black px-1.5 py-0.5 rounded">Lv.${monLevel}</span>
                         ${teamPortraitHtml(runtimeData)}
-                        <div class="text-[9px] font-bold text-white truncate mt-1">${runtimeData.name}</div>
+                        <div class="text-[11px] font-bold text-white truncate mt-1">${runtimeData.name}</div>
                     `;
                 }
                 availContainer.appendChild(item);

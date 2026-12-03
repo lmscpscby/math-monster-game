@@ -12,8 +12,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 const EXPECTED = {
   water: {
-    file: 'assets/bg/ui-battle-stage-bg-water-1920.png',
-    sha256: '3070bcae0668f06d8f1ee75026b22fbb01274f03fb0853d7d595087953affb8d'
+    file: 'assets/bg/ui-battle-stage-bg-water-1920.jpg',
+    sha256: 'b1e1a36f61a51b55a3400cf396f9a6950bf0cd67ad54cfe072612db1ca16124b'
   },
   fire: {
     file: 'assets/bg/ui-battle-stage-bg-fire-1920.png',
