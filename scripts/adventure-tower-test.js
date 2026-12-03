@@ -39,7 +39,7 @@ const CARDS = {
 
 const STAGES = {
   fire: 'assets/bg/ui-battle-stage-bg-fire-1920.png',
-  water: 'assets/bg/ui-battle-stage-bg-water-1920.png',
+  water: 'assets/bg/ui-battle-stage-bg-water-1920.jpg',
   grass: 'assets/bg/ui-battle-stage-bg-grass-1920.png',
   thunder: 'assets/bg/ui-battle-stage-bg-thunder-1920.png'
 };
