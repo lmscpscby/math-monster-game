@@ -46,12 +46,42 @@ var SEASON_GRADES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'];
 var COL_MONSTER = 10;
 var COL_PAID_EPOCHS = 11;
 
+var DAILY_MISSION_GOALS_ = {
+  login: 1,
+  training: 1,
+  correct: 5,
+  tower: 1,
+  ranked: 1,
+  temple: 1
+};
+var DAILY_MISSION_PACKS_ = 10;
+var MAX_SAVE_BATTLE_PACK_DELTA_ = 20;
+var MAX_SAVE_GOLD_DELTA_ = 5000;
+var MAX_SAVE_RANK_DELTA_ = 2000;
+
+function todayHK_(now) {
+  var d = now instanceof Date ? now : new Date();
+  if (!isFinite(d.getTime())) d = new Date();
+  if (typeof Utilities !== 'undefined' && Utilities && typeof Utilities.formatDate === 'function') {
+    return Utilities.formatDate(d, 'Asia/Hong_Kong', 'yyyy-MM-dd');
+  }
+  var hk = new Date(d.getTime() + 8 * 60 * 60 * 1000);
+  var y = hk.getUTCFullYear();
+  var m = ('0' + (hk.getUTCMonth() + 1)).slice(-2);
+  var day = ('0' + hk.getUTCDate()).slice(-2);
+  return y + '-' + m + '-' + day;
+}
+
 function doGet() {
+  var now = new Date();
   return jsonOut({
     ok: true,
     service: 'math-monster-bridge',
-    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'playerStats', 'season', 'lobby-avatar', 'leaderboard-avatar'],
-    season: seasonPublicInfo_(new Date())
+    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'playerStats', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
+    serverNowMs: now.getTime(),
+    serverDateHK: todayHK_(now),
+    dailyMissionsServerManaged: true,
+    season: seasonPublicInfo_(now)
   });
 }
 
@@ -253,8 +283,16 @@ function accountRegisterUnlocked_(data) {
   if (!profile || typeof profile !== 'object') profile = {};
   sanitizeProfileAvatarFields(profile);
 
+  var now = new Date();
+  var today = todayHK_(now);
+  // 新註冊唔信任客戶端預填已派發／未來日期
+  profile.dailyMissions = sanitizeDailyMissions_(profile.dailyMissions, today, false);
+  if (isValidIsoDate_(profile.lastDailyClaimDate) && String(profile.lastDailyClaimDate) > today) {
+    profile.lastDailyClaimDate = '';
+  }
+
   // 新戶若客戶端仲寫住舊賽季編號、又未有積分，直接加入而家進行中嘅賽季。
-  var currentEp = seasonEpochAt_(new Date());
+  var currentEp = seasonEpochAt_(now);
   if (currentEp < 1) currentEp = 1;
   var incomingEp = Math.floor(Number(profile.leaderboardEpoch) || 0);
   var incomingRank = Math.max(0, Math.floor(Number(profile.rankScore) || 0));
@@ -279,7 +317,15 @@ function accountRegisterUnlocked_(data) {
     '',
     ''
   ]);
-  return jsonOut({ ok: true, action: 'register', profile: profile });
+  return jsonOut({
+    ok: true,
+    action: 'register',
+    profile: profile,
+    serverNowMs: now.getTime(),
+    serverDateHK: today,
+    dailyMissionsServerManaged: true,
+    season: seasonPublicInfo_(now)
+  });
 }
 
 function accountLogin(data) {
@@ -302,8 +348,13 @@ function accountLoginUnlocked_(data) {
   var profile = {};
   try { profile = JSON.parse(json); } catch (e) { profile = {}; }
 
+  var now = new Date();
+  var today = todayHK_(now);
   // 零發放唔重寫列／唔 bump updatedAt（避免蓋掉學生勝利金幣）
   var applied = applyPendingGrants(sheet, row, profile, { writeAlways: false });
+  if (applied.profile && typeof applied.profile === 'object') {
+    applied.profile.dailyMissions = sanitizeDailyMissions_(applied.profile.dailyMissions, today, true);
+  }
   return jsonOut({
     ok: true,
     action: 'login',
@@ -311,7 +362,11 @@ function accountLoginUnlocked_(data) {
     grantedGold: applied.grantedGold,
     grantedExp: applied.grantedExp,
     grantedMonsters: applied.grantedMonsters || [],
-    convertedMonsters: applied.convertedMonsters || []
+    convertedMonsters: applied.convertedMonsters || [],
+    serverNowMs: now.getTime(),
+    serverDateHK: today,
+    dailyMissionsServerManaged: true,
+    season: seasonPublicInfo_(now)
   });
 }
 
@@ -339,12 +394,21 @@ function accountSaveUnlocked_(data) {
   if (!stored || typeof stored !== 'object' || Array.isArray(stored)) stored = {};
   // 雲端賽季編號較高＝已結算歸零，唔好被舊客戶端積分蓋返。
   // 同賽季積分只升唔跌。已發放嘅怪獸若客戶端存檔未有，保留雲端嗰隻。
-  profile = reconcileSavedProfile_(stored, profile);
+  // 每日任務由伺服器香港時間計日同防重複／防篡改發放經驗包。
+  var now = new Date();
+  var today = todayHK_(now);
+  var reconciled = reconcileSavedProfileDetailed_(stored, profile, now, key);
+  profile = reconciled.profile;
 
   sheet.getRange(row, 3).setValue(profile.displayName || profile.alias || profile.nickname || key);
 
-  // 確保有 updatedAt（客戶端合併用）
-  if (!profile.updatedAt) profile.updatedAt = new Date().toISOString();
+  // 確保有 updatedAt（客戶端合併用）；伺服器新發任務包或糾正篡改時推進時間戳，確保客戶端同步跟雲端
+  if (!profile.updatedAt) {
+    profile.updatedAt = now.toISOString();
+  } else if (reconciled.grantedMissionPacks > 0 || reconciled.tamperClamped) {
+    var prevTs = Date.parse(profile.updatedAt) || 0;
+    profile.updatedAt = new Date(Math.max(now.getTime(), prevTs + 1)).toISOString();
+  }
 
   // 套用老師待發放後一律寫入學生送來嘅存檔（writeAlways）；H/I 亦由 applyPendingGrants 寫
   var applied = applyPendingGrants(sheet, row, profile, { writeAlways: true });
@@ -357,7 +421,14 @@ function accountSaveUnlocked_(data) {
     grantedGold: applied.grantedGold,
     grantedExp: applied.grantedExp,
     grantedMonsters: applied.grantedMonsters || [],
-    convertedMonsters: applied.convertedMonsters || []
+    convertedMonsters: applied.convertedMonsters || [],
+    grantedMissionPacks: reconciled.grantedMissionPacks,
+    grantedMissionIds: reconciled.grantedMissionIds,
+    tamperClamped: reconciled.tamperClamped,
+    serverNowMs: now.getTime(),
+    serverDateHK: today,
+    dailyMissionsServerManaged: true,
+    season: seasonPublicInfo_(now)
   });
 }
 
@@ -802,15 +873,96 @@ function mergeTrainingQuestionWindow_(stored, incoming) {
   return merged;
 }
 
+function isValidIsoDate_(v) {
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+}
+
+function sanitizeDailyMissions_(dm, todayHK, allowPaid) {
+  var progress = {};
+  var claimed = {};
+  var paid = {};
+  var sameDay = !!(dm && typeof dm === 'object' && String(dm.date || '') === todayHK);
+  Object.keys(DAILY_MISSION_GOALS_).forEach(function (id) {
+    var goal = DAILY_MISSION_GOALS_[id];
+    var n = 0;
+    var wasClaimed = false;
+    var wasPaid = false;
+    if (sameDay) {
+      if (dm.progress && typeof dm.progress === 'object') {
+        n = Math.floor(Number(dm.progress[id]) || 0);
+      }
+      if (dm.claimed && typeof dm.claimed === 'object') {
+        wasClaimed = !!dm.claimed[id];
+      }
+      if (allowPaid && dm.paid && typeof dm.paid === 'object') {
+        wasPaid = !!dm.paid[id];
+      }
+    }
+    if (!isFinite(n) || n < 0) n = 0;
+    if (n > goal) n = goal;
+    if (wasPaid) wasClaimed = true;
+    if (wasClaimed) n = goal;
+    progress[id] = n;
+    claimed[id] = wasClaimed;
+    paid[id] = wasPaid;
+  });
+  return {
+    date: todayHK,
+    progress: progress,
+    claimed: claimed,
+    paid: paid
+  };
+}
+
+function reconcileDailyMissions_(base, next, todayHK) {
+  var sDM = sanitizeDailyMissions_(base && base.dailyMissions, todayHK, true);
+  var iDM = sanitizeDailyMissions_(next && next.dailyMissions, todayHK, false);
+  var progress = {};
+  var claimed = {};
+  var paid = {};
+  var newlyPaidIds = [];
+  Object.keys(DAILY_MISSION_GOALS_).forEach(function (id) {
+    var goal = DAILY_MISSION_GOALS_[id];
+    var p = Math.max(sDM.progress[id] || 0, iDM.progress[id] || 0);
+    if (p > goal) p = goal;
+    var c = !!(sDM.claimed[id] || iDM.claimed[id] || sDM.paid[id]);
+    if (c) p = goal;
+    progress[id] = p;
+    claimed[id] = c;
+    paid[id] = !!sDM.paid[id];
+    if (c && !paid[id]) {
+      newlyPaidIds.push(id);
+    }
+  });
+  return {
+    merged: {
+      date: todayHK,
+      progress: progress,
+      claimed: claimed,
+      paid: paid
+    },
+    newlyPaidIds: newlyPaidIds
+  };
+}
+
 /**
  * 儲存時保護賽季重置：雲端 epoch 較高就跟雲端積分。
  * 同一個 epoch 積分取較大（只升唔跌）。怪獸聯集，避免舊客戶端蓋走已發放嘅限定怪。
  * 經驗包：若儲存檔怪獸領先而來檔包數更多，就係另一部 iPad 帶住升級前嘅包數，唔好補返。
  * 訓練場最近 35 題一併合併，空清單唔覆蓋。
+ * 每日任務：由伺服器香港時間計日、合併兩機進度並防重複／防篡改領取經驗包。
  */
-function reconcileSavedProfile_(stored, incoming) {
-  var next = incoming && typeof incoming === 'object' && !Array.isArray(incoming) ? incoming : {};
+function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
+  var next = incoming && typeof incoming === 'object' && !Array.isArray(incoming) ? Object.assign({}, incoming) : {};
   var base = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+  var today = todayHK_(now || new Date());
+  var tamperClamped = false;
+
+  if (accountKey != null) {
+    if (isAdminProfile(base, accountKey)) next.isAdmin = true;
+    else delete next.isAdmin;
+  }
+
   var sEp = Math.max(0, Math.floor(Number(base.leaderboardEpoch) || 0));
   var iEp = Math.max(0, Math.floor(Number(next.leaderboardEpoch) || 0));
   var sRank = Math.max(0, Math.floor(Number(base.rankScore) || 0));
@@ -819,14 +971,97 @@ function reconcileSavedProfile_(stored, incoming) {
     next.rankScore = sRank;
     next.leaderboardEpoch = sEp;
   } else if (iEp === sEp) {
+    if (iRank - sRank > MAX_SAVE_RANK_DELTA_) {
+      iRank = sRank + MAX_SAVE_RANK_DELTA_;
+      tamperClamped = true;
+    }
     next.rankScore = Math.max(sRank, iRank);
     next.leaderboardEpoch = sEp;
   }
+
+  // 防止改 iPad 系統日期提早每日打卡
+  var incomingClaim = isValidIsoDate_(next.lastDailyClaimDate) ? String(next.lastDailyClaimDate) : '';
+  var storedClaim = isValidIsoDate_(base.lastDailyClaimDate) ? String(base.lastDailyClaimDate) : '';
+  if (incomingClaim && incomingClaim > today) {
+    incomingClaim = storedClaim;
+    tamperClamped = true;
+  }
+  if (storedClaim && (!incomingClaim || storedClaim > incomingClaim)) {
+    next.lastDailyClaimDate = storedClaim;
+  } else if (incomingClaim) {
+    next.lastDailyClaimDate = incomingClaim;
+  } else {
+    delete next.lastDailyClaimDate;
+  }
+  var dailyCheckinGranted = (String(next.lastDailyClaimDate || '') === today && storedClaim !== today);
+
+  var hasStoredEconomy = Object.keys(base).length > 0 && (base.expPacks != null || base.gold != null);
+  var storedGold = Math.max(0, Math.floor(Number(base.gold) || 0));
+  var incomingGold = Math.max(0, Math.floor(Number(next.gold) || 0));
+  if (hasStoredEconomy) {
+    var maxGold = storedGold + (dailyCheckinGranted ? 200 : 0) + MAX_SAVE_GOLD_DELTA_;
+    if (incomingGold > maxGold) {
+      incomingGold = maxGold;
+      next.gold = maxGold;
+      tamperClamped = true;
+    }
+  }
+
+  var serverManaged = !!(next.dailyMissions && typeof next.dailyMissions === 'object' && next.dailyMissions.serverManaged === true);
+  var dmResult = reconcileDailyMissions_(base, next, today);
+  var mergedDM = dmResult.merged;
+  var newlyPaidIds = dmResult.newlyPaidIds;
+
   var storedPacks = Math.max(0, Math.floor(Number(base.expPacks) || 0));
   var incomingPacks = Math.max(0, Math.floor(Number(next.expPacks) || 0));
   var progressWinner = sharedMonsterProgressWinner_(base.ownedMonsters, next.ownedMonsters);
-  if (progressWinner === 'a' && storedPacks < incomingPacks) next.expPacks = storedPacks;
-  else if (progressWinner === 'b' && incomingPacks < storedPacks) next.expPacks = incomingPacks;
+  if (progressWinner === 'a' && storedPacks < incomingPacks) {
+    next.expPacks = storedPacks;
+  } else if (progressWinner === 'b' && incomingPacks < storedPacks) {
+    next.expPacks = incomingPacks;
+  } else if (hasStoredEconomy) {
+    var goldSpent = Math.max(0, storedGold - incomingGold);
+    var goldSpentPackAllowance = Math.floor(goldSpent / 40);
+    var dailyCheckinPackAllowance = dailyCheckinGranted ? 10 : 0;
+    var clientMissionAllowance = serverManaged ? 0 : (newlyPaidIds.length * DAILY_MISSION_PACKS_);
+    var maxPacks = storedPacks + dailyCheckinPackAllowance + goldSpentPackAllowance + clientMissionAllowance + MAX_SAVE_BATTLE_PACK_DELTA_;
+    if (incomingPacks > maxPacks) {
+      next.expPacks = maxPacks;
+      tamperClamped = true;
+    }
+  }
+
+  var incomingPaid = (next.dailyMissions && typeof next.dailyMissions === 'object' && next.dailyMissions.date === today && next.dailyMissions.paid && typeof next.dailyMissions.paid === 'object')
+    ? next.dailyMissions.paid
+    : {};
+  var missingPaidCount = 0;
+  Object.keys(DAILY_MISSION_GOALS_).forEach(function (id) {
+    if (mergedDM.paid[id] && !incomingPaid[id]) missingPaidCount += 1;
+  });
+  if (serverManaged && missingPaidCount > 0 && hasStoredEconomy) {
+    var currentOutPacks = Math.max(0, Math.floor(Number(next.expPacks) || 0));
+    if (currentOutPacks < storedPacks) {
+      next.expPacks = Math.min(storedPacks, currentOutPacks + missingPaidCount * DAILY_MISSION_PACKS_);
+    }
+  }
+
+  var grantedMissionPacks = 0;
+  var grantedMissionIds = [];
+  if (newlyPaidIds.length > 0) {
+    newlyPaidIds.forEach(function (id) {
+      mergedDM.paid[id] = true;
+      grantedMissionIds.push(id);
+    });
+    if (serverManaged) {
+      grantedMissionPacks = newlyPaidIds.length * DAILY_MISSION_PACKS_;
+      next.expPacks = Math.max(0, Math.floor(Number(next.expPacks) || 0)) + grantedMissionPacks;
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(base, 'dailyMissions') || Object.prototype.hasOwnProperty.call(next, 'dailyMissions')) {
+    next.dailyMissions = mergedDM;
+  }
+
   next.ownedMonsters = mergeOwnedMonsterLists_(base.ownedMonsters, next.ownedMonsters);
   if (normalizeTrainingQuestionWindow_(base.trainingRecentQuestions).length
       || normalizeTrainingQuestionWindow_(next.trainingRecentQuestions).length
@@ -834,7 +1069,16 @@ function reconcileSavedProfile_(stored, incoming) {
       || Object.prototype.hasOwnProperty.call(next, 'trainingRecentQuestions')) {
     next.trainingRecentQuestions = mergeTrainingQuestionWindow_(base, next);
   }
-  return next;
+  return {
+    profile: next,
+    grantedMissionPacks: grantedMissionPacks,
+    grantedMissionIds: grantedMissionIds,
+    tamperClamped: tamperClamped
+  };
+}
+
+function reconcileSavedProfile_(stored, incoming, now) {
+  return reconcileSavedProfileDetailed_(stored, incoming, now).profile;
 }
 
 /**
