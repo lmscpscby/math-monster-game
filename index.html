@@ -4363,9 +4363,37 @@
             border-color: #f59e0b;
             box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
         }
+        @keyframes gacha-sr-glow {
+            0%, 100% {
+                box-shadow: 0 0 18px rgba(56, 189, 248, 0.62), inset 0 0 16px rgba(59, 130, 246, 0.28);
+            }
+            50% {
+                box-shadow: 0 0 28px rgba(56, 189, 248, 0.92), inset 0 0 24px rgba(59, 130, 246, 0.42);
+            }
+        }
+        @keyframes gacha-ssr-glow {
+            0%, 100% {
+                box-shadow: 0 0 22px rgba(239, 68, 68, 0.78), inset 0 0 20px rgba(248, 113, 113, 0.36);
+            }
+            50% {
+                box-shadow: 0 0 38px rgba(239, 68, 68, 1), inset 0 0 30px rgba(248, 113, 113, 0.54);
+            }
+        }
+        .gacha-result-card--sr {
+            border-color: #38bdf8;
+            background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.34) 0%, rgba(30, 64, 175, 0.24) 52%, rgba(8, 10, 24, 0.90) 100%);
+            animation: gacha-sr-glow 2s ease-in-out infinite;
+        }
+        .gacha-result-card--sr .monster-art-frame {
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.6);
+        }
         .gacha-result-card--ssr {
-            border-color: #f6d98a;
-            box-shadow: 0 0 22px rgba(246, 217, 138, 0.72);
+            border-color: #f87171;
+            background: radial-gradient(circle at 50% 42%, rgba(248, 113, 113, 0.44) 0%, rgba(185, 28, 28, 0.32) 52%, rgba(18, 6, 10, 0.92) 100%);
+            animation: gacha-ssr-glow 1.5s ease-in-out infinite;
+        }
+        .gacha-result-card--ssr .monster-art-frame {
+            box-shadow: 0 0 28px rgba(239, 68, 68, 0.85);
         }
         .rarity-badge {
             display: inline-flex;
@@ -11776,7 +11804,7 @@
                     classNo: 1,
                     nickname: 'mr to',
                     password: '3056',
-                    gold: 99999,
+                    gold: 200000,
                     expPacks: 999,
                     rankScore: 2500,
                     leaderboardEpoch: 1,
@@ -12075,6 +12103,16 @@
             if (passwordOpt) activePassword = passwordOpt;
             if (!activeUserKey && currentUser.nickname) activeUserKey = `user_${currentUser.nickname}`;
 
+            let grantedAdmin200k = false;
+            if (currentUser.isAdmin && !currentUser.adminTestGold200kGranted) {
+                currentUser.adminTestGold200kGranted = true;
+                if ((Number(currentUser.gold) || 0) < 200000) {
+                    currentUser.gold = 200000;
+                }
+                currentUser.updatedAt = Date.now();
+                grantedAdmin200k = true;
+            }
+
             localStorage.setItem('math_monster_active_session', currentUser.nickname);
 
             document.getElementById('logout-btn').classList.remove('hidden');
@@ -12082,6 +12120,7 @@
             hideAuthOverlay();
 
             updateUserDashboardUI();
+            if (grantedAdmin200k) saveCurrentUserData();
             updateAdminUiVisibility();
             renderMonsterCollection();
             selectGrade(parseGradeFromClass(currentUser.className));
@@ -12962,7 +13001,9 @@
                 const card = document.createElement('div');
                 const rarityClass = item.rarity === 'SSR'
                     ? ' gacha-result-card--ssr'
-                    : (item.isMythic ? ' gacha-result-card--mythic mythic-glow gacha-shanhai-flash' : '');
+                    : (item.rarity === 'SR'
+                        ? ' gacha-result-card--sr'
+                        : (item.isMythic ? ' gacha-result-card--mythic mythic-glow gacha-shanhai-flash' : ''));
                 card.className = 'gacha-result-card' + rarityClass;
                 card.setAttribute('role', 'button');
                 card.tabIndex = 0;

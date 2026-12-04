@@ -314,6 +314,10 @@ api.setSeries('shanhaijing');
 game.__random = function () { return 0; };
 api.draw(1);
 assert(api.user().ownedMonsters.some(function (m) { return m.id === 'sh1'; }), 'a zero roll still grants SR 青龍, not SSR');
+const gachaCards = (game.__els['gacha-results-grid'] && game.__els['gacha-results-grid'].children) || [];
+assert(gachaCards.length === 1 && gachaCards[0].className.indexOf('gacha-result-card--sr') !== -1, 'SR gacha result card uses blue backlight class');
+assert(html.indexOf('.gacha-result-card--sr {') !== -1 && html.indexOf('rgba(56, 189, 248, 0.34)') !== -1, 'SR card CSS uses blue radial backlight');
+assert(html.indexOf('.gacha-result-card--ssr {') !== -1 && html.indexOf('rgba(239, 68, 68, 0.85)') !== -1, 'SSR card CSS uses red radial backlight');
 
 if (process.exitCode) {
   console.error('ssr preview checks failed');
