@@ -26,10 +26,13 @@
         body {
             font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Outfit', sans-serif;
             user-select: none;
-            /* Cream ground for rooms with no sky of their own (shop, codex, cloud duel).
-               Lobby, ranked, adventure, battle, gacha, and temple paint their own backgrounds. */
+            /* 統一大廳奶油雲海背景，供登入、商店、星靈覺醒泉、每日任務、決鬥場等頁面沿用；
+               排位賽、冒險塔、抽蛋台與知識聖殿則各自覆寫專屬場景圖。 */
             background-color: #f6e7c8;
-            background-image: none;
+            background-image: url('assets/bg/ui-lobby-sky-cream-1920.jpg?v=c1893fb2');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
             background-attachment: fixed;
             color: #f8fafc;
         }
@@ -988,7 +991,13 @@
 
         /* In-battle chrome: wood buttons, parchment chips, quiz panel. IDs stay. */
         body.battle-open {
-            background: linear-gradient(180deg, #f8ead4 0%, #f3d5b0 42%, #e7c49a 100%);
+            background-color: #f6e7c8;
+            background-image:
+                linear-gradient(180deg, rgba(248, 234, 212, 0.30) 0%, rgba(231, 196, 154, 0.36) 100%),
+                url('assets/bg/ui-lobby-sky-cream-1920.jpg?v=c1893fb2');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
             background-attachment: fixed;
         }
         #view-battle.hidden { display: none !important; }
@@ -1817,6 +1826,8 @@
             margin: 0;
             container-type: inline-size;
             line-height: 0;
+            border-radius: 1.25rem;
+            overflow: hidden;
             box-shadow: 0 10px 24px rgba(74, 48, 24, 0.28);
         }
         #view-shop .shop-stall__scene {
