@@ -47,11 +47,11 @@ assert(/left:\s*37\.25%/.test(stallCss) && /top:\s*33\.59%/.test(stallCss) && /w
 assert(!/gacha-open|temple-open|temple-hall/.test(shop), 'shop markup does not take the dark altar or temple header');
 
 assert(fileHash('assets/bg/ui-lobby-carousel-s2-1920.jpg') === '41e323e0', 'baked S2 plate file stays');
-assert(!html.includes('ui-lobby-carousel-s2-1920.jpg'), 'live page no longer references the baked S2 title plate');
+assert(html.includes('assets/bg/ui-lobby-carousel-s2-1920.jpg?v=41e323e0'), 'live page uses the static S2 title plate');
+assert(fileHash('assets/bg/ui-lobby-s2-badge.png') === '6220ebd8', 'S2 badge file stays');
 [
   ['assets/monsters/season_aurelion.mp4', '982656ff'],
-  ['assets/monsters/season_aurelion_poster.jpg', '50ddf4a6'],
-  ['assets/bg/ui-lobby-s2-badge.png', '6220ebd8']
+  ['assets/monsters/season_aurelion_poster.jpg', '50ddf4a6']
 ].forEach(function (pair) {
   assert(fileHash(pair[0]) === pair[1], pair[0] + ' hash');
   assert(html.includes(pair[0] + '?v=' + pair[1]), pair[0] + ' cache-bust');
