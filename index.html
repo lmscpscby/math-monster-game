@@ -4333,12 +4333,33 @@
             font-size: 0.95rem;
             text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
         }
+        #view-gacha.gacha-has-results .gacha-series-banner {
+            display: none;
+        }
         #gacha-results-grid {
             width: 100%;
+            perspective: 900px;
+        }
+        #gacha-results-grid.gacha-results-grid--single {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #gacha-results-grid.gacha-results-grid--single .gacha-result-card {
+            width: 100%;
+            max-width: 248px;
+            padding: 1.1rem 1rem;
+        }
+        #gacha-results-grid.gacha-results-grid--single .monster-art-frame {
+            width: 8rem;
+            height: 8rem;
         }
         .gacha-result-card {
-            background: rgba(8, 10, 24, 0.86);
-            border: 1px solid rgba(243, 156, 18, 0.35);
+            position: relative;
+            background: linear-gradient(160deg, rgba(226, 232, 240, 0.24) 0%, rgba(148, 163, 184, 0.16) 55%, rgba(30, 41, 59, 0.34) 100%);
+            border: 1px solid rgba(226, 232, 240, 0.42);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             border-radius: 1rem;
             padding: 0.75rem;
             text-align: center;
@@ -4347,32 +4368,62 @@
             align-items: center;
             cursor: pointer;
             color: #fff;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+            transform-style: preserve-3d;
+            transition: transform 0.42s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.28s ease;
+        }
+        .gacha-result-card.is-revealing {
+            opacity: 0;
+            transform: rotateY(88deg) scale(0.84) translateY(12px);
+            pointer-events: none;
+        }
+        .gacha-result-card.is-revealed {
+            opacity: 1;
+            transform: rotateY(0deg) scale(1) translateY(0);
+        }
+        @keyframes gacha-card-burst {
+            0% { opacity: 0.85; transform: scale(0.72); }
+            100% { opacity: 0; transform: scale(1.32); }
+        }
+        .gacha-result-card--pop-sr::before,
+        .gacha-result-card--pop-ssr::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: inherit;
+            pointer-events: none;
+            animation: gacha-card-burst 0.55s ease-out forwards;
+        }
+        .gacha-result-card--pop-sr::before {
+            border: 2px solid rgba(56, 189, 248, 0.95);
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.85);
+        }
+        .gacha-result-card--pop-ssr::before {
+            border: 2px solid rgba(251, 191, 36, 0.98);
+            box-shadow: 0 0 36px rgba(239, 68, 68, 0.95);
         }
         .gacha-result-card--mythic {
             border-color: #f59e0b;
             box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
         }
-        @keyframes gacha-sr-glow {
-            0%, 100% {
-                box-shadow: 0 0 18px rgba(56, 189, 248, 0.62), inset 0 0 16px rgba(59, 130, 246, 0.28);
-            }
-            50% {
-                box-shadow: 0 0 28px rgba(56, 189, 248, 0.92), inset 0 0 24px rgba(59, 130, 246, 0.42);
-            }
-        }
-        @keyframes gacha-ssr-glow {
-            0%, 100% {
-                box-shadow: 0 0 22px rgba(239, 68, 68, 0.78), inset 0 0 20px rgba(248, 113, 113, 0.36);
-            }
-            50% {
-                box-shadow: 0 0 38px rgba(239, 68, 68, 1), inset 0 0 30px rgba(248, 113, 113, 0.54);
-            }
+        @keyframes gacha-aura-breathe {
+            0%, 100% { opacity: 0.42; }
+            50% { opacity: 0.92; }
         }
         .gacha-result-card--sr {
             border-color: #38bdf8;
             background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.34) 0%, rgba(30, 64, 175, 0.24) 52%, rgba(8, 10, 24, 0.90) 100%);
-            animation: gacha-sr-glow 2s ease-in-out infinite;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.52), inset 0 0 16px rgba(59, 130, 246, 0.26);
+        }
+        .gacha-result-card--sr::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.85), inset 0 0 20px rgba(59, 130, 246, 0.35);
+            animation: gacha-aura-breathe 2.2s ease-in-out infinite;
+            will-change: opacity;
         }
         .gacha-result-card--sr .monster-art-frame {
             box-shadow: 0 0 22px rgba(56, 189, 248, 0.6);
@@ -4380,7 +4431,17 @@
         .gacha-result-card--ssr {
             border-color: #f87171;
             background: radial-gradient(circle at 50% 42%, rgba(248, 113, 113, 0.44) 0%, rgba(185, 28, 28, 0.32) 52%, rgba(18, 6, 10, 0.92) 100%);
-            animation: gacha-ssr-glow 1.5s ease-in-out infinite;
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.72), inset 0 0 20px rgba(248, 113, 113, 0.34);
+        }
+        .gacha-result-card--ssr::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: 0 0 36px rgba(239, 68, 68, 0.96), 0 0 16px rgba(251, 191, 36, 0.65), inset 0 0 24px rgba(248, 113, 113, 0.48);
+            animation: gacha-aura-breathe 1.6s ease-in-out infinite;
+            will-change: opacity;
         }
         .gacha-result-card--ssr .monster-art-frame {
             box-shadow: 0 0 28px rgba(239, 68, 68, 0.85);
@@ -4676,9 +4737,460 @@
             .gacha-series-tab { border-width: 10px 16px; letter-spacing: 0.02em; }
             .gacha-series-banner { border-radius: 0.6rem; }
         }
+        /* ===== Gacha Summon VFX & SSR Arrival Showcase ===== */
+        #gacha-vfx-overlay.hidden { display: none !important; }
+        #gacha-vfx-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 65;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 48%, rgba(16, 20, 44, 0.94) 0%, rgba(4, 6, 16, 0.98) 72%);
+            color: #fff8ea;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        #gacha-vfx-overlay.gacha-vfx--sr {
+            background: radial-gradient(circle at 50% 48%, rgba(12, 42, 82, 0.95) 0%, rgba(4, 8, 22, 0.98) 72%);
+        }
+        #gacha-vfx-overlay.gacha-vfx--ssr {
+            background: radial-gradient(circle at 50% 48%, rgba(74, 14, 24, 0.96) 0%, rgba(10, 4, 10, 0.99) 74%);
+        }
+        #gacha-vfx-overlay.gacha-vfx--shake {
+            animation: gacha-vfx-shake 0.36s ease-in-out;
+        }
+        @keyframes gacha-vfx-shake {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            20% { transform: translate3d(-7px, 4px, 0); }
+            40% { transform: translate3d(7px, -5px, 0); }
+            60% { transform: translate3d(-5px, -3px, 0); }
+            80% { transform: translate3d(5px, 3px, 0); }
+        }
+        .gacha-vfx-skip {
+            position: absolute;
+            top: max(1rem, env(safe-area-inset-top));
+            right: max(1rem, env(safe-area-inset-right));
+            z-index: 12;
+            min-height: 44px;
+            padding: 0.5rem 1.05rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 232, 168, 0.55);
+            background: rgba(10, 12, 26, 0.78);
+            color: #ffe9a8;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .gacha-vfx-skip:hover { filter: brightness(1.12); }
+        }
+        .gacha-vfx-skip:active { transform: translateY(1px); }
+        .gacha-vfx-skip:focus-visible {
+            outline: 3px solid #ffe9a8;
+            outline-offset: 3px;
+        }
+        .gacha-vfx-flash {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(circle at center, #ffffff 0%, rgba(255, 238, 178, 0.88) 48%, rgba(255, 255, 255, 0) 100%);
+        }
+        .gacha-vfx-flash.is-active {
+            animation: gacha-flash-bang 0.52s ease-out forwards;
+        }
+        #gacha-vfx-overlay.gacha-vfx--sr .gacha-vfx-flash {
+            background: radial-gradient(circle at center, #ffffff 0%, rgba(125, 211, 252, 0.9) 48%, rgba(56, 189, 248, 0) 100%);
+        }
+        #gacha-vfx-overlay.gacha-vfx--ssr .gacha-vfx-flash {
+            background: radial-gradient(circle at center, #fff7d6 0%, rgba(251, 191, 36, 0.92) 38%, rgba(239, 68, 68, 0.78) 68%, rgba(239, 68, 68, 0) 100%);
+        }
+        @keyframes gacha-flash-bang {
+            0% { opacity: 0; transform: scale(0.75); }
+            24% { opacity: 0.96; transform: scale(1.06); }
+            100% { opacity: 0; transform: scale(1.22); }
+        }
+        .gacha-vfx-ritual {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: min(92vw, 460px);
+            height: min(92vw, 460px);
+            --vfx-primary: #fde047;
+            --vfx-secondary: #f59e0b;
+            --vfx-glow: rgba(253, 224, 71, 0.72);
+            --vfx-soft: rgba(254, 240, 138, 0.28);
+        }
+        #gacha-vfx-overlay.gacha-vfx--sr .gacha-vfx-ritual {
+            --vfx-primary: #7dd3fc;
+            --vfx-secondary: #0284c7;
+            --vfx-glow: rgba(56, 189, 248, 0.88);
+            --vfx-soft: rgba(125, 211, 252, 0.34);
+        }
+        #gacha-vfx-overlay.gacha-vfx--ssr .gacha-vfx-ritual {
+            --vfx-primary: #fde047;
+            --vfx-secondary: #ef4444;
+            --vfx-glow: rgba(239, 68, 68, 0.95);
+            --vfx-soft: rgba(251, 191, 36, 0.44);
+        }
+        .gacha-vfx-ritual.hidden,
+        .gacha-ssr-showcase.hidden { display: none !important; }
+
+        /* Layer 1: Soft celestial rays behind the circle */
+        .gacha-vfx-rays {
+            position: absolute;
+            inset: -24%;
+            border-radius: 999px;
+            pointer-events: none;
+            opacity: 0.32;
+            background: repeating-conic-gradient(
+                from 0deg,
+                var(--vfx-soft) 0deg 8deg,
+                transparent 8deg 24deg
+            );
+            -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 48%, transparent 74%);
+            mask-image: radial-gradient(circle at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 48%, transparent 74%);
+            animation: gacha-ring-cw 18s linear infinite;
+            transition: opacity 0.35s ease;
+            will-change: transform;
+        }
+        #gacha-vfx-overlay.gacha-vfx--sr .gacha-vfx-rays { opacity: 0.46; }
+        #gacha-vfx-overlay.gacha-vfx--ssr .gacha-vfx-rays { opacity: 0.64; }
+
+        /* Layer 2: 3D perspective altar floor disc for spatial depth */
+        .gacha-vfx-floor {
+            position: absolute;
+            width: 96%;
+            height: 96%;
+            border-radius: 999px;
+            pointer-events: none;
+            border: 2px solid var(--vfx-primary);
+            background: radial-gradient(circle at center, var(--vfx-soft) 0%, transparent 66%);
+            box-shadow: 0 0 36px var(--vfx-glow), inset 0 0 28px var(--vfx-soft);
+            opacity: 0.52;
+            transform: perspective(560px) rotateX(68deg) translateY(115px) scale(0.95);
+            animation: gacha-floor-breathe 1.6s ease-in-out infinite alternate;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        @keyframes gacha-floor-breathe {
+            0% { opacity: 0.38; transform: perspective(560px) rotateX(68deg) translateY(115px) scale(0.92); }
+            100% { opacity: 0.72; transform: perspective(560px) rotateX(68deg) translateY(115px) scale(1.04); }
+        }
+
+        /* Layer 3: Vertical summoning light pillar */
+        .gacha-vfx-pillar {
+            position: absolute;
+            bottom: 44%;
+            left: 50%;
+            width: 68px;
+            height: 115vh;
+            transform: translateX(-50%) scaleX(0.45);
+            transform-origin: center bottom;
+            pointer-events: none;
+            opacity: 0.22;
+            background: linear-gradient(180deg, transparent 0%, var(--vfx-soft) 35%, var(--vfx-primary) 88%, #ffffff 100%);
+            filter: blur(8px);
+            transition: transform 0.4s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.35s ease;
+        }
+        #gacha-vfx-overlay.gacha-vfx--sr .gacha-vfx-pillar {
+            opacity: 0.45;
+            transform: translateX(-50%) scaleX(0.9);
+        }
+        #gacha-vfx-overlay.gacha-vfx--ssr .gacha-vfx-pillar {
+            opacity: 0.72;
+            transform: translateX(-50%) scaleX(1.55);
+        }
+
+        /* Layer 4: Dual inline SVG geometric magic sigils */
+        .gacha-vfx-sigil {
+            position: absolute;
+            pointer-events: none;
+            color: var(--vfx-primary);
+            filter: drop-shadow(0 0 10px var(--vfx-glow));
+            transition: color 0.32s ease, filter 0.32s ease;
+            will-change: transform;
+        }
+        .gacha-vfx-sigil--outer {
+            width: 92%;
+            height: 92%;
+            opacity: 0.88;
+            animation: gacha-ring-cw 11s linear infinite;
+        }
+        .gacha-vfx-sigil--inner {
+            width: 66%;
+            height: 66%;
+            opacity: 0.92;
+            animation: gacha-ring-ccw 7.2s linear infinite;
+        }
+        @keyframes gacha-ring-cw {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes gacha-ring-ccw {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        /* Layer 5: Expanding shockwave rings on rarity upgrade */
+        .gacha-vfx-shockwave {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border-radius: 999px;
+            pointer-events: none;
+            opacity: 0;
+            border: 3px solid var(--vfx-primary);
+            box-shadow: 0 0 28px var(--vfx-glow), inset 0 0 18px var(--vfx-glow);
+        }
+        .gacha-vfx-shockwave.is-burst {
+            animation: gacha-shockwave-burst 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes gacha-shockwave-burst {
+            0% { opacity: 0.95; transform: scale(0.55); }
+            100% { opacity: 0; transform: scale(4.1); }
+        }
+
+        /* Layer 6: Central star-flare energy core */
+        .gacha-vfx-orb {
+            position: relative;
+            width: 92px;
+            height: 92px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 42% 38%, #ffffff 0%, #fef9c3 32%, var(--vfx-primary) 64%, var(--vfx-secondary) 86%, transparent 100%);
+            box-shadow: 0 0 38px var(--vfx-glow), 0 0 86px var(--vfx-secondary);
+            animation: gacha-orb-pulse 1.0s ease-in-out infinite alternate;
+            transition: background 0.32s ease, box-shadow 0.32s ease;
+            will-change: transform;
+        }
+        .gacha-vfx-orb::before,
+        .gacha-vfx-orb::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            border-radius: 999px;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent 0%, #ffffff 50%, transparent 100%);
+            opacity: 0.85;
+            transform: translate(-50%, -50%);
+        }
+        .gacha-vfx-orb::before {
+            width: 195%;
+            height: 3px;
+            box-shadow: 0 0 14px var(--vfx-primary);
+        }
+        .gacha-vfx-orb::after {
+            width: 3px;
+            height: 195%;
+            background: linear-gradient(180deg, transparent 0%, #ffffff 50%, transparent 100%);
+            box-shadow: 0 0 14px var(--vfx-primary);
+        }
+        @keyframes gacha-orb-pulse {
+            0% { transform: scale(0.86); }
+            100% { transform: scale(1.14); }
+        }
+
+        /* Layer 7: 12 varied converging stardust streaks */
+        .gacha-vfx-sparks {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .gacha-vfx-spark {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 4px;
+            height: var(--h, 18px);
+            margin: calc(var(--h, 18px) / -2) 0 0 -2px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, transparent 0%, var(--vfx-primary) 55%, #ffffff 100%);
+            box-shadow: 0 0 12px var(--vfx-glow);
+            animation: gacha-spark-pull var(--dur, 1.15s) ease-in infinite;
+            animation-delay: var(--d, 0s);
+            will-change: transform, opacity;
+        }
+        @keyframes gacha-spark-pull {
+            0% { opacity: 0; transform: rotate(var(--a, 0deg)) translateY(-195px) scaleY(0.6); }
+            30% { opacity: 0.95; }
+            100% { opacity: 0; transform: rotate(var(--a, 0deg)) translateY(-18px) scaleY(1.35); }
+        }
+        .gacha-vfx-caption {
+            position: absolute;
+            bottom: 4%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 90vw;
+            padding: 0.45rem 1.25rem;
+            border-radius: 999px;
+            background: rgba(8, 10, 24, 0.78);
+            border: 1px solid rgba(255, 232, 168, 0.48);
+            font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+            font-size: clamp(0.95rem, 2.8vw, 1.25rem);
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            color: #fff4cf;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+            white-space: nowrap;
+        }
+        #gacha-vfx-overlay.gacha-vfx--sr .gacha-vfx-caption {
+            border-color: rgba(56, 189, 248, 0.85);
+            color: #e0f2fe;
+        }
+        #gacha-vfx-overlay.gacha-vfx--ssr .gacha-vfx-caption {
+            border-color: rgba(251, 191, 36, 0.95);
+            background: rgba(88, 12, 20, 0.86);
+            color: #fef08a;
+        }
+
+        /* SSR Cinematic Arrival Showcase */
+        .gacha-ssr-showcase {
+            position: relative;
+            z-index: 5;
+            isolation: isolate;
+            width: min(94vw, 680px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 1.25rem 1rem;
+            text-align: center;
+            animation: gacha-ssr-enter 0.56s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+        }
+        @keyframes gacha-ssr-enter {
+            0% { opacity: 0; transform: scale(0.86) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .gacha-ssr-rays {
+            position: fixed;
+            inset: -40vmax;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.24;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(251, 191, 36, 0.55) 0deg 10deg,
+                transparent 10deg 24deg,
+                rgba(239, 68, 68, 0.45) 24deg 32deg,
+                transparent 32deg 45deg
+            );
+            animation: gacha-ring-cw 22s linear infinite;
+            will-change: transform;
+        }
+        .gacha-ssr-kicker {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.28rem 0.95rem;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(185, 28, 28, 0.92), rgba(217, 119, 6, 0.92));
+            border: 1.5px solid #fef08a;
+            color: #fffbeb;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.72);
+        }
+        .gacha-ssr-media {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            max-height: 48vh;
+            border-radius: 1.1rem;
+            overflow: hidden;
+            border: 2px solid rgba(251, 191, 36, 0.92);
+            background: #0b060d;
+            box-shadow: 0 0 42px rgba(239, 68, 68, 0.65), 0 18px 40px rgba(0, 0, 0, 0.75);
+        }
+        .gacha-ssr-media > video,
+        .gacha-ssr-media > img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .gacha-ssr-media > img.is-square-fallback {
+            object-fit: contain;
+            background: radial-gradient(circle at center, rgba(185, 28, 28, 0.35), rgba(10, 6, 14, 0.96));
+        }
+        .gacha-ssr-name {
+            position: relative;
+            z-index: 2;
+            margin: 0;
+            font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+            font-size: clamp(1.6rem, 4.8vw, 2.35rem);
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            color: #fef3c7;
+            text-shadow: 0 2px 14px rgba(239, 68, 68, 0.85), 0 2px 4px rgba(0, 0, 0, 0.9);
+        }
+        .gacha-ssr-tags {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .gacha-ssr-continue {
+            position: relative;
+            z-index: 2;
+            margin-top: 0.35rem;
+            min-height: 44px;
+            padding: 0.6rem 1.8rem;
+            border-radius: 999px;
+            border: 1.5px solid #fde68a;
+            background: linear-gradient(180deg, #dc2626, #991b1b);
+            color: #fffbeb;
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .gacha-ssr-continue:hover { filter: brightness(1.1); }
+        }
+        .gacha-ssr-continue:active { transform: translateY(1px); }
+        .gacha-ssr-continue:focus-visible {
+            outline: 3px solid #ffe9a8;
+            outline-offset: 3px;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            .gacha-summon, .gacha-back, .gacha-series-tab { transition: none; }
+            .gacha-summon, .gacha-back, .gacha-series-tab, .gacha-result-card { transition: none; }
             .gacha-summon:hover { transform: none; }
+            .gacha-result-card--sr::after,
+            .gacha-result-card--ssr::after,
+            .gacha-result-card--pop-sr::before,
+            .gacha-result-card--pop-ssr::before,
+            .gacha-vfx-rays,
+            .gacha-vfx-floor,
+            .gacha-vfx-sigil--outer,
+            .gacha-vfx-sigil--inner,
+            .gacha-vfx-shockwave.is-burst,
+            .gacha-vfx-orb,
+            .gacha-vfx-spark,
+            .gacha-vfx-flash.is-active,
+            .gacha-ssr-rays,
+            .gacha-ssr-showcase,
+            #gacha-vfx-overlay.gacha-vfx--shake { animation: none !important; }
         }
 
         /* Knowledge Temple. Titles stay HTML overlays. ?v= is the sha256 prefix. */
@@ -8346,6 +8858,76 @@
         <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-4 text-center">
             <button onclick="closeCardZoomModal()" class="ui-icon ui-icon--circle absolute top-1 right-1" aria-label="關閉"><i class="fa-solid fa-xmark text-lg"></i></button>
             <div id="zoom-card-content"></div>
+        </div>
+    </div>
+
+    <!-- GACHA SUMMON VFX & SSR ARRIVAL SHOWCASE OVERLAY -->
+    <div id="gacha-vfx-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="神獸召喚特效">
+        <button type="button" id="gacha-vfx-skip" class="gacha-vfx-skip" onclick="skipGachaVfx()">跳過動畫 ⏭</button>
+        <div id="gacha-vfx-flash" class="gacha-vfx-flash" aria-hidden="true"></div>
+        <div id="gacha-vfx-ritual" class="gacha-vfx-ritual">
+            <div class="gacha-vfx-rays" aria-hidden="true"></div>
+            <div class="gacha-vfx-floor" aria-hidden="true"></div>
+            <div class="gacha-vfx-pillar" aria-hidden="true"></div>
+            <!-- Outer Astrolabe SVG Sigil (CW) -->
+            <svg class="gacha-vfx-sigil gacha-vfx-sigil--outer" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+                <circle cx="120" cy="120" r="112" stroke="currentColor" stroke-width="1.8" stroke-dasharray="10 6" opacity="0.85"/>
+                <circle cx="120" cy="120" r="102" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
+                <circle cx="120" cy="120" r="88" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 7" opacity="0.9"/>
+                <polygon points="120,6 126,20 120,26 114,20" fill="currentColor"/>
+                <polygon points="120,234 126,220 120,214 114,220" fill="currentColor"/>
+                <polygon points="6,120 20,126 26,120 20,114" fill="currentColor"/>
+                <polygon points="234,120 220,126 214,120 220,114" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="1.3" opacity="0.75">
+                    <line x1="120" y1="18" x2="120" y2="30"/><line x1="120" y1="210" x2="120" y2="222"/>
+                    <line x1="18" y1="120" x2="30" y2="120"/><line x1="210" y1="120" x2="222" y2="120"/>
+                    <line x1="48" y1="48" x2="57" y2="57"/><line x1="192" y1="192" x2="183" y2="183"/>
+                    <line x1="192" y1="48" x2="183" y2="57"/><line x1="48" y1="192" x2="57" y2="183"/>
+                </g>
+                <g fill="currentColor" opacity="0.9">
+                    <circle cx="171" cy="31" r="2.6"/><circle cx="209" cy="69" r="2.6"/>
+                    <circle cx="209" cy="171" r="2.6"/><circle cx="171" cy="209" r="2.6"/>
+                    <circle cx="69" cy="209" r="2.6"/><circle cx="31" cy="171" r="2.6"/>
+                    <circle cx="31" cy="69" r="2.6"/><circle cx="69" cy="31" r="2.6"/>
+                </g>
+            </svg>
+            <!-- Inner Hexagram Barrier SVG Sigil (CCW) -->
+            <svg class="gacha-vfx-sigil gacha-vfx-sigil--inner" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+                <circle cx="120" cy="120" r="108" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+                <polygon points="120,16 210,172 30,172" stroke="currentColor" stroke-width="1.6" opacity="0.88"/>
+                <polygon points="120,224 210,68 30,68" stroke="currentColor" stroke-width="1.6" opacity="0.88"/>
+                <rect x="52" y="52" width="136" height="136" stroke="currentColor" stroke-width="1" opacity="0.48" transform="rotate(45 120 120)"/>
+                <circle cx="120" cy="120" r="56" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.82"/>
+                <g fill="currentColor">
+                    <circle cx="120" cy="16" r="3.4"/><circle cx="210" cy="172" r="3.4"/><circle cx="30" cy="172" r="3.4"/>
+                    <circle cx="120" cy="224" r="3.4"/><circle cx="210" cy="68" r="3.4"/><circle cx="30" cy="68" r="3.4"/>
+                </g>
+            </svg>
+            <div id="gacha-vfx-shockwave" class="gacha-vfx-shockwave" aria-hidden="true"></div>
+            <div class="gacha-vfx-sparks" aria-hidden="true">
+                <span class="gacha-vfx-spark" style="--a:0deg;--d:0s;--h:22px;--dur:1.1s"></span>
+                <span class="gacha-vfx-spark" style="--a:30deg;--d:0.18s;--h:14px;--dur:1.25s"></span>
+                <span class="gacha-vfx-spark" style="--a:60deg;--d:0.08s;--h:20px;--dur:1.05s"></span>
+                <span class="gacha-vfx-spark" style="--a:90deg;--d:0.32s;--h:26px;--dur:1.2s"></span>
+                <span class="gacha-vfx-spark" style="--a:120deg;--d:0.15s;--h:15px;--dur:1.15s"></span>
+                <span class="gacha-vfx-spark" style="--a:150deg;--d:0.42s;--h:22px;--dur:1.3s"></span>
+                <span class="gacha-vfx-spark" style="--a:180deg;--d:0.25s;--h:24px;--dur:1.1s"></span>
+                <span class="gacha-vfx-spark" style="--a:210deg;--d:0.52s;--h:14px;--dur:1.25s"></span>
+                <span class="gacha-vfx-spark" style="--a:240deg;--d:0.12s;--h:20px;--dur:1.05s"></span>
+                <span class="gacha-vfx-spark" style="--a:270deg;--d:0.38s;--h:26px;--dur:1.2s"></span>
+                <span class="gacha-vfx-spark" style="--a:300deg;--d:0.22s;--h:16px;--dur:1.15s"></span>
+                <span class="gacha-vfx-spark" style="--a:330deg;--d:0.48s;--h:22px;--dur:1.28s"></span>
+            </div>
+            <div class="gacha-vfx-orb" aria-hidden="true"></div>
+            <div id="gacha-vfx-caption" class="gacha-vfx-caption">✨ 正在開啟召喚法陣…</div>
+        </div>
+        <div id="gacha-ssr-showcase" class="gacha-ssr-showcase hidden">
+            <div class="gacha-ssr-rays" aria-hidden="true"></div>
+            <div id="gacha-ssr-kicker" class="gacha-ssr-kicker">🔥 傳說降臨 · SSR</div>
+            <div id="gacha-ssr-media" class="gacha-ssr-media"></div>
+            <h3 id="gacha-ssr-name" class="gacha-ssr-name"></h3>
+            <div id="gacha-ssr-tags" class="gacha-ssr-tags"></div>
+            <button type="button" id="gacha-ssr-continue" class="gacha-ssr-continue" onclick="advanceGachaSsrShowcase()">繼續查看結果</button>
         </div>
     </div>
 
@@ -13071,12 +13653,369 @@
             }
         }
 
+        var gachaVfxTimers = [];
+        var gachaSsrQueue = [];
+        var gachaSsrOnDone = null;
+        var gachaPendingRevealResults = null;
+
+        function gachaPrefersReducedMotion() {
+            try {
+                return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function clearGachaVfxTimers() {
+            while (gachaVfxTimers.length) {
+                clearTimeout(gachaVfxTimers.pop());
+            }
+        }
+
+        function scheduleGachaVfx(fn, ms) {
+            var id = setTimeout(fn, ms);
+            gachaVfxTimers.push(id);
+            return id;
+        }
+
+        function playGachaSFX(kind) {
+            try {
+                if (typeof initAudio === 'function' && !audioCtx) initAudio();
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+                    audioCtx.resume().catch(function () {});
+                }
+                var now = audioCtx.currentTime;
+                function tone(freq, type, startOffset, dur, vol, endFreq) {
+                    var osc = audioCtx.createOscillator();
+                    var gain = audioCtx.createGain();
+                    osc.type = type || 'sine';
+                    osc.frequency.setValueAtTime(freq, now + startOffset);
+                    if (endFreq) {
+                        osc.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + dur);
+                    }
+                    gain.gain.setValueAtTime(0.001, now + startOffset);
+                    gain.gain.linearRampToValueAtTime(vol || 0.08, now + startOffset + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + startOffset + dur);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + startOffset);
+                    osc.stop(now + startOffset + dur + 0.02);
+                }
+                if (kind === 'charge') {
+                    tone(260, 'triangle', 0, 0.55, 0.06, 520);
+                    tone(390, 'sine', 0.08, 0.5, 0.04, 780);
+                } else if (kind === 'upgrade_sr') {
+                    tone(523.25, 'triangle', 0, 0.22, 0.08, 659.25);
+                    tone(783.99, 'sine', 0.1, 0.35, 0.09, 1046.5);
+                } else if (kind === 'upgrade_ssr') {
+                    tone(130.81, 'sawtooth', 0, 0.38, 0.07, 98);
+                    tone(587.33, 'triangle', 0.05, 0.35, 0.09, 1174.66);
+                    tone(1046.5, 'sine', 0.14, 0.45, 0.09, 1567.98);
+                } else if (kind === 'flip') {
+                    tone(660, 'sine', 0, 0.11, 0.055, 880);
+                } else if (kind === 'flip_sr') {
+                    tone(523.25, 'triangle', 0, 0.24, 0.07);
+                    tone(659.25, 'triangle', 0.05, 0.26, 0.07);
+                    tone(783.99, 'sine', 0.1, 0.32, 0.08);
+                } else if (kind === 'ssr_fanfare') {
+                    var notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51];
+                    notes.forEach(function (f, idx) {
+                        tone(f, idx >= 4 ? 'triangle' : 'sine', idx * 0.075, 0.55, 0.085);
+                    });
+                    tone(261.63, 'triangle', 0, 0.75, 0.06);
+                }
+            } catch (e) {}
+        }
+
+        function triggerGachaOverlayFlash() {
+            var flash = document.getElementById('gacha-vfx-flash');
+            if (flash) {
+                flash.classList.remove('is-active');
+                void flash.offsetWidth;
+                flash.classList.add('is-active');
+            }
+            var wave = document.getElementById('gacha-vfx-shockwave');
+            if (wave) {
+                wave.classList.remove('is-burst');
+                void wave.offsetWidth;
+                wave.classList.add('is-burst');
+            }
+        }
+
+        function stopGachaShowcaseVideo() {
+            var media = document.getElementById('gacha-ssr-media');
+            if (!media) return;
+            var vid = media.querySelector ? media.querySelector('video') : null;
+            if (vid) {
+                try { vid.pause(); } catch (e) {}
+                try { vid.removeAttribute('src'); vid.load(); } catch (e) {}
+            }
+            media.innerHTML = '';
+        }
+
+        function stopGachaVfx() {
+            clearGachaVfxTimers();
+            gachaSsrQueue = [];
+            gachaSsrOnDone = null;
+            gachaPendingRevealResults = null;
+            stopGachaShowcaseVideo();
+            var overlay = document.getElementById('gacha-vfx-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('gacha-vfx--sr', 'gacha-vfx--ssr', 'gacha-vfx--shake');
+            }
+            var ritual = document.getElementById('gacha-vfx-ritual');
+            if (ritual) ritual.classList.remove('hidden');
+            var showcase = document.getElementById('gacha-ssr-showcase');
+            if (showcase) showcase.classList.add('hidden');
+            gachaBusy = false;
+            syncGachaDrawButtons(false);
+        }
+
+        function revealGachaCardsStaggered(results, instant) {
+            var grid = document.getElementById('gacha-results-grid');
+            if (!grid || !grid.children) {
+                gachaBusy = false;
+                syncGachaDrawButtons(false);
+                return;
+            }
+            var cards = Array.prototype.slice.call(grid.children);
+            if (instant || gachaPrefersReducedMotion()) {
+                cards.forEach(function (c) {
+                    c.classList.remove('is-revealing');
+                    c.classList.add('is-revealed');
+                });
+                gachaBusy = false;
+                syncGachaDrawButtons(false);
+                return;
+            }
+            var elapsed = 40;
+            cards.forEach(function (card, idx) {
+                var item = results && results[idx];
+                var rarity = item ? item.rarity : 'R';
+                if (idx > 0) {
+                    elapsed += rarity === 'SSR' ? 190 : (rarity === 'SR' ? 130 : 85);
+                }
+                scheduleGachaVfx(function () {
+                    card.classList.remove('is-revealing');
+                    card.classList.add('is-revealed');
+                    if (rarity === 'SSR') {
+                        card.classList.add('gacha-result-card--pop-ssr');
+                        playGachaSFX('flip_sr');
+                    } else if (rarity === 'SR') {
+                        card.classList.add('gacha-result-card--pop-sr');
+                        playGachaSFX('flip_sr');
+                    } else {
+                        playGachaSFX('flip');
+                    }
+                }, elapsed);
+            });
+            scheduleGachaVfx(function () {
+                gachaBusy = false;
+                syncGachaDrawButtons(false);
+            }, elapsed + 320);
+        }
+
+        function renderCurrentSsrShowcase() {
+            var overlay = document.getElementById('gacha-vfx-overlay');
+            var ritual = document.getElementById('gacha-vfx-ritual');
+            var showcase = document.getElementById('gacha-ssr-showcase');
+            var media = document.getElementById('gacha-ssr-media');
+            var nameEl = document.getElementById('gacha-ssr-name');
+            var tagsEl = document.getElementById('gacha-ssr-tags');
+            var kickerEl = document.getElementById('gacha-ssr-kicker');
+            var btnEl = document.getElementById('gacha-ssr-continue');
+            if (!overlay || !showcase || !media) {
+                if (typeof gachaSsrOnDone === 'function') {
+                    var cb = gachaSsrOnDone;
+                    gachaSsrOnDone = null;
+                    cb();
+                }
+                return;
+            }
+            if (!gachaSsrQueue.length) {
+                stopGachaShowcaseVideo();
+                overlay.classList.add('hidden');
+                overlay.classList.remove('gacha-vfx--sr', 'gacha-vfx--ssr', 'gacha-vfx--shake');
+                showcase.classList.add('hidden');
+                if (ritual) ritual.classList.remove('hidden');
+                if (typeof gachaSsrOnDone === 'function') {
+                    var doneFn = gachaSsrOnDone;
+                    gachaSsrOnDone = null;
+                    doneFn();
+                }
+                return;
+            }
+            var item = gachaSsrQueue.shift();
+            stopGachaShowcaseVideo();
+            overlay.classList.remove('hidden', 'gacha-vfx--sr');
+            overlay.classList.add('gacha-vfx--ssr');
+            if (ritual) ritual.classList.add('hidden');
+            showcase.classList.remove('hidden');
+            triggerGachaOverlayFlash();
+            playGachaSFX('ssr_fanfare');
+
+            if (kickerEl) {
+                kickerEl.textContent = item.fromShardExchange ? '💎 碎片凝結 · 傳說 SSR 降臨' : '🔥 命運裂空 · 傳說 SSR 降臨';
+            }
+            if (nameEl) nameEl.textContent = item.name || '傳說神獸';
+            var seriesLabel = item.series === 'star-trail' ? '星軌命途：符文紀元' : '山海經神獸';
+            if (tagsEl) {
+                tagsEl.innerHTML =
+                    rarityBadgeHtml('SSR') +
+                    '<span class="text-xs bg-amber-500/30 border border-amber-300/60 text-amber-100 font-extrabold px-3 py-1 rounded-full">✨ ' + seriesLabel + '</span>' +
+                    (item.isDuplicate
+                        ? '<span class="text-xs bg-emerald-500/30 border border-emerald-300/60 text-emerald-200 font-extrabold px-3 py-1 rounded-full">已擁有 · 自動轉 +' + DUPLICATE_MONSTER_EXP + ' EXP包</span>'
+                        : '<span class="text-xs bg-pink-500/35 border border-pink-300/70 text-pink-100 font-extrabold px-3 py-1 rounded-full">NEW 新獲得！</span>');
+            }
+            if (btnEl) {
+                btnEl.textContent = gachaSsrQueue.length > 0 ? '查看下一隻 SSR ➔' : (item.fromShardExchange ? '收下神獸' : '查看召喚結果');
+            }
+
+            var motion = (typeof SSR_MOTION !== 'undefined' && SSR_MOTION[item.id]) ? SSR_MOTION[item.id] : null;
+            if (motion && motion.video && !gachaPrefersReducedMotion()) {
+                var vid = document.createElement('video');
+                vid.src = motion.video;
+                if (motion.poster) vid.poster = motion.poster;
+                vid.autoplay = true;
+                vid.loop = true;
+                vid.muted = true;
+                vid.playsInline = true;
+                vid.setAttribute('muted', '');
+                vid.setAttribute('playsinline', '');
+                vid.setAttribute('webkit-playsinline', '');
+                if (typeof lockAurelionMuted === 'function') lockAurelionMuted(vid);
+                media.appendChild(vid);
+                try {
+                    var p = vid.play();
+                    if (p && typeof p.catch === 'function') p.catch(function () {});
+                } catch (e) {}
+            } else {
+                var img = document.createElement('img');
+                img.src = (motion && motion.poster) || (typeof BEAST_IMAGES !== 'undefined' && BEAST_IMAGES[item.imgKey || item.id]) || '';
+                img.alt = item.name || 'SSR 神獸';
+                if (!motion || !motion.poster) img.className = 'is-square-fallback';
+                media.appendChild(img);
+            }
+        }
+
+        function advanceGachaSsrShowcase() {
+            renderCurrentSsrShowcase();
+        }
+
+        function showGachaSsrShowcase(ssrItems, onDone) {
+            if (!ssrItems || !ssrItems.length) {
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
+            var overlay = document.getElementById('gacha-vfx-overlay');
+            if (!overlay || typeof overlay.getBoundingClientRect !== 'function') {
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
+            gachaSsrQueue = ssrItems.slice();
+            gachaSsrOnDone = typeof onDone === 'function' ? onDone : null;
+            renderCurrentSsrShowcase();
+        }
+
+        function skipGachaVfx() {
+            var pending = gachaPendingRevealResults;
+            stopGachaVfx();
+            if (pending) {
+                revealGachaCardsStaggered(pending, true);
+            }
+        }
+
+        function playGachaSummonSequence(results) {
+            var overlay = document.getElementById('gacha-vfx-overlay');
+            var ritual = document.getElementById('gacha-vfx-ritual');
+            var showcase = document.getElementById('gacha-ssr-showcase');
+            var caption = document.getElementById('gacha-vfx-caption');
+            var hasSsr = results.some(function (r) { return r && r.rarity === 'SSR'; });
+            var hasSr = results.some(function (r) { return r && r.rarity === 'SR'; });
+
+            if (!overlay || !ritual || typeof overlay.getBoundingClientRect !== 'function' || gachaPrefersReducedMotion()) {
+                revealGachaCardsStaggered(results, true);
+                playGachaSFX(hasSsr ? 'ssr_fanfare' : (hasSr ? 'flip_sr' : 'flip'));
+                return;
+            }
+
+            clearGachaVfxTimers();
+            gachaPendingRevealResults = results;
+            stopGachaShowcaseVideo();
+            if (showcase) showcase.classList.add('hidden');
+            ritual.classList.remove('hidden');
+            overlay.classList.remove('hidden', 'gacha-vfx--sr', 'gacha-vfx--ssr', 'gacha-vfx--shake');
+            if (caption) caption.textContent = '✨ 正在開啟召喚法陣…';
+            playGachaSFX('charge');
+
+            var grid = document.getElementById('gacha-results-grid');
+            if (grid && grid.children) {
+                Array.prototype.slice.call(grid.children).forEach(function (c) {
+                    c.classList.remove('is-revealed', 'gacha-result-card--pop-sr', 'gacha-result-card--pop-ssr');
+                    c.classList.add('is-revealing');
+                });
+            }
+
+            var finishRitual = function () {
+                var ssrList = results.filter(function (r) { return r && r.rarity === 'SSR'; });
+                if (ssrList.length) {
+                    showGachaSsrShowcase(ssrList, function () {
+                        var toReveal = gachaPendingRevealResults || results;
+                        gachaPendingRevealResults = null;
+                        revealGachaCardsStaggered(toReveal, false);
+                    });
+                } else {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('gacha-vfx--sr', 'gacha-vfx--ssr', 'gacha-vfx--shake');
+                    var toReveal = gachaPendingRevealResults || results;
+                    gachaPendingRevealResults = null;
+                    revealGachaCardsStaggered(toReveal, false);
+                }
+            };
+
+            if (hasSsr) {
+                scheduleGachaVfx(function () {
+                    overlay.classList.add('gacha-vfx--sr');
+                    triggerGachaOverlayFlash();
+                    if (caption) caption.textContent = '⚡ 魔力共鳴！稀有氣息覺醒…';
+                    playGachaSFX('upgrade_sr');
+                }, 510);
+                scheduleGachaVfx(function () {
+                    overlay.classList.remove('gacha-vfx--sr');
+                    overlay.classList.add('gacha-vfx--ssr', 'gacha-vfx--shake');
+                    triggerGachaOverlayFlash();
+                    if (caption) caption.textContent = '🔥 命運裂空！傳說神獸降臨！！';
+                    playGachaSFX('upgrade_ssr');
+                }, 1100);
+                scheduleGachaVfx(finishRitual, 2040);
+            } else if (hasSr) {
+                scheduleGachaVfx(function () {
+                    overlay.classList.add('gacha-vfx--sr');
+                    triggerGachaOverlayFlash();
+                    if (caption) caption.textContent = '✨ 魔力共鳴！稀有神獸現身！';
+                    playGachaSFX('upgrade_sr');
+                }, 590);
+                scheduleGachaVfx(finishRitual, 1440);
+            } else {
+                scheduleGachaVfx(function () {
+                    triggerGachaOverlayFlash();
+                }, 700);
+                scheduleGachaVfx(finishRitual, 1020);
+            }
+        }
+
         function resetGachaStage() {
+            stopGachaVfx();
+            const view = document.getElementById('view-gacha');
             const idle = document.getElementById('gacha-idle-state');
             const grid = document.getElementById('gacha-results-grid');
+            if (view) view.classList.remove('gacha-has-results');
             if (idle) idle.classList.remove('hidden');
             if (grid) {
                 grid.classList.add('hidden');
+                grid.classList.remove('gacha-results-grid--single');
                 grid.innerHTML = '';
             }
         }
@@ -13251,15 +14190,17 @@
 
             saveCurrentUserData();
             renderGachaResults(results, convertedExpCount);
-            playSFX(880, 'sine', 0.3);
-            gachaBusy = false;
-            syncGachaDrawButtons(false);
+            playGachaSummonSequence(results);
         }
 
         function renderGachaResults(results, convertedExp) {
-            document.getElementById('gacha-idle-state').classList.add('hidden');
+            const view = document.getElementById('view-gacha');
+            if (view) view.classList.add('gacha-has-results');
+            const idle = document.getElementById('gacha-idle-state');
+            if (idle) idle.classList.add('hidden');
             const grid = document.getElementById('gacha-results-grid');
             grid.classList.remove('hidden');
+            grid.classList.toggle('gacha-results-grid--single', results.length === 1);
             grid.innerHTML = '';
 
             results.forEach(item => {
@@ -13269,7 +14210,7 @@
                     : (item.rarity === 'SR'
                         ? ' gacha-result-card--sr'
                         : (item.isMythic ? ' gacha-result-card--mythic mythic-glow gacha-shanhai-flash' : ''));
-                card.className = 'gacha-result-card' + rarityClass;
+                card.className = 'gacha-result-card is-revealed' + rarityClass;
                 card.setAttribute('role', 'button');
                 card.tabIndex = 0;
                 card.onclick = () => openCardZoomModal(item.id, item.level);
@@ -13382,7 +14323,19 @@
             updateUserDashboardUI();
             renderMonsterCollection();
             renderGachaShardExchange();
-            try { playSFX(880, 'sine', 0.25); } catch (e) {}
+            try { playGachaSFX('ssr_fanfare'); } catch (e) {}
+
+            try {
+                showGachaSsrShowcase([{
+                    id: beast.id,
+                    imgKey: beast.imgKey || beast.id,
+                    name: beast.name,
+                    rarity: 'SSR',
+                    series: beast.seriesLabel === '星軌命途' ? 'star-trail' : 'shanhaijing',
+                    isDuplicate: exists,
+                    fromShardExchange: true
+                }], null);
+            } catch (e) {}
 
             try {
                 reportToTeacherSheet(buildStudentReportExtra({
