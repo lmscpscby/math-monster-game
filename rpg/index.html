@@ -1591,6 +1591,17 @@
       player.gold += currentEnemy.gold;
       player.exp += currentEnemy.exp;
       player.shards[currentEnemy.shardType]++;
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'mmg_rpg_shard_gain',
+            shardType: currentEnemy.shardType,
+            amount: 1,
+            monsterName: currentEnemy.name,
+            shardLabel: currentEnemy.shardLabel
+          }, '*');
+        }
+      } catch (e) {}
 
       document.getElementById('battle-log').innerText =
         `🎉 成功擊敗「${currentEnemy.name}」！獲得金幣💰:${currentEnemy.gold}，經驗🌟:${currentEnemy.exp}，【${currentEnemy.shardLabel} x1】！`;
@@ -1945,6 +1956,17 @@
     /* =======================================================================
        10. 工具按鈕與測試除錯鉤子
        ======================================================================= */
+    window.addEventListener('message', (e) => {
+      const msg = e && e.data;
+      if (!msg || msg.type !== 'mmg_rpg_init_shards' || !msg.rpgShards) return;
+      Object.keys(player.shards).forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(msg.rpgShards, k)) {
+          player.shards[k] = Math.max(0, Math.floor(Number(msg.rpgShards[k]) || 0));
+        }
+      });
+      updateHUD();
+    });
+
     const collisionBtn = document.getElementById('btn-collision');
     if (collisionBtn) {
       if (isRpgDebugMode) collisionBtn.style.display = 'inline-flex';

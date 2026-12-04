@@ -4419,6 +4419,128 @@
         .codex-card--ssr {
             border-color: rgba(217, 95, 108, 0.72);
         }
+        /* 祈願召喚台下方：SSR 屬性碎片兌換所 */
+        .gacha-shard-exchange {
+            width: 100%;
+            max-width: 1080px;
+            margin: 1.5rem auto 0;
+            padding: 1.15rem 1.25rem;
+            border-radius: 1.1rem;
+            background: rgba(12, 10, 22, 0.84);
+            border: 1.5px solid rgba(248, 113, 113, 0.45);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            color: #fff6e6;
+        }
+        .shard-exchange__head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .shard-exchange__title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #ffe3a3;
+        }
+        .shard-exchange__rule {
+            margin: 0;
+            font-size: 12px;
+            color: rgba(255, 240, 210, 0.82);
+            line-height: 1.45;
+        }
+        .shard-bag {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 1rem;
+        }
+        .shard-bag__pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(30, 26, 46, 0.9);
+            border: 1px solid rgba(246, 217, 138, 0.32);
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff7e2;
+        }
+        .shard-bag__pill--universal {
+            background: rgba(120, 53, 15, 0.55);
+            border-color: rgba(251, 191, 36, 0.75);
+            color: #fde68a;
+        }
+        .shard-exchange-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        @media (min-width: 768px) {
+            .shard-exchange-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        .shard-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0.75rem 0.65rem;
+            border-radius: 0.95rem;
+            background: radial-gradient(circle at 50% 28%, rgba(248, 113, 113, 0.16) 0%, rgba(16, 14, 28, 0.94) 78%);
+            border: 1px solid rgba(248, 113, 113, 0.42);
+            gap: 0.35rem;
+        }
+        .shard-card.is-ready {
+            border-color: #f87171;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.38);
+        }
+        .shard-card__name {
+            font-size: 13px;
+            font-weight: 900;
+            color: #fff;
+        }
+        .shard-card__meta {
+            font-size: 11px;
+            color: rgba(255, 228, 196, 0.8);
+        }
+        .shard-card__meter {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+        .shard-card__meter > span {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f87171, #fbbf24);
+        }
+        .shard-redeem-btn {
+            width: 100%;
+            min-height: 44px;
+            margin-top: 0.25rem;
+            padding: 0.4rem 0.6rem;
+            border-radius: 0.65rem;
+            border: 1.5px solid rgba(255, 224, 150, 0.7);
+            background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+            color: #fff8e7;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.15s ease;
+        }
+        .shard-redeem-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(55, 48, 68, 0.75);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
         .gacha-rates {
             margin: 0;
             width: 100%;
@@ -6229,10 +6351,10 @@
                 <p class="missions-count" id="missions-count">0／6 項</p>
                 <ol id="missions-list" class="missions-list"></ol>
                 <p class="missions-fragment" id="missions-fragment-note">
-                    <span id="missions-fragment-copy">完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。</span>
+                    <span id="missions-fragment-copy">完成全部 6 項每日任務可獲 1 塊萬用碎片（可於神獸抽蛋頁「碎片兌換」補齊任何屬性）。</span>
                     <span id="missions-fragment-status"></span>
                 </p>
-                <p class="missions-footnote">任務進度會隨帳戶同步雲端，並按伺服器香港時間 00:00 重置及發放經驗包（跨機唔會重複領取）。碎片兌換稍後先做，而家唔會入袋。</p>
+                <p class="missions-footnote">任務進度會隨帳戶同步雲端，並按伺服器香港時間 00:00 重置及發放經驗包與萬用 SSR 碎片（跨機唔會重複領取）。</p>
             </div>
         </section>
 
@@ -6476,6 +6598,15 @@
                 </div>
                 <p class="gacha-hint" id="gacha-hint">單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。</p>
             </div>
+
+            <section id="gacha-shard-exchange" class="gacha-shard-exchange" aria-label="SSR 屬性碎片兌換">
+                <div class="shard-exchange__head">
+                    <h3 class="shard-exchange__title">💎 SSR 屬性碎片兌換（100 張對應屬性碎片換 1 張 SSR）</h3>
+                    <p class="shard-exchange__rule">從黃金荒漠 RPG 冒險與每日任務（6/6 送萬用碎片）收集碎片，不足部分可用「萬用碎片」自動補齊。</p>
+                </div>
+                <div id="gacha-shard-bag" class="shard-bag"></div>
+                <div id="gacha-shard-grid" class="shard-exchange-grid"></div>
+            </section>
         </section>
 
         <!-- VIEW 3: MONSTER COLLECTION & EXP NURTURING -->
@@ -8673,7 +8804,66 @@
            碎片兌換稍後先做，唔入庫。
         */
         var DAILY_MISSION_PACKS = 10;
-        var DAILY_MISSION_ALL_FRAGMENTS = 5;
+        var DAILY_MISSION_ALL_FRAGMENTS = 1;
+
+        var SSR_SHARD_COST = 100;
+        var SSR_SHARD_KEYS = ['fire', 'water', 'grass', 'rock', 'holy', 'fight', 'psy', 'universal'];
+        var SSR_SHARD_META = {
+            fire:      { label: '火系碎片', shortLabel: '🔥 火',   elem: 'fire',  color: '#f87171' },
+            water:     { label: '水系碎片', shortLabel: '💧 水',   elem: 'water', color: '#60a5fa' },
+            grass:     { label: '草木碎片', shortLabel: '🍃 草',   elem: 'grass', color: '#4ade80' },
+            rock:      { label: '岩石碎片', shortLabel: '🪨 岩',   elem: 'rock',  color: '#a8a29e' },
+            holy:      { label: '聖光碎片', shortLabel: '✨ 聖光', elem: 'holy',  color: '#fde047' },
+            fight:     { label: '格鬥碎片', shortLabel: '🥊 格鬥', elem: 'fight', color: '#fb923c' },
+            psy:       { label: '念力碎片', shortLabel: '🌀 念力', elem: 'psy',   color: '#c084fc' },
+            universal: { label: '萬用碎片', shortLabel: '🌟 萬用', elem: 'universal', color: '#fcd34d' }
+        };
+        var RPG_SHARD_TO_MAIN = {
+            water: 'water',
+            ice: 'water',
+            grass: 'grass',
+            rock: 'rock',
+            light: 'holy',
+            fight: 'fight',
+            psychic: 'psy',
+            lightning: 'universal'
+        };
+
+        function createEmptySsrShards() {
+            var out = {};
+            SSR_SHARD_KEYS.forEach(function (k) { out[k] = 0; });
+            return out;
+        }
+
+        function normalizeSsrShards(raw) {
+            var out = createEmptySsrShards();
+            if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+                SSR_SHARD_KEYS.forEach(function (k) {
+                    out[k] = Math.max(0, Math.floor(Number(raw[k]) || 0));
+                });
+            }
+            return out;
+        }
+
+        function ensureUserSsrShards(user) {
+            if (!user || typeof user !== 'object') return createEmptySsrShards();
+            user.ssrShards = normalizeSsrShards(user.ssrShards);
+            return user.ssrShards;
+        }
+
+        function rpgShardsFromMain(ssrShards) {
+            var s = normalizeSsrShards(ssrShards);
+            return {
+                water: s.water,
+                ice: s.water,
+                grass: s.grass,
+                rock: s.rock,
+                light: s.holy,
+                fight: s.fight,
+                psychic: s.psy,
+                lightning: s.universal
+            };
+        }
         var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
         var dailyMissionsServerManaged = false;
         var DAILY_MISSION_DEFS = [
@@ -8746,7 +8936,7 @@
                 claimed[def.id] = wasClaimed;
                 paid[def.id] = wasPaid;
             });
-            return { date: today, progress: progress, claimed: claimed, paid: paid };
+            return { date: today, progress: progress, claimed: claimed, paid: paid, shardGranted: !!(sameDay && row && row.shardGranted) };
         }
 
         function dailyMissionMergeRows(rowA, rowB, today, preferBPaid) {
@@ -8766,7 +8956,7 @@
                 claimed[id] = c;
                 paid[id] = p;
             });
-            return { date: today, progress: progress, claimed: claimed, paid: paid };
+            return { date: today, progress: progress, claimed: claimed, paid: paid, shardGranted: !!(a.shardGranted || b.shardGranted) };
         }
 
         function dailyMissionIsCloudServerManaged() {
@@ -8800,7 +8990,8 @@
                     date: today,
                     progress: clean.progress,
                     claimed: clean.claimed,
-                    paid: clean.paid
+                    paid: clean.paid,
+                    shardGranted: !!clean.shardGranted
                 };
             }
             var prev = dailyMissionLoadMap();
@@ -8815,7 +9006,8 @@
                 date: today,
                 progress: clean.progress,
                 claimed: clean.claimed,
-                paid: clean.paid
+                paid: clean.paid,
+                shardGranted: !!clean.shardGranted
             };
             try {
                 localStorage.setItem(DAILY_MISSION_STORAGE_KEY, JSON.stringify({ v: 1, byAccount: next }));
@@ -8894,8 +9086,10 @@
             }
             var fragStatus = document.getElementById('missions-fragment-status');
             if (fragStatus) {
-                fragStatus.textContent = doneCount >= DAILY_MISSION_DEFS.length
-                    ? ('今日六項已完成。' + DAILY_MISSION_ALL_FRAGMENTS + ' 塊碎片兌換稍後開放，現時暫不入袋。')
+                fragStatus.textContent = loggedIn
+                    ? (doneCount >= DAILY_MISSION_DEFS.length
+                        ? ('今日六項已完成！已發放 ' + DAILY_MISSION_ALL_FRAGMENTS + ' 塊萬用碎片至召喚台。')
+                        : ('進度 ' + doneCount + ' / ' + DAILY_MISSION_DEFS.length + ' 項（完成全部 6 項即領 +' + DAILY_MISSION_ALL_FRAGMENTS + ' 萬用碎片）。'))
                     : '';
             }
             if (!list) return;
@@ -8967,12 +9161,27 @@
                 state.progress[id] = def.goal;
                 granted = DAILY_MISSION_PACKS;
             }
+            var grantedShards = 0;
+            if (dailyMissionCompletedCount(state) >= DAILY_MISSION_DEFS.length && !state.shardGranted) {
+                state.shardGranted = true;
+                grantedShards = DAILY_MISSION_ALL_FRAGMENTS;
+                ensureUserSsrShards(currentUser);
+                currentUser.ssrShards.universal += grantedShards;
+                currentUser.updatedAt = Date.now();
+                try {
+                    reportToTeacherSheet(buildStudentReportExtra({
+                        mode: '每日任務',
+                        unit: '完成6項',
+                        result: '獲得萬用碎片 +' + grantedShards
+                    }));
+                } catch (e) {}
+            }
             dailyMissionPersist(account, state);
             var serverManaged = dailyMissionIsCloudServerManaged();
             if (granted && !serverManaged) {
                 currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + granted;
             }
-            if (granted || serverManaged) {
+            if (granted || grantedShards || serverManaged) {
                 try { saveCurrentUserData(); } catch (e) {}
                 if (granted && serverManaged && typeof cloudSaveCurrentUserNow === 'function') {
                     try {
@@ -8989,7 +9198,7 @@
                 try {
                     var done = dailyMissionCompletedCount(state);
                     if (done >= DAILY_MISSION_DEFS.length) {
-                        showSyncToast('今日六項任務完成，經驗包 +' + granted + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(state) + ' 個經驗包。');
+                        showSyncToast('今日六項任務完成，經驗包 +' + granted + '、萬用碎片 +' + DAILY_MISSION_ALL_FRAGMENTS + '！今日已領 ' + dailyMissionEarnedPacks(state) + ' 個經驗包。');
                     } else {
                         showSyncToast('每日任務完成：' + def.label + '，經驗包 +' + granted);
                     }
@@ -9660,6 +9869,9 @@
                 baseCloud.adventureProgress = coerceAdventureProgress(
                     cloud.adventureProgress ? cloud.adventureProgress : baseCloud.adventureProgress
                 );
+                if (cloud.ssrShards || local.ssrShards) {
+                    baseCloud.ssrShards = normalizeSsrShards(cloud.ssrShards || local.ssrShards);
+                }
                 var prefCloudDeck = mergeBattleDeck(local, cloud, false, baseCloud.ownedMonsters);
                 if (prefCloudDeck.length || Object.prototype.hasOwnProperty.call(cloud, 'battleDeck') || Object.prototype.hasOwnProperty.call(local, 'battleDeck')) {
                     baseCloud.battleDeck = prefCloudDeck;
@@ -9727,6 +9939,9 @@
             }
             if (packsFollowLocal) base.expPacks = localPacks + grantX + grantM;
             else base.expPacks = cloudPacks;
+            if (economyLocalNewer && local.ssrShards) base.ssrShards = normalizeSsrShards(local.ssrShards);
+            else if (!economyLocalNewer && cloud.ssrShards) base.ssrShards = normalizeSsrShards(cloud.ssrShards);
+            else if (local.ssrShards || cloud.ssrShards) base.ssrShards = normalizeSsrShards(local.ssrShards || cloud.ssrShards);
             if (!isFinite(base.gold) || base.gold < 0) base.gold = 0;
             if (!isFinite(base.expPacks) || base.expPacks < 0) base.expPacks = 0;
             if (!isFinite(base.hpPotions) || base.hpPotions < 0) base.hpPotions = 0;
@@ -10030,7 +10245,7 @@
                         var dmState = dailyMissionRead();
                         var doneCount = dailyMissionCompletedCount(dmState);
                         if (doneCount >= DAILY_MISSION_DEFS.length) {
-                            showSyncToast('今日六項任務完成，經驗包 +' + grantM + '。完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。今日已領 ' + dailyMissionEarnedPacks(dmState) + ' 個經驗包。');
+                            showSyncToast('今日六項任務完成，經驗包 +' + grantM + '、萬用碎片 +' + DAILY_MISSION_ALL_FRAGMENTS + '！今日已領 ' + dailyMissionEarnedPacks(dmState) + ' 個經驗包。');
                         } else {
                             showSyncToast('每日任務完成，經驗包 +' + grantM);
                         }
@@ -12678,12 +12893,47 @@
             try { syncAurelionMotion(); } catch (e) {}
         }
 
+        function syncDesertRpgShards(desertFrame) {
+            if (!desertFrame || !desertFrame.contentWindow || !currentUser) return;
+            try {
+                ensureUserSsrShards(currentUser);
+                desertFrame.contentWindow.postMessage({
+                    type: 'mmg_rpg_init_shards',
+                    rpgShards: rpgShardsFromMain(currentUser.ssrShards)
+                }, '*');
+            } catch (e) {}
+        }
+
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('message', function (ev) {
+                const msg = ev && ev.data;
+                if (!msg || msg.type !== 'mmg_rpg_shard_gain' || !currentUser) return;
+                const mainKey = RPG_SHARD_TO_MAIN[msg.shardType];
+                if (!mainKey) return;
+                const amount = Math.max(1, Math.floor(Number(msg.amount) || 1));
+                ensureUserSsrShards(currentUser);
+                currentUser.ssrShards[mainKey] = Math.max(0, Math.floor(Number(currentUser.ssrShards[mainKey]) || 0)) + amount;
+                currentUser.updatedAt = Date.now();
+                saveCurrentUserData();
+                try { renderGachaShardExchange(); } catch (e) {}
+                const meta = SSR_SHARD_META[mainKey] || { label: mainKey };
+                try {
+                    reportToTeacherSheet(buildStudentReportExtra({
+                        mode: '黃金荒漠RPG',
+                        unit: String(msg.monsterName || '秘境戰鬥'),
+                        result: '獲得' + meta.label + ' +' + amount
+                    }));
+                } catch (e) {}
+            });
+        }
+
         function reloadDesertRpg() {
             const desertFrame = document.getElementById('rpg-desert-frame');
             if (!desertFrame) return;
             desertFrame.setAttribute('data-loaded', '1');
             desertFrame.src = 'rpg/index.html?t=' + Date.now();
             desertFrame.onload = function () {
+                syncDesertRpgShards(desertFrame);
                 try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
             };
         }
@@ -12763,6 +13013,7 @@
                         desertFrame.src = 'rpg/index.html';
                     }
                     desertFrame.onload = function () {
+                        syncDesertRpgShards(desertFrame);
                         try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
                     };
                 } else if (desertFrame.getAttribute('data-loaded')) {
@@ -12881,6 +13132,7 @@
             }
             syncGachaDrawButtons(false);
             updateGachaAltarHud();
+            try { renderGachaShardExchange(); } catch (e) {}
         }
 
         function setGachaSeries(series) {
@@ -13038,6 +13290,113 @@
                 `;
                 grid.appendChild(card);
             });
+        }
+
+        function getSsrExchangeRoster() {
+            const list = [];
+            (typeof SHANHAIJING_BEASTS !== 'undefined' ? SHANHAIJING_BEASTS : []).forEach(b => {
+                if (b && b.rarity === 'SSR') list.push(Object.assign({ seriesLabel: '山海經' }, b));
+            });
+            (typeof STAR_TRAIL_BEASTS !== 'undefined' ? STAR_TRAIL_BEASTS : []).forEach(b => {
+                if (b && b.rarity === 'SSR') list.push(Object.assign({ seriesLabel: '星軌命途' }, b));
+            });
+            return list;
+        }
+
+        function renderGachaShardExchange() {
+            const bag = document.getElementById('gacha-shard-bag');
+            const grid = document.getElementById('gacha-shard-grid');
+            if (!bag || !grid) return;
+
+            const shards = currentUser ? ensureUserSsrShards(currentUser) : createEmptySsrShards();
+            bag.innerHTML = SSR_SHARD_KEYS.map(function (k) {
+                const m = SSR_SHARD_META[k];
+                const extraClass = k === 'universal' ? ' shard-bag__pill--universal' : '';
+                return '<span class="shard-bag__pill' + extraClass + '">' + m.shortLabel + '：<b>' + (shards[k] || 0) + '</b></span>';
+            }).join('');
+
+            const ownedList = (currentUser && Array.isArray(currentUser.ownedMonsters)) ? currentUser.ownedMonsters : [];
+            const roster = getSsrExchangeRoster();
+            grid.innerHTML = '';
+
+            roster.forEach(function (beast) {
+                const elemKey = beast.element || 'fire';
+                const elemMeta = SSR_SHARD_META[elemKey] || { shortLabel: elemKey };
+                const attrCount = shards[elemKey] || 0;
+                const univCount = shards.universal || 0;
+                const combined = attrCount + univCount;
+                const pct = Math.min(100, Math.floor((combined / SSR_SHARD_COST) * 100));
+                const canRedeem = !!currentUser && combined >= SSR_SHARD_COST;
+                const owned = ownedList.some(function (m) { return m && m.id === beast.id; });
+
+                const card = document.createElement('div');
+                card.className = 'shard-card' + (canRedeem ? ' is-ready' : '');
+                const btnLabel = canRedeem
+                    ? (owned ? '兌換 (+' + DUPLICATE_MONSTER_EXP + ' EXP包)' : '100 碎片兌換 SSR')
+                    : ('尚欠 ' + Math.max(0, SSR_SHARD_COST - combined) + ' 碎片');
+                card.innerHTML = `
+                    <div class="monster-art-frame w-16 h-16 rounded-xl">
+                        ${renderMonsterElement(beast.imgKey || beast.id, beast.name)}
+                    </div>
+                    <div class="shard-card__name">${beast.name}</div>
+                    <div class="shard-card__meta">${elemMeta.shortLabel} · ${beast.seriesLabel}${owned ? ' · 已擁有' : ''}</div>
+                    <div class="shard-card__meta">進度：${Math.min(combined, SSR_SHARD_COST)} / ${SSR_SHARD_COST}（屬性 ${attrCount} + 萬用 ${univCount}）</div>
+                    <div class="shard-card__meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
+                    <button type="button" class="shard-redeem-btn" data-redeem-ssr="${beast.id}" ${canRedeem ? '' : 'disabled'}>${btnLabel}</button>
+                `;
+                const btn = card.querySelector('.shard-redeem-btn');
+                if (btn) btn.onclick = function () { redeemSsrWithShards(beast.id); };
+                grid.appendChild(card);
+            });
+        }
+
+        function redeemSsrWithShards(beastId) {
+            if (!currentUser) {
+                showAuthOverlay();
+                return false;
+            }
+            const roster = getSsrExchangeRoster();
+            const beast = roster.find(function (b) { return b.id === beastId; });
+            if (!beast) return false;
+
+            const shards = ensureUserSsrShards(currentUser);
+            const elemKey = beast.element || 'fire';
+            const attrCount = shards[elemKey] || 0;
+            const univCount = shards.universal || 0;
+            if (attrCount + univCount < SSR_SHARD_COST) return false;
+
+            const useAttr = Math.min(attrCount, SSR_SHARD_COST);
+            const useUniv = SSR_SHARD_COST - useAttr;
+            shards[elemKey] = attrCount - useAttr;
+            shards.universal = univCount - useUniv;
+
+            if (!Array.isArray(currentUser.ownedMonsters)) currentUser.ownedMonsters = [];
+            const exists = currentUser.ownedMonsters.some(function (m) { return m && m.id === beast.id; });
+            if (exists) {
+                currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + DUPLICATE_MONSTER_EXP;
+            } else {
+                currentUser.ownedMonsters.push({ id: beast.id, level: 1, exp: 0 });
+            }
+            currentUser.updatedAt = Date.now();
+            saveCurrentUserData();
+            updateUserDashboardUI();
+            renderMonsterCollection();
+            renderGachaShardExchange();
+            try { playSFX(880, 'sine', 0.25); } catch (e) {}
+
+            try {
+                reportToTeacherSheet(buildStudentReportExtra({
+                    mode: '碎片兌換',
+                    unit: beast.name,
+                    result: '100碎片兌換SSR（屬性' + useAttr + '+萬用' + useUniv + '）'
+                }));
+            } catch (e) {}
+
+            const msg = exists
+                ? ('已用 100 碎片兌換重複 SSR「' + beast.name + '」，自動轉為 +' + DUPLICATE_MONSTER_EXP + ' EXP包！')
+                : ('恭喜！成功用 100 碎片兌換 SSR「' + beast.name + '」！');
+            try { showSyncToast(msg); } catch (e) {}
+            return true;
         }
 
         let currentFilter = 'all';
@@ -14730,6 +15089,113 @@
                 card.appendChild(frame);
                 grid.appendChild(card);
             });
+        }
+
+        function getSsrExchangeRoster() {
+            const list = [];
+            (typeof SHANHAIJING_BEASTS !== 'undefined' ? SHANHAIJING_BEASTS : []).forEach(b => {
+                if (b && b.rarity === 'SSR') list.push(Object.assign({ seriesLabel: '山海經' }, b));
+            });
+            (typeof STAR_TRAIL_BEASTS !== 'undefined' ? STAR_TRAIL_BEASTS : []).forEach(b => {
+                if (b && b.rarity === 'SSR') list.push(Object.assign({ seriesLabel: '星軌命途' }, b));
+            });
+            return list;
+        }
+
+        function renderGachaShardExchange() {
+            const bag = document.getElementById('gacha-shard-bag');
+            const grid = document.getElementById('gacha-shard-grid');
+            if (!bag || !grid) return;
+
+            const shards = currentUser ? ensureUserSsrShards(currentUser) : createEmptySsrShards();
+            bag.innerHTML = SSR_SHARD_KEYS.map(function (k) {
+                const m = SSR_SHARD_META[k];
+                const extraClass = k === 'universal' ? ' shard-bag__pill--universal' : '';
+                return '<span class="shard-bag__pill' + extraClass + '">' + m.shortLabel + '：<b>' + (shards[k] || 0) + '</b></span>';
+            }).join('');
+
+            const ownedList = (currentUser && Array.isArray(currentUser.ownedMonsters)) ? currentUser.ownedMonsters : [];
+            const roster = getSsrExchangeRoster();
+            grid.innerHTML = '';
+
+            roster.forEach(function (beast) {
+                const elemKey = beast.element || 'fire';
+                const elemMeta = SSR_SHARD_META[elemKey] || { shortLabel: elemKey };
+                const attrCount = shards[elemKey] || 0;
+                const univCount = shards.universal || 0;
+                const combined = attrCount + univCount;
+                const pct = Math.min(100, Math.floor((combined / SSR_SHARD_COST) * 100));
+                const canRedeem = !!currentUser && combined >= SSR_SHARD_COST;
+                const owned = ownedList.some(function (m) { return m && m.id === beast.id; });
+
+                const card = document.createElement('div');
+                card.className = 'shard-card' + (canRedeem ? ' is-ready' : '');
+                const btnLabel = canRedeem
+                    ? (owned ? '兌換 (+' + DUPLICATE_MONSTER_EXP + ' EXP包)' : '100 碎片兌換 SSR')
+                    : ('尚欠 ' + Math.max(0, SSR_SHARD_COST - combined) + ' 碎片');
+                card.innerHTML = `
+                    <div class="monster-art-frame w-16 h-16 rounded-xl">
+                        ${renderMonsterElement(beast.imgKey || beast.id, beast.name)}
+                    </div>
+                    <div class="shard-card__name">${beast.name}</div>
+                    <div class="shard-card__meta">${elemMeta.shortLabel} · ${beast.seriesLabel}${owned ? ' · 已擁有' : ''}</div>
+                    <div class="shard-card__meta">進度：${Math.min(combined, SSR_SHARD_COST)} / ${SSR_SHARD_COST}（屬性 ${attrCount} + 萬用 ${univCount}）</div>
+                    <div class="shard-card__meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
+                    <button type="button" class="shard-redeem-btn" data-redeem-ssr="${beast.id}" ${canRedeem ? '' : 'disabled'}>${btnLabel}</button>
+                `;
+                const btn = card.querySelector('.shard-redeem-btn');
+                if (btn) btn.onclick = function () { redeemSsrWithShards(beast.id); };
+                grid.appendChild(card);
+            });
+        }
+
+        function redeemSsrWithShards(beastId) {
+            if (!currentUser) {
+                showAuthOverlay();
+                return false;
+            }
+            const roster = getSsrExchangeRoster();
+            const beast = roster.find(function (b) { return b.id === beastId; });
+            if (!beast) return false;
+
+            const shards = ensureUserSsrShards(currentUser);
+            const elemKey = beast.element || 'fire';
+            const attrCount = shards[elemKey] || 0;
+            const univCount = shards.universal || 0;
+            if (attrCount + univCount < SSR_SHARD_COST) return false;
+
+            const useAttr = Math.min(attrCount, SSR_SHARD_COST);
+            const useUniv = SSR_SHARD_COST - useAttr;
+            shards[elemKey] = attrCount - useAttr;
+            shards.universal = univCount - useUniv;
+
+            if (!Array.isArray(currentUser.ownedMonsters)) currentUser.ownedMonsters = [];
+            const exists = currentUser.ownedMonsters.some(function (m) { return m && m.id === beast.id; });
+            if (exists) {
+                currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + DUPLICATE_MONSTER_EXP;
+            } else {
+                currentUser.ownedMonsters.push({ id: beast.id, level: 1, exp: 0 });
+            }
+            currentUser.updatedAt = Date.now();
+            saveCurrentUserData();
+            updateUserDashboardUI();
+            renderMonsterCollection();
+            renderGachaShardExchange();
+            try { playSFX(880, 'sine', 0.25); } catch (e) {}
+
+            try {
+                reportToTeacherSheet(buildStudentReportExtra({
+                    mode: '碎片兌換',
+                    unit: beast.name,
+                    result: '100碎片兌換SSR（屬性' + useAttr + '+萬用' + useUniv + '）'
+                }));
+            } catch (e) {}
+
+            const msg = exists
+                ? ('已用 100 碎片兌換重複 SSR「' + beast.name + '」，自動轉為 +' + DUPLICATE_MONSTER_EXP + ' EXP包！')
+                : ('恭喜！成功用 100 碎片兌換 SSR「' + beast.name + '」！');
+            try { showSyncToast(msg); } catch (e) {}
+            return true;
         }
 
         function startRankedBattle(bossLv, bonusScore) {

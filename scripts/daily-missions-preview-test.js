@@ -57,12 +57,12 @@ labels.forEach(function (label) {
   assert(html.indexOf(label) !== -1, 'page can show ' + label);
 });
 assert(block.indexOf('var DAILY_MISSION_PACKS = 10;') !== -1, 'each mission is 10 packs');
-assert(block.indexOf('var DAILY_MISSION_ALL_FRAGMENTS = 5;') !== -1, 'all-clear fragment count stays 5');
-assert(html.indexOf('完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）。') !== -1, 'deferred fragment sentence');
+assert(block.indexOf('var DAILY_MISSION_ALL_FRAGMENTS = 1;') !== -1, 'all-clear 6/6 grants 1 universal shard');
+assert(html.indexOf('完成全部 6 項每日任務可獲 1 塊萬用碎片') !== -1, 'all-clear 1 universal shard copy');
 assert(html.indexOf('>草案<') === -1 && html.indexOf('草案：') === -1, 'draft badge and draft intro copy are removed');
 assert(html.indexOf('六項共 60 個') !== -1, 'sixty packs are stated');
 assert(html.indexOf('香港時間 00:00 重置') !== -1, 'Hong Kong midnight reset is stated');
-assert(block.indexOf('ssrFragments') === -1 && block.indexOf('fragmentBag') === -1, 'preview logic has no fragment inventory');
+assert(block.indexOf('ssrShards') !== -1 && block.indexOf('shardGranted') !== -1, 'all-clear 6/6 grants 1 universal shard into ssrShards');
 assert(html.indexOf("id=\"view-missions\"") !== -1, 'missions view exists');
 assert(html.indexOf("switchView('missions')") !== -1, 'entry calls switchView missions');
 assert(html.indexOf("'home', 'missions',") !== -1, 'switchView hides the missions room with the others');
@@ -181,9 +181,9 @@ sandbox.currentUser = { nickname: '小明', expPacks: 2, isAdmin: false };
 sandbox.activeUserKey = 'user_小明';
 sandbox.noteDailyMission('login', 1);
 assert(sandbox.currentUser.expPacks === 12, 'login grants exactly 10 packs, got ' + sandbox.currentUser.expPacks);
+assert(!sandbox.currentUser.ssrShards || sandbox.currentUser.ssrShards.universal === 0, 'login alone does not grant the 6/6 universal shard');
 sandbox.noteDailyMission('login', 1);
 assert(sandbox.currentUser.expPacks === 12, 'login does not grant twice the same day');
-assert(sandbox.currentUser.ssrFragments == null && sandbox.currentUser.fragments == null, 'login does not create a fragment bag');
 
 for (let i = 0; i < 4; i++) sandbox.noteDailyMission('correct', 1);
 assert(sandbox.currentUser.expPacks === 12, 'four correct answers do not pay yet');
@@ -202,11 +202,11 @@ assert(sandbox.currentUser.expPacks === beforeTemple + 10, 'temple story grants 
 assert(sandbox.currentUser.expPacks === 62, 'six missions add 60 packs on top of the starting 2');
 assert(sandbox.dailyMissionEarnedPacks(sandbox.dailyMissionRead()) === 60, 'earned counter is 60');
 assert(sandbox.dailyMissionCompletedCount(sandbox.dailyMissionRead()) === 6, 'all six are complete');
-assert(sandbox.toasts.some(function (msg) { return msg.indexOf('完成 6 個可獲 5 塊 SSR 碎片（兌換稍後開放）') !== -1; }), 'all-clear toast keeps the deferred fragment sentence');
-assert(sandbox.currentUser.ssrFragments == null, 'all-clear still has no fragment inventory');
+assert(sandbox.toasts.some(function (msg) { return msg.indexOf('萬用碎片 +1') !== -1; }), 'all-clear 6/6 toast announces +1 universal shard');
+assert(sandbox.currentUser.ssrShards && sandbox.currentUser.ssrShards.universal === 1, 'completing all 6 missions grants 1 universal shard');
 const saved = JSON.parse(storage.mmg_daily_missions_preview_v1);
 assert(saved.v === 1 && saved.byAccount['user_小明'].claimed.temple === true, 'progress is in localStorage for this account');
-assert(JSON.stringify(saved).indexOf('fragment') === -1, 'stored progress has no fragment payload');
+assert(saved.byAccount['user_小明'].shardGranted === true, 'all-clear shard grant is recorded once per day');
 
 sandbox.currentUser = { nickname: '小華', expPacks: 0, isAdmin: false };
 sandbox.activeUserKey = 'user_小華';
