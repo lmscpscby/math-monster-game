@@ -318,6 +318,7 @@ const gachaCards = (game.__els['gacha-results-grid'] && game.__els['gacha-result
 assert(gachaCards.length === 1 && gachaCards[0].className.indexOf('gacha-result-card--sr') !== -1, 'SR gacha result card uses blue backlight class');
 assert(html.indexOf('.gacha-result-card--sr {') !== -1 && html.indexOf('rgba(56, 189, 248, 0.34)') !== -1, 'SR card CSS uses blue radial backlight');
 assert(html.indexOf('.gacha-result-card--ssr {') !== -1 && html.indexOf('rgba(239, 68, 68, 0.85)') !== -1, 'SSR card CSS uses red radial backlight');
+assert(html.indexOf('#view-monsters #monster-collection-grid > .glass-card.codex-card--ssr {') !== -1 && html.indexOf('rgba(255, 236, 238, 0.96)') !== -1 && html.indexOf('animation: none;') !== -1, 'codex SSR card uses light red background without glow');
 
 if (process.exitCode) {
   console.error('ssr preview checks failed');
