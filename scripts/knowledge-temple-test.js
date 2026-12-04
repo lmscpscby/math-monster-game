@@ -40,9 +40,12 @@ assert(templeBtn.includes("switchView('temple')"), 'map plate opens the hall');
 assert(templeBtn.includes('>知識聖殿<'), 'map plate says 知識聖殿');
 assert(!templeBtn.includes('未開放') && !templeBtn.includes('island-hotspot--locked'), 'map plate is not locked');
 assert(!templeBtn.includes("switchView('monsters')") && !templeBtn.includes('enterAdventure'), 'temple is not the codex or adventure');
-['recreation', 'darkforest', 'sunkencity', 'desert'].forEach(function (cls) {
+['recreation', 'darkforest', 'sunkencity'].forEach(function (cls) {
   assert(islandButton(cls).includes('（未開放）'), cls + ' stays locked copy');
 });
+const desertBtn = islandButton('desert');
+assert(desertBtn.includes('>黃金荒漠<') && desertBtn.includes("switchView('desert')"), 'desert plate opens RPG view');
+assert(!desertBtn.includes('未開放') && !desertBtn.includes('island-hotspot--locked') && !desertBtn.includes('showIslandLockedTip'), 'desert plate is unlocked');
 const oceanBtn = islandButton('ocean');
 assert(oceanBtn.includes('>海上商人<') && oceanBtn.includes("switchView('shop')"), 'ocean plate is the sea merchant');
 assert(!oceanBtn.includes('未開放') && !oceanBtn.includes('island-hotspot--locked') && !oceanBtn.includes('showIslandLockedTip'), 'sea merchant plate is unlocked');

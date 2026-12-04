@@ -518,7 +518,7 @@ async function runBrowser(port) {
         hitW: r.width + 20,
         h: r.height,
         open: measure('.island-hotspot--training'),
-        locked: measure('.island-hotspot--desert'),
+        locked: measure('.island-hotspot--darkforest'),
         recreation: measure('.island-hotspot--recreation')
       };
     })()`);
@@ -548,14 +548,14 @@ async function runBrowser(port) {
       };
       return {
         open: measure('.island-hotspot--training'),
-        locked: measure('.island-hotspot--desert'),
+        locked: measure('.island-hotspot--darkforest'),
         recreation: measure('.island-hotspot--recreation')
       };
     })()`);
     nearPlate(desktopPlate.open.fs, desktopPlate.open.h, 67 / 160, 12, 'desktop open plate');
     nearPlate(desktopPlate.locked.fs, desktopPlate.locked.h, 41 / 160, 8, 'desktop locked plate');
     nearPlate(desktopPlate.recreation.fs, desktopPlate.recreation.h, 37 / 160, 7, 'desktop recreation plate');
-    assert(desktopPlate.open.text === '訓練場' && desktopPlate.locked.text === '黃金荒漠（未開放）' && desktopPlate.recreation.text === '小小休憩區（未開放）', 'plate copy stays');
+    assert(desktopPlate.open.text === '訓練場' && desktopPlate.locked.text === '幽暗密林（未開放）' && desktopPlate.recreation.text === '小小休憩區（未開放）', 'plate copy stays');
     console.log('plates', JSON.stringify({ portrait: portrait.open, desktop: desktopPlate.open }));
 
     await pageClient.send('Emulation.setDeviceMetricsOverride', {
