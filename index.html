@@ -5940,20 +5940,20 @@
     </div>
 
     <!-- HEADER NAVBAR -->
-    <header class="sticky top-0 z-30 glass-panel border-b px-4 py-3">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center space-x-3 cursor-pointer transition-opacity" onclick="switchView('home')">
-                <div class="ui-icon ui-icon--ornate" aria-hidden="true">
+    <header class="sticky top-0 z-30 glass-panel border-b px-3 xl:px-4 py-2.5">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 shrink-0 cursor-pointer transition-opacity" onclick="switchView('home')">
+                <div class="ui-icon ui-icon--ornate shrink-0" aria-hidden="true">
                     <img class="ui-lobby-crest" src="assets/bg/ui-lobby-crest-256.png?v=41331da0" alt="" width="256" height="256" decoding="async">
                 </div>
                 <div>
-                    <h1 class="font-black text-lg md:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-amber-50 via-amber-200 to-amber-400">
+                    <h1 class="font-black text-lg xl:text-xl tracking-tight whitespace-nowrap bg-clip-text text-transparent bg-gradient-to-b from-amber-50 via-amber-200 to-amber-400">
                         無限召喚：數理之王
                     </h1>
                 </div>
             </div>
 
-            <div id="player-dashboard" class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 flex-1 basis-full sm:basis-auto sm:flex-initial">
+            <div id="player-dashboard" class="flex flex-wrap xl:flex-nowrap items-center justify-end gap-1.5 min-w-0 flex-1 basis-full sm:basis-auto sm:flex-initial">
                 <div class="ui-nameplate">
                     <button type="button" id="header-avatar-btn" onclick="openAvatarPicker()" class="ui-icon ui-icon--circle ui-icon--avatar" title="撳一下換大廳頭像" aria-label="更換大廳頭像" aria-haspopup="dialog">
                         <i id="header-avatar-fallback" class="fa-solid fa-user-astronaut" aria-hidden="true"></i>
@@ -5966,7 +5966,7 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div class="flex flex-wrap xl:flex-nowrap items-center gap-1.5">
                     <div class="ui-stat">
                         <i class="fa-solid fa-coins" aria-hidden="true"></i>
                         <span id="user-gold">0</span>
