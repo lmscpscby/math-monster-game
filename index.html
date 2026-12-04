@@ -2264,17 +2264,82 @@
             line-height: 1.55;
         }
         .ranked-lead b { color: #8a3412; }
+        .ranked-tier-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem 0.9rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 14px;
+            background: rgba(255, 248, 232, 0.88);
+            border: 1px solid rgba(168, 116, 32, 0.42);
+            box-shadow: 0 4px 12px rgba(58, 36, 18, 0.1);
+            color: #3a2412;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .ranked-tier-strip__bar {
+            flex: 1 1 180px;
+            min-width: 120px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(122, 78, 32, 0.18);
+            overflow: hidden;
+        }
+        .ranked-tier-strip__fill {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24);
+            transition: width 0.45s ease;
+        }
         /* Season frame 2322×284. Copy sits in the clear center, inside the islands
            (left island ~x<16% y<36%, right island ~x>86% y>52%). */
         .ranked-season {
             position: relative;
             display: block;
             width: 100%;
-            min-width: 720px;
+            min-width: 0;
             aspect-ratio: 2322 / 284;
             background: url('assets/bg/ui-ranked-season-banner.png') center / 100% 100% no-repeat;
             color: #4a3018;
             container-type: inline-size;
+            border-radius: 14px;
+        }
+        @keyframes ranked-sprint-glow {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.45), 0 0 18px rgba(245, 158, 11, 0.35); }
+            50% { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.85), 0 0 28px rgba(245, 158, 11, 0.7); }
+        }
+        .ranked-season.is-sprint {
+            animation: ranked-sprint-glow 2s ease-in-out infinite;
+        }
+        .ranked-season__sprint-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.08rem 0.5rem;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #dc2626, #d97706);
+            color: #fffbeb;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+            margin-left: 0.35rem;
+        }
+        .ranked-season__sprint-badge[hidden] { display: none !important; }
+        @media (max-width: 720px) {
+            .ranked-season {
+                aspect-ratio: auto;
+                background: linear-gradient(180deg, #fff6e0, #f4e1b8);
+                border: 2px solid #b88434;
+                padding: 0.75rem 0.9rem;
+            }
+            .ranked-season__copy {
+                position: static;
+                overflow: visible;
+            }
         }
         .ranked-season__copy {
             position: absolute;
@@ -2638,6 +2703,87 @@
             font-size: 9px;
             color: #f6e2c4;
         }
+        .ranked-card__counter {
+            position: absolute;
+            top: 5.5%;
+            left: 5.5%;
+            z-index: 2;
+            padding: 0.14rem 0.55rem;
+            border-radius: 999px;
+            background: rgba(14, 18, 32, 0.78);
+            border: 1px solid rgba(255, 234, 178, 0.58);
+            color: #fef3c7;
+            font-size: clamp(9.5px, 2.2cqi, 11.5px);
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+            pointer-events: none;
+        }
+        .ranked-board__head-right {
+            display: flex;
+            align-items: center;
+            gap: 0.28rem;
+            flex: 0 0 auto;
+        }
+        .ranked-board__refresh {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(122, 78, 32, 0.42);
+            background: rgba(255, 244, 220, 0.72);
+            color: #6b4320;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .ranked-board__refresh:hover { filter: brightness(1.06); }
+        }
+        .ranked-board__refresh:active { transform: rotate(90deg); }
+        .ranked-board__refresh:focus-visible {
+            outline: 2px solid #8a4b14;
+            outline-offset: 2px;
+        }
+        .ranked-board__mine {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            bottom: 4.2%;
+            height: 10.5%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 0.5rem;
+            border-radius: 10px;
+            background: rgba(255, 242, 206, 0.92);
+            border: 1px solid rgba(180, 122, 34, 0.55);
+            color: #4a2c12;
+            font-size: 10.5px;
+            font-weight: 900;
+            line-height: 1.25;
+            overflow: hidden;
+        }
+        .ranked-row--me {
+            background: rgba(245, 158, 11, 0.36) !important;
+            outline: 1.5px solid rgba(253, 224, 71, 0.85);
+            outline-offset: -1px;
+        }
+        .ranked-row__me-tag {
+            display: inline-block;
+            margin-left: 0.25rem;
+            padding: 0 0.3rem;
+            border-radius: 999px;
+            background: #fde047;
+            color: #422006;
+            font-size: 9px;
+            font-weight: 900;
+            vertical-align: middle;
+        }
         .ranked-board-empty {
             margin: auto;
             text-align: center;
@@ -2645,6 +2791,44 @@
             font-weight: 700;
             color: #f6ead8;
             padding: 0.75rem;
+        }
+        #ranked-result-modal.hidden { display: none !important; }
+        .ranked-result-rankup {
+            padding: 0.5rem 0.85rem;
+            border-radius: 12px;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.25), rgba(234, 88, 12, 0.22));
+            border: 1.5px solid rgba(217, 119, 6, 0.72);
+            color: #7c2d12;
+            font-size: 13px;
+            font-weight: 900;
+        }
+        .ranked-result-rankup.hidden { display: none !important; }
+        .ranked-result-progress {
+            text-align: left;
+            background: rgba(255, 250, 238, 0.75);
+            border: 1px solid rgba(168, 116, 32, 0.35);
+            border-radius: 12px;
+            padding: 0.65rem 0.8rem;
+        }
+        .ranked-result-progress__bar {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(122, 78, 32, 0.16);
+            overflow: hidden;
+            margin-top: 0.35rem;
+        }
+        .ranked-result-progress__fill {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24);
+            transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (min-width: 1024px) {
+            .ranked-layout {
+                grid-template-columns: minmax(0, 1fr) 310px;
+            }
         }
         @media (min-width: 1280px) {
             .ranked-layout {
@@ -2655,7 +2839,8 @@
             .ranked-cards { grid-template-columns: minmax(0, 1fr); }
         }
         @media (prefers-reduced-motion: reduce) {
-            .ranked-btn { transition: none; }
+            .ranked-btn, .ranked-tier-strip__fill, .ranked-result-progress__fill { transition: none; }
+            .ranked-season.is-sprint { animation: none; }
         }
 
         /* Admin review of every grade. Reuses ranked rows, wood tabs, and the arena skin. */
@@ -6895,11 +7080,18 @@
                 積分爭霸賽分 4 關：<b>10LV(水系)</b>、<b>20LV(火系)</b>、<b>30LV(草系)</b>、<b>40LV(雷系)</b>！每關皆由 2 隻對應屬性巨型 BOSS 駐守！
             </p>
 
+            <div class="ranked-tier-strip" aria-label="段位進度">
+                <span id="ranked-tier-label">🥉 數理新秀 · 距離 🥈 黃金精英 尚差 300 分</span>
+                <div class="ranked-tier-strip__bar" aria-hidden="true">
+                    <span id="ranked-tier-fill" class="ranked-tier-strip__fill" style="width: 0%"></span>
+                </div>
+            </div>
+
             <div class="ranked-ornament">
                 <div id="season-banner" class="ranked-season">
                     <div class="ranked-season__copy">
                         <div class="ranked-season__main">
-                            <div class="ranked-season__kicker">積分爭霸賽季（香港時間）</div>
+                            <div class="ranked-season__kicker">積分爭霸賽季（香港時間）<span id="season-sprint-badge" class="ranked-season__sprint-badge" hidden>🔥 最後衝刺</span></div>
                             <div id="season-epoch-label">第 1 賽季</div>
                             <div id="season-countdown">距離結算 …</div>
                         </div>
@@ -6915,6 +7107,7 @@
                     </h3>
                     <div class="ranked-cards">
                         <article class="ranked-card ranked-card--water">
+                            <span class="ranked-card__counter">克制建議：🌿草 / ⚡雷 ×1.5</span>
                             <div class="ranked-card__fill" aria-hidden="true"></div>
                             <div class="ranked-card__body">
                                 <div class="ranked-card__meta">
@@ -6928,6 +7121,7 @@
                             <div class="ranked-card__frame" aria-hidden="true"></div>
                         </article>
                         <article class="ranked-card ranked-card--fire">
+                            <span class="ranked-card__counter">克制建議：💧水 / 🪨岩 ×1.5</span>
                             <div class="ranked-card__fill" aria-hidden="true"></div>
                             <div class="ranked-card__body">
                                 <div class="ranked-card__meta">
@@ -6941,6 +7135,7 @@
                             <div class="ranked-card__frame" aria-hidden="true"></div>
                         </article>
                         <article class="ranked-card ranked-card--grass">
+                            <span class="ranked-card__counter">克制建議：🔥火 / 🔮念 ×1.5</span>
                             <div class="ranked-card__fill" aria-hidden="true"></div>
                             <div class="ranked-card__body">
                                 <div class="ranked-card__meta">
@@ -6954,6 +7149,7 @@
                             <div class="ranked-card__frame" aria-hidden="true"></div>
                         </article>
                         <article class="ranked-card ranked-card--thunder">
+                            <span class="ranked-card__counter">克制建議：🪨岩 / 🥊格 ×1.5</span>
                             <div class="ranked-card__fill" aria-hidden="true"></div>
                             <div class="ranked-card__body">
                                 <div class="ranked-card__meta">
@@ -6972,10 +7168,16 @@
                 <aside class="ranked-board" aria-label="年級排行榜">
                     <div class="ranked-board__head">
                         <h3><i class="fa-solid fa-crown" aria-hidden="true"></i>年級排行榜</h3>
-                        <span id="leaderboard-grade-display">小六榜單</span>
+                        <div class="ranked-board__head-right">
+                            <span id="leaderboard-grade-display">小六榜單</span>
+                            <button type="button" id="ranked-leaderboard-refresh" class="ranked-board__refresh" onclick="renderLeaderboard()" aria-label="重新整理排行榜" title="重新整理排行榜">
+                                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
                     <div id="ranked-leaderboard-status" class="ranked-board__status"></div>
                     <div id="ranked-leaderboard-list" class="ranked-board__list"></div>
+                    <div id="ranked-my-summary" class="ranked-board__mine">正在計算你的排名…</div>
                 </aside>
             </div>
         </section>
@@ -8853,6 +9055,42 @@
         </div>
     </div>
 
+    <!-- Ranked battle result modal (replaces native alert for ranked mode) -->
+    <div id="ranked-result-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="ranked-result-title">
+        <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-3 text-center">
+            <h3 id="ranked-result-title" class="text-2xl font-black text-amber-900">🏆 排位挑戰勝利！</h3>
+            <p id="ranked-result-desc" class="text-sm font-bold text-amber-950/80">你成功擊敗雙 BOSS！</p>
+            <div id="ranked-result-rankup" class="ranked-result-rankup hidden"></div>
+            <div id="ranked-result-rewards" class="rounded-2xl border border-amber-900/20 bg-white/50 px-4 py-3 text-left space-y-2 text-sm">
+                <div class="flex justify-between items-center">
+                    <span class="text-amber-950/70">排位積分</span>
+                    <span id="ranked-result-score-gain" class="font-black text-amber-700">+0 分</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-amber-950/70">金幣獎勵</span>
+                    <span id="ranked-result-gold" class="font-black text-amber-800">+0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-amber-950/70">EXP 包</span>
+                    <span id="ranked-result-exp" class="font-black text-purple-800">+0 包</span>
+                </div>
+            </div>
+            <div class="ranked-result-progress">
+                <div class="flex justify-between items-center text-xs font-extrabold text-amber-950">
+                    <span id="ranked-result-tier-text">段位進度</span>
+                    <span id="ranked-result-total-score" class="text-amber-800">0 分</span>
+                </div>
+                <div class="ranked-result-progress__bar" aria-hidden="true">
+                    <span id="ranked-result-progress-fill" class="ranked-result-progress__fill" style="width: 0%"></span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="rankedResultBack()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回排位賽</button>
+                <button type="button" id="ranked-result-retry" onclick="rankedResultRetry()" class="ui-btn ui-btn--primary flex-1 text-xs">⚔️ 再戰此關</button>
+            </div>
+        </div>
+    </div>
+
     <!-- CARD ZOOM MODAL -->
     <div id="card-zoom-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden">
         <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-4 text-center">
@@ -9304,6 +9542,12 @@
             if (label) label.textContent = epochText;
             if (countdown) countdown.textContent = countText;
             if (home) home.textContent = epochText + ' · ' + countText + ' · ' + seasonRewardLabel(epoch < 1 ? 1 : epoch);
+            const banner = document.getElementById('season-banner');
+            const sprintBadge = document.getElementById('season-sprint-badge');
+            const remainingMs = bounds.endMs - now;
+            const isSprint = epoch >= 1 && remainingMs > 0 && remainingMs <= 48 * 60 * 60 * 1000;
+            if (banner && banner.classList) banner.classList.toggle('is-sprint', isSprint);
+            if (sprintBadge) sprintBadge.hidden = !isSprint;
         }
 
         function startSeasonCountdown() {
@@ -12969,6 +13213,7 @@
 
             document.getElementById('ranked-current-score').innerText = currentUser.rankScore;
             document.getElementById('ranked-current-rank').innerText = getRankTitle(currentUser.rankScore);
+            try { updateRankedTierStrip(currentUser.rankScore); } catch (e) {}
             document.getElementById('ranked-user-grade-badge').innerText = `${gradeTextMap[userGrade]}專屬排位 (鎖定)`;
             document.getElementById('leaderboard-grade-display').innerText = `${gradeTextMap[userGrade]}榜單`;
             try { renderHeaderAvatar(); } catch (e) {}
@@ -12980,6 +13225,50 @@
             if (score >= 800) return '🥇 鑽石學者';
             if (score >= 300) return '🥈 黃金精英';
             return '🥉 數理新秀';
+        }
+
+        function getRankTierInfo(rawScore) {
+            var score = Math.max(0, Math.floor(Number(rawScore) || 0));
+            var tiers = [
+                { min: 0, next: 300, title: '🥉 數理新秀', nextTitle: '🥈 黃金精英' },
+                { min: 300, next: 800, title: '🥈 黃金精英', nextTitle: '🥇 鑽石學者' },
+                { min: 800, next: 1500, title: '🥇 鑽石學者', nextTitle: '💎 王者大師' },
+                { min: 1500, next: 3000, title: '💎 王者大師', nextTitle: '🏆 數理神話霸主' },
+                { min: 3000, next: null, title: '🏆 數理神話霸主', nextTitle: null }
+            ];
+            var cur = tiers[0];
+            for (var i = tiers.length - 1; i >= 0; i--) {
+                if (score >= tiers[i].min) { cur = tiers[i]; break; }
+            }
+            if (cur.next === null) {
+                return {
+                    score: score,
+                    title: cur.title,
+                    nextTitle: null,
+                    remaining: 0,
+                    pct: 100,
+                    label: cur.title + ' · 已達最高榮耀段位！'
+                };
+            }
+            var span = cur.next - cur.min;
+            var pct = Math.max(0, Math.min(100, Math.round(((score - cur.min) / span) * 100)));
+            var remaining = Math.max(0, cur.next - score);
+            return {
+                score: score,
+                title: cur.title,
+                nextTitle: cur.nextTitle,
+                remaining: remaining,
+                pct: pct,
+                label: cur.title + ' · 距離 ' + cur.nextTitle + ' 尚差 ' + remaining + ' 分'
+            };
+        }
+
+        function updateRankedTierStrip(rawScore) {
+            var info = getRankTierInfo(rawScore);
+            var labelEl = document.getElementById('ranked-tier-label');
+            var fillEl = document.getElementById('ranked-tier-fill');
+            if (labelEl) labelEl.textContent = info.label;
+            if (fillEl && fillEl.style) fillEl.style.width = info.pct + '%';
         }
 
         function initLobbyCarousel() {
@@ -16151,9 +16440,12 @@
             return true;
         }
 
+        let currentRankedBossLv = 10;
+
         function startRankedBattle(bossLv, bonusScore) {
             isRankedMode = true;
             isClimbMode = false;
+            currentRankedBossLv = bossLv;
             currentRankedBonus = bonusScore;
 
             const userGrade = parseGradeFromClass(currentUser.className);
@@ -16167,6 +16459,88 @@
             ];
 
             openTeamSelect('ranked_mode', true, bossLv);
+        }
+
+        function showRankedResultModal(opts) {
+            const modal = document.getElementById('ranked-result-modal');
+            if (!modal || typeof modal.getBoundingClientRect !== 'function') {
+                if (opts && opts.won) {
+                    alert(`🎉 恭喜擊敗所有 BOSS 獲得勝利！\n獲取獎勵：+${opts.goldReward} 金幣，+${opts.expPackReward} 包 EXP 包！\n排位積分 +${opts.scoreGain}！`);
+                } else {
+                    alert('💔 己方全數怪獸皆已倒下，挑戰失敗！');
+                }
+                exitBattle();
+                return;
+            }
+            const won = !!(opts && opts.won);
+            const prevScore = Math.max(0, Math.floor(Number(opts && opts.prevScore) || 0));
+            const newScore = Math.max(0, Math.floor(Number(opts && opts.newScore) || 0));
+            const prevInfo = getRankTierInfo(prevScore);
+            const newInfo = getRankTierInfo(newScore);
+            const rankedUp = won && newInfo.title !== prevInfo.title;
+
+            const titleEl = document.getElementById('ranked-result-title');
+            const descEl = document.getElementById('ranked-result-desc');
+            const rankupEl = document.getElementById('ranked-result-rankup');
+            const rewardsEl = document.getElementById('ranked-result-rewards');
+            const scoreGainEl = document.getElementById('ranked-result-score-gain');
+            const goldEl = document.getElementById('ranked-result-gold');
+            const expEl = document.getElementById('ranked-result-exp');
+            const tierTextEl = document.getElementById('ranked-result-tier-text');
+            const totalScoreEl = document.getElementById('ranked-result-total-score');
+            const fillEl = document.getElementById('ranked-result-progress-fill');
+
+            if (titleEl) titleEl.textContent = won ? '🏆 排位挑戰勝利！' : '💔 挑戰失敗';
+            if (descEl) {
+                descEl.textContent = won
+                    ? `成功擊敗 Lv.${currentRankedBossLv} 雙 BOSS！`
+                    : '己方怪獸全數倒下，試試換上克制屬性怪獸或補充藥水再戰！';
+            }
+            if (rankupEl) {
+                if (rankedUp) {
+                    rankupEl.textContent = `🎉 段位晉升！${prevInfo.title} ➔ ${newInfo.title}`;
+                    rankupEl.classList.remove('hidden');
+                } else {
+                    rankupEl.classList.add('hidden');
+                }
+            }
+            if (rewardsEl) rewardsEl.classList.toggle('hidden', !won);
+            if (scoreGainEl) scoreGainEl.textContent = '+' + (opts.scoreGain || 0) + ' 分';
+            if (goldEl) goldEl.textContent = '+' + (opts.goldReward || 0);
+            if (expEl) expEl.textContent = '+' + (opts.expPackReward || 0) + ' 包';
+            if (tierTextEl) tierTextEl.textContent = newInfo.label;
+            if (totalScoreEl) totalScoreEl.textContent = newScore + ' 分';
+
+            if (fillEl && fillEl.style) {
+                fillEl.style.width = (rankedUp ? 0 : prevInfo.pct) + '%';
+            }
+            modal.classList.remove('hidden');
+            if (won) {
+                try {
+                    if (typeof playGachaSFX === 'function') playGachaSFX(rankedUp ? 'ssr_fanfare' : 'flip_sr');
+                } catch (e) {}
+            }
+            setTimeout(function () {
+                if (fillEl && fillEl.style) fillEl.style.width = newInfo.pct + '%';
+            }, 60);
+        }
+
+        function closeRankedResultModal() {
+            const modal = document.getElementById('ranked-result-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function rankedResultBack() {
+            closeRankedResultModal();
+            exitBattle();
+        }
+
+        function rankedResultRetry() {
+            const lv = currentRankedBossLv || 10;
+            const bonus = currentRankedBonus || 100;
+            closeRankedResultModal();
+            exitBattle();
+            startRankedBattle(lv, bonus);
         }
 
         let leaderboardRequestId = 0;
@@ -16196,15 +16570,55 @@
             host.appendChild(img);
         }
 
+        function updateRankedMySummary(users) {
+            const summaryEl = document.getElementById('ranked-my-summary');
+            if (!summaryEl) return;
+            if (!currentUser || currentUser.isAdmin) {
+                summaryEl.textContent = '頭 10 名（積分 > 0）於季結獲得限定獎勵';
+                return;
+            }
+            const meNick = String(currentUser.nickname || '').trim();
+            const myScore = Math.max(0, Math.floor(Number(currentUser.rankScore) || 0));
+            const list = Array.isArray(users) ? users : [];
+            const myIdx = list.findIndex(function (u) {
+                return u && String(u.nickname || '').trim() === meNick;
+            });
+            if (myIdx === -1) {
+                summaryEl.textContent = myScore > 0
+                    ? `你的積分：${myScore} 分 · 正在同步排名`
+                    : '尚未上榜 · 贏 1 場即可進入年級排行榜！';
+                return;
+            }
+            const myRank = myIdx + 1;
+            if (myRank <= 10 && myScore > 0) {
+                summaryEl.textContent = `你的排名：第 ${myRank} 名 · 季結頭 10 穩陣中！🏆`;
+                return;
+            }
+            const tenth = list[9];
+            const tenthScore = tenth ? Math.max(0, Math.floor(Number(tenth.rankScore) || 0)) : 0;
+            const gap = Math.max(1, tenthScore - myScore + 1);
+            if (myScore <= 0) {
+                summaryEl.textContent = `你的排名：第 ${myRank} 名 · 贏 1 場即可角逐季結獎！`;
+            } else {
+                summaryEl.textContent = `你的排名：第 ${myRank} 名 · 距頭 10 尚差 ${gap} 分`;
+            }
+        }
+
         function paintLeaderboardEntries(container, users) {
             container.innerHTML = '';
+            const isStudentBoard = container && container.id === 'ranked-leaderboard-list';
+            if (isStudentBoard) updateRankedMySummary(users);
             if (!users || users.length === 0) {
                 container.innerHTML = `<div class="ranked-board-empty">該年級暫無排位紀錄</div>`;
                 return;
             }
+            const meNick = (isStudentBoard && currentUser && !currentUser.isAdmin)
+                ? String(currentUser.nickname || '').trim()
+                : '';
             users.forEach((u, idx) => {
+                const isMe = !!(meNick && String(u.nickname || '').trim() === meNick);
                 const item = document.createElement('div');
-                item.className = 'ranked-row' + (idx < 3 ? ' ranked-row--' + (idx + 1) : '');
+                item.className = 'ranked-row' + (idx < 3 ? ' ranked-row--' + (idx + 1) : '') + (isMe ? ' ranked-row--me' : '');
                 const score = Math.max(0, Math.floor(Number(u.rankScore) || 0));
 
                 const left = document.createElement('div');
@@ -16222,6 +16636,12 @@
                 const nick = document.createElement('div');
                 nick.className = 'ranked-row__name';
                 nick.textContent = u.nickname || '冒險者';
+                if (isMe) {
+                    const meBadge = document.createElement('span');
+                    meBadge.className = 'ranked-row__me-tag';
+                    meBadge.textContent = '你';
+                    nick.appendChild(meBadge);
+                }
                 const sub = document.createElement('div');
                 sub.className = 'ranked-row__sub';
                 sub.textContent = (u.school || '個人學員') + ' (' + (u.className || '—') + ')';
@@ -18066,10 +18486,12 @@
 
             let goldReward = 150;
             let expPackReward = 2;
+            const prevRankScore = Math.max(0, Math.floor(Number(currentUser.rankScore) || 0));
+            const scoreGain = isRankedMode ? Math.max(0, Math.floor(Number(currentRankedBonus) || 0)) : 0;
 
             if (isRankedMode) {
                 goldReward = 300;
-                currentUser.rankScore = Math.max(0, Math.floor(Number(currentUser.rankScore) || 0)) + Math.max(0, Math.floor(Number(currentRankedBonus) || 0));
+                currentUser.rankScore = prevRankScore + scoreGain;
             }
 
             currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + goldReward;
@@ -18087,7 +18509,19 @@
                 adventureBattleReportExtra('勝利', quizScore, currentQuizIndex, goldReward)
             ));
 
-            alert(`🎉 恭喜擊敗所有 BOSS 獲得勝利！\n獲取獎勵：+${goldReward} 金幣，+${expPackReward} 包 EXP 包！${isRankedMode ? `\n排位積分 +${currentRankedBonus}！` : ''}`);
+            if (isRankedMode) {
+                showRankedResultModal({
+                    won: true,
+                    prevScore: prevRankScore,
+                    newScore: currentUser.rankScore,
+                    scoreGain: scoreGain,
+                    goldReward: goldReward,
+                    expPackReward: expPackReward
+                });
+                return;
+            }
+
+            alert(`🎉 恭喜擊敗所有 BOSS 獲得勝利！\n獲取獎勵：+${goldReward} 金幣，+${expPackReward} 包 EXP 包！`);
             exitBattle();
         }
 
@@ -18108,6 +18542,18 @@
             reportToTeacherSheet(buildStudentReportExtra(
                 adventureBattleReportExtra('失敗', quizScore, currentQuizIndex, 0)
             ));
+            if (isRankedMode) {
+                const curScore = currentUser ? Math.max(0, Math.floor(Number(currentUser.rankScore) || 0)) : 0;
+                showRankedResultModal({
+                    won: false,
+                    prevScore: curScore,
+                    newScore: curScore,
+                    scoreGain: 0,
+                    goldReward: 0,
+                    expPackReward: 0
+                });
+                return;
+            }
             alert('💔 己方全數怪獸皆已倒下，挑戰失敗！');
             exitBattle();
         }
