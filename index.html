@@ -1679,7 +1679,7 @@
         .island-hotspot--recreation { --x: 66%; --y: 41.5%; --delay: 1.05s; --bob-dur: 2.9s; } /* 小小休憩區（未開放） */
         .island-hotspot--darkforest { --x: 27.5%; --y: 27.5%; --delay: 0.5s; --bob-dur: 2.4s; } /* 幽暗密林（未開放） */
         .island-hotspot--sunkencity { --x: 54.5%; --y: 91.5%; --delay: 1.25s; --bob-dur: 2.7s; } /* 沉沒古城（未開放） */
-        .island-hotspot--desert { --x: 10.5%; --y: 17.5%; --delay: 0.4s; --bob-dur: 2.6s; } /* 黃金荒漠（未開放） */
+        .island-hotspot--desert { --x: 10.5%; --y: 17.5%; --delay: 0.4s; --bob-dur: 2.6s; } /* 黃金荒漠 */
         .island-hotspot--ocean { --x: 63%; --y: 54.5%; --delay: 0.8s; --bob-dur: 2.5s; } /* 海上商人 */
         .island-hotspot--temple { --x: 85%; --y: 86.5%; --delay: 1.1s; --bob-dur: 2.8s; } /* 知識聖殿 */
         .island-hotspot {
@@ -6127,10 +6127,10 @@
                             <span class="island-hotspot__plate-label">沉沒古城（未開放）</span>
                         </span>
                     </button>
-                    <button type="button" class="island-hotspot island-hotspot--desert island-hotspot--locked" data-locked-tip="未開放" onclick="showIslandLockedTip(this)" aria-label="黃金荒漠（未開放）">
+                    <button type="button" class="island-hotspot island-hotspot--desert" onclick="switchView('desert')" aria-label="黃金荒漠">
                         <span class="island-hotspot__bob">
                             <img src="assets/bg/ui-scroll-plate-blank-178.png?v=f22a2191" alt="">
-                            <span class="island-hotspot__plate-label">黃金荒漠（未開放）</span>
+                            <span class="island-hotspot__plate-label">黃金荒漠</span>
                         </span>
                     </button>
                     <button type="button" class="island-hotspot island-hotspot--ocean" onclick="switchView('shop')" aria-label="海上商人">
@@ -8158,6 +8158,26 @@
   </div>
             <div class="temple-back-row temple-back-row--end">
                 <button type="button" class="temple-back" onclick="switchView('temple')">← 返回知識聖殿選書</button>
+            </div>
+        </section>
+
+        <section id="view-desert" class="hidden space-y-4" aria-label="黃金荒漠">
+            <div class="ui-parchment p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" onclick="switchView('home')" class="ui-btn ui-btn--secondary min-h-[44px] shrink-0">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>返回主選單</span>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 class="text-lg sm:text-xl font-black text-amber-950 truncate">黃金荒漠 · 王國冒險記</h2>
+                        <p class="text-xs font-bold text-amber-900/75 hidden sm:block">探索 8 大主題區域、觸發怪物數學問答、開啟黃金寶箱</p>
+                    </div>
+                </div>
+                <button type="button" onclick="reloadDesertRpg()" class="ui-btn ui-btn--secondary min-h-[44px] text-xs shrink-0">
+                    <i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>重新進入</span>
+                </button>
+            </div>
+            <div class="w-full max-w-[1040px] mx-auto">
+                <iframe id="rpg-desert-frame" title="黃金荒漠 RPG" allow="autoplay" class="w-full block rounded-[14px] border-[3px] border-[#8d5a28] bg-[#1a1a2e] shadow-[0_14px_34px_rgba(32,18,6,0.28)]" style="aspect-ratio: 960 / 600; max-height: 76vh;"></iframe>
             </div>
         </section>
 
@@ -12606,6 +12626,16 @@
             try { syncAurelionMotion(); } catch (e) {}
         }
 
+        function reloadDesertRpg() {
+            const desertFrame = document.getElementById('rpg-desert-frame');
+            if (!desertFrame) return;
+            desertFrame.setAttribute('data-loaded', '1');
+            desertFrame.src = 'rpg/index.html?t=' + Date.now();
+            desertFrame.onload = function () {
+                try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
+            };
+        }
+
         function switchView(viewName) {
             if (!currentUser) {
                 showAuthOverlay();
@@ -12614,7 +12644,7 @@
 
             if (viewName === 'grade-boards' && !currentUser.isAdmin) viewName = 'home';
 
-            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards'];
+            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'desert'];
             const enteringTemple = viewName === 'temple' || viewName === 'temple-star' || viewName === 'temple-shanhai';
             const templeWasOpen = document.body.classList.contains('temple-open');
             views.forEach(v => {
@@ -12673,6 +12703,21 @@
                 try { stopDailyMissionStories(); } catch (e) {}
             }
             if (viewName === 'adventure') renderAdventureScreen();
+            const desertFrame = document.getElementById('rpg-desert-frame');
+            if (desertFrame) {
+                if (viewName === 'desert') {
+                    if (!desertFrame.getAttribute('data-loaded')) {
+                        desertFrame.setAttribute('data-loaded', '1');
+                        desertFrame.src = 'rpg/index.html';
+                    }
+                    desertFrame.onload = function () {
+                        try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
+                    };
+                } else if (desertFrame.getAttribute('data-loaded')) {
+                    desertFrame.removeAttribute('data-loaded');
+                    desertFrame.src = 'about:blank';
+                }
+            }
             if (viewName === 'training') renderStrandsGrid();
             if (viewName === 'gacha') {
                 resetGachaStage();

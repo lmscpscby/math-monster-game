@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>王國冒險記：八大秘境與數學決鬥（修正預覽版）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: #0a0d14;
+      color: #fff;
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 8px;
+    }
+
+    #game-container {
+      position: relative;
+      width: min(960px, 100%);
+      aspect-ratio: 960 / 600;
+      max-height: calc(100vh - 16px);
+      max-height: calc(100dvh - 16px);
+      box-shadow: 0 14px 50px rgba(0,0,0,0.95);
+      border: 4px solid #8c6d3b;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0e131d;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: auto;
+    }
+
+    /* 頂部固定 HUD 資訊列 */
+    .top-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+
+    .player-stats {
+      background: rgba(18, 14, 10, 0.94);
+      border: 2px solid #c8a355;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      align-items: center;
+      color: #f7eed9;
+    }
+
+    .scene-badge {
+      background: #8c6d3b;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    .bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-bar {
+      width: 55px;
+      height: 9px;
+      background: #241e17;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #755b32;
+    }
+
+    .stat-fill-hp {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #c0392b, #e74c3c);
+      transition: width 0.2s ease;
+    }
+
+    .stat-fill-mp {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #2980b9, #1abc9c);
+      transition: width 0.2s ease;
+    }
+
+    .shards-panel {
+      background: rgba(15, 20, 28, 0.92);
+      border: 2px solid #5b7496;
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 310px;
+      gap: 4px 8px;
+      font-size: 11px;
+      color: #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      pointer-events: auto;
+    }
+
+    .shard-badge {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-weight: bold;
+    }
+
+    .hud-tools {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .btn-hud {
+      background: rgba(35, 27, 20, 0.92);
+      border: 1px solid #c8a355;
+      color: #f7eed9;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    .btn-hud:hover {
+      background: #c8a355;
+      color: #1a140e;
+    }
+
+    /* 通知框 */
+    #notification {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 14, 10, 0.95);
+      border: 2px solid #e2b044;
+      color: #fff9e6;
+      padding: 9px 22px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 15;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.8);
+    }
+
+    #notification.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-5px);
+    }
+
+    /* 戰鬥畫面 UI */
+    #battle-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 12, 20, 0.95);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 28px;
+      animation: fadeIn 0.28s ease;
+      border: 4px solid #4a90e2;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .battle-arena {
+      flex: 1;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      position: relative;
+    }
+
+    .battle-char-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .char-sprite-wrap {
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(74, 144, 226, 0.25) 0%, rgba(0,0,0,0) 70%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .char-sprite-wrap canvas {
+      width: 140px;
+      height: 140px;
+    }
+
+    .char-info {
+      background: rgba(22, 32, 48, 0.9);
+      border: 2px solid #4a90e2;
+      border-radius: 8px;
+      padding: 8px 16px;
+      text-align: center;
+      min-width: 165px;
+    }
+
+    .char-info h3 {
+      font-size: 15px;
+      margin-bottom: 5px;
+      color: #ffd369;
+    }
+
+    .battle-log {
+      min-height: 54px;
+      background: rgba(14, 20, 30, 0.9);
+      border: 2px solid #355375;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e6f1ff;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .battle-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-action {
+      background: linear-gradient(180deg, #23374d, #141f2d);
+      border: 2px solid #4a90e2;
+      color: #e6f1ff;
+      min-height: 44px;
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-action:hover:not(:disabled) {
+        background: linear-gradient(180deg, #4a90e2, #296bb0);
+        color: #0b1119;
+        transform: translateY(-2px);
+      }
+    }
+
+    .btn-action:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: #555;
+    }
+
+    /* 觸控虛擬方向鍵 (>=44px 觸控熱區) */
+    .mobile-controls {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      width: 156px;
+      height: 156px;
+      z-index: 12;
+      display: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .mobile-controls { display: block; }
+    }
+
+    .dpad-btn {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      background: rgba(30, 24, 18, 0.78);
+      border: 2px solid rgba(200, 163, 85, 0.85);
+      border-radius: 10px;
+      color: #ffd369;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 19px;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .dpad-up { top: 0; left: 54px; }
+    .dpad-down { bottom: 0; left: 54px; }
+    .dpad-left { top: 54px; left: 0; }
+    .dpad-right { top: 54px; right: 0; }
+
+    .shake {
+      animation: hitShake 0.4s ease;
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-container">
+    <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+    <!-- 頂部狀態列 -->
+    <div class="top-hud">
+      <div class="player-stats">
+        <span class="scene-badge" id="hud-scene-name">大地圖</span>
+        <span>⚔️ LV.<b id="hud-lv">1</b></span>
+        <div class="bar-wrap">
+          <span>HP</span>
+          <div class="stat-bar"><div id="hud-hp-bar" class="stat-fill-hp"></div></div>
+          <span id="hud-hp-text">120/120</span>
+        </div>
+        <div class="bar-wrap">
+          <span>MP</span>
+          <div class="stat-bar"><div id="hud-mp-bar" class="stat-fill-mp"></div></div>
+          <span id="hud-mp-text">40/40</span>
+        </div>
+        <span>💰:<b id="hud-gold" style="color:#ffd369">50</b></span>
+      </div>
+
+      <!-- 八大屬性卡片碎片欄位 -->
+      <div class="shards-panel">
+        <span class="shard-badge" title="極凍冰川">🧊冰晶:<b id="shard-ice">0</b></span>
+        <span class="shard-badge" title="王國城堡">✨聖光:<b id="shard-light">0</b></span>
+        <span class="shard-badge" title="宇宙深空">🌀念力:<b id="shard-psychic">0</b></span>
+        <span class="shard-badge" title="雷電秘境">⚡雷震:<b id="shard-lightning">0</b></span>
+        <span class="shard-badge" title="精靈森林">🍃草木:<b id="shard-grass">0</b></span>
+        <span class="shard-badge" title="水底秘境">💧水華:<b id="shard-water">0</b></span>
+        <span class="shard-badge" title="地精碼頭">🥊格鬥:<b id="shard-fight">0</b></span>
+        <span class="shard-badge" title="晶石岩洞">🪨岩裂:<b id="shard-rock">0</b></span>
+      </div>
+
+      <div class="hud-tools">
+        <button type="button" class="btn-hud" id="btn-collision">🚧 阻擋線: 關</button>
+        <button type="button" class="btn-hud" id="btn-sound">🔊 音效: 開</button>
+        <button type="button" class="btn-hud" id="btn-help">❓ 指南</button>
+      </div>
+    </div>
+
+    <!-- 訊息提示通知 -->
+    <div id="notification">踏入了冒險世界！</div>
+
+    <!-- 手機/iPad 虛擬按鍵 -->
+    <div class="mobile-controls" aria-label="方向控制">
+      <button type="button" class="dpad-btn dpad-up" data-key="ArrowUp" aria-label="向上">▲</button>
+      <button type="button" class="dpad-btn dpad-left" data-key="ArrowLeft" aria-label="向左">◀</button>
+      <button type="button" class="dpad-btn dpad-right" data-key="ArrowRight" aria-label="向右">▶</button>
+      <button type="button" class="dpad-btn dpad-down" data-key="ArrowDown" aria-label="向下">▼</button>
+    </div>
+
+    <!-- 回合制數學戰鬥彈窗 -->
+    <div id="battle-overlay">
+      <div class="battle-arena">
+        <div class="battle-char-box">
+          <div class="char-sprite-wrap" id="player-sprite-wrap">
+            <canvas id="battlePlayerCanvas" width="140" height="140"></canvas>
+          </div>
+          <div class="char-info">
+            <h3 id="battle-p-name">數學皇家劍士</h3>
+            <div class="bar-wrap" style="justify-content:center; margin-bottom: 4px;">
+              <span>HP</span>
+              <div class="stat-bar"><div id="battle-p-hp-bar" class="stat-fill-hp"></div></div>
+              <span id="battle-p-hp">120/120</span>
+            </div>
+            <div class="bar-wrap" style="justify-content:center;">
+              <span>MP</span>
+              <div class="stat-bar"><div id="battle-p-mp-bar" class="stat-fill-mp"></div></div>
+              <span id="battle-p-mp">40/40</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size: 32px; font-weight: bold; color: #ffd369; text-shadow: 0 0 10px #ff9900;">VS</div>
+
+        <div class="battle-char-box">
+          <div class="char-sprite-wrap" id="enemy-sprite-wrap">
+            <canvas id="battleEnemyCanvas" width="130" height="130"></canvas>
+          </div>
+          <div class="char-info">
+            <h3 id="battle-e-name">野生魔物</h3>
+            <div class="bar-wrap" style="justify-content:center;">
+              <span>HP</span>
+              <div class="stat-bar"><div id="battle-e-hp-bar" class="stat-fill-hp"></div></div>
+              <span id="battle-e-hp">60/60</span>
+            </div>
+            <div style="font-size: 12px; color: #a4c7e8; margin-top: 4px;" id="battle-e-type">屬性魔物</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-log" id="battle-log">遭遇了強敵！請選擇應戰方式！</div>
+
+      <!-- 數學決鬥控制面板 -->
+      <div class="battle-actions" id="battle-actions">
+        <div id="battle-main-actions" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%;">
+          <button type="button" class="btn-action" id="act-math-atk">🧮 數學攻擊</button>
+          <button type="button" class="btn-action" id="act-heal">🧪 聖光甘露 (5 MP)</button>
+          <button type="button" class="btn-action" id="act-run">🏃 嘗試撤退</button>
+        </div>
+
+        <div id="battle-math-ops" style="display: none; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%;">
+          <button type="button" class="btn-action" id="op-add" style="border-color: #2ecc71;">➕ 加法題</button>
+          <button type="button" class="btn-action" id="op-sub" style="border-color: #3498db;">➖ 減法題</button>
+          <button type="button" class="btn-action" id="op-mul" style="border-color: #9b59b6;">✖️ 乘法題</button>
+          <button type="button" class="btn-action" id="op-div" style="border-color: #f1c40f;">➗ 除法題</button>
+        </div>
+
+        <div id="battle-math-question" style="display: none; flex-direction: column; gap: 8px; width: 100%;">
+          <div id="math-q-text" style="font-size: 18px; font-weight: bold; text-align: center; color: #ffd700; margin-bottom: 4px;">題目：</div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%;">
+            <button type="button" class="btn-action math-choice-btn" id="choice-0">A</button>
+            <button type="button" class="btn-action math-choice-btn" id="choice-1">B</button>
+            <button type="button" class="btn-action math-choice-btn" id="choice-2">C</button>
+            <button type="button" class="btn-action math-choice-btn" id="choice-3">D</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =======================================================================
+       1. 音效管理器 (Web Audio API)
+       ======================================================================= */
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+      playAttack() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(70, this.ctx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.2);
+        } catch (e) {}
+      }
+      playVictory() {
+        [440, 554, 659, 880].forEach((freq, idx) => {
+          setTimeout(() => this.playTone(freq, 'triangle', 0.22, 0.2), idx * 110);
+        });
+      }
+      playEncounter() {
+        this.playTone(200, 'square', 0.1, 0.25);
+        setTimeout(() => this.playTone(400, 'square', 0.2, 0.3), 100);
+      }
+      playTransition() {
+        this.playTone(300, 'sine', 0.15, 0.2);
+        setTimeout(() => this.playTone(500, 'sine', 0.2, 0.2), 120);
+      }
+    }
+    const sound = new SoundManager();
+
+    /* =======================================================================
+       2. 圖片資源管理（已統一切邊對齊至 240x300 精靈框與標準 JPG 地圖）
+       ======================================================================= */
+    const images = {
+      world: { img: new Image(), loaded: false, src: 'fixed_assets/maps/world.jpg' },
+      glacier: { img: new Image(), loaded: false, src: 'fixed_assets/maps/glacier.jpg' },
+      castle: { img: new Image(), loaded: false, src: 'fixed_assets/maps/castle.jpg' },
+      universe: { img: new Image(), loaded: false, src: 'fixed_assets/maps/universe.jpg' },
+      lightning: { img: new Image(), loaded: false, src: 'fixed_assets/maps/lightning.jpg' },
+      forest: { img: new Image(), loaded: false, src: 'fixed_assets/maps/forest.jpg' },
+      underwater: { img: new Image(), loaded: false, src: 'fixed_assets/maps/underwater.jpg' },
+      dock: { img: new Image(), loaded: false, src: 'fixed_assets/maps/dock.jpg' },
+      cave: { img: new Image(), loaded: false, src: 'fixed_assets/maps/cave.jpg' },
+
+      pLeftIdle:  { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_left_idle.png' },
+      pLeft1:     { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_left_walk1.png' },
+      pLeft2:     { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_left_walk2.png' },
+
+      pRightIdle: { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_right_idle.png' },
+      pRight1:    { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_right_walk1.png' },
+      pRight2:    { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_right_walk2.png' },
+
+      pFrontIdle: { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_front_idle.png' },
+      pFront1:    { img: new Image(), loaded: false, src: 'fixed_assets/sprites/hero_front_walk1.png' },
+
+      portal: { img: new Image(), loaded: false, src: 'fixed_assets/sprites/portal.png' },
+      chest:  { img: new Image(), loaded: false, src: 'fixed_assets/sprites/chest.png' }
+    };
+
+    Object.keys(images).forEach(k => {
+      images[k].img.onload = () => {
+        images[k].loaded = true;
+      };
+      images[k].img.onerror = () => {
+        console.warn('RPG asset failed to load:', images[k].src);
+      };
+      images[k].img.src = images[k].src;
+    });
+
+    /* =======================================================================
+       3. 九大場景數據
+       ======================================================================= */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const SCENES = {
+      WORLD: {
+        id: 'WORLD',
+        title: '大地圖',
+        width: 3456,
+        height: 1944,
+        imgKey: 'world',
+        portals: [
+          { target: 'CASTLE', x: 1728, y: 936, radius: 64, portalSize: 72, label: '🏰 進入城堡', color: '#ffd369', destX: 615, destY: 650, msg: '🏰 進入了【王國城堡大殿】！' },
+          { target: 'FOREST', x: 360, y: 1080, radius: 64, portalSize: 72, label: '🌲 進入精靈森林', color: '#2ecc71', destX: 675, destY: 650, msg: '🌲 踏入了幽靜神秘的【精靈森林】！' },
+          { target: 'GLACIER', x: 2610, y: 324, radius: 80, portalSize: 90, label: '❄️ 前往冰川', color: '#00d2d3', destX: 683, destY: 650, msg: '❄️ 抵達了【極凍冰川秘境】！' },
+          { target: 'UNIVERSE', x: 1728, y: 216, radius: 80, portalSize: 90, label: '🌀 前往宇宙', color: '#a855f7', destX: 683, destY: 650, msg: '🌀 進入了【神秘宇宙深空】！' },
+          { target: 'LIGHTNING', x: 540, y: 360, radius: 80, portalSize: 90, label: '⚡ 前往雷電域', color: '#f39c12', destX: 683, destY: 650, msg: '⚡ 進入了【雷電荒野秘境】！' },
+          { target: 'UNDERWATER', x: 3150, y: 1260, radius: 80, portalSize: 90, label: '💧 探索水底', color: '#3498db', destX: 683, destY: 650, msg: '🌊 潛入了奇幻清澈的【深海水底】！' },
+          { target: 'DOCK', x: 2664, y: 1530, radius: 80, portalSize: 90, label: '⚓ 前往碼頭', color: '#e67e22', destX: 463, destY: 645, msg: '⚓ 抵達了繁華喧囂的【地精碼頭】！' },
+          { target: 'CAVE', x: 1440, y: 1710, radius: 80, portalSize: 90, label: '🪨 進入岩洞', color: '#7f8c8d', destX: 683, destY: 650, msg: '🪨 進入了閃耀結晶的【晶石岩洞】！' }
+        ],
+        walkableShapes: [
+          { type: 'path', width: 135, pts: [[1728, 936], [1728, 1170]] },
+          { type: 'path', width: 110, pts: [[1728, 1110], [1560, 1100], [1420, 975], [1230, 975], [965, 975]] },
+          { type: 'path', width: 110, pts: [[1728, 1110], [1900, 1100], [2040, 975], [2280, 975], [2470, 975]] },
+          { type: 'path', width: 125, pts: [
+            [965, 975], [965, 650], [1110, 500], [1340, 405], [1728, 385],
+            [2060, 415], [2290, 560], [2410, 740], [2470, 975],
+            [2470, 1210], [2380, 1410], [2180, 1510], [1910, 1500], [1728, 1485], [1600, 1485]
+          ] },
+          { type: 'path', width: 125, pts: [[1728, 1140], [1728, 1495], [1630, 1620], [1440, 1710]] },
+          { type: 'poly', pts: [
+            [760, 1420], [1380, 1450], [1728, 1475], [2140, 1515], [2290, 1650],
+            [2150, 1790], [1940, 1875], [1720, 1720], [1390, 1745], [1260, 1625],
+            [1020, 1630], [950, 1840], [720, 1850], [660, 1680]
+          ] },
+          { type: 'path', width: 120, pts: [[965, 975], [680, 980], [540, 1020], [360, 1080]] },
+          { type: 'poly', pts: [[200, 880], [510, 900], [520, 1140], [200, 1140]] },
+          { type: 'path', width: 105, pts: [[965, 975], [965, 1240], [920, 1345], [760, 1345]] },
+          { type: 'path', width: 125, pts: [[965, 650], [965, 440], [830, 415], [690, 405], [540, 360]] },
+          { type: 'path', width: 150, pts: [[1728, 395], [1728, 216]] },
+          { type: 'path', width: 130, pts: [[2410, 740], [2540, 620], [2620, 480], [2610, 324]] },
+          { type: 'path', width: 125, pts: [[2470, 975], [2640, 975], [2720, 1030]] },
+          { type: 'path', width: 125, pts: [[2470, 1140], [2590, 1270], [2590, 1460], [2664, 1530]] },
+          { type: 'path', width: 120, pts: [[2400, 1480], [2560, 1525], [2664, 1530]] },
+          { type: 'path', width: 125, pts: [[2664, 1530], [2830, 1615], [3030, 1555], [3160, 1420], [3150, 1260]] },
+          { type: 'circle', x: 1728, y: 936, r: 75 },
+          { type: 'circle', x: 1728, y: 216, r: 95 },
+          { type: 'circle', x: 2610, y: 324, r: 95 },
+          { type: 'circle', x: 540, y: 360, r: 95 },
+          { type: 'circle', x: 360, y: 1080, r: 90 },
+          { type: 'circle', x: 1440, y: 1710, r: 95 },
+          { type: 'circle', x: 2664, y: 1530, r: 95 },
+          { type: 'circle', x: 3150, y: 1260, r: 95 }
+        ],
+        blockedShapes: [
+          { type: 'circle', x: 1170, y: 1740, r: 105 }
+        ]
+      },
+      GLACIER: {
+        id: 'GLACIER', title: '極凍冰川', width: 1366, height: 768, imgKey: 'glacier',
+        portals: [{ target: 'WORLD', x: 683, y: 710, radius: 75, portalSize: 90, label: '🚪 返回世界', color: '#00d2d3', destX: 2610, destY: 486, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'rect', x: 60, y: 605, w: 1245, h: 95 },
+          { type: 'rect', x: 645, y: 690, w: 80, h: 70 },
+          { type: 'rect', x: 175, y: 185, w: 68, h: 440 },
+          { type: 'rect', x: 65, y: 500, w: 160, h: 125 },
+          { type: 'poly', pts: [[65, 195], [225, 130], [375, 240], [375, 325], [65, 325]] },
+          { type: 'rect', x: 210, y: 275, w: 680, h: 55 },
+          { type: 'rect', x: 720, y: 215, w: 165, h: 105 },
+          { type: 'rect', x: 662, y: 275, w: 72, h: 345 },
+          { type: 'rect', x: 1122, y: 225, w: 74, h: 400 },
+          { type: 'poly', pts: [[1015, 200], [1165, 165], [1295, 215], [1295, 325], [1015, 325]] },
+          { type: 'rect', x: 1120, y: 520, w: 180, h: 105 }
+        ],
+        blockedShapes: []
+      },
+      CASTLE: {
+        id: 'CASTLE', title: '王國城堡', width: 1366, height: 768, imgKey: 'castle',
+        portals: [{ target: 'WORLD', x: 615, y: 710, radius: 75, portalSize: 90, label: '🚪 離開城堡', color: '#ffd369', destX: 1728, destY: 1098, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'rect', x: 322, y: 230, w: 565, h: 455 },
+          { type: 'rect', x: 588, y: 680, w: 74, h: 78 },
+          { type: 'rect', x: 120, y: 400, w: 210, h: 62 },
+          { type: 'rect', x: 112, y: 145, w: 60, h: 290 },
+          { type: 'rect', x: 112, y: 440, w: 60, h: 310 },
+          { type: 'rect', x: 880, y: 400, w: 360, h: 62 },
+          { type: 'rect', x: 1190, y: 170, w: 58, h: 415 },
+          { type: 'rect', x: 1142, y: 172, w: 168, h: 62 },
+          { type: 'rect', x: 1175, y: 500, w: 85, h: 82 }
+        ],
+        blockedShapes: [
+          { type: 'rect', x: 595, y: 160, w: 64, h: 88 },
+          { type: 'rect', x: 452, y: 265, w: 36, h: 64 },
+          { type: 'rect', x: 452, y: 415, w: 36, h: 66 },
+          { type: 'rect', x: 452, y: 555, w: 36, h: 66 },
+          { type: 'rect', x: 762, y: 265, w: 36, h: 64 },
+          { type: 'rect', x: 762, y: 415, w: 36, h: 66 },
+          { type: 'rect', x: 762, y: 555, w: 36, h: 66 },
+          { type: 'circle', x: 540, y: 380, r: 18 },
+          { type: 'circle', x: 714, y: 380, r: 18 },
+          { type: 'circle', x: 540, y: 555, r: 18 },
+          { type: 'circle', x: 714, y: 555, r: 18 }
+        ]
+      },
+      UNIVERSE: {
+        id: 'UNIVERSE', title: '宇宙深空', width: 1366, height: 768, imgKey: 'universe',
+        portals: [{ target: 'WORLD', x: 683, y: 710, radius: 75, portalSize: 90, label: '🚪 返回世界', color: '#a855f7', destX: 1728, destY: 378, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'circle', x: 683, y: 385, r: 125 },
+          { type: 'path', width: 68, pts: [[683, 725], [695, 610], [683, 495]] },
+          { type: 'path', width: 64, pts: [[683, 285], [685, 195], [690, 105]] },
+          { type: 'path', width: 64, pts: [[585, 340], [450, 250], [360, 200], [240, 118]] },
+          { type: 'path', width: 64, pts: [[565, 385], [400, 310], [195, 290], [360, 200]] },
+          { type: 'path', width: 60, pts: [[565, 385], [385, 435], [235, 470]] },
+          { type: 'path', width: 64, pts: [[595, 435], [505, 505], [435, 600], [695, 610]] },
+          { type: 'path', width: 64, pts: [[775, 325], [875, 250], [950, 200], [915, 100], [690, 105]] },
+          { type: 'path', width: 62, pts: [[950, 200], [1150, 130]] },
+          { type: 'path', width: 62, pts: [[950, 200], [1145, 278], [790, 325]] },
+          { type: 'path', width: 64, pts: [[790, 395], [990, 410], [1160, 405], [1145, 278]] },
+          { type: 'path', width: 64, pts: [[785, 435], [955, 490], [1115, 515], [1160, 405]] },
+          { type: 'path', width: 64, pts: [[775, 455], [935, 600], [1115, 515]] },
+          { type: 'path', width: 64, pts: [[695, 610], [935, 600]] },
+          { type: 'path', width: 60, pts: [[360, 200], [535, 145], [690, 105]] }
+        ],
+        blockedShapes: []
+      },
+      LIGHTNING: {
+        id: 'LIGHTNING', title: '雷電荒野', width: 1366, height: 768, imgKey: 'lightning',
+        portals: [{ target: 'WORLD', x: 683, y: 710, radius: 75, portalSize: 90, label: '🚪 返回世界', color: '#f39c12', destX: 710, destY: 405, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'rect', x: 110, y: 585, w: 1135, h: 115 },
+          { type: 'rect', x: 645, y: 690, w: 80, h: 70 },
+          { type: 'rect', x: 175, y: 305, w: 72, h: 295 },
+          { type: 'rect', x: 648, y: 300, w: 76, h: 305 },
+          { type: 'rect', x: 1122, y: 405, w: 78, h: 195 },
+          { type: 'circle', x: 1165, y: 415, r: 48 },
+          { type: 'poly', pts: [[95, 225], [345, 225], [470, 275], [815, 275], [815, 345], [95, 345]] },
+          { type: 'rect', x: 140, y: 135, w: 160, h: 120 }
+        ],
+        blockedShapes: []
+      },
+      FOREST: {
+        id: 'FOREST', title: '精靈森林', width: 1366, height: 768, imgKey: 'forest',
+        portals: [{ target: 'WORLD', x: 675, y: 710, radius: 75, portalSize: 90, label: '🚪 離開森林', color: '#2ecc71', destX: 520, destY: 1025, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'path', width: 115, pts: [[675, 735], [675, 625], [685, 555], [690, 480], [745, 415]] },
+          { type: 'path', width: 88, pts: [[690, 480], [585, 425], [475, 375]] },
+          { type: 'circle', x: 472, y: 372, r: 90 },
+          { type: 'path', width: 65, pts: [[745, 415], [705, 315], [675, 225], [685, 145]] },
+          { type: 'path', width: 90, pts: [[745, 415], [885, 385], [1015, 325], [1095, 215]] },
+          { type: 'circle', x: 1095, y: 210, r: 55 },
+          { type: 'path', width: 58, pts: [[635, 685], [480, 685], [340, 665]] }
+        ],
+        blockedShapes: []
+      },
+      UNDERWATER: {
+        id: 'UNDERWATER', title: '深海水底', width: 1366, height: 768, imgKey: 'underwater',
+        portals: [{ target: 'WORLD', x: 683, y: 710, radius: 75, portalSize: 90, label: '🚪 返回世界', color: '#3498db', destX: 3150, destY: 1422, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'rect', x: 632, y: 500, w: 102, h: 245 },
+          { type: 'path', width: 78, pts: [[683, 665], [900, 665], [1165, 655], [1225, 575], [1225, 455]] },
+          { type: 'circle', x: 680, y: 385, r: 112 },
+          { type: 'path', width: 68, pts: [[683, 520], [500, 515], [435, 470], [455, 330], [490, 255], [678, 235]] },
+          { type: 'path', width: 68, pts: [[683, 520], [875, 515], [950, 440], [930, 315], [900, 215], [1005, 195]] },
+          { type: 'path', width: 66, pts: [[680, 305], [680, 125]] },
+          { type: 'path', width: 64, pts: [[680, 130], [530, 115], [335, 125], [200, 195], [350, 265], [460, 325]] },
+          { type: 'path', width: 62, pts: [[445, 325], [235, 305], [140, 345], [150, 435], [320, 465], [435, 470]] },
+          { type: 'path', width: 66, pts: [[935, 355], [1095, 345], [1225, 385], [1225, 465]] },
+          { type: 'path', width: 64, pts: [[1005, 195], [1005, 295], [1095, 345]] },
+          { type: 'path', width: 62, pts: [[460, 345], [575, 365]] },
+          { type: 'path', width: 62, pts: [[785, 375], [935, 365]] }
+        ],
+        blockedShapes: []
+      },
+      DOCK: {
+        id: 'DOCK', title: '地精碼頭', width: 1366, height: 768, imgKey: 'dock',
+        portals: [{ target: 'WORLD', x: 463, y: 710, radius: 75, portalSize: 90, label: '🚪 返回世界', color: '#e67e22', destX: 2448, destY: 1530, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'rect', x: 160, y: 215, w: 620, h: 58 },
+          { type: 'rect', x: 552, y: 265, w: 66, h: 65 },
+          { type: 'rect', x: 185, y: 240, w: 75, h: 350 },
+          { type: 'rect', x: 355, y: 315, w: 395, h: 270 },
+          { type: 'rect', x: 185, y: 545, w: 565, h: 58 },
+          { type: 'rect', x: 420, y: 595, w: 86, h: 155 },
+          { type: 'rect', x: 735, y: 325, w: 48, h: 275 },
+          { type: 'rect', x: 755, y: 326, w: 328, h: 62 },
+          { type: 'rect', x: 755, y: 538, w: 312, h: 62 }
+        ],
+        blockedShapes: [
+          { type: 'rect', x: 442, y: 295, w: 95, h: 65 },
+          { type: 'rect', x: 610, y: 418, w: 125, h: 120 }
+        ]
+      },
+      CAVE: {
+        id: 'CAVE', title: '晶石岩洞', width: 1366, height: 768, imgKey: 'cave',
+        portals: [{ target: 'WORLD', x: 683, y: 710, radius: 75, portalSize: 90, label: '🚪 返回世界', color: '#7f8c8d', destX: 1440, destY: 1548, msg: '🌿 返回了【世界大地圖】！' }],
+        walkableShapes: [
+          { type: 'rect', x: 125, y: 555, w: 1125, h: 135 },
+          { type: 'rect', x: 645, y: 675, w: 80, h: 82 },
+          { type: 'rect', x: 170, y: 320, w: 78, h: 255 },
+          { type: 'rect', x: 642, y: 320, w: 102, h: 290 },
+          { type: 'rect', x: 1122, y: 350, w: 82, h: 230 },
+          { type: 'poly', pts: [[85, 165], [320, 165], [450, 265], [875, 265], [875, 345], [85, 345]] },
+          { type: 'rect', x: 175, y: 45, w: 102, h: 135 },
+          { type: 'rect', x: 728, y: 185, w: 105, h: 105 },
+          { type: 'poly', pts: [[1045, 275], [1255, 275], [1255, 405], [1045, 405]] }
+        ],
+        blockedShapes: [
+          { type: 'poly', pts: [[125, 620], [295, 605], [305, 700], [125, 700]] },
+          { type: 'poly', pts: [[1010, 615], [1205, 610], [1205, 695], [1010, 695]] }
+        ]
+      }
+    };
+
+    let currentScene = SCENES.WORLD;
+
+    // 速度單位改為 px/秒（乘 deltaTime，避免 120Hz iPad 過快）
+    const player = {
+      x: 1728, y: 1170, radius: 14, speed: 270,
+      facing: 'down', isMoving: false,
+      animFrame: 0, animTimer: 0,
+      name: "數學皇家劍士",
+      level: 1, exp: 0,
+      maxHp: 120, hp: 120,
+      maxMp: 40, mp: 40,
+      atk: 30, def: 10,
+      gold: 50,
+      shards: {
+        ice: 0, light: 0, psychic: 0, lightning: 0,
+        grass: 0, water: 0, fight: 0, rock: 0
+      },
+      portalCooldown: 0,
+      battleCooldown: 0
+    };
+
+    const camera = {
+      x: 1728 - 960 / 2,
+      y: 1170 - 600 / 2
+    };
+
+    const chests = [
+      { id: 'c1', sceneKey: 'GLACIER', x: 200, y: 205, radius: 25, opened: false, gold: 100, exp: 40 },
+      { id: 'c2', sceneKey: 'CASTLE', x: 1225, y: 200, radius: 25, opened: false, gold: 100, exp: 40 },
+      { id: 'c3', sceneKey: 'UNIVERSE', x: 1145, y: 135, radius: 25, opened: false, gold: 100, exp: 40 },
+      { id: 'c4', sceneKey: 'LIGHTNING', x: 200, y: 200, radius: 25, opened: false, gold: 100, exp: 40 },
+      { id: 'c5', sceneKey: 'FOREST', x: 1095, y: 210, radius: 25, opened: false, gold: 100, exp: 40 },
+      { id: 'c6', sceneKey: 'UNDERWATER', x: 200, y: 195, radius: 25, opened: false, gold: 100, exp: 40 },
+      { id: 'c7', sceneKey: 'DOCK', x: 1025, y: 568, radius: 25, opened: false, gold: 100, exp: 40 },
+      { id: 'c8', sceneKey: 'CAVE', x: 205, y: 545, radius: 25, opened: false, gold: 100, exp: 40 }
+    ];
+
+    const keys = {
+      ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
+      KeyW: false, KeyS: false, KeyA: false, KeyD: false
+    };
+
+    function clearAllInputKeys() {
+      Object.keys(keys).forEach(k => { keys[k] = false; });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyB' && !e.repeat) {
+        toggleCollisionOverlay();
+      }
+      if (Object.prototype.hasOwnProperty.call(keys, e.code)) {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+          e.preventDefault();
+        }
+        keys[e.code] = true;
+        sound.init();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (Object.prototype.hasOwnProperty.call(keys, e.code)) {
+        keys[e.code] = false;
+      }
+    });
+    window.addEventListener('blur', clearAllInputKeys);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearAllInputKeys();
+    });
+
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const code = btn.getAttribute('data-key');
+      const start = (e) => { e.preventDefault(); keys[code] = true; sound.init(); };
+      const end = (e) => { e.preventDefault(); keys[code] = false; };
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+      btn.addEventListener('contextmenu', e => e.preventDefault());
+    });
+
+    /* =======================================================================
+       4. 各區域專屬怪獸類（速度統一以 px/秒 乘 deltaTime）
+       ======================================================================= */
+    class SceneMonster {
+      constructor(opts) {
+        this.sceneKey = opts.sceneKey;
+        this.name = opts.name;
+        this.desc = opts.desc;
+        this.shardType = opts.shardType;
+        this.shardLabel = opts.shardLabel;
+        this.x = opts.x;
+        this.y = opts.y;
+        this.spawnX = opts.x;
+        this.spawnY = opts.y;
+        this.roamRadius = opts.roamRadius || 150;
+        this.radius = 25;
+        this.speed = opts.speed || 75;
+        this.vx = 0;
+        this.vy = 0;
+        this.changeDirTimer = 0;
+        this.color = opts.color || '#3498db';
+        this.icon = opts.icon || '👾';
+        this.maxHp = opts.maxHp || 60;
+        this.hp = opts.maxHp;
+        this.atk = opts.atk || 18;
+        this.defStat = opts.def || 6;
+        this.exp = opts.exp || 40;
+        this.gold = opts.gold || 30;
+        this.isDead = false;
+        this.respawnTimer = 0;
+      }
+
+      update(deltaTime) {
+        if (this.isDead) {
+          this.respawnTimer -= deltaTime;
+          if (this.respawnTimer <= 0) this.respawn();
+          return;
+        }
+
+        this.changeDirTimer -= deltaTime;
+        if (this.changeDirTimer <= 0) {
+          this.changeDirTimer = 1.0 + Math.random() * 1.2;
+          if (Math.random() < 0.2) {
+            this.vx = 0; this.vy = 0;
+          } else {
+            const angle = Math.random() * Math.PI * 2;
+            this.vx = Math.cos(angle) * this.speed;
+            this.vy = Math.sin(angle) * this.speed;
+          }
+          if (Math.hypot(this.x - this.spawnX, this.y - this.spawnY) > this.roamRadius) {
+            const angle = Math.atan2(this.spawnY - this.y, this.spawnX - this.x);
+            this.vx = Math.cos(angle) * this.speed;
+            this.vy = Math.sin(angle) * this.speed;
+          }
+        }
+
+        const nextX = this.x + this.vx * deltaTime;
+        const nextY = this.y + this.vy * deltaTime;
+        if (isInsideWalkableRoads(nextX, nextY, SCENES[this.sceneKey])) {
+          this.x = nextX;
+          this.y = nextY;
+        } else {
+          this.vx = -this.vx;
+          this.vy = -this.vy;
+        }
+      }
+
+      die() {
+        this.isDead = true;
+        this.respawnTimer = 20.0;
+      }
+
+      respawn() {
+        this.isDead = false;
+        this.hp = this.maxHp;
+        this.x = this.spawnX;
+        this.y = this.spawnY;
+      }
+    }
+
+    const allMonsters = [
+      new SceneMonster({ sceneKey: 'GLACIER', name: '極地冰精霜史萊姆', desc: '寒冷凝聚的半透明冰球', shardType: 'ice', shardLabel: '🧊 冰晶卡碎片', x: 320, y: 298, color: '#a5f3fc', icon: '🧊', maxHp: 50 }),
+      new SceneMonster({ sceneKey: 'GLACIER', name: '狂暴冰原巨怪', desc: '撼動雪山的狂怒巨獸', shardType: 'ice', shardLabel: '🧊 冰晶卡碎片', x: 1158, y: 265, color: '#e0f2fe', icon: '🦍', maxHp: 100, atk: 25 }),
+
+      new SceneMonster({ sceneKey: 'CASTLE', name: '王座守衛聖光傀儡', desc: '耀眼晶石打造的浮空裝甲', shardType: 'light', shardLabel: '✨ 聖光卡碎片', x: 400, y: 300, color: '#fef08a', icon: '🛡️', maxHp: 60 }),
+      new SceneMonster({ sceneKey: 'CASTLE', name: '大教堂聖輝祈求者', desc: '守護古老法典的幽靈牧師', shardType: 'light', shardLabel: '✨ 聖光卡碎片', x: 735, y: 435, color: '#fde047', icon: '🧙', maxHp: 110, atk: 26 }),
+
+      new SceneMonster({ sceneKey: 'UNIVERSE', name: '幻影星河水母', desc: '漂流於星際虛空的異界發光體', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', x: 400, y: 305, color: '#c084fc', icon: '🌌', maxHp: 55 }),
+      new SceneMonster({ sceneKey: 'UNIVERSE', name: '時空念力撕裂獸', desc: '操控重力波的六足魔怪', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', x: 795, y: 395, color: '#e9d5ff', icon: '👽', maxHp: 115, atk: 28 }),
+
+      new SceneMonster({ sceneKey: 'LIGHTNING', name: '跳躍雷霆精靈', desc: '在烏雲與閃電中跳躍的電球', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', x: 400, y: 305, color: '#fde047', icon: '⚡', maxHp: 50 }),
+      new SceneMonster({ sceneKey: 'LIGHTNING', name: '風暴雷鳴咆哮龍', desc: '降下狂雷打擊入侵者的恐龍獸', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', x: 1160, y: 445, color: '#fbbf24', icon: '🐉', maxHp: 120, atk: 30 }),
+
+      new SceneMonster({ sceneKey: 'FOREST', name: '秘境疾風妖精', desc: '穿梭在林間的自然使者', shardType: 'grass', shardLabel: '🍃 草木卡碎片', x: 470, y: 370, color: '#86efac', icon: '🧚', maxHp: 55 }),
+      new SceneMonster({ sceneKey: 'FOREST', name: '遠古狂暴樹人衛士', desc: '森林古樹化身的頑固守衛', shardType: 'grass', shardLabel: '🍃 草木卡碎片', x: 775, y: 405, color: '#4ade80', icon: '🌲', maxHp: 105, atk: 24 }),
+
+      new SceneMonster({ sceneKey: 'UNDERWATER', name: '激流潮汐水怪', desc: '潛伏在珊瑚礁中的水流元素', shardType: 'water', shardLabel: '💧 水華卡碎片', x: 465, y: 335, color: '#93c5fd', icon: '🧜', maxHp: 60 }),
+      new SceneMonster({ sceneKey: 'UNDERWATER', name: '巨怪利齒海王章魚', desc: '揮舞致命吸盤觸手的章魚王', shardType: 'water', shardLabel: '💧 水華卡碎片', x: 680, y: 385, color: '#60a5fa', icon: '🐙', maxHp: 115, atk: 27 }),
+
+      new SceneMonster({ sceneKey: 'DOCK', name: '地精碼頭掠奪打手', desc: '強壯的地精拳手，醉心於格鬥', shardType: 'fight', shardLabel: '🥊 格鬥卡碎片', x: 485, y: 455, color: '#fca5a5', icon: '🤼', maxHp: 65 }),
+      new SceneMonster({ sceneKey: 'DOCK', name: '不敗鐵拳海盜船長', desc: '擁有能砸穿甲板的鋼鐵巨拳', shardType: 'fight', shardLabel: '🥊 格鬥卡碎片', x: 930, y: 355, color: '#f87171', icon: '🥊', maxHp: 120, atk: 32 }),
+
+      new SceneMonster({ sceneKey: 'CAVE', name: '岩洞堅硬石怪', desc: '由古老花崗岩構成的活動石像', shardType: 'rock', shardLabel: '🪨 岩裂卡碎片', x: 260, y: 290, color: '#d6d3d1', icon: '🗿', maxHp: 70, def: 12 }),
+      new SceneMonster({ sceneKey: 'CAVE', name: '晶礦震動巨神兵', desc: '全身鑲嵌閃耀能量水晶的巨人', shardType: 'rock', shardLabel: '🪨 岩裂卡碎片', x: 1155, y: 355, color: '#a8a29e', icon: '👹', maxHp: 130, atk: 26, def: 18 })
+    ];
+
+    /* =======================================================================
+       5. 精準地形阻擋線（道路／樓梯／橋樑／岸邊／阻擋物＋沿牆平滑滑行）
+       ======================================================================= */
+    let showCollisionOverlay = false;
+
+    function distPointToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function pointInPolygon(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i][0], yi = pts[i][1];
+        const xj = pts[j][0], yj = pts[j][1];
+        if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-9) + xi)) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    }
+
+    function pointInShape(px, py, shape) {
+      if (!shape) return false;
+      if (shape.type === 'rect') {
+        return px >= shape.x && px <= shape.x + shape.w && py >= shape.y && py <= shape.y + shape.h;
+      }
+      if (shape.type === 'circle') {
+        return (px - shape.x) ** 2 + (py - shape.y) ** 2 <= shape.r ** 2;
+      }
+      if (shape.type === 'poly') {
+        return pointInPolygon(px, py, shape.pts);
+      }
+      if (shape.type === 'path') {
+        const halfW = shape.width * 0.5;
+        for (let i = 0; i < shape.pts.length - 1; i++) {
+          if (distPointToSegment(px, py, shape.pts[i][0], shape.pts[i][1], shape.pts[i + 1][0], shape.pts[i + 1][1]) <= halfW) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function isInsideWalkableRoads(x, y, scene) {
+      if (!scene) return true;
+      if (x < 16 || y < 16 || x > scene.width - 16 || y > scene.height - 16) return false;
+      const walkables = scene.walkableShapes;
+      if (Array.isArray(walkables) && walkables.length) {
+        let inWalkable = false;
+        for (const shape of walkables) {
+          if (pointInShape(x, y, shape)) {
+            inWalkable = true;
+            break;
+          }
+        }
+        if (!inWalkable) return false;
+      }
+      const blocked = scene.blockedShapes;
+      if (Array.isArray(blocked) && blocked.length) {
+        for (const shape of blocked) {
+          if (pointInShape(x, y, shape)) return false;
+        }
+      }
+      return true;
+    }
+
+    function moveWithSlide(entity, dx, dy, step, scene) {
+      if ((dx === 0 && dy === 0) || step <= 0) return;
+      const canStep = (nx, ny) => (
+        nx >= entity.radius && nx <= scene.width - entity.radius &&
+        ny >= entity.radius && ny <= scene.height - entity.radius &&
+        isInsideWalkableRoads(nx, ny, scene)
+      );
+
+      if (canStep(entity.x + dx * step, entity.y + dy * step)) {
+        entity.x += dx * step;
+        entity.y += dy * step;
+        return;
+      }
+      if (dx !== 0 && canStep(entity.x + dx * step, entity.y)) {
+        entity.x += dx * step;
+        return;
+      }
+      if (dy !== 0 && canStep(entity.x, entity.y + dy * step)) {
+        entity.y += dy * step;
+        return;
+      }
+      // 沿斜邊山腳、海岸或星橋滑行（±25°、±50°、±75°）
+      const angles = [25, -25, 50, -50, 75, -75];
+      const slideStep = step * 0.78;
+      for (const deg of angles) {
+        const rad = deg * Math.PI / 180;
+        const cos = Math.cos(rad), sin = Math.sin(rad);
+        const rx = dx * cos - dy * sin;
+        const ry = dx * sin + dy * cos;
+        if (canStep(entity.x + rx * slideStep, entity.y + ry * slideStep)) {
+          entity.x += rx * slideStep;
+          entity.y += ry * slideStep;
+          return;
+        }
+      }
+    }
+
+    function ensureValidPosition(entity, scene) {
+      if (!scene || isInsideWalkableRoads(entity.x, entity.y, scene)) return;
+      for (let dist = 8; dist <= 240; dist += 8) {
+        for (let a = 0; a < 16; a++) {
+          const ang = (a / 16) * Math.PI * 2;
+          const tx = Math.max(entity.radius, Math.min(scene.width - entity.radius, entity.x + Math.cos(ang) * dist));
+          const ty = Math.max(entity.radius, Math.min(scene.height - entity.radius, entity.y + Math.sin(ang) * dist));
+          if (isInsideWalkableRoads(tx, ty, scene)) {
+            entity.x = tx;
+            entity.y = ty;
+            return;
+          }
+        }
+      }
+    }
+
+    function traceCollisionShape(shape, cameraX, cameraY) {
+      if (shape.type === 'rect') {
+        ctx.rect(shape.x - cameraX, shape.y - cameraY, shape.w, shape.h);
+      } else if (shape.type === 'circle') {
+        ctx.arc(shape.x - cameraX, shape.y - cameraY, shape.r, 0, Math.PI * 2);
+      } else if (shape.type === 'poly' && shape.pts.length) {
+        ctx.moveTo(shape.pts[0][0] - cameraX, shape.pts[0][1] - cameraY);
+        for (let i = 1; i < shape.pts.length; i++) {
+          ctx.lineTo(shape.pts[i][0] - cameraX, shape.pts[i][1] - cameraY);
+        }
+        ctx.closePath();
+      }
+    }
+
+    function drawCollisionDebug(cameraX, cameraY) {
+      if (!showCollisionOverlay || !currentScene) return;
+      ctx.save();
+      if (Array.isArray(currentScene.walkableShapes)) {
+        for (const shape of currentScene.walkableShapes) {
+          if (shape.type === 'path') {
+            ctx.beginPath();
+            ctx.moveTo(shape.pts[0][0] - cameraX, shape.pts[0][1] - cameraY);
+            for (let i = 1; i < shape.pts.length; i++) {
+              ctx.lineTo(shape.pts[i][0] - cameraX, shape.pts[i][1] - cameraY);
+            }
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = shape.width;
+            ctx.strokeStyle = 'rgba(46, 204, 113, 0.24)';
+            ctx.stroke();
+            ctx.lineWidth = shape.width + 2;
+            ctx.strokeStyle = 'rgba(46, 204, 113, 0.65)';
+            ctx.setLineDash([8, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            ctx.beginPath();
+            traceCollisionShape(shape, cameraX, cameraY);
+            ctx.fillStyle = 'rgba(46, 204, 113, 0.22)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#2ecc71';
+            ctx.setLineDash([6, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+      if (Array.isArray(currentScene.blockedShapes)) {
+        for (const shape of currentScene.blockedShapes) {
+          ctx.beginPath();
+          traceCollisionShape(shape, cameraX, cameraY);
+          ctx.fillStyle = 'rgba(231, 76, 60, 0.42)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#ff4d4d';
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function toggleCollisionOverlay() {
+      showCollisionOverlay = !showCollisionOverlay;
+      const btn = document.getElementById('btn-collision');
+      if (btn) btn.innerText = showCollisionOverlay ? '🚧 阻擋線: 開' : '🚧 阻擋線: 關';
+      return showCollisionOverlay;
+    }
+
+    /* =======================================================================
+       6. 安全場景切換與鏡頭重設
+       ======================================================================= */
+    function switchScene(targetKey, targetX, targetY, msg) {
+      sound.playTransition();
+      currentScene = SCENES[targetKey];
+      player.x = targetX;
+      player.y = targetY;
+      ensureValidPosition(player, currentScene);
+      player.portalCooldown = 2.0;
+
+      camera.x = Math.max(0, Math.min(currentScene.width - canvas.width, player.x - canvas.width / 2));
+      camera.y = Math.max(0, Math.min(currentScene.height - canvas.height, player.y - canvas.height / 2));
+
+      document.getElementById('hud-scene-name').innerText = currentScene.title;
+      showNotification(msg);
+    }
+
+    let notifTimeout = null;
+    function showNotification(msg) {
+      const box = document.getElementById('notification');
+      box.innerText = msg;
+      box.classList.add('show');
+      clearTimeout(notifTimeout);
+      notifTimeout = setTimeout(() => {
+        box.classList.remove('show');
+      }, 3500);
+    }
+
+    /* =======================================================================
+       7. 數學決鬥戰鬥系統
+       ======================================================================= */
+    let inBattle = false;
+    let currentEnemy = null;
+    let battleTurn = 'player';
+    let currentCorrectAnswer = 0;
+
+    function triggerBattle(monster) {
+      if (inBattle || monster.isDead || player.battleCooldown > 0) return;
+      clearAllInputKeys();
+      inBattle = true;
+      currentEnemy = monster;
+      battleTurn = 'player';
+      sound.playEncounter();
+
+      document.getElementById('battle-overlay').style.display = 'flex';
+      document.getElementById('battle-e-name').innerText = monster.name;
+      document.getElementById('battle-e-type').innerText = `${monster.desc} • 掉落:${monster.shardLabel}`;
+      document.getElementById('battle-log').innerText = `遭遇「${monster.name}」！請下達指令！`;
+
+      resetBattleUIPanel();
+      updateBattleHUD();
+      drawBattleSprites();
+    }
+
+    function resetBattleUIPanel() {
+      document.getElementById('battle-main-actions').style.display = 'grid';
+      document.getElementById('battle-math-ops').style.display = 'none';
+      document.getElementById('battle-math-question').style.display = 'none';
+    }
+
+    document.getElementById('act-math-atk').addEventListener('click', () => {
+      if (battleTurn !== 'player') return;
+      document.getElementById('battle-main-actions').style.display = 'none';
+      document.getElementById('battle-math-ops').style.display = 'grid';
+    });
+
+    document.getElementById('op-add').addEventListener('click', () => askMathQuestion('add'));
+    document.getElementById('op-sub').addEventListener('click', () => askMathQuestion('sub'));
+    document.getElementById('op-mul').addEventListener('click', () => askMathQuestion('mul'));
+    document.getElementById('op-div').addEventListener('click', () => askMathQuestion('div'));
+
+    function askMathQuestion(type) {
+      document.getElementById('battle-math-ops').style.display = 'none';
+      document.getElementById('battle-math-question').style.display = 'flex';
+
+      let qText = '';
+      let correct = 0;
+      let a = 0, b = 0;
+
+      if (type === 'add') {
+        a = Math.floor(Math.random() * 89) + 10;
+        b = Math.floor(Math.random() * 89) + 10;
+        correct = a + b;
+        qText = `加法挑戰： ${a} + ${b} = ?`;
+      } else if (type === 'sub') {
+        a = Math.floor(Math.random() * 89) + 10;
+        b = Math.floor(Math.random() * (a - 10)) + 10;
+        correct = a - b;
+        qText = `減法挑戰： ${a} - ${b} = ?`;
+      } else if (type === 'mul') {
+        a = Math.floor(Math.random() * 11) + 2;
+        b = Math.floor(Math.random() * 8) + 2;
+        correct = a * b;
+        qText = `乘法挑戰： ${a} × ${b} = ?`;
+      } else {
+        b = Math.floor(Math.random() * 8) + 2;
+        correct = Math.floor(Math.random() * 11) + 2;
+        a = b * correct;
+        qText = `除法挑戰： ${a} ÷ ${b} = ?`;
+      }
+
+      currentCorrectAnswer = correct;
+      document.getElementById('math-q-text').innerText = qText;
+
+      const choices = new Set([correct]);
+      while (choices.size < 4) {
+        const offset = [1, -1, 2, -2, 5, -5, 10, -10][Math.floor(Math.random() * 8)];
+        const wrong = correct + offset;
+        if (wrong > 0 && wrong !== correct) choices.add(wrong);
+      }
+
+      const choicesArr = Array.from(choices).sort(() => Math.random() - 0.5);
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`choice-${i}`);
+        btn.innerText = choicesArr[i];
+        btn.onclick = () => checkAnswer(choicesArr[i]);
+      }
+    }
+
+    function checkAnswer(chosenVal) {
+      battleTurn = 'busy';
+      document.getElementById('battle-math-question').style.display = 'none';
+
+      if (chosenVal === currentCorrectAnswer) {
+        sound.playAttack();
+        const damage = Math.max(15, player.atk + Math.floor(Math.random() * 12) - currentEnemy.defStat) + 15;
+        currentEnemy.hp = Math.max(0, currentEnemy.hp - damage);
+
+        const enemyWrap = document.getElementById('enemy-sprite-wrap');
+        enemyWrap.classList.add('shake');
+        setTimeout(() => enemyWrap.classList.remove('shake'), 400);
+
+        document.getElementById('battle-log').innerText = `🎉 答對了！對「${currentEnemy.name}」造成 ${damage} 點神聖數學傷害！`;
+        updateBattleHUD();
+
+        setTimeout(() => {
+          if (currentEnemy && currentEnemy.hp <= 0) handleMonsterDefeat();
+          else enemyTurn();
+        }, 1200);
+      } else {
+        sound.playTone(150, 'sawtooth', 0.3, 0.25);
+        document.getElementById('battle-log').innerText = `❌ 計算失誤！(正確答案為 ${currentCorrectAnswer})`;
+        setTimeout(enemyTurn, 1200);
+      }
+    }
+
+    document.getElementById('act-heal').addEventListener('click', () => {
+      if (battleTurn !== 'player' || player.mp < 5) return;
+      battleTurn = 'busy';
+      player.mp -= 5;
+      sound.playTone(660, 'sine', 0.3, 0.2);
+
+      const heal = 50;
+      player.hp = Math.min(player.maxHp, player.hp + heal);
+      document.getElementById('battle-log').innerText = `🧪 吟唱「聖光甘露」，恢復了 ${heal} 點 HP！`;
+      updateBattleHUD();
+      setTimeout(enemyTurn, 1200);
+    });
+
+    document.getElementById('act-run').addEventListener('click', () => {
+      if (battleTurn !== 'player') return;
+      battleTurn = 'busy';
+      if (Math.random() < 0.65) {
+        document.getElementById('battle-log').innerText = `💨 成功逃脫戰鬥！`;
+        setTimeout(endBattle, 900);
+      } else {
+        document.getElementById('battle-log').innerText = `❌ 撤退受阻！戰鬥繼續！`;
+        setTimeout(enemyTurn, 1000);
+      }
+    });
+
+    function enemyTurn() {
+      if (!inBattle || !currentEnemy) return;
+      document.getElementById('battle-log').innerText = `⚠️「${currentEnemy.name}」展開反擊！`;
+
+      setTimeout(() => {
+        if (!inBattle || !currentEnemy) return;
+        sound.playAttack();
+        const damage = Math.max(3, currentEnemy.atk + Math.floor(Math.random() * 5) - player.def);
+        player.hp = Math.max(0, player.hp - damage);
+
+        const playerWrap = document.getElementById('player-sprite-wrap');
+        playerWrap.classList.add('shake');
+        setTimeout(() => playerWrap.classList.remove('shake'), 400);
+
+        document.getElementById('battle-log').innerText = `💥「${currentEnemy.name}」造成 ${damage} 點傷害！`;
+        updateBattleHUD();
+
+        if (player.hp <= 0) {
+          document.getElementById('battle-log').innerText = `💀 勇者倒下……送回城堡大殿休養痊癒。`;
+          setTimeout(() => {
+            player.hp = player.maxHp;
+            player.mp = player.maxMp;
+            endBattle();
+            switchScene('CASTLE', 615, 650, '🏰 甦醒於城堡神聖大殿中！');
+          }, 1600);
+        } else {
+          battleTurn = 'player';
+          resetBattleUIPanel();
+        }
+      }, 1000);
+    }
+
+    function handleMonsterDefeat() {
+      sound.playVictory();
+      player.gold += currentEnemy.gold;
+      player.exp += currentEnemy.exp;
+      player.shards[currentEnemy.shardType]++;
+
+      document.getElementById('battle-log').innerText =
+        `🎉 成功擊敗「${currentEnemy.name}」！獲得金幣💰:${currentEnemy.gold}，經驗🌟:${currentEnemy.exp}，【${currentEnemy.shardLabel} x1】！`;
+
+      currentEnemy.die();
+
+      if (player.exp >= player.level * 60) {
+        player.level++;
+        player.maxHp += 20;
+        player.hp = player.maxHp;
+        player.maxMp += 10;
+        player.mp = player.maxMp;
+        player.atk += 6;
+        player.def += 3;
+        setTimeout(() => {
+          showNotification(`🎊 等級提升至 LV.${player.level}！體力與攻擊力全面提升！`);
+        }, 1200);
+      }
+
+      setTimeout(endBattle, 2000);
+    }
+
+    function endBattle() {
+      document.getElementById('battle-overlay').style.display = 'none';
+      inBattle = false;
+      currentEnemy = null;
+      player.battleCooldown = 2.0; // 逃脫或結算後保留 2 秒冷卻，避免原地立刻重遇
+      clearAllInputKeys();
+      updateTopHUD();
+    }
+
+    function updateTopHUD() {
+      const pPercent = Math.max(0, (player.hp / player.maxHp) * 100);
+      const mPercent = Math.max(0, (player.mp / player.maxMp) * 100);
+
+      document.getElementById('hud-hp-bar').style.width = pPercent + '%';
+      document.getElementById('hud-hp-text').innerText = `${player.hp}/${player.maxHp}`;
+      document.getElementById('hud-mp-bar').style.width = mPercent + '%';
+      document.getElementById('hud-mp-text').innerText = `${player.mp}/${player.maxMp}`;
+      document.getElementById('hud-gold').innerText = player.gold;
+      document.getElementById('hud-lv').innerText = player.level;
+
+      document.getElementById('shard-ice').innerText = player.shards.ice;
+      document.getElementById('shard-light').innerText = player.shards.light;
+      document.getElementById('shard-psychic').innerText = player.shards.psychic;
+      document.getElementById('shard-lightning').innerText = player.shards.lightning;
+      document.getElementById('shard-grass').innerText = player.shards.grass;
+      document.getElementById('shard-water').innerText = player.shards.water;
+      document.getElementById('shard-fight').innerText = player.shards.fight;
+      document.getElementById('shard-rock').innerText = player.shards.rock;
+    }
+
+    function updateBattleHUD() {
+      updateTopHUD();
+      if (inBattle && currentEnemy) {
+        document.getElementById('battle-p-hp-bar').style.width = (player.hp / player.maxHp * 100) + '%';
+        document.getElementById('battle-p-hp').innerText = `${player.hp}/${player.maxHp}`;
+        document.getElementById('battle-p-mp-bar').style.width = (player.mp / player.maxMp * 100) + '%';
+        document.getElementById('battle-p-mp').innerText = `${player.mp}/${player.maxMp}`;
+
+        document.getElementById('battle-e-hp-bar').style.width = (currentEnemy.hp / currentEnemy.maxHp * 100) + '%';
+        document.getElementById('battle-e-hp').innerText = `${currentEnemy.hp}/${currentEnemy.maxHp}`;
+      }
+    }
+
+    function drawBattleSprites() {
+      const pCan = document.getElementById('battlePlayerCanvas');
+      const pCtx = pCan.getContext('2d');
+      pCtx.clearRect(0, 0, 140, 140);
+      if (images.pFrontIdle.loaded) {
+        // 保持 240:300 (4:5) 比例置中繪製，唔再拉扯變形
+        pCtx.drawImage(images.pFrontIdle.img, 18, 5, 104, 130);
+      } else {
+        pCtx.fillStyle = '#c8a355';
+        pCtx.beginPath(); pCtx.arc(70, 70, 42, 0, Math.PI * 2); pCtx.fill();
+      }
+
+      const eCan = document.getElementById('battleEnemyCanvas');
+      const eCtx = eCan.getContext('2d');
+      eCtx.clearRect(0, 0, 130, 130);
+
+      eCtx.fillStyle = currentEnemy.color;
+      eCtx.beginPath(); eCtx.arc(65, 65, 45, 0, Math.PI * 2); eCtx.fill();
+
+      eCtx.font = '36px sans-serif';
+      eCtx.textAlign = 'center';
+      eCtx.fillText(currentEnemy.icon, 65, 78);
+    }
+
+    /* =======================================================================
+       8. 玩家精靈繪製（等比例 240:300 -> 48x60px，腳底中心錨點對齊）
+       ======================================================================= */
+    function drawPlayerSprite(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.fill();
+
+      let currentImgObj = images.pFrontIdle;
+      let walkBobY = 0;
+
+      if (player.facing === 'left') {
+        const leftFrames = [images.pLeft1, images.pLeftIdle, images.pLeft2, images.pLeftIdle];
+        currentImgObj = player.isMoving ? leftFrames[player.animFrame % leftFrames.length] : images.pLeftIdle;
+      } else if (player.facing === 'right') {
+        const rightFrames = [images.pRight1, images.pRightIdle, images.pRight2, images.pRightIdle];
+        currentImgObj = player.isMoving ? rightFrames[player.animFrame % rightFrames.length] : images.pRightIdle;
+      } else {
+        const frontFrames = [images.pFrontIdle, images.pFront1];
+        currentImgObj = player.isMoving ? frontFrames[player.animFrame % frontFrames.length] : images.pFrontIdle;
+        if (player.isMoving && (player.animFrame % 2 === 1)) walkBobY = -2;
+      }
+
+      const pw = 48;
+      const ph = 60;
+
+      if (currentImgObj && currentImgObj.loaded) {
+        ctx.drawImage(currentImgObj.img, -pw / 2, -ph + 3 + walkBobY, pw, ph);
+      } else {
+        // 僅喺極端慢網未載入前顯示中性金色圓點，唔再閃成藍色大格
+        ctx.fillStyle = '#d4a64a';
+        ctx.beginPath();
+        ctx.arc(0, -24, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawSceneMonster(m, cx, cy) {
+      if (m.isDead) return;
+      const x = m.x - cx;
+      const y = m.y - cy;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 4;
+      ctx.textAlign = 'center';
+      ctx.fillText(m.name, 0, -32);
+
+      ctx.beginPath();
+      ctx.ellipse(0, 22, 20, 6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fill();
+
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(m.icon, 0, 8);
+
+      ctx.restore();
+    }
+
+    function drawPortalMarker(x, y, label, color, size = 90) {
+      const t = Date.now() * 0.002;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(t);
+
+      if (images.portal && images.portal.loaded) {
+        ctx.drawImage(images.portal.img, -size / 2, -size / 2, size, size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 4;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y - (size * 0.58));
+      ctx.restore();
+    }
+
+    function drawChests(cameraX, cameraY) {
+      chests.forEach(c => {
+        if (c.sceneKey === currentScene.id) {
+          const x = c.x - cameraX;
+          const y = c.y - cameraY;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(x, y + 15, 20, 6, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.fill();
+
+          if (images.chest && images.chest.loaded) {
+            if (c.opened) ctx.globalAlpha = 0.5;
+            ctx.drawImage(images.chest.img, x - 25, y - 25, 50, 50);
+          } else {
+            ctx.fillStyle = c.opened ? '#7f8c8d' : '#f1c40f';
+            ctx.fillRect(x - 20, y - 20, 40, 40);
+          }
+          ctx.restore();
+
+          if (!c.opened) {
+            ctx.save();
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillStyle = '#f1c40f';
+            ctx.shadowColor = '#000';
+            ctx.shadowBlur = 3;
+            ctx.textAlign = 'center';
+            ctx.fillText('🎁 寶箱', x, y - 32);
+            ctx.restore();
+          }
+        }
+      });
+    }
+
+    /* =======================================================================
+       9. 遊戲核心主循環 (deltaTime 幀率無關 + 平滑鏡頭跟隨)
+       ======================================================================= */
+    let lastTime = performance.now();
+
+    function gameLoop(now) {
+      const deltaTime = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (player.portalCooldown > 0) player.portalCooldown = Math.max(0, player.portalCooldown - deltaTime);
+      if (player.battleCooldown > 0) player.battleCooldown = Math.max(0, player.battleCooldown - deltaTime);
+
+      if (!inBattle) {
+        let dx = 0;
+        let dy = 0;
+        if (keys.ArrowUp || keys.KeyW) dy -= 1;
+        if (keys.ArrowDown || keys.KeyS) dy += 1;
+        if (keys.ArrowLeft || keys.KeyA) dx -= 1;
+        if (keys.ArrowRight || keys.KeyD) dx += 1;
+
+        if (dx !== 0 && dy !== 0) {
+          dx *= 0.7071;
+          dy *= 0.7071;
+        }
+
+        player.isMoving = (dx !== 0 || dy !== 0);
+
+        if (player.isMoving) {
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            player.facing = dx < 0 ? 'left' : 'right';
+          } else {
+            player.facing = dy < 0 ? 'up' : 'down';
+          }
+
+          player.animTimer += deltaTime;
+          if (player.animTimer > 0.14) {
+            player.animFrame++;
+            player.animTimer = 0;
+          }
+        } else {
+          player.animFrame = 0;
+          player.animTimer = 0;
+        }
+
+        const step = player.speed * deltaTime;
+        if (dx !== 0 || dy !== 0) {
+          moveWithSlide(player, dx, dy, step, currentScene);
+        }
+
+        // 碰觸傳送門
+        if (currentScene.portals && player.portalCooldown <= 0) {
+          for (const p of currentScene.portals) {
+            if (Math.hypot(player.x - p.x, player.y - p.y) < p.radius) {
+              switchScene(p.target, p.destX, p.destY, p.msg);
+              break;
+            }
+          }
+        }
+
+        // 碰觸寶箱
+        chests.forEach(c => {
+          if (c.sceneKey === currentScene.id && !c.opened) {
+            if (Math.hypot(player.x - c.x, player.y - c.y) < player.radius + c.radius) {
+              c.opened = true;
+              player.gold += c.gold;
+              player.exp += c.exp;
+              sound.playVictory();
+              showNotification(`🎉 開啟寶箱！獲得金幣 💰:${c.gold}，經驗 🌟:${c.exp}！`);
+              updateTopHUD();
+            }
+          }
+        });
+
+        // 碰觸怪獸觸發決鬥
+        allMonsters.forEach(m => {
+          if (m.sceneKey === currentScene.id) {
+            m.update(deltaTime);
+            if (!m.isDead && player.battleCooldown <= 0) {
+              if (Math.hypot(player.x - m.x, player.y - m.y) < player.radius + m.radius) {
+                triggerBattle(m);
+              }
+            }
+          }
+        });
+      }
+
+      const targetCamX = Math.max(0, Math.min(currentScene.width - canvas.width, player.x - canvas.width / 2));
+      const targetCamY = Math.max(0, Math.min(currentScene.height - canvas.height, player.y - canvas.height / 2));
+      const lerpAlpha = Math.min(1, deltaTime * 8);
+
+      camera.x += (targetCamX - camera.x) * lerpAlpha;
+      camera.y += (targetCamY - camera.y) * lerpAlpha;
+
+      const cameraX = Math.max(0, Math.min(currentScene.width - canvas.width, camera.x));
+      const cameraY = Math.max(0, Math.min(currentScene.height - canvas.height, camera.y));
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const imgObj = images[currentScene.imgKey];
+
+      if (imgObj && imgObj.loaded) {
+        ctx.drawImage(imgObj.img, -cameraX, -cameraY, currentScene.width, currentScene.height);
+      } else {
+        ctx.fillStyle = '#1e272e';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      if (currentScene.portals) {
+        currentScene.portals.forEach(p => {
+          drawPortalMarker(p.x - cameraX, p.y - cameraY, p.label, p.color, p.portalSize || 90);
+        });
+      }
+      drawChests(cameraX, cameraY);
+      allMonsters.forEach(m => {
+        if (m.sceneKey === currentScene.id) drawSceneMonster(m, cameraX, cameraY);
+      });
+      drawCollisionDebug(cameraX, cameraY);
+      drawPlayerSprite(player.x - cameraX, player.y - cameraY);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =======================================================================
+       10. 工具按鈕與測試除錯鉤子
+       ======================================================================= */
+    const collisionBtn = document.getElementById('btn-collision');
+    if (collisionBtn) {
+      collisionBtn.addEventListener('click', toggleCollisionOverlay);
+    }
+
+    const soundBtn = document.getElementById('btn-sound');
+    soundBtn.addEventListener('click', () => {
+      sound.enabled = !sound.enabled;
+      soundBtn.innerText = sound.enabled ? '🔊 音效: 開' : '🔇 音效: 關';
+    });
+
+    document.getElementById('btn-help').addEventListener('click', () => {
+      alert("【王國冒險記：八大秘境與數學決鬥（修正預覽版）】\n\n" +
+            "1. 修正向右移動閃藍方塊（補齊向右站立幀，並裁切對齊 8 張勇者精靈）。\n" +
+            "2. 已為九大場景加入山腳、海岸、河流、柱子、樓梯及屋牆阻擋線與沿牆平滑滑行。\n" +
+            "3. 點按右上「🚧 阻擋線」或按 B 鍵可顯示綠/紅可行走與阻擋區域。\n" +
+            "4. 使用方向鍵 / WASD（或平板螢幕右下角方向鍵）探索八大秘境！");
+    });
+
+    window.__rpgDebug = {
+      player,
+      camera,
+      keys,
+      images,
+      SCENES,
+      isInsideWalkableRoads,
+      toggleCollisionOverlay,
+      getCurrentScene: () => currentScene.id
+    };
+
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
