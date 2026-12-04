@@ -320,6 +320,21 @@ assert(html.indexOf('.gacha-result-card--sr {') !== -1 && html.indexOf('rgba(56,
 assert(html.indexOf('.gacha-result-card--ssr {') !== -1 && html.indexOf('rgba(239, 68, 68, 0.85)') !== -1, 'SSR card CSS uses red radial backlight');
 assert(html.indexOf('#view-monsters #monster-collection-grid > .glass-card.codex-card--ssr {') !== -1 && html.indexOf('rgba(255, 236, 238, 0.96)') !== -1 && html.indexOf('animation: none;') !== -1, 'codex SSR card uses light red background without glow');
 
+// SSR shard exchange: 100 matching element shards (with universal top-up) grants chosen SSR
+assert(html.indexOf('id="gacha-shard-exchange"') !== -1 && html.indexOf('100 張對應屬性碎片換 1 張 SSR') !== -1, 'gacha shard exchange section exists');
+api.setUser({
+  nickname: 'shard_tester',
+  isAdmin: false,
+  gold: 0,
+  expPacks: 0,
+  ownedMonsters: [],
+  ssrShards: { fire: 0, water: 0, grass: 90, rock: 0, holy: 0, fight: 0, psy: 0, universal: 15 }
+});
+const redeemed = game.redeemSsrWithShards('st_silvas');
+assert(redeemed === true, 'redeemSsrWithShards succeeds with 90 grass + 15 universal');
+assert(api.user().ownedMonsters.some(function (m) { return m.id === 'st_silvas'; }), 'redeemSsrWithShards grants chosen grass SSR st_silvas');
+assert(api.user().ssrShards.grass === 0 && api.user().ssrShards.universal === 5, 'redeemSsrWithShards deducts element shards first then universal');
+
 if (process.exitCode) {
   console.error('ssr preview checks failed');
   process.exit(process.exitCode);
