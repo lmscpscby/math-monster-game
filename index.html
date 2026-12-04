@@ -3290,6 +3290,114 @@
         @media (max-width: 720px) {
             .adventure-cards { grid-template-columns: minmax(0, 1fr); }
         }
+        .training-progress-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.55rem 0.9rem;
+            padding: 0.6rem 0.95rem;
+            border-radius: 16px;
+            background: rgba(255, 248, 232, 0.92);
+            border: 1.5px solid rgba(168, 116, 32, 0.45);
+            box-shadow: 0 4px 12px rgba(58, 36, 18, 0.1);
+            color: #3a2412;
+        }
+        .training-progress-strip__info {
+            flex: 1 1 220px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .training-progress-strip__label {
+            font-size: 13px;
+            font-weight: 900;
+            color: #4a2c12;
+        }
+        .training-progress-strip__bar {
+            width: 100%;
+            height: 9px;
+            border-radius: 999px;
+            background: rgba(122, 78, 32, 0.16);
+            overflow: hidden;
+        }
+        .training-progress-strip__fill {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #16a34a, #22c55e, #86efac);
+            transition: width 0.45s ease;
+        }
+        .training-random-btn {
+            flex: 0 0 auto;
+            min-height: 44px;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            border: 1.5px solid #9a6b24;
+            background: linear-gradient(180deg, #d97706, #9a3412);
+            color: #fffbeb;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(120, 53, 15, 0.28);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: filter 0.15s ease, transform 0.15s ease;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .training-random-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        }
+        .training-random-btn:active { transform: translateY(1px); }
+        .training-random-btn:focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 2px;
+        }
+        .grade-tab-btn.is-my-grade::before {
+            content: '★ ';
+            color: #d97706;
+        }
+        .grade-tab-btn.is-active.is-my-grade::before {
+            color: #fef08a;
+        }
+        .adventure-card__clear {
+            position: absolute;
+            top: 5.5%;
+            right: 5.5%;
+            z-index: 2;
+            padding: 0.14rem 0.58rem;
+            border-radius: 999px;
+            font-size: clamp(9.5px, 2.2cqi, 11.5px);
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            pointer-events: none;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+        }
+        .adventure-card__clear--done {
+            background: rgba(21, 128, 61, 0.88);
+            border: 1px solid rgba(187, 247, 208, 0.85);
+            color: #f0fdf4;
+        }
+        .adventure-card__clear--new {
+            background: rgba(14, 18, 32, 0.72);
+            border: 1px solid rgba(255, 234, 178, 0.52);
+            color: #fef3c7;
+        }
+        #training-result-modal.hidden { display: none !important; }
+        .training-result-firstclear {
+            padding: 0.45rem 0.8rem;
+            border-radius: 12px;
+            background: linear-gradient(90deg, rgba(22, 163, 74, 0.2), rgba(245, 158, 11, 0.22));
+            border: 1.5px solid rgba(22, 163, 74, 0.65);
+            color: #14532d;
+            font-size: 13px;
+            font-weight: 900;
+        }
+        .training-result-firstclear.hidden { display: none !important; }
+        @media (prefers-reduced-motion: reduce) {
+            .training-progress-strip__fill, .training-random-btn { transition: none; }
+        }
         /* Four-tower picker uses the same 1224×692 scenic frame. The PNG keeps
            a blank top plaque and a bottom dark band; the tower name is HTML. */
         .adventure-tower-picker.hidden,
@@ -7415,6 +7523,16 @@
                 <button type="button" id="grade-btn-G6" role="tab" aria-pressed="false" onclick="selectGrade('G6')" class="grade-tab-btn">小六 (G6)</button>
             </div>
 
+            <div id="training-progress-strip" class="training-progress-strip" aria-label="年級單元練習進度">
+                <div class="training-progress-strip__info">
+                    <span id="training-progress-label" class="training-progress-strip__label">單元進度：0 / 6 已通關</span>
+                    <div class="training-progress-strip__bar" aria-hidden="true">
+                        <span id="training-progress-fill" class="training-progress-strip__fill" style="width: 0%"></span>
+                    </div>
+                </div>
+                <button type="button" id="btn-training-random" class="training-random-btn" onclick="startRandomTrainingUnit()">🎲 隨機練一關</button>
+            </div>
+
             <div id="strand-cards-grid" class="adventure-cards">
             </div>
         </section>
@@ -9087,6 +9205,38 @@
             <div class="flex gap-2">
                 <button type="button" onclick="rankedResultBack()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回排位賽</button>
                 <button type="button" id="ranked-result-retry" onclick="rankedResultRetry()" class="ui-btn ui-btn--primary flex-1 text-xs">⚔️ 再戰此關</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Training ground result modal (replaces native alert for training mode) -->
+    <div id="training-result-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="training-result-title">
+        <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-3 text-center">
+            <h3 id="training-result-title" class="text-2xl font-black text-amber-900">🎉 單元訓練完成！</h3>
+            <p id="training-result-desc" class="text-sm font-bold text-amber-950/80">你成功擊敗單元守護獸！</p>
+            <div id="training-result-firstclear" class="training-result-firstclear hidden">🌟 首次通關此單元！</div>
+            <div class="rounded-2xl border border-amber-900/20 bg-white/50 px-4 py-3 text-left space-y-2 text-sm">
+                <div class="flex justify-between items-center">
+                    <span class="text-amber-950/70">練習單元</span>
+                    <span id="training-result-unit" class="font-black text-amber-950">—</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-amber-950/70">答對題數</span>
+                    <span id="training-result-accuracy" class="font-black text-emerald-800">0 / 0</span>
+                </div>
+                <div id="training-result-gold-row" class="flex justify-between items-center">
+                    <span class="text-amber-950/70">金幣獎勵</span>
+                    <span id="training-result-gold" class="font-black text-amber-800">+150</span>
+                </div>
+                <div id="training-result-exp-row" class="flex justify-between items-center">
+                    <span class="text-amber-950/70">EXP 包</span>
+                    <span id="training-result-exp" class="font-black text-purple-800">+2 包</span>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="trainingResultBack()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回訓練場</button>
+                <button type="button" onclick="trainingResultRetry()" class="ui-btn ui-btn--secondary flex-1 text-xs">🔁 再練本單元</button>
+                <button type="button" id="training-result-next" onclick="trainingResultNext()" class="ui-btn ui-btn--primary w-full text-xs">➔ 挑戰下一單元</button>
             </div>
         </div>
     </div>
@@ -15723,9 +15873,21 @@
             switchView('adventure');
         }
 
+        var trainingGradeInitializedFor = '';
+
         function enterTraining() {
             isClimbMode = false;
+            if (currentUser) {
+                var nick = String(currentUser.nickname || '');
+                var myGrade = parseGradeFromClass(currentUser.className);
+                if (trainingGradeInitializedFor !== nick && GRADE_UNITS[myGrade]) {
+                    trainingGradeInitializedFor = nick;
+                    selectedGrade = myGrade;
+                }
+            }
             switchView('training');
+            try { markMyTrainingGradeTab(); } catch (e) {}
+            try { selectGrade(selectedGrade || 'G1'); } catch (e) {}
         }
 
         function restoreBattleTimerChrome() {
@@ -16237,6 +16399,169 @@
             if (title) title.textContent = currentBattleUnitLabel() || '單元挑戰';
         }
 
+        function normalizeTrainingUnitClears(raw) {
+            var out = {};
+            if (!raw || typeof raw !== 'object') return out;
+            Object.keys(raw).forEach(function (k) {
+                var n = Math.floor(Number(raw[k]) || 0);
+                if (n > 0) out[String(k)] = n;
+            });
+            return out;
+        }
+
+        function getTrainingUnitClearCount(unitId) {
+            if (!currentUser || !unitId) return 0;
+            var map = normalizeTrainingUnitClears(currentUser.trainingUnitClears);
+            return map[String(unitId)] || 0;
+        }
+
+        function recordTrainingUnitClear(unitId) {
+            if (!currentUser || !unitId) return { isFirstClear: false, count: 0 };
+            var map = normalizeTrainingUnitClears(currentUser.trainingUnitClears);
+            var key = String(unitId);
+            var prev = map[key] || 0;
+            map[key] = prev + 1;
+            currentUser.trainingUnitClears = map;
+            return { isFirstClear: prev === 0, count: map[key] };
+        }
+
+        function markMyTrainingGradeTab() {
+            var myGrade = currentUser ? parseGradeFromClass(currentUser.className) : '';
+            ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].forEach(function (g) {
+                var btn = document.getElementById('grade-btn-' + g);
+                if (btn && btn.classList) btn.classList.toggle('is-my-grade', g === myGrade);
+            });
+        }
+
+        function updateTrainingProgressStrip() {
+            var labelEl = document.getElementById('training-progress-label');
+            var fillEl = document.getElementById('training-progress-fill');
+            var btnEl = document.getElementById('btn-training-random');
+            var units = GRADE_UNITS[selectedGrade] || [];
+            var total = units.length;
+            var cleared = 0;
+            units.forEach(function (u) {
+                if (getTrainingUnitClearCount(u.id) > 0) cleared++;
+            });
+            var gradeNames = { G1: '小一', G2: '小二', G3: '小三', G4: '小四', G5: '小五', G6: '小六' };
+            var gName = gradeNames[selectedGrade] || selectedGrade;
+            var pct = total > 0 ? Math.round((cleared / total) * 100) : 0;
+            if (labelEl) {
+                labelEl.textContent = cleared >= total && total > 0
+                    ? (gName + '單元進度：' + cleared + ' / ' + total + ' 全部通關！🏆')
+                    : (gName + '單元進度：' + cleared + ' / ' + total + ' 已通關');
+            }
+            if (fillEl && fillEl.style) fillEl.style.width = pct + '%';
+            if (btnEl) {
+                btnEl.textContent = cleared < total ? '🎲 隨機練未通關單元' : '🎲 隨機複習一關';
+            }
+        }
+
+        function startRandomTrainingUnit() {
+            var units = GRADE_UNITS[selectedGrade] || [];
+            if (!units.length) return;
+            var uncleared = units.filter(function (u) { return getTrainingUnitClearCount(u.id) === 0; });
+            var pool = uncleared.length ? uncleared : units;
+            var chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (!chosen) return;
+            isClimbMode = false;
+            openTeamSelect(chosen.id, false);
+        }
+
+        function showTrainingResultModal(opts) {
+            var modal = document.getElementById('training-result-modal');
+            if (!modal || typeof modal.getBoundingClientRect !== 'function') {
+                if (opts && opts.won) {
+                    alert(`🎉 恭喜擊敗所有 BOSS 獲得勝利！\n獲取獎勵：+${opts.goldReward} 金幣，+${opts.expPackReward} 包 EXP 包！`);
+                } else {
+                    alert('💔 己方全數怪獸皆已倒下，挑戰失敗！');
+                }
+                exitBattle();
+                return;
+            }
+            var won = !!(opts && opts.won);
+            var unitName = (opts && opts.unitName) || currentBattleUnitLabel() || '單元挑戰';
+            var correct = Math.max(0, Math.floor(Number(opts && opts.correct) || 0));
+            var attempted = Math.max(correct, Math.floor(Number(opts && opts.attempted) || 0));
+            var acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+            var titleEl = document.getElementById('training-result-title');
+            var descEl = document.getElementById('training-result-desc');
+            var firstEl = document.getElementById('training-result-firstclear');
+            var unitEl = document.getElementById('training-result-unit');
+            var accEl = document.getElementById('training-result-accuracy');
+            var goldRow = document.getElementById('training-result-gold-row');
+            var expRow = document.getElementById('training-result-exp-row');
+            var goldEl = document.getElementById('training-result-gold');
+            var expEl = document.getElementById('training-result-exp');
+            var nextBtn = document.getElementById('training-result-next');
+
+            if (titleEl) titleEl.textContent = won ? '🎉 單元訓練完成！' : '💔 挑戰失敗';
+            if (descEl) {
+                descEl.textContent = won
+                    ? '做得好！繼續熟練呢個單元嘅數理題型！'
+                    : '差少少就成功！試下換上更強陣容或者再挑戰一次！';
+            }
+            if (firstEl) firstEl.classList.toggle('hidden', !(won && opts && opts.isFirstClear));
+            if (unitEl) unitEl.textContent = unitName;
+            if (accEl) accEl.textContent = attempted > 0 ? (correct + ' / ' + attempted + '（' + acc + '%）') : (correct + ' 題');
+            if (goldRow) goldRow.classList.toggle('hidden', !won);
+            if (expRow) expRow.classList.toggle('hidden', !won);
+            if (goldEl) goldEl.textContent = '+' + ((opts && opts.goldReward) || 0);
+            if (expEl) expEl.textContent = '+' + ((opts && opts.expPackReward) || 0) + ' 包';
+
+            var units = GRADE_UNITS[selectedGrade] || [];
+            var curIdx = units.findIndex(function (u) { return u.id === pendingStrandId; });
+            var nextUnit = (curIdx >= 0 && curIdx + 1 < units.length) ? units[curIdx + 1] : null;
+            if (nextBtn) {
+                if (won && nextUnit) {
+                    nextBtn.textContent = '➔ 下一單元：' + nextUnit.name;
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.add('hidden');
+                }
+            }
+            modal.classList.remove('hidden');
+            if (won) {
+                try {
+                    if (typeof playGachaSFX === 'function') playGachaSFX(opts && opts.isFirstClear ? 'ssr_fanfare' : 'flip_sr');
+                } catch (e) {}
+            }
+        }
+
+        function closeTrainingResultModal() {
+            var modal = document.getElementById('training-result-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function trainingResultBack() {
+            closeTrainingResultModal();
+            exitBattle();
+            try { renderStrandsGrid(); } catch (e) {}
+        }
+
+        function trainingResultRetry() {
+            var unitId = pendingStrandId;
+            closeTrainingResultModal();
+            exitBattle();
+            if (unitId) {
+                isClimbMode = false;
+                openTeamSelect(unitId, false);
+            }
+        }
+
+        function trainingResultNext() {
+            var units = GRADE_UNITS[selectedGrade] || [];
+            var curIdx = units.findIndex(function (u) { return u.id === pendingStrandId; });
+            var nextUnit = (curIdx >= 0 && curIdx + 1 < units.length) ? units[curIdx + 1] : null;
+            closeTrainingResultModal();
+            exitBattle();
+            if (nextUnit) {
+                isClimbMode = false;
+                openTeamSelect(nextUnit.id, false);
+            }
+        }
+
         function selectGrade(grade) {
             selectedGrade = grade;
 
@@ -16248,6 +16573,7 @@
                 btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
 
+            try { markMyTrainingGradeTab(); } catch (e) {}
             renderStrandsGrid();
         }
 
@@ -16279,6 +16605,11 @@
                 const plaque = document.createElement('p');
                 plaque.className = 'adventure-card__plaque';
                 plaque.textContent = '單元 ' + (idx + 1);
+
+                const clearCount = getTrainingUnitClearCount(u.id);
+                const clearBadge = document.createElement('span');
+                clearBadge.className = 'adventure-card__clear ' + (clearCount > 0 ? 'adventure-card__clear--done' : 'adventure-card__clear--new');
+                clearBadge.textContent = clearCount > 0 ? ('✅ 已通關 ×' + clearCount) : '✨ 新單元';
 
                 const body = document.createElement('div');
                 body.className = 'adventure-card__body';
@@ -16327,10 +16658,13 @@
                 frame.setAttribute('aria-hidden', 'true');
 
                 card.appendChild(plaque);
+                card.appendChild(clearBadge);
                 card.appendChild(body);
                 card.appendChild(frame);
                 grid.appendChild(card);
             });
+
+            try { updateTrainingProgressStrip(); } catch (e) {}
         }
 
         function getSsrExchangeRoster() {
@@ -18489,9 +18823,12 @@
             const prevRankScore = Math.max(0, Math.floor(Number(currentUser.rankScore) || 0));
             const scoreGain = isRankedMode ? Math.max(0, Math.floor(Number(currentRankedBonus) || 0)) : 0;
 
+            let trainingClearMeta = { isFirstClear: false, count: 0 };
             if (isRankedMode) {
                 goldReward = 300;
                 currentUser.rankScore = prevRankScore + scoreGain;
+            } else if (!isClimbMode && typeof pendingStrandId !== 'undefined' && pendingStrandId) {
+                trainingClearMeta = recordTrainingUnitClear(pendingStrandId);
             }
 
             currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + goldReward;
@@ -18521,8 +18858,15 @@
                 return;
             }
 
-            alert(`🎉 恭喜擊敗所有 BOSS 獲得勝利！\n獲取獎勵：+${goldReward} 金幣，+${expPackReward} 包 EXP 包！`);
-            exitBattle();
+            showTrainingResultModal({
+                won: true,
+                unitName: currentBattleUnitLabel(),
+                correct: quizScore,
+                attempted: currentQuizIndex,
+                goldReward: goldReward,
+                expPackReward: expPackReward,
+                isFirstClear: trainingClearMeta.isFirstClear
+            });
         }
 
         function handleDefeat() {
@@ -18554,8 +18898,15 @@
                 });
                 return;
             }
-            alert('💔 己方全數怪獸皆已倒下，挑戰失敗！');
-            exitBattle();
+            showTrainingResultModal({
+                won: false,
+                unitName: currentBattleUnitLabel(),
+                correct: quizScore,
+                attempted: currentQuizIndex,
+                goldReward: 0,
+                expPackReward: 0,
+                isFirstClear: false
+            });
         }
 
 
