@@ -125,7 +125,7 @@ assert(html.includes('function onAuthTabKey'), 'tab trap exists');
 assert(!/e\.key === 'Escape'|e\.key === "Escape"|key === 'Esc'/.test(html), 'Escape does not dismiss the gate');
 assert(html.includes("hit.setAttribute('tabindex', '-1')"), 'inactive carousel buttons lose tabindex');
 assert(html.includes('tabindex="-1" onclick="switchView(\'ranked\')"') || html.includes('tabindex="-1" onclick="switchView(\'ranked\')"'), 'inactive ranked slide starts at tabindex -1');
-assert((html.match(/class="lobby-carousel__hit" tabindex="-1"/g) || []).length === 3, 'three inactive slide buttons start untabbable');
+assert((html.match(/class="lobby-carousel__hit" tabindex="-1"/g) || []).length === 2, 'two inactive slide buttons start untabbable');
 
 const hoverSelectors = [
   '.glass-card:hover',
@@ -413,7 +413,7 @@ async function runBrowser(port) {
     assert(gate.loginNickTab === '-1', 'hidden login fields leave the tab order');
     assert(gate.schoolFocus === 'login-school', 'school mode focuses the school field (' + gate.schoolFocus + ')');
     assert(gate.nickOff === '-1', 'nickname field leaves the tab order in school mode');
-    assert(gate.inactiveTabs.length === 3 && gate.inactiveTabs.every(t => t === '-1'), 'inactive slide buttons are tabindex -1');
+    assert(gate.inactiveTabs.length === 2 && gate.inactiveTabs.every(t => t === '-1'), 'inactive slide buttons are tabindex -1');
     assert(gate.activeTab === null, 'active slide button is tabbable');
     assert(typeof submit === 'string' && submit.length > 0, 'login submit still exists (' + submit + ')');
 

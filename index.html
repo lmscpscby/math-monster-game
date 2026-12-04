@@ -1413,14 +1413,8 @@
             z-index: 1;
             background: linear-gradient(180deg, rgba(12, 8, 4, 0.04) 20%, rgba(12, 8, 4, 0.18) 55%, rgba(12, 8, 4, 0.48) 100%);
         }
-        .lobby-carousel__slide--plate[data-lobby-slide="2"] .lobby-carousel__scrim {
-            background: linear-gradient(180deg, rgba(12, 8, 4, 0.02) 20%, rgba(12, 8, 4, 0.14) 55%, rgba(12, 8, 4, 0.42) 100%);
-        }
-        /* S2 titles are HTML over the looping plate. Left scrim holds the wood CTA; right scrim holds the gold lines. */
         .lobby-carousel__slide--s2 .lobby-carousel__scrim {
-            background:
-                linear-gradient(90deg, rgba(12, 8, 4, 0.42) 0%, rgba(12, 8, 4, 0.12) 22%, rgba(12, 8, 4, 0) 42%),
-                linear-gradient(270deg, rgba(12, 8, 4, 0.55) 0%, rgba(12, 8, 4, 0.22) 36%, rgba(12, 8, 4, 0) 64%);
+            background: linear-gradient(90deg, rgba(12, 8, 4, 0.34) 0%, rgba(12, 8, 4, 0.08) 24%, rgba(12, 8, 4, 0) 45%);
         }
         .lobby-carousel__slide--plate .lobby-carousel__copy {
             position: absolute;
@@ -1432,11 +1426,6 @@
             padding: 0;
             gap: 0.4rem;
             pointer-events: none;
-        }
-        /* 山海經 title is baked along the bottom center. Lift the lines clear of those glyphs. */
-        .lobby-carousel__slide--plate[data-lobby-slide="2"] .lobby-carousel__copy {
-            bottom: 25%;
-            width: min(36%, 16rem);
         }
         .lobby-carousel__s2-copy {
             position: absolute;
@@ -1520,10 +1509,6 @@
             display: flex;
             pointer-events: none;
             filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
-        }
-        /* 山海經 title is baked along the bottom edge; keep the chip above those glyphs. */
-        .lobby-carousel__slide--plate[data-lobby-slide="2"] .lobby-carousel__plate-cta {
-            bottom: 23%;
         }
         /* S2 badge sits bottom-right and the baked title fills the right half. CTA stays on the left. */
         .lobby-carousel__slide--s2 .lobby-carousel__plate-cta {
@@ -1629,12 +1614,10 @@
             .lobby-carousel__slide--plate .lobby-carousel__kicker,
             .lobby-carousel__slide--plate .lobby-carousel__sub { display: block; }
             .lobby-carousel__slide--plate .lobby-carousel__copy { width: min(62%, 14rem); bottom: 5%; }
-            .lobby-carousel__slide--plate[data-lobby-slide="2"] .lobby-carousel__copy { width: min(48%, 11rem); bottom: 25%; }
             .lobby-carousel__title,
             .lobby-carousel__copy h2 { font-size: 1.05rem; }
             #view-home .lobby-hero-cta { border-width: 8px 14px; font-size: 0.78rem; margin-top: 0; }
             .lobby-carousel__plate-cta { right: 2.5%; bottom: 4%; }
-            .lobby-carousel__slide--plate[data-lobby-slide="2"] .lobby-carousel__plate-cta { bottom: 22%; }
             .lobby-carousel__slide--s2 .lobby-carousel__plate-cta { left: 2.5%; right: auto; bottom: 6%; }
             .lobby-carousel__s2-copy { top: 4%; right: 20%; width: min(52%, 10.5rem); }
             .lobby-carousel__s2-line { -webkit-text-stroke-width: 0.8px; }
@@ -6038,8 +6021,30 @@
             <div class="lobby-carousel" id="lobby-carousel" tabindex="0" aria-roledescription="carousel" aria-label="大廳宣傳">
                 <div class="lobby-carousel__viewport">
                     <div class="lobby-carousel__slide lobby-carousel__slide--plate is-active" data-lobby-slide="0" aria-hidden="false">
-                        <button type="button" class="lobby-carousel__hit" onclick="enterTraining()" aria-label="訓練場，分單元挑戰">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd" alt="無限召喚：數理之王" fetchpriority="high">
+                        <button type="button" class="lobby-carousel__hit" onclick="switchView('gacha')" aria-label="SSR卡強勢加入「數理之王」，前往神獸抽蛋">
+                            <video class="lobby-carousel__bg" width="1280" height="720" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/bg/ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85" data-src="assets/bg/ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba" data-ssr-motion="lobby" aria-hidden="true"></video>
+                            <span class="lobby-carousel__scrim"></span>
+                            <span class="lobby-carousel__copy">
+                                <span class="lobby-carousel__kicker">★ 全新限定 SSR 集結</span>
+                                <span class="lobby-carousel__sub">SSR卡強勢加入「數理之王」</span>
+                            </span>
+                            <span class="lobby-carousel__plate-cta">
+                                <span class="lobby-hero-cta"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>神獸抽蛋</span></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="1" aria-hidden="true">
+                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，聖光龍王・奧瑞利安">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s2-1920.jpg?v=41e323e0" alt="S2賽季限定：聖光龍王・奧瑞利安" loading="lazy" fetchpriority="low">
+                            <span class="lobby-carousel__scrim"></span>
+                            <span class="lobby-carousel__plate-cta">
+                                <span class="lobby-hero-cta"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>進入排位賽</span></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="2" aria-hidden="true">
+                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="enterTraining()" aria-label="訓練場，分單元挑戰">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd" alt="無限召喚：數理之王" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
                             <span class="lobby-carousel__copy">
                                 <span class="lobby-carousel__kicker">無限召喚・數理之王</span>
@@ -6050,56 +6055,13 @@
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="1" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，聖光龍王・奧瑞利安">
-                            <video class="lobby-carousel__bg" width="1920" height="720" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6" data-src="assets/monsters/season_aurelion.mp4?v=982656ff" data-aurelion-motion="lobby" aria-hidden="true"></video>
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__s2-copy">
-                                <span class="lobby-carousel__s2-line lobby-carousel__s2-kicker">S2賽季限定</span>
-                                <span class="lobby-carousel__s2-line lobby-carousel__s2-title">卡片登場</span>
-                                <span class="lobby-carousel__s2-name">聖光龍王・奧瑞利安</span>
-                                <span class="lobby-carousel__s2-hint">參與賽季挑戰解鎖專屬獎勵</span>
-                            </span>
-                            <img class="lobby-carousel__s2-badge" src="assets/bg/ui-lobby-s2-badge.png?v=6220ebd8" alt="" width="260" height="260" decoding="async">
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>進入排位賽</span></span>
-                            </span>
-                        </button>
-                    </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="2" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('temple')" aria-label="進入知識聖殿，山海經">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-shanhai-1920.jpg?v=580b3324" alt="山海經：神獸之戰" loading="lazy" fetchpriority="low">
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__copy">
-                                <span class="lobby-carousel__kicker">山海經・神魔異獸</span>
-                                <span class="lobby-carousel__sub">知識聖殿，翻閱典籍</span>
-                            </span>
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><i class="fa-solid fa-book" aria-hidden="true"></i><span>知識聖殿</span></span>
-                            </span>
-                        </button>
-                    </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="3" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('temple')" aria-label="進入知識聖殿，星軌命途">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-star-trail-1920.jpg?v=245ae291" alt="星軌命途：符文紀元" loading="lazy" fetchpriority="low">
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__copy">
-                                <span class="lobby-carousel__kicker">星軌命途・符文紀元</span>
-                                <span class="lobby-carousel__sub">知識聖殿，翻閱典籍</span>
-                            </span>
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><i class="fa-solid fa-book" aria-hidden="true"></i><span>知識聖殿</span></span>
-                            </span>
-                        </button>
-                    </div>
                 </div>
                 <div class="lobby-carousel__nav">
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-prev" aria-label="上一張宣傳">上一張</button>
                     <div class="lobby-carousel__dots" role="tablist" aria-label="選擇宣傳">
-                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="無限召喚：數理之王" data-lobby-dot="0"></button>
+                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="SSR卡強勢加入「數理之王」" data-lobby-dot="0"></button>
                         <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S2賽季限定：聖光龍王・奧瑞利安" data-lobby-dot="1"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="山海經神獸" data-lobby-dot="2"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="星軌命途" data-lobby-dot="3"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="無限召喚：數理之王" data-lobby-dot="2"></button>
                     </div>
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-next" aria-label="下一張宣傳">下一張</button>
                 </div>
@@ -12231,10 +12193,21 @@
             const dots = Array.prototype.slice.call(root.querySelectorAll('[data-lobby-dot]'));
             let index = 0;
             let timer = null;
+            let pausedByUser = false;
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const INTERVAL = 5500;
+            const ssrVideo = slides[0] ? slides[0].querySelector('video[data-ssr-motion="lobby"]') : null;
+            if (ssrVideo) {
+                ssrVideo.loop = false;
+                ssrVideo.addEventListener('ended', function () {
+                    if (index !== 0 || reduce || pausedByUser) return;
+                    show(1);
+                    start();
+                });
+            }
 
             function show(i) {
+                const prevIndex = index;
                 index = (i + slides.length) % slides.length;
                 var focusedInside = false;
                 slides.forEach(function (slide) {
@@ -12262,15 +12235,32 @@
                     dot.classList.toggle('is-active', on);
                     dot.setAttribute('aria-selected', on ? 'true' : 'false');
                 });
+                if (ssrVideo && index === 0) {
+                    try { ssrVideo.currentTime = 0; } catch (e) {}
+                }
                 try { syncAurelionMotion(); } catch (e) {}
+                if (ssrVideo && prevIndex === 0 && index !== 0) {
+                    try { ssrVideo.currentTime = 0; } catch (e) {}
+                }
             }
             function start() {
                 stop();
+                pausedByUser = false;
                 if (reduce || slides.length < 2) return;
-                timer = setInterval(function () { show(index + 1); }, INTERVAL);
+                if (index === 0 && ssrVideo) {
+                    // 第一張為 SSR 宣傳片：等播放完觸發 ended 先跳去第二張；加 15 秒保底防載入失敗卡住
+                    timer = setTimeout(function () {
+                        if (index === 0 && !pausedByUser) { show(1); start(); }
+                    }, 15000);
+                    return;
+                }
+                timer = setTimeout(function () {
+                    show(index + 1);
+                    start();
+                }, INTERVAL);
             }
             function stop() {
-                if (timer) clearInterval(timer);
+                if (timer) clearTimeout(timer);
                 timer = null;
             }
             dots.forEach(function (dot) {
@@ -12283,11 +12273,27 @@
             const next = document.getElementById('lobby-carousel-next');
             if (prev) prev.addEventListener('click', function () { show(index - 1); start(); });
             if (next) next.addEventListener('click', function () { show(index + 1); start(); });
-            root.addEventListener('mouseenter', stop);
-            root.addEventListener('mouseleave', start);
-            root.addEventListener('focusin', stop);
+            root.addEventListener('mouseenter', function () { pausedByUser = true; stop(); });
+            root.addEventListener('mouseleave', function () {
+                if (index === 0 && ssrVideo && ssrVideo.ended) {
+                    show(1);
+                }
+                start();
+            });
+            root.addEventListener('focusin', function (ev) {
+                var isKbFocus = false;
+                try { isKbFocus = ev.target && ev.target !== root && ev.target.matches(':focus-visible'); } catch (e) {}
+                if (!isKbFocus) return;
+                pausedByUser = true;
+                stop();
+            });
             root.addEventListener('focusout', function (ev) {
-                if (!root.contains(ev.relatedTarget)) start();
+                if (!root.contains(ev.relatedTarget)) {
+                    if (index === 0 && ssrVideo && ssrVideo.ended) {
+                        show(1);
+                    }
+                    start();
+                }
             });
             document.addEventListener('visibilitychange', function () {
                 if (document.hidden) stop();

@@ -32,9 +32,10 @@ function assert(cond, msg) {
 const SERIES_ART = {
   'assets/bg/ui-gacha-banner-shanhai-1920.jpg': '3ab33a87',
   'assets/bg/ui-gacha-banner-star-trail-1920.jpg': 'f562b9a1',
-  'assets/bg/ui-lobby-carousel-shanhai-1920.jpg': '580b3324',
-  'assets/bg/ui-lobby-carousel-star-trail-1920.jpg': '245ae291',
   'assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg': '6799c4dd',
+  'assets/bg/ui-lobby-carousel-s2-1920.jpg': '41e323e0',
+  'assets/bg/ui-lobby-carousel-ssr-poster.jpg': 'ccbbaa85',
+  'assets/bg/ui-lobby-carousel-ssr-1920.mp4': 'b92dd7ba',
   'assets/bg/promo-star-trail-1920.png': '4e4c82ab'
 };
 
@@ -94,14 +95,13 @@ const carouselStart = html.indexOf('id="lobby-carousel"');
 const carouselEnd = html.indexOf('class="island-hub"');
 assert(carouselStart >= 0 && carouselEnd > carouselStart, 'lobby carousel markers');
 const carousel = html.slice(carouselStart, carouselEnd);
-assert((carousel.match(/data-lobby-slide="/g) || []).length === 4, 'carousel has exactly 4 slides');
-assert((carousel.match(/data-lobby-dot="/g) || []).length === 4, 'carousel has exactly 4 dots');
-assert(carousel.includes('data-lobby-slide="3"') && carousel.includes('data-lobby-dot="3"'), 'carousel has a fourth slide and dot');
-assert(carousel.includes('ui-lobby-carousel-shanhai-1920.jpg?v=580b3324'), 'shan-hai slide uses the 1920×720 plate');
-assert(carousel.includes('ui-lobby-carousel-star-trail-1920.jpg?v=245ae291'), 'star-trail slide uses the 1920×720 plate');
-assert(carousel.includes('ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd'), 'brand slide reuses the ranked enter plate');
-assert(!carousel.includes('ui-lobby-carousel-shanhai-1920.png') && !carousel.includes('ui-lobby-carousel-star-trail-1920.png') && !carousel.includes('ui-lobby-carousel-ranked-enter-1920.png') && !carousel.includes('ui-lobby-carousel-s2-1920.png'), 'carousel no longer references the uncompressed png plates');
-assert(!carousel.includes('ui-gacha-stage-mystic-1920.png') && !carousel.includes('ui-gacha-stage-mystic-1920.jpg'), 'shan-hai slide no longer uses the gacha stage plate');
+assert((carousel.match(/data-lobby-slide="/g) || []).length === 3, 'carousel has exactly 3 slides');
+assert((carousel.match(/data-lobby-dot="/g) || []).length === 3, 'carousel has exactly 3 dots');
+assert(carousel.includes('data-lobby-slide="2"') && carousel.includes('data-lobby-dot="2"'), 'carousel ends on third slide and dot');
+assert(!carousel.includes('data-lobby-slide="3"') && !carousel.includes('data-lobby-dot="3"'), 'fourth slide and dot are removed');
+assert(!carousel.includes('ui-lobby-carousel-shanhai-1920.jpg') && !carousel.includes('ui-lobby-carousel-star-trail-1920.jpg'), 'shan-hai and star-trail slides are taken down from lobby carousel');
+assert(carousel.includes('ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd'), 'brand slide keeps the ranked enter plate');
+assert(!carousel.includes('ui-lobby-carousel-shanhai-1920.png') && !carousel.includes('ui-lobby-carousel-star-trail-1920.png') && !carousel.includes('ui-lobby-carousel-ranked-enter-1920.png') && !carousel.includes('ui-lobby-carousel-s2-1920.png'), 'carousel no longer references uncompressed png plates');
 assert(!carousel.includes('lobby-carousel__title'), 'poster slides do not overlay a large title class');
 assert(!carousel.includes('前往抽卡'), 'poster slides do not keep 前往抽卡');
 assert(carousel.includes('進入排位賽'), 'S2 slide CTA is 進入排位賽');
@@ -114,57 +114,31 @@ function carouselSlide(id) {
   assert(start >= 0, 'carousel slide ' + id);
   return carousel.slice(start, next === -1 ? carousel.length : next);
 }
-const brandSlide = carouselSlide('0');
+const ssrSlide = carouselSlide('0');
 const s2Slide = carouselSlide('1');
-const shanSlide = carouselSlide('2');
-const starSlide = carouselSlide('3');
+const brandSlide = carouselSlide('2');
+assert(ssrSlide.includes('ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba') && ssrSlide.includes('ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85'), 'slide 0 hosts the 8-SSR promo video and poster');
+assert(ssrSlide.includes('data-ssr-motion="lobby"') && ssrSlide.includes('preload="none"') && ssrSlide.includes('muted') && ssrSlide.includes('playsinline') && ssrSlide.includes('loop'), 'SSR promo video is lazy, muted, inline, looped');
+assert(ssrSlide.includes("switchView('gacha')") && ssrSlide.includes('>神獸抽蛋<') && ssrSlide.includes('lobby-hero-cta'), 'SSR slide CTA opens 神獸抽蛋');
+assert(s2Slide.includes('ui-lobby-carousel-s2-1920.jpg?v=41e323e0') && !s2Slide.includes('<video'), 'S2 slide uses the static S2 poster image');
+assert(s2Slide.includes("switchView('ranked')") && s2Slide.includes('>進入排位賽<') && s2Slide.includes('lobby-hero-cta'), 'S2 slide CTA enters ranked');
+assert(/\.lobby-carousel__slide--s2 \.lobby-carousel__plate-cta\s*\{[^}]*left:\s*3\.2%[^}]*right:\s*auto/.test(html), 'S2 CTA sits on the left, clear of the badge');
 assert(brandSlide.includes('無限召喚・數理之王'), 'brand kicker is the approved line');
 assert(brandSlide.includes('踏入訓練場，分單元挑戰'), 'brand subtitle points at training');
 assert(brandSlide.includes('>訓練場<') && brandSlide.includes("enterTraining()") && brandSlide.includes('aria-label="訓練場，分單元挑戰"') && brandSlide.includes('lobby-hero-cta'), 'brand slide wood CTA enters 訓練場');
 assert(!brandSlide.includes('enterAdventure') && !brandSlide.includes('開始冒險') && !brandSlide.includes('冒險塔') && !brandSlide.includes('冒險'), 'brand slide does not promise the adventure tower');
 assert(!brandSlide.includes('<h2') && !brandSlide.includes('lobby-carousel__title'), 'brand slide does not overlay a giant title');
-assert(shanSlide.includes('>知識聖殿<') && shanSlide.includes("switchView('temple')") && shanSlide.includes('aria-label="進入知識聖殿，山海經"') && shanSlide.includes('lobby-hero-cta'), 'shan-hai slide enters 知識聖殿');
-assert(starSlide.includes('>知識聖殿<') && starSlide.includes("switchView('temple')") && starSlide.includes('aria-label="進入知識聖殿，星軌命途"') && starSlide.includes('lobby-hero-cta'), 'star-trail slide enters 知識聖殿');
-assert((carousel.match(/>知識聖殿</g) || []).length === 2, 'only the two series plates show 知識聖殿');
-assert(!carousel.includes('進入祈願') && !carousel.includes('開始冒險') && !carousel.includes('openGachaSeries') && !carousel.includes('enterAdventure'), 'carousel no longer opens adventure or gacha');
-assert(!carousel.includes("switchView('temple-shanhai')") && !carousel.includes("switchView('temple-star')"), 'carousel does not deep-link a single chronicle');
-assert(!carousel.includes('祈願') && !carousel.includes('抽卡') && !carousel.includes('抽出') && !carousel.includes('卡池') && !carousel.includes('fa-egg'), 'carousel copy does not promise a draw');
-assert(brandSlide.includes('lobby-carousel__scrim') && shanSlide.includes('lobby-carousel__scrim') && starSlide.includes('lobby-carousel__scrim'), 'poster slides keep the bottom scrim');
-assert(html.includes('linear-gradient(180deg, rgba(12, 8, 4, 0.05) 20%, rgba(12, 8, 4, 0.28) 55%, rgba(12, 8, 4, 0.78) 100%)'), 'base scrim keeps the deeper fallback fade');
-assert(html.includes('rgba(12, 8, 4, 0.48) 100%'), 'brand and star plates use a lighter 0.48 scrim');
-assert(html.includes('rgba(12, 8, 4, 0.42) 100%'), 'shan-hai plate scrim stays lighter at 0.42');
+assert(brandSlide.includes('lobby-carousel__scrim') && s2Slide.includes('lobby-carousel__scrim'), 'static image slides keep the scrim');
+assert(html.includes('rgba(12, 8, 4, 0.48) 100%'), 'brand plate uses a lighter 0.48 scrim');
 assert(html.includes('.lobby-carousel__slide--plate .lobby-carousel__kicker'), 'plate kicker has its own type rule');
 assert(html.includes('font-size: 0.8rem') && html.includes('letter-spacing: 0.14em') && html.includes('color: #ffe9a8'), 'plate kicker stays gold, 0.8rem, 0.14em');
 assert(html.includes('font-size: 1.1rem') && html.includes('color: #fff8ec'), 'plate subtitle is the larger warm white');
 assert(html.includes('text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85)'), 'plate lines share the deeper shadow');
 assert(html.includes('left: 3.5%') && html.includes('gap: 0.4rem'), 'plate copy sits inset with the art gap');
-assert(html.includes('.lobby-carousel__slide--plate[data-lobby-slide="2"] .lobby-carousel__copy') && html.includes('bottom: 25%'), 'shan-hai copy is lifted off the baked title');
-assert(html.includes('.lobby-carousel__slide--plate[data-lobby-slide="2"] .lobby-carousel__plate-cta') && html.includes('bottom: 23%'), 'shan-hai CTA stays raised');
 assert(!/\.lobby-carousel__slide--plate \.lobby-carousel__scrim[^{]*\{[^}]*display:\s*none/.test(html), 'plate scrim is not force-hidden');
 assert(html.includes('.lobby-carousel__slide--plate .lobby-carousel__copy h2'), 'plate h2 hide selector remains');
 assert(!/\.lobby-carousel__slide--plate \.lobby-carousel__copy\s*\{[^}]*display:\s*none/.test(html), 'plate copy block is not force-hidden');
-assert(shanSlide.includes('lobby-carousel__kicker') && shanSlide.includes('山海經・神魔異獸'), 'shan-hai kicker names the chronicle');
-assert(shanSlide.includes('lobby-carousel__sub') && shanSlide.includes('知識聖殿，翻閱典籍'), 'shan-hai subtitle points at the book hall');
-assert(starSlide.includes('lobby-carousel__kicker') && starSlide.includes('星軌命途・符文紀元'), 'star-trail kicker names the chronicle');
-assert(starSlide.includes('lobby-carousel__sub') && starSlide.includes('知識聖殿，翻閱典籍'), 'star-trail subtitle points at the book hall');
-assert(!brandSlide.includes('<h2') && !shanSlide.includes('<h2') && !starSlide.includes('<h2'), 'poster slides do not overlay an h2');
-assert(!brandSlide.includes('lobby-carousel__title') && !shanSlide.includes('lobby-carousel__title') && !starSlide.includes('lobby-carousel__title'), 'poster slides do not overlay a large title');
-assert(shanSlide.includes("switchView('temple')") && !shanSlide.includes('openGachaSeries'), 'shan-hai slide opens the book hall');
-assert(starSlide.includes("switchView('temple')") && !starSlide.includes('openGachaSeries'), 'star-trail slide opens the book hall');
-assert(carousel.includes('data-lobby-dot="0"') && carousel.includes('data-lobby-dot="1"') && carousel.includes('data-lobby-dot="2"') && carousel.includes('data-lobby-dot="3"'), 'carousel dots cover the four slides');
-assert(!s2Slide.includes('ui-lobby-carousel-s2-1920.jpg'), 'S2 slide no longer uses the baked title plate');
-assert(s2Slide.includes('assets/monsters/season_aurelion.mp4?v=982656ff'), 'S2 slide points at the approved mp4');
-assert(s2Slide.includes('poster="assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6"'), 'S2 slide posters the mid-loop still');
-assert(s2Slide.includes('assets/bg/ui-lobby-s2-badge.png?v=6220ebd8'), 'S2 badge is the cut-out seal');
-assert(s2Slide.includes('data-src="assets/monsters/season_aurelion.mp4?v=982656ff"'), 'S2 mp4 stays on data-src until the slide is shown');
-assert(!/[\s]src="assets\/monsters\/season_aurelion\.mp4/.test(s2Slide), 'S2 video markup does not start the download');
-assert(s2Slide.includes('preload="none"') && s2Slide.includes('muted') && s2Slide.includes('playsinline') && s2Slide.includes('loop') && s2Slide.includes('width="1920"') && s2Slide.includes('height="720"'), 'S2 video is muted, inline, looped, and sized');
-assert(!s2Slide.includes('autoplay'), 'S2 video does not autoplay from markup');
-assert(s2Slide.includes('S2賽季限定') && s2Slide.includes('卡片登場') && s2Slide.includes('參與賽季挑戰解鎖專屬獎勵'), 'S2 HTML titles match the approved lines');
-assert(s2Slide.includes("switchView('ranked')") && s2Slide.includes('>進入排位賽<') && s2Slide.includes('lobby-hero-cta'), 'S2 slide CTA enters ranked');
-assert(!s2Slide.includes('lobby-carousel__kicker') && !s2Slide.includes('lobby-carousel__sub') && !s2Slide.includes('<h2'), 'S2 overlay does not reuse the plate kicker');
-assert(s2Slide.includes('聖光龍王・奧瑞利安') && !s2Slide.includes('聖光麒麟'), 'S2 slide names Aurelion and not the S1 kirin');
-assert(/\.lobby-carousel__slide--s2 \.lobby-carousel__plate-cta\s*\{[^}]*left:\s*3\.2%[^}]*right:\s*auto/.test(html), 'S2 CTA sits on the left, clear of the badge');
+assert(carousel.includes('data-lobby-dot="0"') && carousel.includes('data-lobby-dot="1"') && carousel.includes('data-lobby-dot="2"'), 'carousel dots cover the three slides');
 assert(html.includes('island-hotspot--arena') && html.includes("switchView('ranked')"), 'ranked stays reachable from the island map');
 assert(!view.includes('ui-parchment'), 'gacha view leaves the parchment frame');
 
