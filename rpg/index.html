@@ -298,42 +298,67 @@
       border-color: #555;
     }
 
-    /* 觸控虛擬方向鍵 (>=44px 觸控熱區) */
+    /* iPad／觸控裝置專用虛擬搖桿（電腦自動隱藏，繼續用方向鍵 / WASD） */
     .mobile-controls {
       position: absolute;
-      bottom: 16px;
-      right: 16px;
-      width: 156px;
-      height: 156px;
+      bottom: 18px;
+      left: 18px;
+      width: 132px;
+      height: 132px;
       z-index: 12;
       display: none;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     @media (hover: none) and (pointer: coarse) {
-      .mobile-controls { display: block; }
+      .mobile-controls { display: flex; }
     }
-
-    .dpad-btn {
-      position: absolute;
-      width: 48px;
-      height: 48px;
-      background: rgba(30, 24, 18, 0.78);
-      border: 2px solid rgba(200, 163, 85, 0.85);
-      border-radius: 10px;
-      color: #ffd369;
+    body.is-touch-device .mobile-controls {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 19px;
-      touch-action: none;
-      cursor: pointer;
     }
 
-    .dpad-up { top: 0; left: 54px; }
-    .dpad-down { bottom: 0; left: 54px; }
-    .dpad-left { top: 54px; left: 0; }
-    .dpad-right { top: 54px; right: 0; }
+    .joystick-base {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 24, 18, 0.55) 0%, rgba(20, 15, 10, 0.78) 72%, rgba(200, 163, 85, 0.35) 100%);
+      border: 2.5px solid rgba(212, 168, 74, 0.85);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+
+    .joystick-base::before {
+      content: '';
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 211, 105, 0.28);
+      pointer-events: none;
+    }
+
+    .joystick-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 35% 30%, #ffe699 0%, #d4a84a 60%, #8f6218 100%);
+      border: 2px solid #fff3c4;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      transition: transform 0.06s ease-out;
+    }
+
+    .joystick-base.is-dragging .joystick-knob {
+      transition: none;
+    }
 
     .shake {
       animation: hitShake 0.4s ease;
@@ -391,12 +416,11 @@
     <!-- 訊息提示通知 -->
     <div id="notification">踏入了冒險世界！</div>
 
-    <!-- 手機/iPad 虛擬按鍵 -->
-    <div class="mobile-controls" aria-label="方向控制">
-      <button type="button" class="dpad-btn dpad-up" data-key="ArrowUp" aria-label="向上">▲</button>
-      <button type="button" class="dpad-btn dpad-left" data-key="ArrowLeft" aria-label="向左">◀</button>
-      <button type="button" class="dpad-btn dpad-right" data-key="ArrowRight" aria-label="向右">▶</button>
-      <button type="button" class="dpad-btn dpad-down" data-key="ArrowDown" aria-label="向下">▼</button>
+    <!-- iPad / 觸控裝置虛擬搖桿（電腦自動隱藏） -->
+    <div class="mobile-controls" aria-label="虛擬搖桿方向控制">
+      <div class="joystick-base" id="rpg-joystick">
+        <div class="joystick-knob" id="rpg-joystick-knob"></div>
+      </div>
     </div>
 
     <!-- 回合制數學戰鬥彈窗 -->
@@ -833,8 +857,54 @@
       KeyW: false, KeyS: false, KeyA: false, KeyD: false
     };
 
+    const joyVec = { x: 0, y: 0, active: false, pointerId: null };
+    const joyBase = document.getElementById('rpg-joystick');
+    const joyKnob = document.getElementById('rpg-joystick-knob');
+    const JOY_MAX_RADIUS = 42;
+    const JOY_DEADZONE = 6;
+
+    // 偵測 iPad／觸控裝置（支援 iPadOS Safari 上報 MacIntel 的情況）；純桌面滑鼠裝置維持隱藏
+    (function syncTouchDeviceClass() {
+      const coarse = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      const isIPadOrMobile = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+      const forceTouch = new URLSearchParams(window.location.search).get('touch') === '1';
+      if (coarse || isIPadOrMobile || forceTouch) document.body.classList.add('is-touch-device');
+    })();
+
+    function resetJoystick() {
+      joyVec.x = 0;
+      joyVec.y = 0;
+      joyVec.active = false;
+      joyVec.pointerId = null;
+      if (joyBase) joyBase.classList.remove('is-dragging');
+      if (joyKnob) joyKnob.style.transform = 'translate(-50%, -50%)';
+    }
+
+    function updateJoystickFromClient(clientX, clientY) {
+      if (!joyBase || !joyKnob) return;
+      const rect = joyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > JOY_MAX_RADIUS) {
+        dx = (dx / dist) * JOY_MAX_RADIUS;
+        dy = (dy / dist) * JOY_MAX_RADIUS;
+      }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+      if (dist < JOY_DEADZONE) {
+        joyVec.x = 0;
+        joyVec.y = 0;
+      } else {
+        joyVec.x = dx / JOY_MAX_RADIUS;
+        joyVec.y = dy / JOY_MAX_RADIUS;
+      }
+    }
+
     function clearAllInputKeys() {
       Object.keys(keys).forEach(k => { keys[k] = false; });
+      resetJoystick();
     }
 
     window.addEventListener('keydown', (e) => {
@@ -859,18 +929,31 @@
       if (document.hidden) clearAllInputKeys();
     });
 
-    document.querySelectorAll('.dpad-btn').forEach(btn => {
-      const code = btn.getAttribute('data-key');
-      const start = (e) => { e.preventDefault(); keys[code] = true; sound.init(); };
-      const end = (e) => { e.preventDefault(); keys[code] = false; };
-      btn.addEventListener('touchstart', start, { passive: false });
-      btn.addEventListener('touchend', end, { passive: false });
-      btn.addEventListener('touchcancel', end, { passive: false });
-      btn.addEventListener('mousedown', start);
-      btn.addEventListener('mouseup', end);
-      btn.addEventListener('mouseleave', end);
-      btn.addEventListener('contextmenu', e => e.preventDefault());
-    });
+    if (joyBase) {
+      joyBase.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        joyVec.active = true;
+        joyVec.pointerId = e.pointerId;
+        joyBase.classList.add('is-dragging');
+        try { joyBase.setPointerCapture(e.pointerId); } catch (err) {}
+        updateJoystickFromClient(e.clientX, e.clientY);
+        sound.init();
+      });
+      joyBase.addEventListener('pointermove', (e) => {
+        if (!joyVec.active || (joyVec.pointerId !== null && e.pointerId !== joyVec.pointerId)) return;
+        e.preventDefault();
+        updateJoystickFromClient(e.clientX, e.clientY);
+      });
+      const endJoy = (e) => {
+        if (!joyVec.active) return;
+        if (joyVec.pointerId !== null && e.pointerId !== undefined && e.pointerId !== joyVec.pointerId) return;
+        resetJoystick();
+      };
+      joyBase.addEventListener('pointerup', endJoy);
+      joyBase.addEventListener('pointercancel', endJoy);
+      joyBase.addEventListener('lostpointercapture', endJoy);
+      joyBase.addEventListener('contextmenu', e => e.preventDefault());
+    }
 
     /* =======================================================================
        4. 各區域專屬怪獸類（速度統一以 px/秒 乘 deltaTime）
@@ -1629,6 +1712,10 @@
         if (dx !== 0 && dy !== 0) {
           dx *= 0.7071;
           dy *= 0.7071;
+        }
+        if (dx === 0 && dy === 0 && joyVec.active) {
+          dx = joyVec.x;
+          dy = joyVec.y;
         }
 
         player.isMoving = (dx !== 0 || dy !== 0);
