@@ -3813,9 +3813,241 @@
             18% { opacity: 1; transform: translate(-50%, -6px) scale(1.12); }
             100% { opacity: 0; transform: translate(-50%, -44px) scale(1); }
         }
+        /* Battle VFX Overhaul */
+        .battle-ambient-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 2;
+        }
+        .vfx-mote {
+            position: absolute;
+            bottom: -12px;
+            border-radius: 999px;
+            opacity: 0;
+            animation: vfxMoteFloat 5s linear infinite;
+        }
+        @keyframes vfxMoteFloat {
+            0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+            15% { opacity: 0.65; }
+            80% { opacity: 0.45; }
+            100% { transform: translateY(-340px) translateX(24px) scale(1.1); opacity: 0; }
+        }
+        .battle-damage-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 28;
+            opacity: 0;
+            background: radial-gradient(circle at center, rgba(220, 38, 38, 0) 48%, rgba(220, 38, 38, 0.58) 100%);
+            transition: opacity 0.14s ease-out;
+        }
+        .battle-damage-vignette.is-flash { opacity: 1; }
+        .neon-avatar-player { animation: vfxIdleBob 2.8s ease-in-out infinite; }
+        .neon-avatar-boss { animation: vfxIdleBob 3.2s ease-in-out infinite reverse; }
+        @keyframes vfxIdleBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .vfx-lunge-player { animation: vfxLungePlayer 0.32s cubic-bezier(.22, 1.2, .36, 1) !important; }
+        .vfx-lunge-enemy { animation: vfxLungeEnemy 0.32s cubic-bezier(.22, 1.2, .36, 1) !important; }
+        @keyframes vfxLungePlayer {
+            0% { transform: translate(0, 0) scale(1); }
+            45% { transform: translate(26px, -18px) scale(1.09); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        @keyframes vfxLungeEnemy {
+            0% { transform: translate(0, 0) scale(1); }
+            45% { transform: translate(-26px, 18px) scale(1.09); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        .vfx-projectile {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            margin: -13px 0 0 -13px;
+            border-radius: 999px;
+            background: radial-gradient(circle, var(--vfx-core, #fff) 20%, var(--vfx-glow, #fde047) 55%, var(--vfx-main, #f97316) 100%);
+            box-shadow: 0 0 18px var(--vfx-main, #f97316), 0 0 32px var(--vfx-glow, #fde047);
+            z-index: 26;
+            pointer-events: none;
+            animation: vfxProjectileFly 0.24s cubic-bezier(.3, .05, .8, .55) forwards;
+        }
+        .vfx-projectile.is-super { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+        @keyframes vfxProjectileFly {
+            0% { transform: translate(0, 0) rotate(var(--ang, 0deg)) scale(0.75); opacity: 0.95; }
+            85% { opacity: 1; }
+            100% { transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--ang, 0deg)) scale(1.35); opacity: 0; }
+        }
+        .vfx-beam {
+            position: absolute;
+            height: 10px;
+            transform-origin: 0 50%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.2), #ffffff 35%, var(--vfx-glow, #fef08a) 75%, var(--vfx-main, #facc15));
+            box-shadow: 0 0 18px var(--vfx-main, #facc15), 0 0 32px var(--vfx-glow, #fef08a);
+            z-index: 26;
+            pointer-events: none;
+            animation: vfxBeamFlash 0.34s ease-out forwards;
+        }
+        .vfx-beam.is-super { height: 15px; }
+        @keyframes vfxBeamFlash {
+            0% { opacity: 0; filter: brightness(1.6); }
+            25% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .vfx-shockwave {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            margin: -17px 0 0 -17px;
+            border-radius: 999px;
+            border: 4px solid var(--vfx-glow, #fde047);
+            box-shadow: 0 0 20px var(--vfx-main, #f97316), inset 0 0 14px var(--vfx-glow, #fde047);
+            z-index: 27;
+            pointer-events: none;
+            animation: vfxShockExpand 0.44s ease-out forwards;
+        }
+        .vfx-shockwave.is-super { border-width: 6px; }
+        @keyframes vfxShockExpand {
+            0% { transform: scale(0.35); opacity: 1; }
+            100% { transform: scale(3.6); opacity: 0; }
+        }
+        .vfx-sprite-fly,
+        .vfx-sprite-burst,
+        .vfx-sprite-echo {
+            position: absolute;
+            pointer-events: none;
+            will-change: transform, opacity;
+            user-select: none;
+        }
+        .vfx-sprite-fly {
+            width: 96px;
+            height: 96px;
+            margin: -48px 0 0 -48px;
+            z-index: 26;
+            animation: vfxSpriteFly 0.23s cubic-bezier(.3, .05, .8, .55) forwards;
+        }
+        .vfx-sprite-fly.is-super { width: 118px; height: 118px; margin: -59px 0 0 -59px; }
+        @keyframes vfxSpriteFly {
+            0% { transform: translate(0, 0) scale(0.55) rotate(0deg); opacity: 0.92; }
+            85% { opacity: 1; }
+            100% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.1) rotate(var(--spin, 45deg)); opacity: 0.25; }
+        }
+        .vfx-sprite-burst {
+            width: 210px;
+            height: 210px;
+            margin: -105px 0 0 -105px;
+            z-index: 27;
+            animation: vfxSpriteBurst 0.6s cubic-bezier(.16, 1, .3, 1) forwards;
+        }
+        .vfx-sprite-burst.is-super { width: 256px; height: 256px; margin: -128px 0 0 -128px; }
+        @keyframes vfxSpriteBurst {
+            0% { transform: scale(0.32) rotate(0deg); opacity: 0.95; filter: brightness(1.35); }
+            30% { transform: scale(1.08) rotate(calc(var(--spin, 30deg) * 0.45)); opacity: 1; filter: brightness(1.2); }
+            100% { transform: scale(1.42) rotate(var(--spin, 30deg)); opacity: 0; filter: brightness(1); }
+        }
+        .vfx-sprite-echo {
+            width: 230px;
+            height: 230px;
+            margin: -115px 0 0 -115px;
+            z-index: 26;
+            animation: vfxSpriteEcho 0.68s ease-out 0.06s forwards;
+            opacity: 0;
+        }
+        .vfx-sprite-echo.is-super { width: 278px; height: 278px; margin: -139px 0 0 -139px; }
+        @keyframes vfxSpriteEcho {
+            0% { transform: scale(0.55) rotate(0deg); opacity: 0.72; }
+            100% { transform: scale(1.65) rotate(var(--spin, -25deg)); opacity: 0; }
+        }
+        .vfx-arena-shake { animation: vfxShakeLight 0.28s ease-out; }
+        .vfx-arena-shake-heavy { animation: vfxShakeHeavy 0.42s ease-out; }
+        @keyframes vfxShakeLight {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-4px, 2px); }
+            55% { transform: translate(4px, -2px); }
+            80% { transform: translate(-2px, 1px); }
+        }
+        @keyframes vfxShakeHeavy {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-8px, 4px); }
+            40% { transform: translate(8px, -4px); }
+            60% { transform: translate(-6px, -3px); }
+            80% { transform: translate(5px, 2px); }
+        }
+        .neon-hp-track { position: relative; overflow: hidden; }
+        .hp-ghost-bar {
+            position: absolute;
+            inset: 0 auto 0 0;
+            height: 100%;
+            border-radius: 999px;
+            background: rgba(255, 251, 235, 0.72);
+            transition: width 0.42s ease-out;
+            z-index: 0;
+            pointer-events: none;
+        }
+        #enemy-hp-bar, #player-hp-bar { position: relative; z-index: 1; }
+        .neon-hp-track.is-low-hp {
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.85), 0 0 12px rgba(239, 68, 68, 0.75);
+            animation: vfxLowHpPulse 0.9s ease-in-out infinite;
+        }
+        @keyframes vfxLowHpPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.68; }
+        }
+        .vfx-heal-ring {
+            position: absolute;
+            inset: -6px;
+            border-radius: 999px;
+            border: 4px solid #34d399;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.85), inset 0 0 18px rgba(110, 231, 183, 0.7);
+            pointer-events: none;
+            z-index: 28;
+            animation: vfxHealRise 0.72s ease-out forwards;
+        }
+        @keyframes vfxHealRise {
+            0% { transform: scale(0.75); opacity: 0.95; }
+            100% { transform: scale(1.38); opacity: 0; }
+        }
+        .vfx-ko-dissolve { animation: vfxKoFade 0.6s ease-out forwards !important; }
+        @keyframes vfxKoFade {
+            0% { filter: brightness(1); opacity: 1; transform: scale(1); }
+            30% { filter: brightness(2.6); opacity: 1; transform: scale(1.06); }
+            100% { filter: brightness(2.8); opacity: 0.12; transform: scale(0.84); }
+        }
+        #boss-attack-timer-badge.is-urgent {
+            background: linear-gradient(90deg, #b91c1c, #ef4444) !important;
+            border-color: #fecaca !important;
+            color: #fff !important;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+            animation: vfxUrgentPulse 0.55s ease-in-out infinite;
+        }
+        @keyframes vfxUrgentPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .battle-option.is-correct-pick {
+            border-color: #16a34a !important;
+            background: linear-gradient(180deg, #dcfce7, #86efac) !important;
+            color: #14532d !important;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.45), 0 4px 14px rgba(22, 163, 74, 0.35) !important;
+        }
+        .battle-option.is-wrong-pick {
+            border-color: #dc2626 !important;
+            background: linear-gradient(180deg, #fee2e2, #fca5a5) !important;
+            color: #7f1d1d !important;
+            animation: vfxShakeLight 0.28s ease-out;
+        }
+        .battle-option.is-correct-reveal {
+            border-color: #15803d !important;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.7) !important;
+        }
         @media (prefers-reduced-motion: reduce) {
             .codex-art-zoom, .adventure-total-strip__fill { transition: none; }
-            .shop-wallet.is-flash, .battle-combo-badge.is-pop, .battle-float-text { animation: none; }
+            .shop-wallet.is-flash, .battle-combo-badge.is-pop, .battle-float-text,
+            .neon-avatar-player, .neon-avatar-boss, .vfx-mote,
+            .neon-hp-track.is-low-hp, #boss-attack-timer-badge.is-urgent { animation: none !important; }
         }
         /* Four-tower picker uses the same 1224×692 scenic frame. The PNG keeps
            a blank top plaque and a bottom dark band; the tower name is HTML. */
@@ -8019,8 +8251,10 @@
                 <!-- Hidden and inert. Poster is updated to the stage chosen for this battle. Crystal-cave sources stay unwired. -->
                 <video id="battle-bg-video" class="battle-bg-video" loop muted playsinline preload="none" poster="assets/bg/ui-battle-stage-bg-1920.jpg?v=600b35cd" style="display:none" aria-hidden="true"></video>
                 <div class="neon-dotgrid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+                <div id="battle-ambient-layer" class="battle-ambient-layer" aria-hidden="true"></div>
                 <div id="battle-stage-ring" aria-hidden="true"></div>
                 <div id="battle-vfx-layer" aria-hidden="true"></div>
+                <div id="battle-damage-vignette" class="battle-damage-vignette" aria-hidden="true"></div>
                 <div id="battle-combo-badge" class="battle-combo-badge hidden" aria-live="polite"></div>
 
                 <!-- Enemy cluster top-right: nameplate left of big sprite -->
@@ -8033,6 +8267,7 @@
                                 <span id="enemy-name" class="font-black text-[12px] truncate" title="關卡守護獸">關卡守護獸</span>
                             </div>
                             <div class="neon-hp-track w-full">
+                                <div id="enemy-hp-ghost" class="hp-ghost-bar" style="width: 100%;"></div>
                                 <div id="enemy-hp-bar" class="h-full rounded-full transition-all duration-500" style="width: 100%;"></div>
                             </div>
                             <div class="text-[12px] mt-0.5 flex justify-between font-mono">
@@ -8079,6 +8314,7 @@
                                 <span id="player-monster-name" class="font-black text-[12px] truncate" title="己方怪獸">己方怪獸</span>
                             </div>
                             <div class="neon-hp-track w-full">
+                                <div id="player-hp-ghost" class="hp-ghost-bar" style="width: 100%;"></div>
                                 <div id="player-hp-bar" class="h-full rounded-full transition-all duration-500" style="width: 100%;"></div>
                             </div>
                             <div class="text-[12px] mt-0.5 flex justify-between font-mono">
@@ -9919,6 +10155,8 @@
     <script src="wrong-note.js"></script>
     <!-- 成就勳章牆與個人稱號系統 -->
     <script src="achievements.js"></script>
+    <!-- 戰鬥介面進階特效引擎 -->
+    <script src="battle-vfx.js"></script>
     <!-- JAVASCRIPT GAME LOGIC -->
     <script>
         // 老師 Google Sheet 上報 + 跨裝置帳戶：Apps Script /exec URL（改 Code 後必須重新部署新版本）
@@ -10031,6 +10269,7 @@
             currentUser.hpPotions = readHpPotions(currentUser) - 1;
             saveCurrentUserData();
             try { updateBattleUI(); } catch (e) {}
+            try { if (window.BattleVfx) window.BattleVfx.playHealVfx(result.heal); } catch (e) {}
             refreshShopPanel();
             showSyncToast('回復 ' + result.heal + ' 生命。');
         }
@@ -16870,11 +17109,18 @@
                 adventureCorrect += 1;
                 quizScore = adventureCorrect;
                 try { noteDailyMission('correct', 1); } catch (e) {}
-                playSFX(1046.5, 'sine', 0.2);
+                if (window.BattleVfx) {
+                    window.BattleVfx.playSound(adventureCombo >= 5 ? 'super' : 'hit', adventureCombo);
+                } else {
+                    playSFX(1046.5, 'sine', 0.2);
+                }
                 if (adventureEndless) {
                     const gain = adventureEndlessHitReward(adventureCombo, adventureWave);
                     adventureGoldRun += gain.gold;
                     adventureExpRun += gain.exp;
+                    try {
+                        if (window.BattleVfx) window.BattleVfx.playAttackSequence({ element: activePlayerMonster.element, targetSide: 'enemy', superEffective: adventureCombo >= 5, combo: adventureCombo });
+                    } catch (e) {}
                     showSkillPopup('player-skill-popup', '金幣 +' + gain.gold);
                     spawnBattleFloatText('enemy-avatar-frame', '+' + gain.gold + ' 金幣', 'super');
                 } else {
@@ -16884,6 +17130,12 @@
                     activeEnemy.hp = Math.max(0, activeEnemy.hp - boostedDmg);
                     triggerHurtEffect('enemy-svg-container');
                     playElementAttackVfx(activePlayerMonster.element, 'enemy');
+                    try {
+                        if (window.BattleVfx) {
+                            window.BattleVfx.playAttackSequence({ element: activePlayerMonster.element, targetSide: 'enemy', superEffective: boostedDmg > dmg || adventureCombo >= 5, combo: adventureCombo });
+                            if (activeEnemy.hp <= 0) window.BattleVfx.playKoDissolve('enemy');
+                        }
+                    } catch (e) {}
                     showSkillPopup('player-skill-popup', '命中 -' + boostedDmg + ' HP' + (boostedDmg > dmg ? '（羈絆加成）' : ''));
                     spawnBattleFloatText('enemy-avatar-frame', '-' + boostedDmg + (boostedDmg > dmg ? ' ✨羈絆' : ''), boostedDmg > dmg ? 'super' : 'hit');
                 }
@@ -16891,7 +17143,11 @@
             } else {
                 adventureCombo = 0;
                 updateBattleComboBadge(0);
-                playSFX(220, 'sawtooth', 0.3);
+                if (window.BattleVfx) {
+                    window.BattleVfx.playSound('hurt', 0);
+                } else {
+                    playSFX(220, 'sawtooth', 0.3);
+                }
                 try {
                     if (window.WrongNote) {
                         var advTowerObj = ADVENTURE_TOWERS[adventureTowerId];
@@ -16910,6 +17166,12 @@
                 activePlayerMonster.currentHp = Math.max(0, activePlayerMonster.currentHp - dmg);
                 triggerHurtEffect('player-svg-container');
                 playElementAttackVfx(activeEnemy.element, 'player');
+                try {
+                    if (window.BattleVfx) {
+                        window.BattleVfx.playAttackSequence({ element: activeEnemy.element, targetSide: 'player', superEffective: false, combo: 0 });
+                        if (activePlayerMonster.currentHp <= 0) window.BattleVfx.playKoDissolve('player');
+                    }
+                } catch (e) {}
                 showSkillPopup('enemy-skill-popup', '答錯 -' + dmg + ' HP');
                 spawnBattleFloatText('player-avatar-frame', '-' + dmg, 'hurt');
             }
@@ -18811,16 +19073,19 @@
                 ? 100
                 : Math.max(0, Math.min(100, (activeEnemy.hp / activeEnemy.maxHp) * 100));
             document.getElementById('enemy-hp-bar').style.width = `${enemyHpPct}%`;
+            try { if (window.BattleVfx) window.BattleVfx.syncGhostHp('enemy', enemyHpPct); } catch (e) {}
             document.getElementById('enemy-svg-container').innerHTML = renderMonsterElement(activeEnemy.imgKey, activeEnemy.name);
 
             const enemyElemBadge = document.getElementById('enemy-elem-badge');
             enemyElemBadge.innerText = getElementZh(activeEnemy.element || 'water');
             enemyElemBadge.className = `shrink-0 px-1.5 py-0.5 text-[9px] rounded font-black ${getElementBadgeClass(activeEnemy.element || 'water')}`;
+            try { if (window.BattleVfx) window.BattleVfx.setAmbientElement(activeEnemy.element || 'fire'); } catch (e) {}
 
             setNameplateLabel(document.getElementById('player-monster-name'), activePlayerMonster.name);
             document.getElementById('player-hp-text').innerText = `${Math.max(0, activePlayerMonster.currentHp)} / ${activePlayerMonster.maxHp}`;
             const playerHpPct = Math.max(0, Math.min(100, (activePlayerMonster.currentHp / activePlayerMonster.maxHp) * 100));
             document.getElementById('player-hp-bar').style.width = `${playerHpPct}%`;
+            try { if (window.BattleVfx) window.BattleVfx.syncGhostHp('player', playerHpPct); } catch (e) {}
             document.getElementById('player-svg-container').innerHTML = renderMonsterElement(activePlayerMonster.imgKey, activePlayerMonster.name);
 
             const playerElemBadge = document.getElementById('player-elem-badge');
@@ -18852,6 +19117,8 @@
         }
 
         function resetBossTimer() {
+            const urgentWrap = document.getElementById('boss-attack-timer-badge');
+            if (urgentWrap && urgentWrap.classList) urgentWrap.classList.remove('is-urgent');
             if (isClimbMode && adventureTowerId) {
                 clearInterval(bossTimer);
                 return;
@@ -18864,8 +19131,16 @@
             bossTimer = setInterval(() => {
                 bossAttackCountdown--;
                 if (timerBadge) timerBadge.innerText = bossAttackCountdown;
+                if (urgentWrap && urgentWrap.classList) {
+                    const isUrg = bossAttackCountdown > 0 && bossAttackCountdown <= 5;
+                    urgentWrap.classList.toggle('is-urgent', isUrg);
+                    if (isUrg && window.BattleVfx) {
+                        try { window.BattleVfx.playSound('urgent', 0); } catch (e) {}
+                    }
+                }
 
                 if (bossAttackCountdown <= 0) {
+                    if (urgentWrap && urgentWrap.classList) urgentWrap.classList.remove('is-urgent');
                     bossTimerAttack();
                     bossAttackCountdown = 20;
                 }
@@ -19744,7 +20019,7 @@
                     const btn = document.createElement('button');
                     btn.className = "battle-option";
                     btn.innerText = opt;
-                    btn.onclick = () => handleAnswerSubmit(opt);
+                    btn.onclick = () => handleAnswerSubmit(opt, btn);
                     optionsGrid.appendChild(btn);
                 });
             }
@@ -19762,18 +20037,22 @@
             });
         }
 
-        function handleAnswerSubmit(userAns) {
+        function handleAnswerSubmit(userAns, clickedBtn) {
             if (isClimbMode && adventureTowerId) return;
             if (!currentQuestionObj || isAnswerLocked || battleSettled) return;
             isAnswerLocked = true;
             disableQuizOptionButtons();
+            try {
+                if (window.BattleVfx) window.BattleVfx.highlightQuizButtons(clickedBtn, userAns, currentQuestionObj.correctAnswer);
+            } catch (e) {}
+            const urgentWrap = document.getElementById('boss-attack-timer-badge');
+            if (urgentWrap && urgentWrap.classList) urgentWrap.classList.remove('is-urgent');
             let playerEntrancePending = false;
             let enemyEntrancePending = false;
 
             if (userAns === currentQuestionObj.correctAnswer) {
                 quizScore++;
                 try { noteDailyMission('correct', 1); } catch (e) {}
-                playSFX(1046.5, 'sine', 0.2);
 
                 const elemMult = getElementAdvantageMultiplier(activePlayerMonster.element, activeEnemy.element);
                 const rawDmg = Math.floor(activePlayerMonster.atk * 1.8);
@@ -19783,13 +20062,30 @@
                 dmg = Math.min(dmg, hitCap);
                 activeEnemy.hp -= dmg;
 
+                battleStreak += 1;
+                if (window.BattleVfx) {
+                    window.BattleVfx.playSound(elemMult > 1.0 || battleStreak >= 5 ? 'super' : 'hit', battleStreak);
+                } else {
+                    playSFX(1046.5, 'sine', 0.2);
+                }
+
                 triggerHurtEffect('enemy-svg-container');
                 playElementAttackVfx(activePlayerMonster.element, 'enemy');
+                try {
+                    if (window.BattleVfx) {
+                        window.BattleVfx.playAttackSequence({
+                            element: activePlayerMonster.element,
+                            targetSide: 'enemy',
+                            superEffective: elemMult > 1.0,
+                            combo: battleStreak
+                        });
+                        if (activeEnemy.hp <= 0) window.BattleVfx.playKoDissolve('enemy');
+                    }
+                } catch (e) {}
                 let skillDesc = `${activePlayerMonster.skillText} -${dmg} HP!`;
                 if (elemMult > 1.0) skillDesc += ` (屬性克制 1.5倍!)`;
                 else if (elemMult < 1.0) skillDesc += ` (屬性被克 0.7倍)`;
                 showSkillPopup('player-skill-popup', skillDesc);
-                battleStreak += 1;
                 updateBattleComboBadge(battleStreak);
                 spawnBattleFloatText(
                     'enemy-avatar-frame',
@@ -19821,7 +20117,11 @@
             } else {
                 battleStreak = 0;
                 updateBattleComboBadge(0);
-                playSFX(220, 'sawtooth', 0.3);
+                if (window.BattleVfx) {
+                    window.BattleVfx.playSound('hurt', 0);
+                } else {
+                    playSFX(220, 'sawtooth', 0.3);
+                }
                 try {
                     if (window.WrongNote && currentQuestionObj) {
                         var srcLabel = isRankedMode ? '積分爭霸賽' : (currentBattleUnitLabel() || '訓練場');
@@ -19846,6 +20146,17 @@
 
                 triggerHurtEffect('player-svg-container');
                 playElementAttackVfx(activeEnemy.element, 'player');
+                try {
+                    if (window.BattleVfx) {
+                        window.BattleVfx.playAttackSequence({
+                            element: activeEnemy.element,
+                            targetSide: 'player',
+                            superEffective: elemMult > 1.0,
+                            combo: 0
+                        });
+                        if (activePlayerMonster.currentHp <= 0) window.BattleVfx.playKoDissolve('player');
+                    }
+                } catch (e) {}
                 showSkillPopup('enemy-skill-popup', `答錯受到反擊 -${dmg} HP!`);
                 spawnBattleFloatText('player-avatar-frame', '-' + dmg, 'hurt');
 
