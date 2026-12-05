@@ -3753,9 +3753,70 @@
             background: linear-gradient(180deg, #dcfce7, #86efac);
             color: #14532d;
         }
+        .battle-combo-badge {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            z-index: 25;
+            pointer-events: none;
+            padding: 0.32rem 0.78rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            color: #fffbeb;
+            border: 2px solid #fde047;
+            background: linear-gradient(90deg, #d97706, #f59e0b);
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.5);
+        }
+        .battle-combo-badge.hidden { display: none !important; }
+        .battle-combo-badge.is-tier-2 {
+            border-color: #fed7aa;
+            background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b);
+            box-shadow: 0 4px 18px rgba(234, 88, 12, 0.65);
+        }
+        .battle-combo-badge.is-tier-3 {
+            border-color: #fef08a;
+            background: linear-gradient(90deg, #7c3aed, #db2777, #f59e0b);
+            box-shadow: 0 4px 22px rgba(168, 85, 247, 0.7);
+        }
+        .battle-combo-badge.is-pop {
+            animation: battleComboPop 0.34s cubic-bezier(.22, 1.35, .36, 1);
+        }
+        @keyframes battleComboPop {
+            0% { transform: scale(0.75); }
+            55% { transform: scale(1.16); }
+            100% { transform: scale(1); }
+        }
+        .battle-float-text {
+            position: absolute;
+            left: 50%;
+            top: 18%;
+            transform: translateX(-50%);
+            z-index: 30;
+            pointer-events: none;
+            white-space: nowrap;
+            font-size: 1rem;
+            font-weight: 900;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+            animation: battleFloatUp 0.95s ease-out forwards;
+        }
+        .battle-float-text.is-hit { color: #fef08a; }
+        .battle-float-text.is-super {
+            color: #6ee7b7;
+            font-size: 1.12rem;
+            text-shadow: 0 0 12px rgba(16, 185, 129, 0.85), 0 2px 6px rgba(0, 0, 0, 0.85);
+        }
+        .battle-float-text.is-resist { color: #cbd5e1; font-size: 0.92rem; }
+        .battle-float-text.is-hurt { color: #fda4af; font-size: 1.05rem; }
+        @keyframes battleFloatUp {
+            0% { opacity: 0; transform: translate(-50%, 8px) scale(0.82); }
+            18% { opacity: 1; transform: translate(-50%, -6px) scale(1.12); }
+            100% { opacity: 0; transform: translate(-50%, -44px) scale(1); }
+        }
         @media (prefers-reduced-motion: reduce) {
             .codex-art-zoom, .adventure-total-strip__fill { transition: none; }
-            .shop-wallet.is-flash { animation: none; }
+            .shop-wallet.is-flash, .battle-combo-badge.is-pop, .battle-float-text { animation: none; }
         }
         /* Four-tower picker uses the same 1224×692 scenic frame. The PNG keeps
            a blank top plaque and a bottom dark band; the tower name is HTML. */
@@ -7961,6 +8022,7 @@
                 <div class="neon-dotgrid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
                 <div id="battle-stage-ring" aria-hidden="true"></div>
                 <div id="battle-vfx-layer" aria-hidden="true"></div>
+                <div id="battle-combo-badge" class="battle-combo-badge hidden" aria-live="polite"></div>
 
                 <!-- Enemy cluster top-right: nameplate left of big sprite -->
                 <div class="neon-cluster-enemy">
@@ -16815,6 +16877,7 @@
                     adventureGoldRun += gain.gold;
                     adventureExpRun += gain.exp;
                     showSkillPopup('player-skill-popup', '金幣 +' + gain.gold);
+                    spawnBattleFloatText('enemy-avatar-frame', '+' + gain.gold + ' 金幣', 'super');
                 } else {
                     const dmg = adventureHitDamage(activeEnemy.maxHp);
                     const bondAtk = (activePlayerMonster && activePlayerMonster.bondSummary) ? activePlayerMonster.bondSummary.atkPct : 0;
@@ -16823,9 +16886,12 @@
                     triggerHurtEffect('enemy-svg-container');
                     playElementAttackVfx(activePlayerMonster.element, 'enemy');
                     showSkillPopup('player-skill-popup', '命中 -' + boostedDmg + ' HP' + (boostedDmg > dmg ? '（羈絆加成）' : ''));
+                    spawnBattleFloatText('enemy-avatar-frame', '-' + boostedDmg + (boostedDmg > dmg ? ' ✨羈絆' : ''), boostedDmg > dmg ? 'super' : 'hit');
                 }
+                updateBattleComboBadge(adventureCombo);
             } else {
                 adventureCombo = 0;
+                updateBattleComboBadge(0);
                 playSFX(220, 'sawtooth', 0.3);
                 try {
                     if (window.WrongNote) {
@@ -16846,6 +16912,7 @@
                 triggerHurtEffect('player-svg-container');
                 playElementAttackVfx(activeEnemy.element, 'player');
                 showSkillPopup('enemy-skill-popup', '答錯 -' + dmg + ' HP');
+                spawnBattleFloatText('player-avatar-frame', '-' + dmg, 'hurt');
             }
             updateBattleUI();
             paintAdventureBattleHint();
@@ -17079,6 +17146,8 @@
             }
             closeTeamSelectModal();
             try { if (window.WrongNote) window.WrongNote.resetSession(); } catch (e) {}
+            battleStreak = 0;
+            updateBattleComboBadge(0);
             isClimbMode = true;
             isRankedMode = false;
             adventureEndless = !!floor.isEndless;
@@ -18621,6 +18690,8 @@
 
             closeTeamSelectModal();
             try { if (window.WrongNote) window.WrongNote.resetSession(); } catch (e) {}
+            battleStreak = 0;
+            updateBattleComboBadge(0);
             
             currentMonsterIndex = 0;
             loadPlayerActiveMonster();
@@ -19719,6 +19790,13 @@
                 if (elemMult > 1.0) skillDesc += ` (屬性克制 1.5倍!)`;
                 else if (elemMult < 1.0) skillDesc += ` (屬性被克 0.7倍)`;
                 showSkillPopup('player-skill-popup', skillDesc);
+                battleStreak += 1;
+                updateBattleComboBadge(battleStreak);
+                spawnBattleFloatText(
+                    'enemy-avatar-frame',
+                    '-' + dmg + (elemMult > 1.0 ? ' ⚡效果拔群!' : (elemMult < 1.0 ? ' 🛡半減' : '')),
+                    elemMult > 1.0 ? 'super' : (elemMult < 1.0 ? 'resist' : 'hit')
+                );
 
                 if (activeEnemy.hp <= 0) {
                     if (isRankedMode && currentBossStageIndex === 0) {
@@ -19742,6 +19820,8 @@
                     }
                 }
             } else {
+                battleStreak = 0;
+                updateBattleComboBadge(0);
                 playSFX(220, 'sawtooth', 0.3);
                 try {
                     if (window.WrongNote && currentQuestionObj) {
@@ -19768,6 +19848,7 @@
                 triggerHurtEffect('player-svg-container');
                 playElementAttackVfx(activeEnemy.element, 'player');
                 showSkillPopup('enemy-skill-popup', `答錯受到反擊 -${dmg} HP!`);
+                spawnBattleFloatText('player-avatar-frame', '-' + dmg, 'hurt');
 
                 if (activePlayerMonster.currentHp <= 0) {
                     currentMonsterIndex++;
@@ -20089,6 +20170,46 @@
                 el.classList.add('animate-hurt');
                 setTimeout(() => el.classList.remove('animate-hurt'), 500);
             }
+        }
+
+        let battleStreak = 0;
+
+        function updateBattleComboBadge(count) {
+            const badge = document.getElementById('battle-combo-badge');
+            if (!badge) return;
+            const n = Math.max(0, Math.floor(Number(count) || 0));
+            if (n < 2) {
+                badge.classList.add('hidden');
+                badge.classList.remove('is-tier-2', 'is-tier-3', 'is-pop');
+                return;
+            }
+            let label = '🔥 ' + n + ' 連擊！';
+            badge.classList.remove('is-tier-2', 'is-tier-3', 'is-pop');
+            if (n >= 10) {
+                label = '⚡🔥 ' + n + ' 連擊・算神降臨！';
+                badge.classList.add('is-tier-3');
+            } else if (n >= 5) {
+                label = '🔥🔥 ' + n + ' 連擊・勢如破竹！';
+                badge.classList.add('is-tier-2');
+            }
+            badge.textContent = label;
+            badge.classList.remove('hidden');
+            try { void badge.offsetWidth; } catch (e) {}
+            badge.classList.add('is-pop');
+        }
+
+        function spawnBattleFloatText(frameId, text, kind) {
+            try {
+                const frame = document.getElementById(frameId);
+                if (!frame || typeof frame.appendChild !== 'function') return;
+                const el = document.createElement('div');
+                el.className = 'battle-float-text is-' + (kind || 'hit');
+                el.textContent = text;
+                frame.appendChild(el);
+                setTimeout(function () {
+                    try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
+                }, 980);
+            } catch (e) {}
         }
 
         function showSkillPopup(popupId, text) {
