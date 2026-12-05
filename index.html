@@ -3564,6 +3564,42 @@
             font-weight: 900;
             color: #fef9c3;
         }
+        .sfx-btn.is-muted {
+            opacity: 0.72;
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.55);
+        }
+        .team-select-hint {
+            color: #5a351e !important;
+        }
+        .team-select--ranked .team-select-hint {
+            color: #5a351e !important;
+        }
+        .team-counter-badge {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            z-index: 3;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #059669, #10b981);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1.3;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.45);
+            pointer-events: none;
+        }
+        .ranked-team-mon.is-counter-adv,
+        .ui-slot--pick.is-counter-adv {
+            box-shadow: 0 0 0 2px #10b981, 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+        .team-auto-btn {
+            background: linear-gradient(180deg, #fef3c7, #fbbf24) !important;
+            color: #451a03 !important;
+            border-color: #b45309 !important;
+            font-weight: 900 !important;
+        }
         @media (prefers-reduced-motion: reduce) {
             .codex-art-zoom, .adventure-total-strip__fill { transition: none; }
             .shop-wallet.is-flash { animation: none; }
@@ -7103,6 +7139,10 @@
                     <i class="fa-solid fa-volume-xmark" id="bgm-icon" aria-hidden="true"></i>
                 </button>
 
+                <button type="button" onclick="toggleSfxMute()" id="sfx-btn" class="ui-icon ui-icon--square sfx-btn" title="切換按鈕與抽卡音效（課室靜音）" aria-label="切換音效開關">
+                    <i class="fa-solid fa-bell" id="sfx-icon" aria-hidden="true"></i>
+                </button>
+
                 <button type="button" onclick="logout()" id="logout-btn" class="ui-icon ui-icon--square ui-icon--danger hidden" title="登出" aria-label="登出">
                     <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                 </button>
@@ -9594,14 +9634,17 @@
             <div id="team-selection-slots" class="grid grid-cols-3 gap-3 p-1">
             </div>
 
-            <div id="team-select-hint" class="text-xs font-semibold text-slate-300 team-select-hint">點擊下方擁有怪獸加入/替換陣容（怪獸上帶有等級標籤）：</div>
+            <div id="team-select-hint" class="text-xs font-bold team-select-hint">點擊下方擁有怪獸加入/替換陣容（怪獸上帶有等級標籤）：</div>
             
             <div id="team-available-monsters" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 max-h-60 overflow-y-auto p-1">
             </div>
 
-            <div class="pt-3 border-t border-amber-900/25 flex justify-end gap-2 team-select-actions">
-                <button type="button" id="team-select-cancel" onclick="closeTeamSelectModal()" class="ui-btn ui-btn--secondary text-xs">取消</button>
-                <button type="button" id="team-select-start" onclick="startBattleWithSelectedTeam()" class="ui-btn ui-btn--primary text-xs">進入戰鬥</button>
+            <div class="pt-3 border-t border-amber-900/25 flex flex-wrap items-center justify-between gap-2 team-select-actions">
+                <button type="button" id="team-select-auto" onclick="autoSelectStrongestTeam()" class="ui-btn ui-btn--secondary team-auto-btn text-xs">⚡ 一鍵最強陣容</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="team-select-cancel" onclick="closeTeamSelectModal()" class="ui-btn ui-btn--secondary text-xs">取消</button>
+                    <button type="button" id="team-select-start" onclick="startBattleWithSelectedTeam()" class="ui-btn ui-btn--primary text-xs">進入戰鬥</button>
+                </div>
             </div>
         </div>
     </div>
@@ -12941,6 +12984,43 @@
             if (menu) menu.play().catch(function () {});
         }
 
+        let isSfxMuted = false;
+        try { isSfxMuted = localStorage.getItem('mmg_sfx_muted') === '1'; } catch (e) {}
+
+        function syncSfxButtonUI() {
+            const btn = document.getElementById('sfx-btn');
+            const icon = document.getElementById('sfx-icon');
+            if (btn) {
+                btn.classList.toggle('is-muted', isSfxMuted);
+                btn.title = isSfxMuted ? '音效已靜音（點擊開啟）' : '切換按鈕與抽卡音效（課室靜音）';
+                btn.setAttribute('aria-pressed', isSfxMuted ? 'true' : 'false');
+            }
+            if (icon) {
+                icon.classList.toggle('fa-bell-slash', isSfxMuted);
+                icon.classList.toggle('fa-bell', !isSfxMuted);
+            }
+        }
+
+        function toggleSfxMute() {
+            isSfxMuted = !isSfxMuted;
+            try { localStorage.setItem('mmg_sfx_muted', isSfxMuted ? '1' : '0'); } catch (e) {}
+            syncSfxButtonUI();
+            if (!isSfxMuted) {
+                initAudio();
+                playSFX(880, 'sine', 0.12);
+                showSyncToast('🔔 已開啟按鈕與抽卡音效');
+            } else {
+                showSyncToast('🔇 已開啟課室靜音（關閉按鈕與抽卡音效）');
+            }
+        }
+        try {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', syncSfxButtonUI);
+            } else {
+                syncSfxButtonUI();
+            }
+        } catch (e) {}
+
         function toggleAudio() {
             initAudio();
             const menu = getMenuBgmEl();
@@ -12959,13 +13039,13 @@
                     setBgmIconPlaying(true);
                 }).catch(err => {
                     console.error("音樂播放失敗:", err);
-                    alert("音樂播放失敗，請確認資料夾內是否有『背景音樂_輕量.mp3』／『背景音樂_戰鬥.mp3』！");
+                    showSyncToast("音樂播放失敗，請稍後再試或檢查音量設定");
                 });
             }
         }
 
         function playSFX(freq, type = 'sine', duration = 0.15) {
-            if (!audioCtx) return;
+            if (isSfxMuted || !audioCtx) return;
             try {
                 let osc = audioCtx.createOscillator();
                 let gain = audioCtx.createGain();
@@ -14370,6 +14450,7 @@
 
         function playGachaSFX(kind) {
             try {
+                if (typeof isSfxMuted !== 'undefined' && isSfxMuted) return;
                 if (typeof initAudio === 'function' && !audioCtx) initAudio();
                 if (!audioCtx) return;
                 if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
@@ -14835,7 +14916,7 @@
             const cost = count * singleCost;
 
             if (currentUser.gold < cost) {
-                alert(`金幣不足！需要 ${cost} 金幣。請先進行數學冒險關卡或排位賽賺取金幣！`);
+                showSyncToast(`金幣不足！需要 ${cost} 金幣，先去冒險塔或排位賽賺取金幣吧！`);
                 return;
             }
 
@@ -15093,7 +15174,7 @@
             const deck = normalizeBattleDeck(currentUser.battleDeck, currentUser.ownedMonsters);
             if (deck.indexOf(monId) !== -1) return;
             if (deck.length >= MAX_BATTLE_DECK_SIZE) {
-                alert('主戰陣容最多 6 張卡！請先喺上方陣容欄移出其中一張再加入。');
+                showSyncToast('主戰陣容最多 6 張卡！請先喺上方陣容欄移出其中一張再加入。');
                 return;
             }
             deck.push(monId);
@@ -16648,7 +16729,7 @@
             const floor = tower.floors[idx];
             if (!floor) return;
             if (!currentUser.ownedMonsters || currentUser.ownedMonsters.length === 0) {
-                alert('你目前沒有任何怪獸，請先到抽卡機召喚怪獸卡！');
+                showSyncToast('你目前沒有任何怪獸，請先到抽卡機召喚怪獸卡！');
                 return;
             }
             isClimbMode = true;
@@ -16686,14 +16767,14 @@
 
         function beginAdventureFloorBattle() {
             if (!currentUser) {
-                alert('數據異常，請先重新登入！');
+                showSyncToast('數據異常，請先重新登入！');
                 return;
             }
             const tower = ADVENTURE_TOWERS[adventureTowerId];
             const floor = tower && tower.floors[adventureFloorIndex];
             if (!tower || !floor) return;
             if (!currentUser.ownedMonsters || currentUser.ownedMonsters.length === 0) {
-                alert('你目前沒有任何怪獸，請先到抽卡機召喚怪獸卡！');
+                showSyncToast('你目前沒有任何怪獸，請先到抽卡機召喚怪獸卡！');
                 return;
             }
             if (!selectedBattleTeam || selectedBattleTeam.length === 0) {
@@ -17855,12 +17936,55 @@
             renderTeamSelectModal();
         }
 
+        function getPendingTargetBossElement() {
+            if (isRankedMode) {
+                if (pendingBossLv === 10) return 'water';
+                if (pendingBossLv === 20) return 'fire';
+                if (pendingBossLv === 30) return 'grass';
+                if (pendingBossLv === 40) return 'thunder';
+                return '';
+            }
+            if (isClimbMode && adventureTowerId && typeof adventureTowerElement === 'function') {
+                return adventureTowerElement(adventureTowerId) || '';
+            }
+            return '';
+        }
+
+        function autoSelectStrongestTeam() {
+            const ownedList = Array.isArray(currentUser && currentUser.ownedMonsters) ? currentUser.ownedMonsters : [];
+            const candidateIds = getTeamCandidateIds(currentUser);
+            if (!candidateIds.length) {
+                showSyncToast('你目前沒有任何可出戰怪獸！');
+                return;
+            }
+            const targetElem = getPendingTargetBossElement();
+            const scored = candidateIds.map(function (monId) {
+                const om = ownedList.find(function (m) { return m && m.id === monId; });
+                const lv = om ? (om.level || 1) : 1;
+                const rt = getMonsterRuntimeData(monId, lv);
+                const basePow = (rt.hp || 0) + (rt.atk || 0) + (rt.def || 0) + (rt.spd || 0);
+                const mult = targetElem && typeof getElementAdvantageMultiplier === 'function'
+                    ? getElementAdvantageMultiplier(rt.element, targetElem)
+                    : 1.0;
+                const weight = mult > 1.0 ? 1.5 : (mult < 1.0 ? 0.75 : 1.0);
+                return { id: monId, score: basePow * weight, mult: mult, lv: lv };
+            }).sort(function (a, b) {
+                return b.score - a.score || b.lv - a.lv;
+            });
+            selectedBattleTeam = scored.slice(0, maxAllowedTeamSize).map(function (x) { return x.id; });
+            renderTeamSelectModal();
+            try { playSFX(880, 'triangle', 0.14); } catch (e) {}
+            const hasCounter = scored.slice(0, maxAllowedTeamSize).some(function (x) { return x.mult > 1.0; });
+            showSyncToast(hasCounter ? '⚡ 已按屬性剋制與戰力自動配好最強陣容！' : '⚡ 已按戰力自動配好最強陣容！');
+        }
+
         function renderTeamSelectModal() {
             const slotsContainer = document.getElementById('team-selection-slots');
             slotsContainer.innerHTML = '';
             const ownedList = Array.isArray(currentUser && currentUser.ownedMonsters) ? currentUser.ownedMonsters : [];
             const activeDeck = normalizeBattleDeck(currentUser && currentUser.battleDeck, ownedList);
             const candidateIds = getTeamCandidateIds(currentUser);
+            const targetElem = getPendingTargetBossElement();
             const bondSource = activeDeck.length ? activeDeck : selectedBattleTeam;
             const bondReport = evaluateTeamBonds(bondSource);
             const banner = document.getElementById('team-deck-banner');
@@ -17952,22 +18076,31 @@
                 const monLevel = om.level || 1;
                 const runtimeData = getMonsterRuntimeData(om.id, monLevel);
                 const isSelected = selectedBattleTeam.includes(om.id);
+                const counterMult = targetElem && typeof getElementAdvantageMultiplier === 'function'
+                    ? getElementAdvantageMultiplier(runtimeData.element, targetElem)
+                    : 1.0;
+                const isCounterAdv = counterMult > 1.0;
+                const counterBadgeHtml = isCounterAdv
+                    ? '<span class="team-counter-badge">剋制 ×1.5</span>'
+                    : '';
 
                 const item = document.createElement('div');
                 if (isRankedMode) {
-                    item.className = 'ranked-team-mon' + (isSelected ? ' is-selected' : '');
+                    item.className = 'ranked-team-mon' + (isSelected ? ' is-selected' : '') + (isCounterAdv ? ' is-counter-adv' : '');
                 } else {
-                    item.className = 'ui-slot ui-slot--pick' + (isSelected ? ' is-selected' : '');
+                    item.className = 'ui-slot ui-slot--pick' + (isSelected ? ' is-selected' : '') + (isCounterAdv ? ' is-counter-adv' : '');
                 }
                 item.onclick = () => toggleSelectMonsterForTeam(om.id);
                 if (isRankedMode) {
                     item.innerHTML = `
+                        ${counterBadgeHtml}
                         <span class="ranked-team-mon__lv">Lv.${monLevel}</span>
                         ${teamPortraitHtml(runtimeData)}
                         <div class="ranked-team-mon__name">${runtimeData.name}</div>
                     `;
                 } else {
                     item.innerHTML = `
+                        ${counterBadgeHtml}
                         <span class="absolute top-1 right-1 bg-amber-500 text-slate-950 text-[11px] font-black px-1.5 py-0.5 rounded">Lv.${monLevel}</span>
                         ${teamPortraitHtml(runtimeData)}
                         <div class="text-[11px] font-bold text-white truncate mt-1">${runtimeData.name}</div>
@@ -18002,12 +18135,12 @@
             }
             restoreBattleTimerChrome();
             if (!currentUser) {
-                alert('數據異常，請先重新登入！');
+                showSyncToast('數據異常，請先重新登入！');
                 return;
             }
 
             if (!currentUser.ownedMonsters || currentUser.ownedMonsters.length === 0) {
-                alert('你目前沒有任何怪獸，請先到抽卡機召喚怪獸卡！');
+                showSyncToast('你目前沒有任何怪獸，請先到抽卡機召喚怪獸卡！');
                 return;
             }
 
