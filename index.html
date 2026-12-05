@@ -3415,6 +3415,159 @@
         @media (prefers-reduced-motion: reduce) {
             .training-progress-strip__fill, .training-random-btn { transition: none; }
         }
+        /* ===== Four-Page Polish: Codex, Adventure Tower, Shop, Lobby ===== */
+        @media (hover: hover) and (pointer: fine) {
+            .codex-art-zoom { transition: transform 0.18s ease; }
+            .codex-art-zoom:hover { transform: scale(1.05); }
+        }
+        .codex-toolbar__tools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.55rem;
+        }
+        .codex-exp-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.72rem;
+            border-radius: 999px;
+            background: rgba(120, 53, 15, 0.14);
+            border: 1px solid rgba(168, 116, 32, 0.45);
+            color: #5c3412;
+            font-size: 12px;
+            font-weight: 900;
+        }
+        .codex-sort-select {
+            min-height: 36px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 10px;
+            border: 1.5px solid rgba(154, 107, 36, 0.55);
+            background: rgba(255, 250, 238, 0.92);
+            color: #3a2412;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .codex-feed-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.38rem;
+        }
+        #monster-evo-modal.hidden { display: none !important; }
+        .evo-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.85rem 0.5rem;
+            border-radius: 16px;
+            background: radial-gradient(circle at center, rgba(251, 191, 36, 0.26) 0%, rgba(255, 250, 238, 0.7) 75%);
+            border: 1.5px solid rgba(217, 119, 6, 0.48);
+        }
+        .evo-stage__mon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            width: 112px;
+        }
+        .evo-stage__arrow {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #d97706;
+        }
+        .evo-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.4rem;
+        }
+        .evo-stat-cell {
+            background: rgba(255, 255, 255, 0.68);
+            border: 1px solid rgba(168, 116, 32, 0.3);
+            border-radius: 10px;
+            padding: 0.4rem 0.25rem;
+            text-align: center;
+        }
+        .evo-stat-cell__lbl { font-size: 10px; font-weight: 800; color: #78350f; }
+        .evo-stat-cell__val { font-size: 13px; font-weight: 900; color: #3a2412; }
+        .evo-stat-cell__delta { font-size: 10px; font-weight: 900; color: #15803d; }
+
+        .adventure-total-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem 0.85rem;
+            padding: 0.55rem 0.95rem;
+            border-radius: 16px;
+            background: rgba(255, 248, 232, 0.92);
+            border: 1.5px solid rgba(168, 116, 32, 0.45);
+            box-shadow: 0 4px 12px rgba(58, 36, 18, 0.1);
+            color: #4a2c12;
+            font-size: 13px;
+            font-weight: 900;
+        }
+        .adventure-total-strip__bar {
+            flex: 1 1 180px;
+            min-width: 120px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(122, 78, 32, 0.16);
+            overflow: hidden;
+        }
+        .adventure-total-strip__fill {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #d97706, #f59e0b, #fde047);
+            transition: width 0.45s ease;
+        }
+        @keyframes shop-wallet-pop {
+            0% { color: #b45309; transform: scale(1.04); }
+            100% { color: inherit; transform: scale(1); }
+        }
+        .shop-wallet.is-flash {
+            animation: shop-wallet-pop 0.45s ease-out;
+        }
+        .shop-potion-hint {
+            margin: 0.4rem 0 0;
+            font-size: 11px;
+            font-weight: 800;
+            color: #7c4d20;
+        }
+        #daily-claim-btn {
+            position: relative;
+        }
+        #daily-claim-btn.has-unclaimed::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #ef4444;
+            border: 2px solid #fff8e6;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+        }
+        .missions-lobby-pill {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 0.45rem;
+            padding: 0.08rem 0.48rem;
+            border-radius: 999px;
+            background: rgba(255, 248, 224, 0.24);
+            border: 1px solid rgba(254, 240, 138, 0.65);
+            font-size: 11px;
+            font-weight: 900;
+            color: #fef9c3;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .codex-art-zoom, .adventure-total-strip__fill { transition: none; }
+            .shop-wallet.is-flash { animation: none; }
+        }
         /* Four-tower picker uses the same 1224×692 scenic frame. The PNG keeps
            a blank top plaque and a bottom dark band; the tower name is HTML. */
         .adventure-tower-picker.hidden,
@@ -7360,8 +7513,10 @@
                             <p>使用後立即回復出戰怪獸 50% 最大生命值。戰鬥畫面也可以飲。生命已滿就唔會扣瓶。</p>
                             <div class="shop-actions">
                                 <button type="button" class="ui-btn ui-btn--primary text-xs" onclick="buyShopItem('potion')">100 金幣／1 瓶</button>
+                                <button type="button" class="ui-btn ui-btn--primary text-xs" onclick="buyShopItem('potion5')">500 金幣／5 瓶</button>
                                 <button type="button" class="ui-btn ui-btn--secondary text-xs" onclick="useHpPotion()">使用 1 瓶</button>
                             </div>
+                            <p id="shop-potion-hint" class="shop-potion-hint">🎒 背包現有 0 瓶 · 進入戰鬥後點擊即可回血 50%</p>
                         </div>
                     </article>
                     <article class="shop-good">
@@ -7460,6 +7615,16 @@
                 <div class="codex-toolbar__copy">
                     <h2 class="text-lg sm:text-xl md:text-2xl font-black break-words">星靈覺醒泉</h2>
                     <p class="text-xs mt-0.5">點擊卡牌可放大預覽！進化系怪獸進化至 30LV 最終形態，4圍數值凌駕同級山海經神獸！</p>
+                    <div class="codex-toolbar__tools">
+                        <span id="codex-exp-pill" class="codex-exp-pill"><i class="fa-solid fa-box-open" aria-hidden="true"></i>現有 EXP 包：0 包</span>
+                        <label for="codex-sort-select" class="sr-only">排序方式</label>
+                        <select id="codex-sort-select" class="codex-sort-select" onchange="setCodexSort(this.value)">
+                            <option value="default">排序：預設順序</option>
+                            <option value="level">排序：等級由高至低</option>
+                            <option value="power">排序：戰力由高至低</option>
+                            <option value="rarity">排序：稀有度 SSR ➔ R</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="monster-filter-row">
                     <button type="button" data-filter="all" onclick="filterMonsters('all')" class="monster-filter-btn ui-btn ui-btn--primary text-xs">全部</button>
@@ -7489,6 +7654,13 @@
                     <p id="adventure-banner-note">通關前 5 層即可開啟無限挑戰。</p>
                 </div>
             </header>
+
+            <div id="adventure-total-strip" class="adventure-total-strip" aria-label="四神塔總進度">
+                <span id="adventure-total-label">★ 總星數：0 / 60 · 無限塔已解鎖 0 / 4 座</span>
+                <div class="adventure-total-strip__bar" aria-hidden="true">
+                    <span id="adventure-total-fill" class="adventure-total-strip__fill" style="width: 0%"></span>
+                </div>
+            </div>
 
             <div id="adventure-hub" class="adventure-tower-grid">
                 <button type="button" class="adventure-tower-card adventure-tower-card--add" onclick="selectAdventureTower('addition')">
@@ -9258,6 +9430,27 @@
         </div>
     </div>
 
+    <!-- Monster evolution celebration modal -->
+    <div id="monster-evo-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="monster-evo-title">
+        <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-3 text-center">
+            <h3 id="monster-evo-title" class="text-2xl font-black text-amber-900">✨ 星靈進化覺醒！</h3>
+            <p id="monster-evo-desc" class="text-sm font-bold text-amber-950/80">恭喜怪獸進化為更強形態！</p>
+            <div class="evo-stage">
+                <div class="evo-stage__mon">
+                    <div id="evo-before-art" class="monster-art-frame w-20 h-20 rounded-2xl"></div>
+                    <span id="evo-before-name" class="text-xs font-extrabold text-amber-950/75"></span>
+                </div>
+                <span class="evo-stage__arrow" aria-hidden="true">➔</span>
+                <div class="evo-stage__mon">
+                    <div id="evo-after-art" class="monster-art-frame w-24 h-24 rounded-2xl"></div>
+                    <span id="evo-after-name" class="text-sm font-black text-amber-900"></span>
+                </div>
+            </div>
+            <div id="evo-stats-grid" class="evo-stats-grid"></div>
+            <button type="button" onclick="closeMonsterEvoModal()" class="ui-btn ui-btn--primary w-full text-xs">太好了！收下力量</button>
+        </div>
+    </div>
+
     <!-- CARD ZOOM MODAL -->
     <div id="card-zoom-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden">
         <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-4 text-center">
@@ -9445,6 +9638,7 @@
 
         const SHOP_GOODS = {
             potion: { gold: 100, potions: 1, packs: 0, label: '活力回血藥水 1 瓶' },
+            potion5: { gold: 500, potions: 5, packs: 0, label: '活力回血藥水 5 瓶' },
             exp2: { gold: 100, potions: 0, packs: 2, label: '冒險修煉經驗包 2 個' },
             exp5: { gold: 200, potions: 0, packs: 5, label: '冒險修煉經驗包 5 個' }
         };
@@ -9462,11 +9656,14 @@
         function refreshShopPanel() {
             const wallet = document.getElementById('shop-wallet');
             if (!wallet || !currentUser) return;
+            const potCount = readHpPotions(currentUser);
             wallet.textContent = '金幣 ' + Math.max(0, Math.floor(Number(currentUser.gold) || 0))
                 + ' · 經驗包 ' + Math.max(0, Math.floor(Number(currentUser.expPacks) || 0))
-                + ' · 藥水 ' + readHpPotions(currentUser);
+                + ' · 藥水 ' + potCount;
+            const hint = document.getElementById('shop-potion-hint');
+            if (hint) hint.textContent = '🎒 背包現有 ' + potCount + ' 瓶 · 進入戰鬥後點擊即可回血 50%';
             const battleCount = document.getElementById('battle-potion-count');
-            if (battleCount) battleCount.textContent = String(readHpPotions(currentUser));
+            if (battleCount) battleCount.textContent = String(potCount);
         }
 
         function buyShopItem(id) {
@@ -9483,6 +9680,15 @@
             currentUser.hpPotions = readHpPotions(currentUser) + good.potions;
             saveCurrentUserData();
             refreshShopPanel();
+            try {
+                if (typeof playGachaSFX === 'function') playGachaSFX('flip_sr');
+                const w = document.getElementById('shop-wallet');
+                if (w && w.classList) {
+                    w.classList.remove('is-flash');
+                    void w.offsetWidth;
+                    w.classList.add('is-flash');
+                }
+            } catch (e) {}
             showSyncToast('買入 ' + good.label + '。');
         }
 
@@ -9769,25 +9975,52 @@
             return String(local || '') === today || String(cloud || '') === today;
         }
 
+        function updateLobbyMissionsBadge() {
+            var lobbyBtn = document.getElementById('missions-lobby-btn');
+            if (!lobbyBtn || !currentUser || typeof readDailyMissions !== 'function') return;
+            try {
+                var state = readDailyMissions();
+                var defs = (typeof DAILY_MISSION_DEFS !== 'undefined' && Array.isArray(DAILY_MISSION_DEFS)) ? DAILY_MISSION_DEFS : [];
+                var total = defs.length || 6;
+                var done = 0;
+                defs.forEach(function (d) {
+                    var prog = Math.max(0, Math.floor(Number(state && state.progress && state.progress[d.id]) || 0));
+                    if (prog >= (d.goal || 1)) done++;
+                });
+                var pill = document.getElementById('lobby-missions-pill');
+                if (!pill) {
+                    pill = document.createElement('span');
+                    pill.id = 'lobby-missions-pill';
+                    pill.className = 'missions-lobby-pill';
+                    lobbyBtn.appendChild(pill);
+                }
+                pill.textContent = done >= total ? ('✓ ' + done + '/' + total + ' 全清') : ('今日 ' + done + '/' + total);
+            } catch (e) {}
+        }
+
         function updateDailyClaimButton() {
             var btn = document.getElementById('daily-claim-btn');
             var label = document.getElementById('daily-claim-label');
             if (!btn) return;
             if (!currentUser) {
                 btn.disabled = true;
+                if (btn.classList) btn.classList.remove('has-unclaimed');
                 if (label) label.textContent = '每日打卡';
                 btn.title = '請先登入再打卡';
                 return;
             }
             if (hasClaimedDailyToday()) {
                 btn.disabled = true;
+                if (btn.classList) btn.classList.remove('has-unclaimed');
                 if (label) label.textContent = '今日已打卡';
                 btn.title = '今日已打卡，聽日香港時間 00:00 後再嚟';
             } else {
                 btn.disabled = false;
+                if (btn.classList) btn.classList.add('has-unclaimed');
                 if (label) label.textContent = '每日打卡';
                 btn.title = '每日打卡：金幣 +200、EXP包 +10（香港時間每日一次）';
             }
+            updateLobbyMissionsBadge();
         }
 
         /* DAILY_MISSIONS_PREVIEW_START
@@ -14982,9 +15215,27 @@
             `;
         }
 
+        var currentCodexSort = 'default';
+
+        function setCodexSort(mode) {
+            currentCodexSort = mode || 'default';
+            renderMonsterCollection();
+        }
+
+        function codexRarityWeight(rarity) {
+            if (rarity === 'SSR') return 3;
+            if (rarity === 'SR') return 2;
+            return 1;
+        }
+
         function renderMonsterCollection() {
             updateMonsterFilterButtons();
             renderBattleDeckPanel();
+            const expPill = document.getElementById('codex-exp-pill');
+            if (expPill) {
+                const packs = currentUser ? Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) : 0;
+                expPill.innerHTML = '<i class="fa-solid fa-box-open" aria-hidden="true"></i>現有 EXP 包：' + packs + ' 包';
+            }
             const container = document.getElementById('monster-collection-grid');
             if (!container) return;
             container.innerHTML = '';
@@ -15003,8 +15254,8 @@
                 starIdList
             );
 
-            let shown = 0;
-            allList.forEach(mId => {
+            const visibleItems = [];
+            allList.forEach(function (mId, origIdx) {
                 const owned = ownedList.find(om => om && om.id === mId);
                 if (!owned && !adminCodex) return;
                 const reviewing = !owned;
@@ -15020,6 +15271,30 @@
 
                 const monLevel = Math.min(40, reviewing ? 1 : (owned.level || 1));
                 const runtimeData = getMonsterRuntimeData(mId, monLevel);
+                visibleItems.push({ mId: mId, owned: owned, reviewing: reviewing, monLevel: monLevel, runtimeData: runtimeData, origIdx: origIdx });
+            });
+
+            if (currentCodexSort === 'level') {
+                visibleItems.sort(function (a, b) { return (b.monLevel - a.monLevel) || (a.origIdx - b.origIdx); });
+            } else if (currentCodexSort === 'power') {
+                visibleItems.sort(function (a, b) {
+                    var pB = (b.runtimeData.atk || 0) + (b.runtimeData.def || 0) + (b.runtimeData.hp || 0) * 0.5;
+                    var pA = (a.runtimeData.atk || 0) + (a.runtimeData.def || 0) + (a.runtimeData.hp || 0) * 0.5;
+                    return (pB - pA) || (a.origIdx - b.origIdx);
+                });
+            } else if (currentCodexSort === 'rarity') {
+                visibleItems.sort(function (a, b) {
+                    return (codexRarityWeight(b.runtimeData.rarity) - codexRarityWeight(a.runtimeData.rarity)) || (b.monLevel - a.monLevel) || (a.origIdx - b.origIdx);
+                });
+            }
+
+            let shown = 0;
+            visibleItems.forEach(entry => {
+                const mId = entry.mId;
+                const owned = entry.owned;
+                const reviewing = entry.reviewing;
+                const monLevel = entry.monLevel;
+                const runtimeData = entry.runtimeData;
                 const monExp = reviewing ? 0 : (owned.exp || 0);
                 const reqExp = getRequiredExpForNextLevel(monLevel);
                 const expPct = monLevel >= 40 ? 100 : Math.min(100, Math.floor((monExp / reqExp) * 100));
@@ -15052,7 +15327,7 @@
                         </div>
                         ${rarityBadgeHtml(runtimeData.rarity)}
 
-                        <div onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})" class="monster-art-frame w-28 h-28 mx-auto my-2 overflow-hidden rounded-2xl cursor-pointer hover:scale-105 transition-transform" title="點擊放大觀看">
+                        <div onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})" class="monster-art-frame codex-art-zoom w-28 h-28 mx-auto my-2 overflow-hidden rounded-2xl cursor-pointer" title="點擊放大觀看">
                             ${runtimeData.id === 'season_aurelion'
                                 ? aurelionMotionTag('codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
                                 : (SSR_MOTION[runtimeData.id]
@@ -15096,12 +15371,14 @@
                                 </div>
                             </div>
 
-                            <button onclick="feedExpPack('${runtimeData.id}')" ${monLevel >= 40 ? 'disabled' : ''} class="ui-btn ui-btn--secondary w-full text-xs">
-                                <i class="fa-solid fa-box-open"></i>${monLevel >= 40 ? '已達到最高 40LV' : '餵養EXP包 (+100經驗)'}
-                            </button>
-                            <button onclick="feedExpPackMax('${runtimeData.id}')" ${monLevel >= 40 ? 'disabled' : ''} class="ui-btn ui-btn--secondary-alt w-full text-xs">
-                                <i class="fa-solid fa-angles-up"></i>${monLevel >= 40 ? '已滿級' : '一鍵升級（用盡可升嘅EXP包）'}
-                            </button>
+                            <div class="codex-feed-row">
+                                <button onclick="feedExpPack('${runtimeData.id}')" ${monLevel >= 40 ? 'disabled' : ''} class="ui-btn ui-btn--secondary w-full text-xs">
+                                    <i class="fa-solid fa-box-open"></i>${monLevel >= 40 ? '已滿 40LV' : '餵 1 包'}
+                                </button>
+                                <button onclick="feedExpPackMax('${runtimeData.id}')" ${monLevel >= 40 ? 'disabled' : ''} class="ui-btn ui-btn--secondary-alt w-full text-xs">
+                                    <i class="fa-solid fa-angles-up"></i>${monLevel >= 40 ? '已滿級' : '一鍵升滿'}
+                                </button>
+                            </div>
                             ${(() => {
                                 const nextEvoLv = getNextEvoMinLevel(runtimeData.id, monLevel);
                                 if (nextEvoLv == null) {
@@ -15178,6 +15455,48 @@
             return packs;
         }
 
+        function showMonsterEvoModal(prevRuntime, newRuntime, levelText) {
+            var modal = document.getElementById('monster-evo-modal');
+            if (!modal || typeof modal.getBoundingClientRect !== 'function') {
+                showSyncToast('✨ 恭喜！【' + prevRuntime.name + '】成功進化為【' + newRuntime.name + '】！');
+                return;
+            }
+            var descEl = document.getElementById('monster-evo-desc');
+            var beforeArt = document.getElementById('evo-before-art');
+            var afterArt = document.getElementById('evo-after-art');
+            var beforeName = document.getElementById('evo-before-name');
+            var afterName = document.getElementById('evo-after-name');
+            var statsEl = document.getElementById('evo-stats-grid');
+
+            if (descEl) {
+                descEl.textContent = '【' + prevRuntime.name + '】成功進化為【' + newRuntime.name + '】！' + (levelText ? '（' + levelText + '）' : '');
+            }
+            if (beforeArt) beforeArt.innerHTML = renderMonsterElement(prevRuntime.imgKey, prevRuntime.name);
+            if (afterArt) afterArt.innerHTML = renderMonsterElement(newRuntime.imgKey, newRuntime.name);
+            if (beforeName) beforeName.textContent = prevRuntime.name;
+            if (afterName) afterName.textContent = newRuntime.name;
+            if (statsEl) {
+                var rows = [
+                    { lbl: 'HP', val: newRuntime.hp, d: (newRuntime.hp || 0) - (prevRuntime.hp || 0) },
+                    { lbl: 'ATK', val: newRuntime.atk, d: (newRuntime.atk || 0) - (prevRuntime.atk || 0) },
+                    { lbl: 'DEF', val: newRuntime.def, d: (newRuntime.def || 0) - (prevRuntime.def || 0) },
+                    { lbl: 'SPD', val: newRuntime.spd, d: (newRuntime.spd || 0) - (prevRuntime.spd || 0) }
+                ];
+                statsEl.innerHTML = rows.map(function (r) {
+                    return '<div class="evo-stat-cell"><div class="evo-stat-cell__lbl">' + r.lbl + '</div><div class="evo-stat-cell__val">' + r.val + '</div><div class="evo-stat-cell__delta">' + (r.d >= 0 ? ('+' + r.d) : r.d) + '</div></div>';
+                }).join('');
+            }
+            modal.classList.remove('hidden');
+            try {
+                if (typeof playGachaSFX === 'function') playGachaSFX('ssr_fanfare');
+            } catch (e) {}
+        }
+
+        function closeMonsterEvoModal() {
+            var modal = document.getElementById('monster-evo-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         /** 一鍵升到下一進化等級：只扣足夠 EXP 包並停喺進化門檻 */
         function feedExpPackToNextEvo(monsterId) {
             if (!currentUser || feedExpBusy) return;
@@ -15186,7 +15505,7 @@
 
             const nextEvo = getNextEvoMinLevel(monsterId, mon.level);
             if (nextEvo == null) {
-                alert('此怪獸已無下一進化階（最終形態或非進化系）。');
+                showSyncToast('此怪獸已無下一進化階（最終形態或非進化系）。');
                 return;
             }
 
@@ -15196,11 +15515,11 @@
             const nextRuntime = getMonsterRuntimeData(mon.id, nextEvo);
 
             if (packsNeed <= 0) {
-                alert('已經達到或超過下一進化等級。');
+                showSyncToast('已經達到或超過下一進化等級。');
                 return;
             }
             if (packsAvail < packsNeed) {
-                alert(`EXP包不足！升到 Lv.${nextEvo}【${nextRuntime.name}】需要 ${packsNeed} 包，你而家有 ${packsAvail} 包。`);
+                showSyncToast(`EXP包不足！升到 Lv.${nextEvo}【${nextRuntime.name}】需要 ${packsNeed} 包，你而家有 ${packsAvail} 包。`);
                 return;
             }
 
@@ -15232,14 +15551,12 @@
                 saveCurrentUserData();
                 renderMonsterCollection();
 
-                let msg = `進化升級完成！\n用咗 ${packsUsed} 包 EXP，等級 ${startLevel} → ${mon.level}`;
                 if (prevRuntime.name !== newRuntime.name) {
-                    msg += `\n✨ 【${prevRuntime.name}】成功進化為【${newRuntime.name}】！`;
-                    playSFX(1200, 'triangle', 0.6);
+                    showMonsterEvoModal(prevRuntime, newRuntime, `Lv.${startLevel} → Lv.${mon.level} · 用咗 ${packsUsed} 包`);
                 } else {
-                    playSFX(1046.5, 'triangle', 0.4);
+                    try { playSFX(1046.5, 'triangle', 0.4); } catch (e) {}
+                    showSyncToast(`升級完成！用咗 ${packsUsed} 包 EXP，Lv.${startLevel} → Lv.${mon.level}`);
                 }
-                alert(msg);
             } finally {
                 feedExpBusy = false;
             }
@@ -15248,7 +15565,7 @@
         function feedExpPack(monsterId) {
             if (!currentUser || feedExpBusy) return;
             if (currentUser.expPacks < 1) {
-                alert('EXP包不足！請完成數學冒險關卡獲取經驗包。');
+                showSyncToast('EXP包不足！請完成訓練場、冒險塔或每日任務獲取經驗包。');
                 return;
             }
 
@@ -15256,11 +15573,12 @@
             if (!mon) return;
 
             if (mon.level >= 40) {
-                alert('該怪獸已達到最高等級 40LV！');
+                showSyncToast('該怪獸已達到最高等級 40LV！');
                 return;
             }
 
             const prevRuntime = getMonsterRuntimeData(mon.id, mon.level);
+            const startLevel = mon.level;
 
             currentUser.expPacks -= 1;
             mon.exp += 100;
@@ -15283,12 +15601,12 @@
             renderMonsterCollection();
 
             if (prevRuntime.name !== newRuntime.name) {
-                alert(`✨ 恭喜！【${prevRuntime.name}】成功進化為【${newRuntime.name}】！解鎖極限數理四圍！`);
-                playSFX(1200, 'triangle', 0.6);
+                showMonsterEvoModal(prevRuntime, newRuntime, `Lv.${startLevel} → Lv.${mon.level}`);
             } else if (leveledUp) {
-                playSFX(1046.5, 'triangle', 0.4);
+                try { playSFX(1046.5, 'triangle', 0.4); } catch (e) {}
+                showSyncToast(`✨ 【${newRuntime.name}】升到 Lv.${mon.level}！`);
             } else {
-                playSFX(523.25, 'sine', 0.15);
+                try { playSFX(523.25, 'sine', 0.15); } catch (e) {}
             }
         }
 
@@ -15296,13 +15614,13 @@
         function feedExpPackMax(monsterId) {
             if (!currentUser || feedExpBusy) return;
             if (currentUser.expPacks < 1) {
-                alert('EXP包不足！請完成數學冒險關卡獲取經驗包。');
+                showSyncToast('EXP包不足！請完成訓練場、冒險塔或每日任務獲取經驗包。');
                 return;
             }
             const mon = currentUser.ownedMonsters.find(m => m.id === monsterId);
             if (!mon) return;
             if (mon.level >= 40) {
-                alert('該怪獸已達到最高等級 40LV！');
+                showSyncToast('該怪獸已達到最高等級 40LV！');
                 return;
             }
 
@@ -15354,17 +15672,15 @@
                 saveCurrentUserData();
                 renderMonsterCollection();
 
-                let msg = `一鍵升級完成！\n用咗 ${packsUsed} 包 EXP，等級 ${startLevel} → ${mon.level}`;
-                if (levelsGained <= 0) msg += '（經驗已增加，未夠升下一級）';
                 if (prevRuntime.name !== newRuntime.name) {
-                    msg += `\n✨ 【${prevRuntime.name}】進化為【${newRuntime.name}】！`;
-                    playSFX(1200, 'triangle', 0.6);
+                    showMonsterEvoModal(prevRuntime, newRuntime, `Lv.${startLevel} → Lv.${mon.level} · 用咗 ${packsUsed} 包`);
                 } else if (levelsGained > 0) {
-                    playSFX(1046.5, 'triangle', 0.4);
+                    try { playSFX(1046.5, 'triangle', 0.4); } catch (e) {}
+                    showSyncToast(`一鍵升級完成！用咗 ${packsUsed} 包 EXP，Lv.${startLevel} → Lv.${mon.level}`);
                 } else {
-                    playSFX(523.25, 'sine', 0.15);
+                    try { playSFX(523.25, 'sine', 0.15); } catch (e) {}
+                    showSyncToast(`已餵 ${packsUsed} 包 EXP（經驗已增加，未夠升下一級）`);
                 }
-                alert(msg);
             } finally {
                 feedExpBusy = false;
             }
@@ -15617,16 +15933,22 @@
             return s;
         }
         function coerceAdventureProgress(src) {
-            const out = { level: 1, exp: 0 };
-            ADVENTURE_TOWER_IDS.forEach(function (id) { out[id] = [0, 0, 0, 0, 0]; });
+            const out = { level: 1, exp: 0, endlessBest: {} };
+            ADVENTURE_TOWER_IDS.forEach(function (id) {
+                out[id] = [0, 0, 0, 0, 0];
+                out.endlessBest[id] = 0;
+            });
             if (!src || typeof src !== 'object') return out;
             const level = Math.floor(Number(src.level) || 1);
             const exp = Math.floor(Number(src.exp) || 0);
             out.level = level >= 1 ? level : 1;
             out.exp = exp >= 0 ? exp : 0;
+            const rawBest = (src.endlessBest && typeof src.endlessBest === 'object') ? src.endlessBest : {};
             ADVENTURE_TOWER_IDS.forEach(function (id) {
                 const arr = Array.isArray(src[id]) ? src[id] : [];
                 out[id] = [0, 1, 2, 3, 4].map(function (i) { return adventureClampStar(arr[i]); });
+                const b = Math.floor(Number(rawBest[id]) || 0);
+                out.endlessBest[id] = b > 0 ? b : 0;
             });
             return out;
         }
@@ -15660,6 +15982,7 @@
             const out = coerceAdventureProgress(null);
             ADVENTURE_TOWER_IDS.forEach(function (id) {
                 out[id] = left[id].map(function (s, i) { return Math.max(s, right[id][i] || 0); });
+                out.endlessBest[id] = Math.max(left.endlessBest[id] || 0, right.endlessBest[id] || 0);
             });
             if (left.level > right.level || (left.level === right.level && left.exp >= right.exp)) {
                 out.level = left.level;
@@ -15777,6 +16100,7 @@
         function renderAdventureScreen() {
             const hub = document.getElementById('adventure-hub');
             const floors = document.getElementById('adventure-floors');
+            const totalStrip = document.getElementById('adventure-total-strip');
             const back = document.getElementById('adventure-back-label');
             const title = document.getElementById('adventure-banner-title');
             const sub = document.getElementById('adventure-banner-sub');
@@ -15785,6 +16109,7 @@
             if (currentUser) currentUser.adventureProgress = prog;
             if (adventureScreen === 'floors' && adventureTowerId && ADVENTURE_TOWERS[adventureTowerId]) {
                 if (hub) hub.classList.add('hidden');
+                if (totalStrip) totalStrip.classList.add('hidden');
                 if (floors) floors.classList.remove('hidden');
                 if (back) back.textContent = '返回神塔';
                 renderAdventureFloors(prog);
@@ -15792,19 +16117,36 @@
             }
             adventureScreen = 'hub';
             if (hub) hub.classList.remove('hidden');
+            if (totalStrip) totalStrip.classList.remove('hidden');
             if (floors) floors.classList.add('hidden');
             if (back) back.textContent = '返回主選單';
             if (title) title.childNodes[0].textContent = '冒險塔';
             if (sub) sub.textContent = '加減乘除四神塔';
             let stars = 0;
+            let endlessUnlockedCount = 0;
             ADVENTURE_TOWER_IDS.forEach(function (id) {
                 const row = prog[id];
                 const sum = row.reduce(function (a, b) { return a + b; }, 0);
                 stars += sum;
                 const cleared = adventureClearedCount(row);
+                if (cleared >= 5) endlessUnlockedCount += 1;
+                const bestWave = (prog.endlessBest && prog.endlessBest[id]) ? prog.endlessBest[id] : 0;
                 const meta = document.getElementById('adv-meta-' + id);
-                if (meta) meta.textContent = '★ ' + sum + '/15 · 進度 ' + cleared + '/5';
+                if (meta) {
+                    const endlessNote = cleared >= 5
+                        ? (bestWave > 0 ? (' · 無限最佳 第 ' + bestWave + ' 波') : ' · 無限已解鎖')
+                        : '';
+                    meta.textContent = '★ ' + sum + '/15 · 進度 ' + cleared + '/5' + endlessNote;
+                }
             });
+            const totalLabel = document.getElementById('adventure-total-label');
+            const totalFill = document.getElementById('adventure-total-fill');
+            if (totalLabel) {
+                totalLabel.textContent = '★ 總星數：' + stars + ' / 60 · 無限塔已解鎖 ' + endlessUnlockedCount + ' / 4 座';
+            }
+            if (totalFill) {
+                totalFill.style.width = Math.min(100, Math.round((stars / 60) * 100)) + '%';
+            }
             if (note) {
                 note.textContent = '修為 Lv.' + prog.level + ' · 星星 ' + stars + '/60。通關前 5 層開啟無限挑戰。';
             }
@@ -16009,12 +16351,14 @@
                 b.addEventListener('click', function () { adventurePressKey(key); });
                 pad.appendChild(b);
             });
-            const rem = document.createElement('button');
-            rem.type = 'button';
-            rem.className = 'tower-answer__wide';
-            rem.textContent = '餘數 r';
-            rem.addEventListener('click', function () { adventurePressKey(' r '); });
-            pad.appendChild(rem);
+            if (adventureTowerId === 'division') {
+                const rem = document.createElement('button');
+                rem.type = 'button';
+                rem.className = 'tower-answer__wide';
+                rem.textContent = '餘數 r';
+                rem.addEventListener('click', function () { adventurePressKey(' r '); });
+                pad.appendChild(rem);
+            }
             wrap.appendChild(row);
             wrap.appendChild(pad);
             grid.appendChild(wrap);
@@ -16193,6 +16537,11 @@
                 adventureLastWin = true;
                 const goldReward = adventureGoldRun;
                 const grant = grantAdventureExp(adventureExpRun);
+                const prog = coerceAdventureProgress(currentUser.adventureProgress);
+                if (adventureTowerId && adventureCorrect > (prog.endlessBest[adventureTowerId] || 0)) {
+                    prog.endlessBest[adventureTowerId] = adventureCorrect;
+                }
+                currentUser.adventureProgress = prog;
                 currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + goldReward;
                 saveCurrentUserData();
                 reportToTeacherSheet(buildStudentReportExtra(
