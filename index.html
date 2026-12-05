@@ -3682,6 +3682,77 @@
             font-size: 0.9rem;
             cursor: pointer;
         }
+        #achievements-modal.hidden { display: none !important; }
+        .user-title-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 2px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #fef08a, #f59e0b);
+            color: #451a03;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1.35;
+            box-shadow: 0 1px 4px rgba(245, 158, 11, 0.45);
+        }
+        .ach-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+        }
+        @media (max-width: 560px) {
+            .ach-grid { grid-template-columns: 1fr; }
+        }
+        .ach-card {
+            background: rgba(255, 255, 255, 0.72);
+            border: 2px solid rgba(107, 62, 38, 0.22);
+            border-radius: 14px;
+            padding: 0.7rem 0.8rem;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            opacity: 0.78;
+        }
+        .ach-card.is-unlocked {
+            opacity: 1;
+            background: linear-gradient(180deg, #fffdf5, #fef3c7);
+            border-color: #d97706;
+            box-shadow: 0 3px 10px rgba(217, 119, 6, 0.16);
+        }
+        .ach-bar {
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(107, 62, 38, 0.15);
+            overflow: hidden;
+        }
+        .ach-bar__fill {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            border-radius: 999px;
+        }
+        .ach-card.is-unlocked .ach-bar__fill {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+        .ach-equip-btn {
+            margin-top: 2px;
+            padding: 0.32rem 0.6rem;
+            border-radius: 9px;
+            border: 1.5px solid #b45309;
+            background: linear-gradient(180deg, #fef3c7, #fde68a);
+            color: #451a03;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .ach-equip-btn.is-equipped {
+            border-color: #15803d;
+            background: linear-gradient(180deg, #dcfce7, #86efac);
+            color: #14532d;
+        }
         @media (prefers-reduced-motion: reduce) {
             .codex-art-zoom, .adventure-total-strip__fill { transition: none; }
             .shop-wallet.is-flash { animation: none; }
@@ -7176,7 +7247,10 @@
                     </button>
                     <button type="button" id="header-avatar-change-btn" onclick="openAvatarPicker()" class="ui-btn ui-btn--secondary-alt ui-btn--compact" title="更換大廳頭像" aria-haspopup="dialog">換頭像</button>
                     <div class="text-xs min-w-0">
-                        <div id="user-display-name" class="font-bold text-slate-100 truncate">未登入</div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="user-display-name" class="font-bold text-slate-100 truncate">未登入</span>
+                            <span id="user-equipped-title" class="user-title-pill hidden"></span>
+                        </div>
                         <div id="user-display-school" class="text-[10px] text-amber-100/80 truncate hidden sm:block">訪客模式</div>
                     </div>
                 </div>
@@ -7211,6 +7285,11 @@
                 <button type="button" id="element-chart-btn" onclick="toggleElementChartModal()" class="ui-btn ui-btn--secondary ui-btn--compact text-xs" title="屬性相克表" aria-label="屬性相克">
                     <i class="fa-solid fa-bolt text-yellow-400" aria-hidden="true"></i>
                     <span class="hidden xl:inline">屬性相克</span>
+                </button>
+
+                <button type="button" id="achievements-btn" onclick="openAchievementsModal()" class="ui-btn ui-btn--secondary ui-btn--compact text-xs" title="成就勳章牆與個人稱號" aria-label="成就稱號">
+                    <i class="fa-solid fa-medal text-amber-300" aria-hidden="true"></i>
+                    <span class="hidden xl:inline">成就</span>
                 </button>
 
                 <button type="button" onclick="toggleFullScreen()" id="fullscreen-btn" class="ui-icon ui-icon--square" title="切換全畫面" aria-label="切換全畫面">
@@ -9592,6 +9671,21 @@
         </div>
     </div>
 
+    <!-- Achievements badge wall & personal title modal -->
+    <div id="achievements-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="achievements-title">
+        <div class="ui-modal ui-parchment w-full max-w-2xl my-auto space-y-3 text-center">
+            <div class="flex justify-between items-center border-b border-amber-900/20 pb-2">
+                <h3 id="achievements-title" class="text-xl font-black text-amber-900">🏅 成就勳章牆與個人稱號</h3>
+                <button type="button" onclick="closeAchievementsModal()" class="ui-icon ui-icon--circle" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="achievements-summary" class="text-xs font-extrabold text-amber-950/85">已解鎖 0 / 10 項成就 · 點擊已解鎖勳章即可在大廳名牌佩帶專屬稱號！</div>
+            <div id="achievements-grid" class="ach-grid max-h-[58vh] overflow-y-auto pr-1"></div>
+            <div class="pt-2 border-t border-amber-900/20">
+                <button type="button" onclick="closeAchievementsModal()" class="ui-btn ui-btn--secondary w-full text-xs">關閉</button>
+            </div>
+        </div>
+    </div>
+
     <!-- CARD ZOOM MODAL -->
     <div id="card-zoom-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden">
         <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-4 text-center">
@@ -9762,6 +9856,8 @@
     <script src="pvp-peer.js"></script>
     <!-- 錯題回顧與錯題特訓本模組 -->
     <script src="wrong-note.js"></script>
+    <!-- 成就勳章牆與個人稱號系統 -->
+    <script src="achievements.js"></script>
     <!-- JAVASCRIPT GAME LOGIC -->
     <script>
         // 老師 Google Sheet 上報 + 跨裝置帳戶：Apps Script /exec URL（改 Code 後必須重新部署新版本）
@@ -13800,6 +13896,91 @@
             document.getElementById('ranked-user-grade-badge').innerText = `${gradeTextMap[userGrade]}專屬排位 (鎖定)`;
             document.getElementById('leaderboard-grade-display').innerText = `${gradeTextMap[userGrade]}榜單`;
             try { renderHeaderAvatar(); } catch (e) {}
+            try { syncEquippedTitleUI(); } catch (e) {}
+        }
+
+        function isAchievementSsrId(monId) {
+            try {
+                if (typeof SSR_MOTION !== 'undefined' && SSR_MOTION[monId]) return true;
+                var rt = getMonsterRuntimeData(monId, 1);
+                return !!(rt && rt.rarity === 'SSR');
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function syncEquippedTitleUI() {
+            var el = document.getElementById('user-equipped-title');
+            if (!el) return;
+            if (!currentUser || !window.Achievements) {
+                el.classList.add('hidden');
+                el.textContent = '';
+                return;
+            }
+            var text = window.Achievements.getEquippedTitleText(currentUser, { isSsrId: isAchievementSsrId });
+            if (text) {
+                el.textContent = text;
+                el.classList.remove('hidden');
+            } else {
+                el.textContent = '';
+                el.classList.add('hidden');
+            }
+        }
+
+        function openAchievementsModal() {
+            var modal = document.getElementById('achievements-modal');
+            if (!modal) return;
+            renderAchievementsModal();
+            modal.classList.remove('hidden');
+        }
+
+        function closeAchievementsModal() {
+            var modal = document.getElementById('achievements-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleEquipAchievementTitle(achId) {
+            if (!currentUser || !window.Achievements) return;
+            var cur = window.Achievements.getEquippedTitleId(currentUser.nickname);
+            if (cur === achId) {
+                window.Achievements.setEquippedTitleId(currentUser.nickname, '');
+                showSyncToast('已卸下個人稱號');
+            } else {
+                window.Achievements.setEquippedTitleId(currentUser.nickname, achId);
+                try { playSFX(987.77, 'triangle', 0.14); } catch (e) {}
+                showSyncToast('🏅 已佩帶新稱號至大廳名牌！');
+            }
+            syncEquippedTitleUI();
+            renderAchievementsModal();
+        }
+
+        function renderAchievementsModal() {
+            var grid = document.getElementById('achievements-grid');
+            var summary = document.getElementById('achievements-summary');
+            if (!grid || !window.Achievements) return;
+            var list = window.Achievements.evaluateAll(currentUser, { isSsrId: isAchievementSsrId });
+            var unlockedCount = list.filter(function (x) { return x.unlocked; }).length;
+            var equippedId = currentUser ? window.Achievements.getEquippedTitleId(currentUser.nickname) : '';
+            if (summary) {
+                summary.textContent = '已解鎖 ' + unlockedCount + ' / ' + list.length + ' 項成就 · 點擊已解鎖勳章即可在大廳名牌佩帶專屬稱號！';
+            }
+            grid.innerHTML = list.map(function (a) {
+                var isEq = a.unlocked && equippedId === a.id;
+                var actionHtml = a.unlocked
+                    ? '<button type="button" onclick="toggleEquipAchievementTitle(\'' + a.id + '\')" class="ach-equip-btn' + (isEq ? ' is-equipped' : '') + '">' + (isEq ? '✓ 佩帶中（點擊卸下）' : '佩帶稱號：' + a.title) + '</button>'
+                    : '<div class="text-[11px] font-bold text-amber-950/60">🔒 未解鎖（稱號：' + a.title + '）</div>';
+                return (
+                    '<article class="ach-card' + (a.unlocked ? ' is-unlocked' : '') + '">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="font-black text-sm text-amber-950">' + a.icon + ' ' + a.name + '</div>' +
+                            '<span class="text-[11px] font-black ' + (a.unlocked ? 'text-emerald-700' : 'text-amber-800') + '">' + a.current + ' / ' + a.goal + '</span>' +
+                        '</div>' +
+                        '<div class="text-[11px] font-bold text-amber-950/75">' + a.desc + '</div>' +
+                        '<div class="ach-bar" aria-hidden="true"><span class="ach-bar__fill" style="width:' + a.pct + '%"></span></div>' +
+                        actionHtml +
+                    '</article>'
+                );
+            }).join('');
         }
 
         function getRankTitle(score) {
