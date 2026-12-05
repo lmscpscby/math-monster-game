@@ -3600,6 +3600,88 @@
             border-color: #b45309 !important;
             font-weight: 900 !important;
         }
+        #wrong-note-modal.hidden { display: none !important; }
+        .training-wrong-btn {
+            flex-shrink: 0;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            border: 2px solid #b91c1c;
+            background: linear-gradient(180deg, #fef2f2, #fecaca);
+            color: #7f1d1d;
+            font-size: 0.8rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #7f1d1d;
+        }
+        .training-wrong-btn.is-empty {
+            border-color: #15803d;
+            background: linear-gradient(180deg, #f0fdf4, #dcfce7);
+            color: #14532d;
+            box-shadow: 0 2px 0 #14532d;
+        }
+        .wrong-review-box {
+            text-align: left;
+            background: rgba(255, 251, 235, 0.92);
+            border: 1.5px solid rgba(180, 83, 9, 0.35);
+            border-radius: 14px;
+            padding: 0.55rem 0.75rem;
+        }
+        .wrong-review-summary {
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: #92400e;
+            list-style: none;
+        }
+        .wrong-review-list {
+            margin: 0.55rem 0 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            max-height: 170px;
+            overflow-y: auto;
+        }
+        .wrong-review-item {
+            background: #fff;
+            border: 1px solid rgba(120, 53, 15, 0.16);
+            border-radius: 10px;
+            padding: 0.45rem 0.6rem;
+            font-size: 0.78rem;
+        }
+        .wrong-review-q {
+            font-weight: 800;
+            color: #451a03;
+            margin-bottom: 0.25rem;
+        }
+        .wrong-review-ans {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            font-weight: 800;
+        }
+        .wrong-review-yours { color: #b91c1c; }
+        .wrong-review-correct { color: #15803d; }
+        .wrong-drill-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid rgba(120, 53, 15, 0.25);
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: left;
+        }
+        .wrong-drill-opt {
+            width: 100%;
+            text-align: left;
+            padding: 0.65rem 0.85rem;
+            border-radius: 12px;
+            border: 2px solid #92400e;
+            background: linear-gradient(180deg, #fffdf5, #fef3c7);
+            color: #451a03;
+            font-weight: 900;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
         @media (prefers-reduced-motion: reduce) {
             .codex-art-zoom, .adventure-total-strip__fill { transition: none; }
             .shop-wallet.is-flash { animation: none; }
@@ -7759,7 +7841,10 @@
                         <span id="training-progress-fill" class="training-progress-strip__fill" style="width: 0%"></span>
                     </div>
                 </div>
-                <button type="button" id="btn-training-random" class="training-random-btn" onclick="startRandomTrainingUnit()">🎲 隨機練一關</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-training-wrong-note" class="training-wrong-btn is-empty" onclick="openWrongNoteModal()">📝 錯題本 (0)</button>
+                    <button type="button" id="btn-training-random" class="training-random-btn" onclick="startRandomTrainingUnit()">🎲 隨機練一關</button>
+                </div>
             </div>
 
             <div id="strand-cards-grid" class="adventure-cards">
@@ -9395,6 +9480,7 @@
                     <span id="adventure-result-gold" class="font-black text-amber-800">+0</span>
                 </div>
             </div>
+            <div id="adventure-result-wrongs" class="hidden"></div>
             <div class="flex gap-2">
                 <button type="button" onclick="adventureResultBack()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回關卡</button>
                 <button type="button" id="adventure-result-next" onclick="adventureResultNext()" class="ui-btn ui-btn--primary flex-1 text-xs">繼續挑戰</button>
@@ -9431,6 +9517,7 @@
                     <span id="ranked-result-progress-fill" class="ranked-result-progress__fill" style="width: 0%"></span>
                 </div>
             </div>
+            <div id="ranked-result-wrongs" class="hidden"></div>
             <div class="flex gap-2">
                 <button type="button" onclick="rankedResultBack()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回排位賽</button>
                 <button type="button" id="ranked-result-retry" onclick="rankedResultRetry()" class="ui-btn ui-btn--primary flex-1 text-xs">⚔️ 再戰此關</button>
@@ -9462,6 +9549,7 @@
                     <span id="training-result-exp" class="font-black text-purple-800">+2 包</span>
                 </div>
             </div>
+            <div id="training-result-wrongs" class="hidden"></div>
             <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="trainingResultBack()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回訓練場</button>
                 <button type="button" onclick="trainingResultRetry()" class="ui-btn ui-btn--secondary flex-1 text-xs">🔁 再練本單元</button>
@@ -9488,6 +9576,19 @@
             </div>
             <div id="evo-stats-grid" class="evo-stats-grid"></div>
             <button type="button" onclick="closeMonsterEvoModal()" class="ui-btn ui-btn--primary w-full text-xs">太好了！收下力量</button>
+        </div>
+    </div>
+
+    <!-- Wrong-note notebook & interactive drill modal -->
+    <div id="wrong-note-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="wrong-note-title">
+        <div class="ui-modal ui-parchment w-full max-w-lg my-auto space-y-3 text-center">
+            <div class="flex justify-between items-center border-b border-amber-900/20 pb-2">
+                <h3 id="wrong-note-title" class="text-xl font-black text-amber-900">📝 錯題特訓本</h3>
+                <button type="button" onclick="closeWrongNoteModal()" class="ui-icon ui-icon--circle" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="wrong-note-subtitle" class="text-xs font-bold text-amber-950/80">答啱錯題即可從錯題本清走，每題獎勵 +20 金幣，全部清空額外送 +1 EXP 包！</p>
+            <div id="wrong-note-body" class="space-y-2.5 text-left max-h-[55vh] overflow-y-auto"></div>
+            <div id="wrong-note-footer" class="flex flex-wrap gap-2 pt-2 border-t border-amber-900/20"></div>
         </div>
     </div>
 
@@ -9659,6 +9760,8 @@
     <script src="unsolvable-blacklist.js"></script>
     <!-- PVP 邏輯喺 pvp-peer.js（加密 WebSocket 房間中繼，網址係 MMG_PVP_RELAY_URL）。 -->
     <script src="pvp-peer.js"></script>
+    <!-- 錯題回顧與錯題特訓本模組 -->
+    <script src="wrong-note.js"></script>
     <!-- JAVASCRIPT GAME LOGIC -->
     <script>
         // 老師 Google Sheet 上報 + 跨裝置帳戶：Apps Script /exec URL（改 Code 後必須重新部署新版本）
@@ -16543,6 +16646,18 @@
             } else {
                 adventureCombo = 0;
                 playSFX(220, 'sawtooth', 0.3);
+                try {
+                    if (window.WrongNote) {
+                        var advTowerObj = ADVENTURE_TOWERS[adventureTowerId];
+                        window.WrongNote.recordWrong({
+                            prompt: adventureQuestion.prompt,
+                            userAnswer: raw,
+                            correctAnswer: adventureQuestion.ans,
+                            options: [],
+                            source: advTowerObj ? advTowerObj.name : '冒險塔'
+                        }, currentUser && currentUser.nickname);
+                    }
+                } catch (e) {}
                 const rawWrong = adventureWrongDamage(adventureEndless, adventureWave);
                 const bondDef = (activePlayerMonster && activePlayerMonster.bondSummary) ? activePlayerMonster.bondSummary.defPct : 0;
                 const dmg = bondDef > 0 ? Math.max(12, Math.round(rawWrong * (1 - Math.min(24, bondDef * 0.8) / 100))) : rawWrong;
@@ -16583,6 +16698,7 @@
             if (exp) {
                 exp.textContent = '+' + opts.exp + ' EXP' + (opts.packs > 0 ? '（EXP 包 +' + opts.packs + '）' : '');
             }
+            try { if (window.WrongNote) window.WrongNote.renderSessionReview('adventure-result-wrongs'); } catch (e) {}
             if (gold) gold.textContent = '+' + opts.gold + ' 金幣';
             if (next) next.textContent = opts.nextLabel;
             if (modal) modal.classList.remove('hidden');
@@ -16781,6 +16897,7 @@
                 selectedBattleTeam = [currentUser.ownedMonsters[0].id];
             }
             closeTeamSelectModal();
+            try { if (window.WrongNote) window.WrongNote.resetSession(); } catch (e) {}
             isClimbMode = true;
             isRankedMode = false;
             adventureEndless = !!floor.isEndless;
@@ -16903,6 +17020,176 @@
             if (btnEl) {
                 btnEl.textContent = cleared < total ? '🎲 隨機練未通關單元' : '🎲 隨機複習一關';
             }
+            refreshWrongNoteButton();
+        }
+
+        var wrongNoteDrillQueue = [];
+        var wrongNoteDrillIndex = 0;
+        var wrongNoteDrillSolved = 0;
+
+        function refreshWrongNoteButton() {
+            var btn = document.getElementById('btn-training-wrong-note');
+            if (!btn || !window.WrongNote) return;
+            var nick = currentUser && currentUser.nickname;
+            var count = window.WrongNote.loadNotebook(nick).length;
+            btn.textContent = count > 0 ? ('📝 錯題特訓 (' + count + ')') : '📝 錯題本 (0)';
+            btn.classList.toggle('is-empty', count === 0);
+        }
+
+        function openWrongNoteModal() {
+            var modal = document.getElementById('wrong-note-modal');
+            if (!modal) return;
+            renderWrongNoteList();
+            modal.classList.remove('hidden');
+        }
+
+        function closeWrongNoteModal() {
+            var modal = document.getElementById('wrong-note-modal');
+            if (modal) modal.classList.add('hidden');
+            refreshWrongNoteButton();
+        }
+
+        function renderWrongNoteList() {
+            var body = document.getElementById('wrong-note-body');
+            var footer = document.getElementById('wrong-note-footer');
+            var sub = document.getElementById('wrong-note-subtitle');
+            if (!body || !footer || !window.WrongNote) return;
+            var nick = currentUser && currentUser.nickname;
+            var list = window.WrongNote.loadNotebook(nick);
+            if (sub) {
+                sub.textContent = list.length
+                    ? ('目前共有 ' + list.length + ' 題錯題待清除：答啱即從錯題本移除，每題獎勵 +20 金幣，全部清空額外送 +1 EXP 包！')
+                    : '太棒了！目前錯題本空空如也，繼續保持零錯題！';
+            }
+            if (!list.length) {
+                body.innerHTML = '<div class="rounded-2xl border border-emerald-700/25 bg-emerald-50/80 p-5 text-center text-sm font-black text-emerald-900">🌟 你已經清晒所有錯題！去訓練場或冒險塔繼續挑戰吧！</div>';
+                footer.innerHTML = '<button type="button" onclick="closeWrongNoteModal()" class="ui-btn ui-btn--primary w-full text-xs">返回訓練場</button>';
+                return;
+            }
+            body.innerHTML = list.map(function (w, idx) {
+                return (
+                    '<div class="wrong-review-item">' +
+                        '<div class="flex justify-between items-center gap-2 mb-1">' +
+                            '<span class="text-[11px] font-black text-amber-800">#' + (idx + 1) + ' · ' + window.WrongNote.escHtml(w.source) + '</span>' +
+                        '</div>' +
+                        '<div class="wrong-review-q">' + window.WrongNote.escHtml(w.prompt) + '</div>' +
+                        '<div class="wrong-review-ans">' +
+                            '<span class="wrong-review-yours">上次答：' + window.WrongNote.escHtml(w.userAnswer) + '</span>' +
+                            '<span class="wrong-review-correct">正解：' + window.WrongNote.escHtml(w.correctAnswer) + '</span>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join('');
+            footer.innerHTML =
+                '<button type="button" onclick="startWrongNoteDrill()" class="ui-btn ui-btn--primary flex-1 text-xs">🔥 開始錯題特訓（' + list.length + ' 題）</button>' +
+                '<button type="button" onclick="closeWrongNoteModal()" class="ui-btn ui-btn--secondary text-xs">關閉</button>';
+        }
+
+        function startWrongNoteDrill() {
+            if (!window.WrongNote) return;
+            var nick = currentUser && currentUser.nickname;
+            var list = window.WrongNote.loadNotebook(nick);
+            if (!list.length) { renderWrongNoteList(); return; }
+            wrongNoteDrillQueue = list.slice();
+            wrongNoteDrillIndex = 0;
+            wrongNoteDrillSolved = 0;
+            renderWrongNoteDrillQuestion();
+        }
+
+        function renderWrongNoteDrillQuestion() {
+            var body = document.getElementById('wrong-note-body');
+            var footer = document.getElementById('wrong-note-footer');
+            var sub = document.getElementById('wrong-note-subtitle');
+            if (!body || !footer || !window.WrongNote) return;
+            if (wrongNoteDrillIndex >= wrongNoteDrillQueue.length) {
+                var nick = currentUser && currentUser.nickname;
+                var remain = window.WrongNote.loadNotebook(nick).length;
+                var bonusMsg = '';
+                if (wrongNoteDrillSolved > 0 && remain === 0 && currentUser) {
+                    currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + 1;
+                    saveCurrentUserData();
+                    try { updateHeaderUI(); } catch (e) {}
+                    bonusMsg = '<div class="mt-2 text-emerald-800 font-black">🎁 錯題全部清零！額外獎勵 +1 EXP 包！</div>';
+                }
+                if (sub) sub.textContent = '錯題特訓完成！';
+                body.innerHTML =
+                    '<div class="wrong-drill-card text-center space-y-2">' +
+                        '<div class="text-xl font-black text-amber-900">🎉 特訓完成！</div>' +
+                        '<div class="text-sm font-bold text-amber-950">今輪成功清走 <strong>' + wrongNoteDrillSolved + '</strong> / ' + wrongNoteDrillQueue.length + ' 題（獲得 +' + (wrongNoteDrillSolved * 20) + ' 金幣）</div>' +
+                        bonusMsg +
+                    '</div>';
+                footer.innerHTML =
+                    (remain > 0 ? '<button type="button" onclick="startWrongNoteDrill()" class="ui-btn ui-btn--primary flex-1 text-xs">🔁 再練剩餘 ' + remain + ' 題</button>' : '') +
+                    '<button type="button" onclick="closeWrongNoteModal()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回訓練場</button>';
+                refreshWrongNoteButton();
+                return;
+            }
+            var item = wrongNoteDrillQueue[wrongNoteDrillIndex];
+            if (sub) sub.textContent = '第 ' + (wrongNoteDrillIndex + 1) + ' / ' + wrongNoteDrillQueue.length + ' 題 · 來源：' + item.source;
+            var opts = Array.isArray(item.options) && item.options.length >= 2 ? item.options.slice() : [];
+            if (opts.length) {
+                opts.sort(function () { return Math.random() - 0.5; });
+                var btnsHtml = opts.map(function (opt, i) {
+                    return '<button type="button" class="wrong-drill-opt" data-wn-opt="' + i + '">' + window.WrongNote.escHtml(opt) + '</button>';
+                }).join('');
+                body.innerHTML =
+                    '<div class="wrong-drill-card space-y-3">' +
+                        '<div class="text-base font-black text-amber-950">' + window.WrongNote.escHtml(item.prompt) + '</div>' +
+                        '<div id="wn-drill-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + btnsHtml + '</div>' +
+                        '<div id="wn-drill-feedback" class="text-xs font-black min-h-[1.25rem]"></div>' +
+                    '</div>';
+                var optNodes = body.querySelectorAll('[data-wn-opt]');
+                optNodes.forEach(function (btn, idx) {
+                    btn.onclick = function () { submitWrongNoteDrillAnswer(opts[idx]); };
+                });
+            } else {
+                body.innerHTML =
+                    '<div class="wrong-drill-card space-y-3">' +
+                        '<div class="text-base font-black text-amber-950">' + window.WrongNote.escHtml(item.prompt) + '</div>' +
+                        '<div class="flex gap-2">' +
+                            '<input type="text" id="wn-drill-input" class="flex-1 rounded-xl border-2 border-amber-800/40 bg-white px-3 py-2 text-sm font-black text-amber-950" placeholder="寫下答案（如 7 r 2）" />' +
+                            '<button type="button" id="wn-drill-go" class="ui-btn ui-btn--primary text-xs">提交</button>' +
+                        '</div>' +
+                        '<div id="wn-drill-feedback" class="text-xs font-black min-h-[1.25rem]"></div>' +
+                    '</div>';
+                var goBtn = document.getElementById('wn-drill-go');
+                var inp = document.getElementById('wn-drill-input');
+                if (goBtn && inp) {
+                    goBtn.onclick = function () { submitWrongNoteDrillAnswer(inp.value); };
+                    inp.onkeydown = function (e) { if (e.key === 'Enter') submitWrongNoteDrillAnswer(inp.value); };
+                }
+            }
+            footer.innerHTML = '<button type="button" onclick="renderWrongNoteList()" class="ui-btn ui-btn--secondary w-full text-xs">返回錯題清單</button>';
+        }
+
+        function submitWrongNoteDrillAnswer(rawAns) {
+            var item = wrongNoteDrillQueue[wrongNoteDrillIndex];
+            if (!item || !window.WrongNote) return;
+            var ans = String(rawAns == null ? '' : rawAns).trim();
+            if (!ans) return;
+            var ok = (typeof adventureAnswersMatch === 'function' && (!item.options || !item.options.length))
+                ? adventureAnswersMatch(ans, item.correctAnswer)
+                : (ans === String(item.correctAnswer).trim());
+            var fb = document.getElementById('wn-drill-feedback');
+            if (ok) {
+                wrongNoteDrillSolved += 1;
+                var nick = currentUser && currentUser.nickname;
+                window.WrongNote.removeNote(nick, item.id);
+                if (currentUser) {
+                    currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + 20;
+                    saveCurrentUserData();
+                    try { updateHeaderUI(); } catch (e) {}
+                }
+                try { playSFX(1046.5, 'sine', 0.16); } catch (e) {}
+                if (fb) fb.innerHTML = '<span class="text-emerald-700">✅ 答啱了！已從錯題本清除（金幣 +20）</span>';
+            } else {
+                try { playSFX(220, 'sawtooth', 0.22); } catch (e) {}
+                if (fb) fb.innerHTML = '<span class="text-rose-700">💡 再記一下！正確答案係：' + window.WrongNote.escHtml(item.correctAnswer) + '（保留喺錯題本）</span>';
+            }
+            setTimeout(function () {
+                wrongNoteDrillIndex += 1;
+                renderWrongNoteDrillQuestion();
+            }, ok ? 750 : 1400);
         }
 
         function startRandomTrainingUnit() {
@@ -16951,6 +17238,8 @@
                     : '差少少就成功！試下換上更強陣容或者再挑戰一次！';
             }
             if (firstEl) firstEl.classList.toggle('hidden', !(won && opts && opts.isFirstClear));
+            try { if (window.WrongNote) window.WrongNote.renderSessionReview('training-result-wrongs'); } catch (e) {}
+            refreshWrongNoteButton();
             if (unitEl) unitEl.textContent = unitName;
             if (accEl) accEl.textContent = attempted > 0 ? (correct + ' / ' + attempted + '（' + acc + '%）') : (correct + ' 題');
             if (goldRow) goldRow.classList.toggle('hidden', !won);
@@ -17286,6 +17575,7 @@
                     rankupEl.classList.add('hidden');
                 }
             }
+            try { if (window.WrongNote) window.WrongNote.renderSessionReview('ranked-result-wrongs'); } catch (e) {}
             if (rewardsEl) rewardsEl.classList.toggle('hidden', !won);
             if (scoreGainEl) scoreGainEl.textContent = '+' + (opts.scoreGain || 0) + ' 分';
             if (goldEl) goldEl.textContent = '+' + (opts.goldReward || 0);
@@ -18149,6 +18439,7 @@
             }
 
             closeTeamSelectModal();
+            try { if (window.WrongNote) window.WrongNote.resetSession(); } catch (e) {}
             
             currentMonsterIndex = 0;
             loadPlayerActiveMonster();
@@ -19271,6 +19562,18 @@
                 }
             } else {
                 playSFX(220, 'sawtooth', 0.3);
+                try {
+                    if (window.WrongNote && currentQuestionObj) {
+                        var srcLabel = isRankedMode ? '積分爭霸賽' : (currentBattleUnitLabel() || '訓練場');
+                        window.WrongNote.recordWrong({
+                            prompt: currentQuestionObj.question,
+                            userAnswer: userAns,
+                            correctAnswer: currentQuestionObj.correctAnswer,
+                            options: currentQuestionObj.options || [],
+                            source: srcLabel
+                        }, currentUser && currentUser.nickname);
+                    }
+                } catch (e) {}
 
                 const elemMult = getElementAdvantageMultiplier(activeEnemy.element, activePlayerMonster.element);
                 // 答錯必須痛：約玩家最大 HP 22–28% 或 BOSS 攻擊，再以防禦力減傷（保留 14% 保底）
