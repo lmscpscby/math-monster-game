@@ -2964,6 +2964,14 @@
             background-size: cover;
             background-attachment: fixed;
         }
+        body.training-open {
+            background-color: #f6e7c8;
+            background-image: url('assets/bg/ui-lobby-sky-cream-1920.jpg?v=c1893fb2');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
+            background-attachment: fixed;
+        }
         .adventure-view {
             display: flex;
             flex-direction: column;
@@ -3126,40 +3134,56 @@
             width: 100%;
             aspect-ratio: 1224 / 692;
             container-type: inline-size;
-            filter: drop-shadow(0 10px 14px rgba(70, 42, 16, 0.28));
+            overflow: hidden;
+            border-radius: 18px;
+            border: 4px solid #7c4d20;
+            background-color: #2b1a0c;
+            box-shadow: inset 0 0 0 2px rgba(235, 191, 96, 0.85), 0 10px 20px rgba(58, 36, 18, 0.24);
+        }
+        .adventure-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            border-radius: 14px;
+            box-shadow: inset 0 0 0 2px rgba(235, 191, 96, 0.72);
+            background: linear-gradient(180deg, rgba(20, 12, 6, 0.08) 0%, transparent 46%, rgba(26, 14, 6, 0.88) 100%);
         }
         .adventure-card__plaque {
             position: absolute;
-            left: 9%;
-            width: 16%;
-            top: 6.2%;
-            height: 5.4%;
-            z-index: 2;
-            display: flex;
+            left: 4.5%;
+            top: 5.5%;
+            z-index: 3;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             margin: 0;
+            padding: 0.16rem 0.62rem;
+            border-radius: 999px;
+            background: rgba(58, 34, 14, 0.86);
+            border: 1px solid rgba(235, 191, 96, 0.78);
             color: #fff6e0;
             font-weight: 900;
-            font-size: clamp(8px, 2.15cqi, 14px);
+            font-size: clamp(9.5px, 2.2cqi, 12px);
             letter-spacing: 0.04em;
-            line-height: 1;
-            text-shadow: 0 1px 1px rgba(40, 18, 4, 0.9);
+            line-height: 1.2;
+            text-shadow: 0 1px 2px rgba(20, 10, 4, 0.9);
             pointer-events: none;
             white-space: nowrap;
         }
         .adventure-card__body {
             position: absolute;
-            left: 7.5%;
-            right: 7.5%;
-            top: 72.6%;
-            bottom: 6%;
-            z-index: 1;
+            left: 4.5%;
+            right: 4.5%;
+            top: 70%;
+            bottom: 5.5%;
+            z-index: 3;
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(7.25rem, 32%);
             grid-template-rows: auto minmax(0, 1fr);
             align-items: center;
-            column-gap: 0.4rem;
+            column-gap: 0.5rem;
             row-gap: 0.12rem;
             min-height: 0;
             overflow: hidden;
@@ -3171,10 +3195,12 @@
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background: url('assets/bg/ui-adventure-unit-card-scenic-wide.png') center / 100% 100% no-repeat;
+            background: url('assets/bg/ui-adventure-unit-card-scenic-wide.png') center / cover no-repeat;
+            transform: scale(1.18);
+            transform-origin: center center;
         }
         /* Training-town scenic cards, assigned by unit index. v = SHA-256 first 8 hex.
-           Unit titles stay HTML on the dark band. Scenes without a top nameplate hide that label. */
+           Unit titles stay HTML on the dark band; outer uneven borders are cropped by scale(1.18). */
         .adventure-card--count .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-01-count.png?v=3f3b07d7'); }
         .adventure-card--addsub .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-02-addsub.png?v=e1611827'); }
         .adventure-card--hundred .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-03-hundred.png?v=44a1a7fc'); }
@@ -3184,15 +3210,6 @@
         .adventure-card--fractions .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-07-fractions.png?v=0125b41a'); }
         .adventure-card--measure .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-08-measure.png?v=1e44d889'); }
         .adventure-card--algebra .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-09-algebra.png?v=4226ef0a'); }
-        .adventure-card--count .adventure-card__plaque,
-        .adventure-card--hundred .adventure-card__plaque,
-        .adventure-card--coins .adventure-card__plaque,
-        .adventure-card--length .adventure-card__plaque,
-        .adventure-card--time .adventure-card__plaque,
-        .adventure-card--fractions .adventure-card__plaque,
-        .adventure-card--measure .adventure-card__plaque {
-            display: none;
-        }
         .adventure-card__meta {
             grid-column: 1;
             grid-row: 1;
@@ -3364,8 +3381,8 @@
         .adventure-card__clear {
             position: absolute;
             top: 5.5%;
-            right: 5.5%;
-            z-index: 2;
+            right: 4.5%;
+            z-index: 3;
             padding: 0.14rem 0.58rem;
             border-radius: 999px;
             font-size: clamp(9.5px, 2.2cqi, 11.5px);
@@ -13980,7 +13997,8 @@
             document.body.classList.toggle('missions-open', viewName === 'missions');
             document.body.classList.toggle('ranked-open', viewName === 'ranked' || viewName === 'grade-boards');
             document.body.classList.toggle('staff-boards-open', viewName === 'grade-boards');
-            document.body.classList.toggle('adventure-open', viewName === 'adventure' || viewName === 'training');
+            document.body.classList.toggle('adventure-open', viewName === 'adventure');
+            document.body.classList.toggle('training-open', viewName === 'training');
             document.body.classList.toggle('battle-open', viewName === 'battle');
             document.body.classList.toggle('gacha-open', viewName === 'gacha');
             document.body.classList.toggle('temple-open', enteringTemple);
