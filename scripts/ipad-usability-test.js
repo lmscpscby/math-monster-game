@@ -9,7 +9,7 @@ const http = require('http');
 const { spawn } = require('child_process');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = require('./read-site-source').readCombinedIndexHtml(root);
 let failed = 0;
 
 function assert(cond, msg) {

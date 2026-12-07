@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = require('./read-site-source').readCombinedIndexHtml(root);
 
 const CARDS = [
   { cls: 'adventure-card--count', file: 'assets/bg/ui-train-unit-01-count.png', sha256: '3f3b07d79ed1fa8f9cc1e4ed3c560b22cbd8ded9b9bcef926ba11b247cc486bc' },

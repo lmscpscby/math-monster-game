@@ -11,7 +11,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = require('./read-site-source').readCombinedIndexHtml(root);
 
 function assert(cond, msg) {
   if (!cond) {
@@ -146,9 +146,9 @@ assert(templeCss.includes('color: #fff0d4') && templeCss.includes('color: #e5b95
 assert(templeCss.includes('Cinzel Decorative') && templeCss.includes('"Noto Serif TC"') && templeCss.includes('"Cinzel"'), 'temple type stacks');
 assert(templeCss.includes("url('assets/bg/ui-temple-hall-bg-1920.jpg?v=") && templeCss.includes('background-size: cover'), 'hall background covers');
 assert(/#view-temple-star \.hero-scroll \{[\s\S]*?url\('assets\/bg\/rune-parchment-bg\.jpg\?v=ecde0c6a'\)/.test(templeCss), 'star scrolls stay on the live rune parchment');
-assert(templeCss.includes("linear-gradient(rgba(13, 8, 6, 0.52), rgba(13, 8, 6, 0.70)),\n                url('assets/bg/ui-star-trail-story-bg-1920.jpg?v="), 'star page background overlay');
-assert(templeCss.includes("linear-gradient(rgba(9, 5, 3, 0.52), rgba(9, 5, 3, 0.70)),\n                url('assets/bg/ui-shanhai-story-bg-1920.jpg?v="), 'shan-hai page background overlay');
-assert(templeCss.includes("linear-gradient(rgba(245, 238, 223, 0.86), rgba(239, 228, 207, 0.90)),\n                url('assets/bg/ui-shanhai-scroll-parchment.jpg?v="), 'shan-hai scroll parchment overlay');
+assert(/linear-gradient\(rgba\(13, 8, 6, 0\.52\), rgba\(13, 8, 6, 0\.70\)\),\s*url\('assets\/bg\/ui-star-trail-story-bg-1920\.jpg\?v=/.test(templeCss), 'star page background overlay');
+assert(/linear-gradient\(rgba\(9, 5, 3, 0\.52\), rgba\(9, 5, 3, 0\.70\)\),\s*url\('assets\/bg\/ui-shanhai-story-bg-1920\.jpg\?v=/.test(templeCss), 'shan-hai page background overlay');
+assert(/linear-gradient\(rgba\(245, 238, 223, 0\.86\), rgba\(239, 228, 207, 0\.90\)\),\s*url\('assets\/bg\/ui-shanhai-scroll-parchment\.jpg\?v=/.test(templeCss), 'shan-hai scroll parchment overlay');
 assert(templeCss.includes('background-position: center top') && templeCss.includes('background-attachment: fixed'), 'chronicle backgrounds are fixed and top-aligned');
 
 function fileHash(rel) {
