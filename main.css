@@ -7574,4 +7574,542 @@ body.temple-read > footer {
     }
 }
 
+/* ============================================================
+   Step 2: 登入前公開舞台、歷屆榮譽榜（連霸徽章）、新生導覽與課堂示範沙盒
+   ============================================================ */
+.auth-landing-modal {
+    max-width: 58rem;
+}
+.auth-landing-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+@media (min-width: 960px) {
+    .auth-landing-grid {
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+        gap: 1.5rem;
+    }
+}
+.auth-landing-form-col {
+    min-width: 0;
+}
+.auth-landing-showcase {
+    min-width: 0;
+    background: linear-gradient(180deg, rgba(255, 249, 236, 0.92), rgba(242, 224, 189, 0.92));
+    border: 2px solid rgba(141, 90, 40, 0.45);
+    border-radius: 16px;
+    padding: 0.95rem 1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 6px 18px rgba(72, 42, 16, 0.14);
+}
+.auth-showcase__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+}
+.auth-showcase__title {
+    font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #3a2412;
+}
+.auth-season-pill {
+    padding: 0.48rem 0.7rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #5e3419, #3b1f0e);
+    border: 1.5px solid #d49e46;
+    color: #fff6de;
+    font-size: 0.78rem;
+    font-weight: 900;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 3px 8px rgba(45, 24, 8, 0.25);
+}
+.auth-grade-pills {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.32rem;
+    margin-bottom: 0.55rem;
+}
+.auth-grade-pill {
+    min-height: 36px;
+    padding: 0.25rem 0.2rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(141, 90, 40, 0.42);
+    background: rgba(255, 252, 244, 0.85);
+    color: #4f3117;
+    font-size: 0.76rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+.auth-grade-pill.is-active {
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    border-color: #92400e;
+    color: #3a1a04;
+    box-shadow: 0 2px 0 #78350f;
+}
+.auth-landing-board-status {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #6b4424;
+    margin-bottom: 0.45rem;
+}
+.auth-top3-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+}
+.auth-top3-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 12px;
+    background: rgba(255, 252, 246, 0.88);
+    border: 1.5px solid rgba(141, 90, 40, 0.3);
+}
+.auth-top3-row--1 {
+    background: linear-gradient(90deg, rgba(254, 243, 199, 0.95), rgba(255, 251, 235, 0.92));
+    border-color: #d97706;
+}
+.auth-top3-row--2 {
+    background: linear-gradient(90deg, rgba(241, 245, 249, 0.92), rgba(255, 252, 246, 0.9));
+    border-color: #94a3b8;
+}
+.auth-top3-row--3 {
+    background: linear-gradient(90deg, rgba(254, 215, 170, 0.55), rgba(255, 252, 246, 0.9));
+    border-color: #b45309;
+}
+.auth-top3-row__left {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+}
+.auth-top3-row__medal {
+    font-size: 1.15rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+.auth-top3-row__meta {
+    min-width: 0;
+}
+.auth-top3-row__name {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #3a2412;
+}
+.auth-top3-row__sub {
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: #6b4424;
+}
+.auth-top3-row__score {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #92400e;
+    white-space: nowrap;
+}
+.auth-top3-empty {
+    padding: 0.9rem 0.7rem;
+    border-radius: 12px;
+    border: 1.5px dashed rgba(141, 90, 40, 0.38);
+    background: rgba(255, 251, 242, 0.72);
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #6b4424;
+}
+.auth-identity-confirm {
+    padding: 0.5rem 0.7rem;
+    border-radius: 10px;
+    background: #fef3c7;
+    border: 1.5px solid #d97706;
+    color: #78350f;
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1.45;
+}
+.auth-teacher-bar {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed rgba(141, 90, 40, 0.32);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+.auth-teacher-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.38rem 0.8rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(120, 72, 28, 0.5);
+    background: rgba(255, 248, 232, 0.85);
+    color: #5c3a1c;
+    font-size: 0.78rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.auth-teacher-hint {
+    margin: 0;
+    padding: 0.45rem 0.65rem;
+    border-radius: 10px;
+    background: rgba(236, 253, 245, 0.9);
+    border: 1px solid #34d399;
+    color: #065f46;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+/* 歷屆榮譽榜與連霸徽章 */
+.ranked-board__honor-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 26px;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(146, 64, 14, 0.55);
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    color: #3a1a04;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+}
+.streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.08rem 0.38rem;
+    margin-left: 0.25rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    line-height: 1.25;
+    vertical-align: middle;
+}
+.streak-badge--crown {
+    background: #fef08a;
+    border: 1px solid #ca8a04;
+    color: #713f12;
+}
+.streak-badge--diamond {
+    background: #dbeafe;
+    border: 1px solid #2563eb;
+    color: #1e3a8a;
+}
+.streak-badge--medal {
+    background: #ffedd5;
+    border: 1px solid #ea580c;
+    color: #7c2d12;
+}
+.honor-roll-panel {
+    color: #3a2412;
+}
+.honor-roll-tabs,
+.honor-roll-grades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.honor-tab-btn {
+    min-height: 36px;
+    padding: 0.3rem 0.72rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(141, 90, 40, 0.45);
+    background: rgba(255, 250, 238, 0.88);
+    color: #5c3a1c;
+    font-size: 0.8rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.honor-tab-btn.is-active {
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    border-color: #92400e;
+    color: #3a1a04;
+    box-shadow: 0 2px 0 #78350f;
+}
+.honor-roll-podium {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+}
+@media (min-width: 640px) {
+    .honor-roll-podium {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+.honor-podium-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.3rem;
+    padding: 0.85rem 0.65rem;
+    border-radius: 14px;
+    border: 2px solid rgba(141, 90, 40, 0.35);
+    background: rgba(255, 252, 245, 0.9);
+}
+.honor-podium-card--1 {
+    border-color: #d97706;
+    background: linear-gradient(180deg, #fef9c3, #fffbeb);
+}
+.honor-podium-card--2 {
+    border-color: #94a3b8;
+    background: linear-gradient(180deg, #f1f5f9, #ffffff);
+}
+.honor-podium-card--3 {
+    border-color: #b45309;
+    background: linear-gradient(180deg, #ffedd5, #fffbeb);
+}
+.honor-podium-card__medal {
+    font-size: 1.65rem;
+    line-height: 1;
+}
+.honor-podium-card__name {
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #3a2412;
+}
+.honor-podium-card__sub {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #6b4424;
+}
+.honor-podium-card__score {
+    font-size: 0.86rem;
+    font-weight: 900;
+    color: #92400e;
+}
+.honor-roll-streaks {
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    background: rgba(255, 248, 228, 0.9);
+    border: 1.5px solid rgba(180, 120, 40, 0.38);
+}
+.honor-roll-streaks__title {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #78350f;
+    margin-bottom: 0.45rem;
+}
+.honor-roll-streaks__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.honor-streak-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1.5px solid rgba(180, 120, 40, 0.45);
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: #3a2412;
+}
+
+/* 新手 3 步導覽卡 */
+.onboarding-card {
+    border-radius: 18px;
+    border: 2px solid #d49e46;
+    background: linear-gradient(135deg, rgba(255, 249, 232, 0.97), rgba(244, 224, 182, 0.96));
+    box-shadow: 0 12px 26px rgba(32, 16, 4, 0.32);
+    padding: 0.95rem 1.05rem;
+    color: #3a2412;
+}
+.onboarding-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+}
+.onboarding-card__title {
+    font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+    font-size: 1.08rem;
+    font-weight: 900;
+    color: #3a2412;
+    margin: 0;
+}
+.onboarding-card__sub {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #6b4424;
+    margin: 0.15rem 0 0;
+}
+.onboarding-card__pill {
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background: #5e3419;
+    border: 1.5px solid #d49e46;
+    color: #fff6de;
+    font-size: 0.78rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.onboarding-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+}
+@media (min-width: 768px) {
+    .onboarding-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+.onboarding-step-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 14px;
+    border: 1.5px solid rgba(141, 90, 40, 0.38);
+    background: rgba(255, 253, 246, 0.92);
+}
+.onboarding-step-card.is-done {
+    border-color: #16a34a;
+    background: linear-gradient(180deg, rgba(240, 253, 244, 0.96), rgba(220, 252, 231, 0.9));
+}
+.onboarding-step-card__title {
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: #3a2412;
+}
+.onboarding-step-card__desc {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #6b4424;
+    margin-top: 0.15rem;
+}
+.onboarding-step-btn {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 10px;
+    border: 1.5px solid #92400e;
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    color: #3a1a04;
+    font-size: 0.8rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.onboarding-step-btn.is-done {
+    border-color: #15803d;
+    background: #dcfce7;
+    color: #166534;
+    cursor: default;
+}
+.onboarding-step-btn:disabled:not(.is-done) {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* 老師課堂示範模式橫幅 */
+.classroom-demo-banner {
+    background: linear-gradient(90deg, #7c2d12, #9a3412, #7c2d12);
+    border-bottom: 2px solid #f59e0b;
+    color: #fffbeb;
+    padding: 0.48rem 0.9rem;
+    z-index: 25;
+}
+.classroom-demo-banner__inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+}
+.classroom-demo-banner__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+}
+.classroom-demo-banner__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.32);
+    flex-shrink: 0;
+}
+.classroom-demo-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.demo-bar-btn {
+    min-height: 36px;
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    border: 1.5px solid #fbbf24;
+    background: rgba(255, 251, 235, 0.95);
+    color: #451a03;
+    font-size: 0.76rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+}
+.demo-bar-btn--exit {
+    border-color: #fda4af;
+    background: #9f1239;
+    color: #ffffff;
+}
+.island-admin-btn--demo {
+    border-color: #f59e0b;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .auth-grade-pill:hover,
+    .auth-teacher-btn:hover,
+    .ranked-board__honor-btn:hover,
+    .honor-tab-btn:hover,
+    .onboarding-step-btn:hover:not(:disabled),
+    .demo-bar-btn:hover {
+        filter: brightness(1.06);
+    }
+}
+@media (pointer: coarse) {
+    .auth-grade-pill,
+    .auth-teacher-btn,
+    .honor-tab-btn,
+    .onboarding-step-btn,
+    .demo-bar-btn {
+        min-height: 44px;
+    }
+    .ranked-board__honor-btn {
+        min-height: 44px;
+        padding: 0 0.7rem;
+    }
+}
+
+
 

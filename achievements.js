@@ -94,6 +94,24 @@
             desc: '持有金幣達 3,000 以上',
             goal: 3000,
             measure: function (ctx) { return ctx.gold; }
+        },
+        {
+            id: 'streak_2',
+            icon: '👑',
+            name: '雙季連霸',
+            title: '連霸王者',
+            desc: '連續 2 個賽季打入同年級頭三名',
+            goal: 2,
+            measure: function (ctx) { return ctx.honorStreak; }
+        },
+        {
+            id: 'streak_3',
+            icon: '💎',
+            name: '傳奇三連霸',
+            title: '不朽傳奇',
+            desc: '連續 3 個賽季打入同年級頭三名',
+            goal: 3,
+            measure: function (ctx) { return ctx.honorStreak; }
         }
     ];
 
@@ -144,6 +162,10 @@
                 ssrCount += 1;
             }
         });
+        var helperStreak = (helpers && typeof helpers.getHonorStreak === 'function')
+            ? Math.floor(Number(helpers.getHonorStreak(u)) || 0)
+            : 0;
+        var honorStreak = Math.max(0, Math.floor(Number(u.honorStreak) || 0), helperStreak);
 
         return {
             advStars: advStars,
@@ -153,7 +175,8 @@
             ownedCount: owned.length,
             ssrCount: ssrCount,
             maxMonsterLv: maxLv,
-            gold: Math.max(0, Math.floor(Number(u.gold) || 0))
+            gold: Math.max(0, Math.floor(Number(u.gold) || 0)),
+            honorStreak: honorStreak
         };
     }
 

@@ -46,7 +46,14 @@
         #btn-study-highlight.hidden,
         #study-toolbar-mode-hint.hidden,
         #scratchpad-draw-pane.hidden,
-        #scratchpad-type-pane.hidden {
+        #scratchpad-type-pane.hidden,
+        #honor-roll-modal.hidden,
+        #onboarding-guide-card.hidden,
+        #classroom-demo-banner.hidden,
+        #auth-identity-confirm.hidden,
+        #reg-identity-confirm.hidden,
+        #auth-teacher-hint.hidden,
+        #admin-demo-mode-card.hidden {
             display: none !important;
         }
 
@@ -68,219 +75,266 @@
 
     <!-- AUTH MODAL OVERLAY -->
     <div id="auth-modal-overlay" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-        <div class="ui-modal ui-parchment w-full max-w-lg my-auto">
-            <div class="text-center mb-5">
-                <div class="ui-icon ui-icon--ornate ui-icon--lg mx-auto mb-3" aria-hidden="true">
-                    <i class="fa-solid fa-square-root-variable"></i>
-                </div>
-                <h1 id="auth-modal-title" class="text-2xl md:text-3xl font-black">
-                    無限召喚：數理之王
-                </h1>
-                <p class="text-xs md:text-sm mt-1">請登入或註冊帳號以開始遊戲</p>
-            </div>
-
-            <div class="flex gap-2 mb-5">
-                <button id="tab-btn-login" onclick="switchAuthTab('login')" class="ui-btn ui-btn--primary flex-1 text-sm">
-                    <i class="fa-solid fa-right-to-bracket"></i>帳號登入
-                </button>
-                <button id="tab-btn-register" onclick="switchAuthTab('register')" class="ui-btn ui-btn--secondary flex-1 text-sm">
-                    <i class="fa-solid fa-user-plus"></i>學生註冊
-                </button>
-            </div>
-
-            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-                <div class="flex items-center justify-between text-xs text-slate-300 px-1">
-                    <span>登入方式：</span>
-                    <div class="space-x-3">
-                        <label class="inline-flex items-center cursor-pointer" for="login-mode-nickname-radio">
-                            <input type="radio" id="login-mode-nickname-radio" name="login-mode" value="nickname" checked onchange="toggleLoginMode('nickname')" class="accent-amber-700 focus:ring-0">
-                            <span class="ml-1 text-slate-200">個人別號</span>
-                        </label>
-                        <label class="inline-flex items-center cursor-pointer" for="login-mode-school-radio">
-                            <input type="radio" id="login-mode-school-radio" name="login-mode" value="school" onchange="toggleLoginMode('school')" class="accent-amber-700 focus:ring-0">
-                            <span class="ml-1 text-slate-200">學校/班別</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div id="login-mode-nickname" class="space-y-3">
-                    <div>
-                        <label for="login-nickname" class="block text-xs font-semibold text-slate-300 mb-1">個人別號 (Nickname)</label>
-                        <div class="ui-field-wrap">
-                            <i class="fa-solid fa-user"></i>
-                            <input type="text" id="login-nickname" class="ui-field" placeholder="請輸入個人別號">
+        <div class="ui-modal ui-parchment w-full max-w-4xl auth-landing-modal my-auto">
+            <div class="auth-landing-grid">
+                <div class="auth-landing-form-col">
+                    <div class="text-center mb-4">
+                        <div class="ui-icon ui-icon--ornate ui-icon--lg mx-auto mb-2.5" aria-hidden="true">
+                            <i class="fa-solid fa-square-root-variable"></i>
                         </div>
+                        <h1 id="auth-modal-title" class="text-2xl md:text-3xl font-black">
+                            無限召喚：數理之王
+                        </h1>
+                        <p class="text-xs md:text-sm mt-1">請登入或註冊帳號以開始遊戲</p>
                     </div>
-                </div>
 
-                <div id="login-mode-school" class="space-y-3 hidden">
-                    <div>
-                        <label for="login-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱</label>
-                        <input type="text" id="login-school" class="ui-field" placeholder="例如: 培正小學">
+                    <div class="flex gap-2 mb-4">
+                        <button id="tab-btn-login" onclick="switchAuthTab('login')" class="ui-btn ui-btn--primary flex-1 text-sm">
+                            <i class="fa-solid fa-right-to-bracket"></i>帳號登入
+                        </button>
+                        <button id="tab-btn-register" onclick="switchAuthTab('register')" class="ui-btn ui-btn--secondary flex-1 text-sm">
+                            <i class="fa-solid fa-user-plus"></i>學生註冊
+                        </button>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+
+                    <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div class="flex items-center justify-between text-xs text-slate-300 px-1">
+                            <span>登入方式：</span>
+                            <div class="space-x-3">
+                                <label class="inline-flex items-center cursor-pointer" for="login-mode-nickname-radio">
+                                    <input type="radio" id="login-mode-nickname-radio" name="login-mode" value="nickname" checked onchange="toggleLoginMode('nickname')" class="accent-amber-700 focus:ring-0">
+                                    <span class="ml-1 text-slate-200">個人別號</span>
+                                </label>
+                                <label class="inline-flex items-center cursor-pointer" for="login-mode-school-radio">
+                                    <input type="radio" id="login-mode-school-radio" name="login-mode" value="school" onchange="toggleLoginMode('school')" class="accent-amber-700 focus:ring-0">
+                                    <span class="ml-1 text-slate-200">學校/班別</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="login-mode-nickname" class="space-y-3">
+                            <div>
+                                <label for="login-nickname" class="block text-xs font-semibold text-slate-300 mb-1">個人別號 (Nickname)</label>
+                                <div class="ui-field-wrap">
+                                    <i class="fa-solid fa-user"></i>
+                                    <input type="text" id="login-nickname" class="ui-field" placeholder="請輸入個人別號">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="login-mode-school" class="space-y-3 hidden">
+                            <div>
+                                <label for="login-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱</label>
+                                <input type="text" id="login-school" list="hk-school-presets" oninput="updateAuthIdentityConfirm()" class="ui-field" placeholder="例如: 培正小學">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="login-class" class="block text-xs font-semibold text-slate-300 mb-1">班別</label>
+                                    <select id="login-class" onchange="updateAuthIdentityConfirm()" class="ui-select">
+                                        <option value="">請選擇班別</option>
+                                        <option value="1A">1A</option>
+                                        <option value="1B">1B</option>
+                                        <option value="2A">2A</option>
+                                        <option value="2B">2B</option>
+                                        <option value="3A">3A</option>
+                                        <option value="3B">3B</option>
+                                        <option value="4A">4A</option>
+                                        <option value="4B">4B</option>
+                                        <option value="4C">4C</option>
+                                        <option value="4D">4D</option>
+                                        <option value="5A">5A</option>
+                                        <option value="5B">5B</option>
+                                        <option value="5C">5C</option>
+                                        <option value="5D">5D</option>
+                                        <option value="6A">6A</option>
+                                        <option value="6B">6B</option>
+                                        <option value="6C">6C</option>
+                                        <option value="6D">6D</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="login-class-no" class="block text-xs font-semibold text-slate-300 mb-1">學號</label>
+                                    <select id="login-class-no" onchange="updateAuthIdentityConfirm()" class="ui-select">
+                                        <option value="">請選擇學號</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="7">7</option>
+                                        <option value="8">8</option>
+                                        <option value="9">9</option>
+                                        <option value="10">10</option>
+                                        <option value="11">11</option>
+                                        <option value="12">12</option>
+                                        <option value="13">13</option>
+                                        <option value="14">14</option>
+                                        <option value="15">15</option>
+                                        <option value="16">16</option>
+                                        <option value="17">17</option>
+                                        <option value="18">18</option>
+                                        <option value="19">19</option>
+                                        <option value="20">20</option>
+                                        <option value="21">21</option>
+                                        <option value="22">22</option>
+                                        <option value="23">23</option>
+                                        <option value="24">24</option>
+                                        <option value="25">25</option>
+                                        <option value="26">26</option>
+                                        <option value="27">27</option>
+                                        <option value="28">28</option>
+                                        <option value="29">29</option>
+                                        <option value="30">30</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="auth-identity-confirm" class="auth-identity-confirm hidden" aria-live="polite"></div>
+                        </div>
+
                         <div>
-                            <label for="login-class" class="block text-xs font-semibold text-slate-300 mb-1">班別</label>
-                                                        <select id="login-class" class="ui-select">
-                                <option value="">請選擇班別</option>
-                            <option value="1A">1A</option>
-                            <option value="1B">1B</option>
-                            <option value="2A">2A</option>
-                            <option value="2B">2B</option>
-                            <option value="3A">3A</option>
-                            <option value="3B">3B</option>
-                                                                                    <option value="4A">4A</option>
-                            <option value="4B">4B</option>
-                            <option value="4C">4C</option>
-                            <option value="4D">4D</option>
-                            <option value="5A">5A</option>
-                            <option value="5B">5B</option>
-                            <option value="5C">5C</option>
-                            <option value="5D">5D</option>
-                            <option value="6A">6A</option>
-                            <option value="6B">6B</option>
-                            <option value="6C">6C</option>
-                            <option value="6D">6D</option>
-                            </select>
+                            <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1">密碼</label>
+                            <div class="ui-field-wrap">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="login-password" required class="ui-field" placeholder="請輸入密碼">
+                            </div>
+                        </div>
+
+                        <div id="login-error" class="text-rose-400 text-xs text-center min-h-[1rem]" aria-live="polite"></div>
+
+                        <button type="submit" class="ui-btn ui-btn--lg text-sm">
+                            <span>登入冒險</span>
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        </button>
+                    </form>
+
+                    <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+                        <div>
+                            <label for="reg-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱 <span class="text-rose-400">*</span></label>
+                            <input type="text" id="reg-school" list="hk-school-presets" oninput="updateAuthIdentityConfirm()" required class="ui-field" placeholder="全稱或簡稱 (例如: 培正小學)">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="reg-class" class="block text-xs font-semibold text-slate-300 mb-1">班別 <span class="text-rose-400">*</span></label>
+                                <select id="reg-class" onchange="updateAuthIdentityConfirm()" required class="ui-select">
+                                    <option value="" disabled selected>請選擇班別</option>
+                                    <option value="1A">1A</option>
+                                    <option value="1B">1B</option>
+                                    <option value="2A">2A</option>
+                                    <option value="2B">2B</option>
+                                    <option value="3A">3A</option>
+                                    <option value="3B">3B</option>
+                                    <option value="4A">4A</option>
+                                    <option value="4B">4B</option>
+                                    <option value="4C">4C</option>
+                                    <option value="4D">4D</option>
+                                    <option value="5A">5A</option>
+                                    <option value="5B">5B</option>
+                                    <option value="5C">5C</option>
+                                    <option value="5D">5D</option>
+                                    <option value="6A">6A</option>
+                                    <option value="6B">6B</option>
+                                    <option value="6C">6C</option>
+                                    <option value="6D">6D</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="reg-class-no" class="block text-xs font-semibold text-slate-300 mb-1">學號 <span class="text-rose-400">*</span></label>
+                                <select id="reg-class-no" onchange="updateAuthIdentityConfirm()" required class="ui-select">
+                                    <option value="" disabled selected>請選擇學號</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                    <option value="13">13</option>
+                                    <option value="14">14</option>
+                                    <option value="15">15</option>
+                                    <option value="16">16</option>
+                                    <option value="17">17</option>
+                                    <option value="18">18</option>
+                                    <option value="19">19</option>
+                                    <option value="20">20</option>
+                                    <option value="21">21</option>
+                                    <option value="22">22</option>
+                                    <option value="23">23</option>
+                                    <option value="24">24</option>
+                                    <option value="25">25</option>
+                                    <option value="26">26</option>
+                                    <option value="27">27</option>
+                                    <option value="28">28</option>
+                                    <option value="29">29</option>
+                                    <option value="30">30</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="reg-identity-confirm" class="auth-identity-confirm hidden" aria-live="polite"></div>
+                        <div>
+                            <label for="reg-nickname" class="block text-xs font-semibold text-slate-300 mb-1">個人別號 (Nickname) <span class="text-rose-400">*</span></label>
+                            <input type="text" id="reg-nickname" required class="ui-field" placeholder="用於顯示與快捷登入">
                         </div>
                         <div>
-                            <label for="login-class-no" class="block text-xs font-semibold text-slate-300 mb-1">學號</label>
-                            <select id="login-class-no" class="ui-select">
-                                <option value="">請選擇學號</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            <option value="6">6</option>
-                            <option value="7">7</option>
-                            <option value="8">8</option>
-                            <option value="9">9</option>
-                            <option value="10">10</option>
-                            <option value="11">11</option>
-                            <option value="12">12</option>
-                            <option value="13">13</option>
-                            <option value="14">14</option>
-                            <option value="15">15</option>
-                            <option value="16">16</option>
-                            <option value="17">17</option>
-                            <option value="18">18</option>
-                            <option value="19">19</option>
-                            <option value="20">20</option>
-                            <option value="21">21</option>
-                            <option value="22">22</option>
-                            <option value="23">23</option>
-                            <option value="24">24</option>
-                            <option value="25">25</option>
-                            <option value="26">26</option>
-                            <option value="27">27</option>
-                            <option value="28">28</option>
-                            <option value="29">29</option>
-                            <option value="30">30</option>
-                            </select>
+                            <label for="reg-password" class="block text-xs font-semibold text-slate-300 mb-1">設定密碼 <span class="text-rose-400">*</span></label>
+                            <input type="password" id="reg-password" required minlength="4" class="ui-field" placeholder="至少 4 位數">
                         </div>
+
+                        <div id="reg-error" class="text-rose-400 text-xs text-center min-h-[1rem]" aria-live="polite"></div>
+
+                        <button type="submit" class="ui-btn ui-btn--lg text-sm">
+                            <span>建立帳號並登入</span>
+                            <i class="fa-solid fa-user-check"></i>
+                        </button>
+                    </form>
+
+                    <datalist id="hk-school-presets">
+                        <option value="梨木樹天主教小學"></option>
+                        <option value="培正小學"></option>
+                        <option value="聖保羅男女中學附屬小學"></option>
+                        <option value="喇沙小學"></option>
+                        <option value="瑪利諾修院學校（小學部）"></option>
+                        <option value="拔萃男書院附屬小學"></option>
+                    </datalist>
+
+                    <div class="auth-teacher-bar">
+                        <button type="button" id="btn-auth-teacher-entry" onclick="activateTeacherAuthHint()" class="auth-teacher-btn">
+                            <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+                            <span>老師／課堂示範入口</span>
+                        </button>
+                        <p id="auth-teacher-hint" class="auth-teacher-hint hidden">
+                            老師請用「個人別號」登入管理員帳號，進入大廳後撳「🍎 課堂示範模式」即可免費投影示範抽蛋同試玩，唔會改動任何紀錄！
+                        </p>
                     </div>
                 </div>
 
-                <div>
-                    <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1">密碼</label>
-                    <div class="ui-field-wrap">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="login-password" required class="ui-field" placeholder="請輸入密碼">
+                <aside id="auth-landing-showcase" class="auth-landing-showcase" aria-label="本賽季實況與頭三預覽榜">
+                    <div class="auth-showcase__head">
+                        <h2 class="auth-showcase__title">🏆 數理爭霸實況榜</h2>
+                        <span class="text-[11px] font-extrabold text-amber-900/75">公開即時戰況</span>
                     </div>
-                </div>
-
-                <div id="login-error" class="text-rose-400 text-xs text-center min-h-[1rem]" aria-live="polite"></div>
-
-                <button type="submit" class="ui-btn ui-btn--lg text-sm">
-                    <span>登入冒險</span>
-                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
-                </button>
-            </form>
-
-            <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
-                <div>
-                    <label for="reg-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱 <span class="text-rose-400">*</span></label>
-                    <input type="text" id="reg-school" required class="ui-field" placeholder="全稱或簡稱 (例如: 培正小學)">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="reg-class" class="block text-xs font-semibold text-slate-300 mb-1">班別 <span class="text-rose-400">*</span></label>
-                                                <select id="reg-class" required class="ui-select">
-                            <option value="" disabled selected>請選擇班別</option>
-                            <option value="1A">1A</option>
-                            <option value="1B">1B</option>
-                            <option value="2A">2A</option>
-                            <option value="2B">2B</option>
-                            <option value="3A">3A</option>
-                            <option value="3B">3B</option>
-                                                                                    <option value="4A">4A</option>
-                            <option value="4B">4B</option>
-                            <option value="4C">4C</option>
-                            <option value="4D">4D</option>
-                            <option value="5A">5A</option>
-                            <option value="5B">5B</option>
-                            <option value="5C">5C</option>
-                            <option value="5D">5D</option>
-                            <option value="6A">6A</option>
-                            <option value="6B">6B</option>
-                            <option value="6C">6C</option>
-                            <option value="6D">6D</option>
-                        </select>
+                    <div id="auth-season-pill" class="auth-season-pill">⏳ 賽季實況載入中…</div>
+                    <div class="auth-grade-pills" role="tablist" aria-label="預覽各年級頭三">
+                        <button type="button" id="auth-grade-pill-G1" onclick="selectAuthLandingGrade('G1')" class="auth-grade-pill" role="tab" aria-selected="false">小一</button>
+                        <button type="button" id="auth-grade-pill-G2" onclick="selectAuthLandingGrade('G2')" class="auth-grade-pill" role="tab" aria-selected="false">小二</button>
+                        <button type="button" id="auth-grade-pill-G3" onclick="selectAuthLandingGrade('G3')" class="auth-grade-pill" role="tab" aria-selected="false">小三</button>
+                        <button type="button" id="auth-grade-pill-G4" onclick="selectAuthLandingGrade('G4')" class="auth-grade-pill" role="tab" aria-selected="false">小四</button>
+                        <button type="button" id="auth-grade-pill-G5" onclick="selectAuthLandingGrade('G5')" class="auth-grade-pill" role="tab" aria-selected="false">小五</button>
+                        <button type="button" id="auth-grade-pill-G6" onclick="selectAuthLandingGrade('G6')" class="auth-grade-pill is-active" role="tab" aria-selected="true">小六</button>
                     </div>
-                    <div>
-                        <label for="reg-class-no" class="block text-xs font-semibold text-slate-300 mb-1">學號 <span class="text-rose-400">*</span></label>
-                        <select id="reg-class-no" required class="ui-select">
-                            <option value="" disabled selected>請選擇學號</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            <option value="6">6</option>
-                            <option value="7">7</option>
-                            <option value="8">8</option>
-                            <option value="9">9</option>
-                            <option value="10">10</option>
-                            <option value="11">11</option>
-                            <option value="12">12</option>
-                            <option value="13">13</option>
-                            <option value="14">14</option>
-                            <option value="15">15</option>
-                            <option value="16">16</option>
-                            <option value="17">17</option>
-                            <option value="18">18</option>
-                            <option value="19">19</option>
-                            <option value="20">20</option>
-                            <option value="21">21</option>
-                            <option value="22">22</option>
-                            <option value="23">23</option>
-                            <option value="24">24</option>
-                            <option value="25">25</option>
-                            <option value="26">26</option>
-                            <option value="27">27</option>
-                            <option value="28">28</option>
-                            <option value="29">29</option>
-                            <option value="30">30</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label for="reg-nickname" class="block text-xs font-semibold text-slate-300 mb-1">個人別號 (Nickname) <span class="text-rose-400">*</span></label>
-                    <input type="text" id="reg-nickname" required class="ui-field" placeholder="用於顯示與快捷登入">
-                </div>
-                <div>
-                    <label for="reg-password" class="block text-xs font-semibold text-slate-300 mb-1">設定密碼 <span class="text-rose-400">*</span></label>
-                    <input type="password" id="reg-password" required minlength="4" class="ui-field" placeholder="至少 4 位數">
-                </div>
-
-                <div id="reg-error" class="text-rose-400 text-xs text-center min-h-[1rem]" aria-live="polite"></div>
-
-                <button type="submit" class="ui-btn ui-btn--lg text-sm">
-                    <span>建立帳號並登入</span>
-                    <i class="fa-solid fa-user-check"></i>
-                </button>
-            </form>
+                    <div id="auth-landing-board-status" class="auth-landing-board-status">正在載入本季頭三勇者…</div>
+                    <div id="auth-landing-top3" class="auth-top3-list"></div>
+                    <button type="button" id="btn-auth-open-honor-roll" onclick="openHonorRollModal()" class="ui-btn ui-btn--secondary w-full text-sm mt-3">
+                        <i class="fa-solid fa-award" aria-hidden="true"></i>
+                        <span>查看歷屆榮譽榜（連霸殿堂）</span>
+                    </button>
+                </aside>
+            </div>
         </div>
     </div>
 
@@ -369,6 +423,22 @@
             </div>
         </div>
     </header>
+
+    <!-- CLASSROOM DEMO MODE SANDBOX BANNER -->
+    <div id="classroom-demo-banner" class="classroom-demo-banner hidden" role="status" aria-live="polite">
+        <div class="classroom-demo-banner__inner">
+            <div class="classroom-demo-banner__label">
+                <span class="classroom-demo-banner__dot" aria-hidden="true"></span>
+                <strong>🍎 課堂示範模式（純記憶體沙盒 · 唔扣金幣、唔存檔、唔上報）</strong>
+            </div>
+            <div class="classroom-demo-banner__actions">
+                <button type="button" id="btn-demo-gacha-1" onclick="demoFreeGacha(1)" class="demo-bar-btn">🥚 免費示範單抽</button>
+                <button type="button" id="btn-demo-gacha-10" onclick="demoFreeGacha(10)" class="demo-bar-btn">✨ 免費示範十連抽</button>
+                <button type="button" id="btn-demo-battle" onclick="demoQuickBattle()" class="demo-bar-btn">⚔️ 課堂示範戰</button>
+                <button type="button" id="btn-demo-exit" onclick="exitClassroomDemoMode()" class="demo-bar-btn demo-bar-btn--exit">退出示範</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 relative space-y-6">
@@ -508,6 +578,18 @@
                 </button>
             </nav>
 
+            <!-- NEW STUDENT 3-STEP ONBOARDING GUIDE -->
+            <section id="onboarding-guide-card" class="onboarding-card hidden" aria-label="新手冒險導覽">
+                <div class="onboarding-card__head">
+                    <div>
+                        <h2 class="onboarding-card__title">🧭 新手冒險 3 步導覽</h2>
+                        <p class="onboarding-card__sub">完成首抽同一次訓練挑戰，即開新手寶箱領取 <strong>+300 金幣</strong> 同 <strong>+3 經驗包</strong>！</p>
+                    </div>
+                    <span id="onboarding-progress-pill" class="onboarding-card__pill">0 / 3 完成</span>
+                </div>
+                <div id="onboarding-steps-grid" class="onboarding-steps"></div>
+            </section>
+
             <div class="island-admin-wrap">
                 <button id="admin-stats-card" type="button" onclick="openAdminStatsPanel()" class="hidden island-admin-btn">
                     <i class="fa-solid fa-chart-user" aria-hidden="true"></i>
@@ -516,6 +598,10 @@
                 <button id="admin-grade-boards-card" type="button" onclick="openStaffGradeBoards()" class="hidden island-admin-btn">
                     <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
                     <span>各年級排行榜</span>
+                </button>
+                <button id="admin-demo-mode-card" type="button" onclick="toggleClassroomDemoMode()" class="hidden island-admin-btn island-admin-btn--demo">
+                    <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+                    <span id="admin-demo-mode-label">🍎 課堂示範模式</span>
                 </button>
             </div>
 
@@ -708,6 +794,9 @@
                         <h3><i class="fa-solid fa-crown" aria-hidden="true"></i>年級排行榜</h3>
                         <div class="ranked-board__head-right">
                             <span id="leaderboard-grade-display">小六榜單</span>
+                            <button type="button" id="btn-ranked-honor-roll" class="ranked-board__honor-btn" onclick="openHonorRollModal()" aria-label="開啟歷屆榮譽榜" title="查看歷屆榮譽榜與連霸徽章">
+                                <i class="fa-solid fa-award" aria-hidden="true"></i><span>榮譽榜</span>
+                            </button>
                             <button type="button" id="ranked-leaderboard-refresh" class="ranked-board__refresh" onclick="renderLeaderboard()" aria-label="重新整理排行榜" title="重新整理排行榜">
                                 <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                             </button>
@@ -2787,6 +2876,26 @@
         </div>
     </div>
 
+    <!-- HALL OF FAME / HONOR ROLL MODAL (z-[60] so accessible pre-login above #auth-modal-overlay) -->
+    <div id="honor-roll-modal" class="ui-modal-overlay fixed inset-0 z-[60] flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="honor-roll-title">
+        <div class="ui-modal ui-parchment honor-roll-panel w-full max-w-3xl my-auto space-y-4">
+            <div class="flex justify-between items-center border-b border-amber-900/20 pb-3 gap-2">
+                <div>
+                    <h3 id="honor-roll-title" class="font-black text-lg text-amber-950">🏅 歷屆榮譽榜 · 連霸殿堂</h3>
+                    <p class="text-xs font-bold text-amber-950/75 mt-0.5">每賽季各年級頭三名留名青史 · 👑 連續 2 季頭三 · 💎 連續 3 季或以上</p>
+                </div>
+                <button type="button" id="btn-close-honor-roll" onclick="closeHonorRollModal()" class="ui-icon ui-icon--circle shrink-0" aria-label="關閉歷屆榮譽榜">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="honor-roll-status" class="text-xs font-bold text-amber-900/80">載入榮譽榜資料中…</div>
+            <div id="honor-roll-epoch-tabs" class="honor-roll-tabs" role="tablist" aria-label="選擇賽季"></div>
+            <div id="honor-roll-grade-tabs" class="honor-roll-grades" role="tablist" aria-label="選擇年級"></div>
+            <div id="honor-roll-podium" class="honor-roll-podium"></div>
+            <div id="honor-roll-streak-hall" class="honor-roll-streaks hidden"></div>
+        </div>
+    </div>
+
     <!-- CARD ZOOM MODAL -->
     <div id="card-zoom-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden">
         <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-4 text-center">
@@ -3007,6 +3116,8 @@
     <script src="battle-vfx.js"></script>
     <!-- 數學教學工具列與答錯詳解模組 -->
     <script src="study-tools.js"></script>
+    <!-- 歷屆榮譽榜與新手導覽模組 -->
+    <script src="honor-roll.js"></script>
     <!-- JAVASCRIPT GAME LOGIC -->
     <script>
         // 老師 Google Sheet 上報 + 跨裝置帳戶：Apps Script /exec URL（改 Code 後必須重新部署新版本）
@@ -3020,6 +3131,9 @@
         let cloudSaveInFlight = false;
         let cloudSavePending = false;
         let cloudSaveTimer = null;
+
+        let isClassroomDemoMode = false;
+        let demoProfileSnapshot = null;
 
         function showIslandLockedTip(el) {
             var msg = '未開放';
@@ -3307,6 +3421,11 @@
             if (label) label.textContent = epochText;
             if (countdown) countdown.textContent = countText;
             if (home) home.textContent = epochText + ' · ' + countText + ' · ' + seasonRewardLabel(epoch < 1 ? 1 : epoch);
+            const authPill = document.getElementById('auth-season-pill');
+            if (authPill) {
+                const statusWord = epoch < 1 ? '' : '進行中 · ';
+                authPill.textContent = '🔥 ' + epochText + ' ' + statusWord + countText + ' · ' + seasonRewardLabel(epoch < 1 ? 1 : epoch);
+            }
             const banner = document.getElementById('season-banner');
             const sprintBadge = document.getElementById('season-sprint-badge');
             const remainingMs = bounds.endMs - now;
@@ -4718,6 +4837,7 @@
         }
 
         function reportToTeacherSheet(payload) {
+            if (isClassroomDemoMode) return;
             if (!SHEET_REPORT_URL) return;
             const body = Object.assign({ action: 'report' }, payload || {});
             // 可讀 fetch 優先；失敗則 no-cors 打後備（唔阻遊戲）
@@ -4858,6 +4978,7 @@
         }
 
         function cloudSaveCurrentUser() {
+            if (isClassroomDemoMode) return;
             if (!SHEET_REPORT_URL || !currentUser || !activePassword || !activeUserKey) return;
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             cloudSaveTimer = setTimeout(function () {
@@ -4867,6 +4988,7 @@
         }
 
         function cloudSaveCurrentUserNow() {
+            if (isClassroomDemoMode) return;
             if (!SHEET_REPORT_URL || !currentUser || !activePassword || !activeUserKey) return;
             if (cloudSaveInFlight) {
                 // 進行中唔丟棄：勝利／消費後嘅最新進度要排隊再上傳
@@ -6496,6 +6618,7 @@
             for (var i = 0; i < kids.length; i++) {
                 var child = kids[i];
                 if (child === overlay) continue;
+                if (child.id === 'honor-roll-modal' && !child.classList.contains('hidden')) continue;
                 var tag = child.tagName;
                 if (tag === 'SCRIPT' || tag === 'AUDIO' || tag === 'LINK') continue;
                 child.inert = !!on;
@@ -6507,6 +6630,190 @@
             if (el.closest('.hidden') || el.closest('[inert]')) return false;
             var style = window.getComputedStyle(el);
             return style.display !== 'none' && style.visibility !== 'hidden';
+        }
+
+        var LAST_SCHOOL_STORAGE_KEY = 'mmg_last_school_v1';
+        var authLandingGrade = 'G6';
+        var authLandingBoardCache = {};
+        var authLandingRequestSeq = 0;
+
+        function rememberLastSchool(schoolName) {
+            var s = String(schoolName || '').trim();
+            if (!s || s === '中央管理處') return;
+            try { localStorage.setItem(LAST_SCHOOL_STORAGE_KEY, s); } catch (e) {}
+        }
+
+        function prefillLastSchool() {
+            var saved = '';
+            try { saved = String(localStorage.getItem(LAST_SCHOOL_STORAGE_KEY) || '').trim(); } catch (e) { saved = ''; }
+            if (!saved) return;
+            ['login-school', 'reg-school'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el && !String(el.value || '').trim()) {
+                    el.value = saved;
+                }
+            });
+        }
+
+        function updateAuthIdentityConfirm() {
+            var loginBox = document.getElementById('auth-identity-confirm');
+            if (loginBox) {
+                var lSchool = String((document.getElementById('login-school') || {}).value || '').trim();
+                var lClass = String((document.getElementById('login-class') || {}).value || '').trim();
+                var lNo = String((document.getElementById('login-class-no') || {}).value || '').trim();
+                if (lClass && lNo) {
+                    loginBox.textContent = '👤 確認身份：' + (lSchool || '本校') + ' ' + lClass + ' 班 ' + lNo + ' 號 · 請確認係你自己，唔好用其他同學帳號登入，老師睇得到。';
+                    loginBox.classList.remove('hidden');
+                } else {
+                    loginBox.textContent = '';
+                    loginBox.classList.add('hidden');
+                }
+            }
+            var regBox = document.getElementById('reg-identity-confirm');
+            if (regBox) {
+                var rSchool = String((document.getElementById('reg-school') || {}).value || '').trim();
+                var rClass = String((document.getElementById('reg-class') || {}).value || '').trim();
+                var rNo = String((document.getElementById('reg-class-no') || {}).value || '').trim();
+                if (rClass && rNo) {
+                    regBox.textContent = '👤 將建立學生身份：' + (rSchool || '本校') + ' ' + rClass + ' 班 ' + rNo + ' 號 · 註冊前請核對班別同學號係咪正確。';
+                    regBox.classList.remove('hidden');
+                } else {
+                    regBox.textContent = '';
+                    regBox.classList.add('hidden');
+                }
+            }
+        }
+
+        function activateTeacherAuthHint() {
+            switchAuthTab('login');
+            var nickRadio = document.getElementById('login-mode-nickname-radio');
+            if (nickRadio) nickRadio.checked = true;
+            toggleLoginMode('nickname');
+            var hint = document.getElementById('auth-teacher-hint');
+            if (hint) hint.classList.remove('hidden');
+            var nickInput = document.getElementById('login-nickname');
+            if (nickInput) {
+                try { nickInput.focus(); } catch (e) {}
+            }
+        }
+
+        function selectAuthLandingGrade(grade) {
+            if (['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].indexOf(grade) === -1) return;
+            authLandingGrade = grade;
+            ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].forEach(function (g) {
+                var btn = document.getElementById('auth-grade-pill-' + g);
+                if (!btn) return;
+                var on = g === grade;
+                btn.classList.toggle('is-active', on);
+                btn.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            loadAuthLandingLeaderboard(grade);
+        }
+
+        function paintAuthLandingTop3(grade, entries, statusText) {
+            var listEl = document.getElementById('auth-landing-top3');
+            var statusEl = document.getElementById('auth-landing-board-status');
+            if (statusEl && statusText) statusEl.textContent = statusText;
+            if (!listEl) return;
+            listEl.innerHTML = '';
+            var valid = (Array.isArray(entries) ? entries : [])
+                .filter(function (u) { return leaderboardEntryVisible(u) && Math.floor(Number(u.rankScore) || 0) > 0; })
+                .slice(0, 3);
+            if (!valid.length) {
+                var empty = document.createElement('div');
+                empty.className = 'auth-top3-empty';
+                empty.textContent = '本年級本賽季衝刺中！登入打排位賽即有機會成為第一位霸榜勇者 ✨';
+                listEl.appendChild(empty);
+                return;
+            }
+            var medals = ['🥇', '🥈', '🥉'];
+            valid.forEach(function (u, idx) {
+                var row = document.createElement('div');
+                row.className = 'auth-top3-row auth-top3-row--' + (idx + 1);
+
+                var left = document.createElement('div');
+                left.className = 'auth-top3-row__left';
+
+                var medal = document.createElement('span');
+                medal.className = 'auth-top3-row__medal';
+                medal.textContent = medals[idx] || String(idx + 1);
+
+                var meta = document.createElement('div');
+                meta.className = 'auth-top3-row__meta';
+
+                var nameEl = document.createElement('div');
+                nameEl.className = 'auth-top3-row__name';
+                nameEl.textContent = u.nickname || '冒險者';
+                var stCount = typeof getPlayerHonorStreak === 'function' ? getPlayerHonorStreak(u) : 0;
+                if (stCount >= 2 && window.HonorRoll && typeof window.HonorRoll.formatStreakBadge === 'function') {
+                    var badgeInfo = window.HonorRoll.formatStreakBadge(stCount);
+                    if (badgeInfo) {
+                        var badge = document.createElement('span');
+                        badge.className = 'streak-badge streak-badge--' + badgeInfo.tier;
+                        badge.title = badgeInfo.label;
+                        badge.textContent = badgeInfo.shortLabel;
+                        nameEl.appendChild(badge);
+                    }
+                }
+
+                var subEl = document.createElement('div');
+                subEl.className = 'auth-top3-row__sub';
+                subEl.textContent = (u.school || '個人學員') + (u.className ? ' (' + u.className + ')' : '');
+
+                meta.appendChild(nameEl);
+                meta.appendChild(subEl);
+                left.appendChild(medal);
+                left.appendChild(meta);
+
+                var scoreEl = document.createElement('div');
+                scoreEl.className = 'auth-top3-row__score';
+                scoreEl.textContent = Math.max(0, Math.floor(Number(u.rankScore) || 0)) + ' 分';
+
+                row.appendChild(left);
+                row.appendChild(scoreEl);
+                listEl.appendChild(row);
+            });
+        }
+
+        async function loadAuthLandingLeaderboard(grade) {
+            var targetGrade = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].indexOf(grade) !== -1 ? grade : 'G6';
+            var gradeNames = { G1: '小一', G2: '小二', G3: '小三', G4: '小四', G5: '小五', G6: '小六' };
+            var label = gradeNames[targetGrade] || targetGrade;
+            if (authLandingBoardCache[targetGrade]) {
+                paintAuthLandingTop3(targetGrade, authLandingBoardCache[targetGrade], label + '本賽季實時頭三名');
+                return;
+            }
+            var reqSeq = ++authLandingRequestSeq;
+            paintAuthLandingTop3(targetGrade, localLeaderboardUsers(targetGrade), '正在更新 ' + label + ' 實況頭三…');
+            if (!SHEET_REPORT_URL) {
+                var locOnly = localLeaderboardUsers(targetGrade);
+                authLandingBoardCache[targetGrade] = locOnly;
+                paintAuthLandingTop3(targetGrade, locOnly, label + '本機預覽榜');
+                return;
+            }
+            try {
+                var res = await callBridge({ action: 'leaderboard', grade: targetGrade });
+                if (reqSeq !== authLandingRequestSeq) return;
+                if (res && res.ok && Array.isArray(res.entries)) {
+                    if (res.season) noteServerSeason(res.season);
+                    refreshSeasonBanner();
+                    var visible = res.entries.filter(leaderboardEntryVisible);
+                    authLandingBoardCache[targetGrade] = visible;
+                    paintAuthLandingTop3(targetGrade, visible, label + '全服本賽季頭三名');
+                    return;
+                }
+            } catch (e) {}
+            if (reqSeq !== authLandingRequestSeq) return;
+            var fallbackLoc = localLeaderboardUsers(targetGrade);
+            paintAuthLandingTop3(targetGrade, fallbackLoc, label + '本機預覽榜');
+        }
+
+        function refreshAuthLandingShowcase() {
+            prefillLastSchool();
+            updateAuthIdentityConfirm();
+            try { refreshSeasonBanner(); } catch (e) {}
+            try { prefetchHonorRollStreaks(); } catch (e) {}
+            loadAuthLandingLeaderboard(authLandingGrade);
         }
 
         function showAuthOverlay() {
@@ -6522,6 +6829,7 @@
             }
             syncAuthOffMode();
             setAuthBackgroundInert(true);
+            refreshAuthLandingShowcase();
             focusAuthFirstField(false);
             try { syncAurelionMotion(); } catch (e) {}
         }
@@ -6546,6 +6854,8 @@
 
         function onAuthTabKey(e) {
             if (e.key !== 'Tab') return;
+            var honorModal = document.getElementById('honor-roll-modal');
+            if (honorModal && !honorModal.classList.contains('hidden')) return;
             var overlay = authOverlayEl();
             if (!overlay || overlay.classList.contains('hidden')) return;
             var items = authFocusable(overlay);
@@ -6576,6 +6886,7 @@
             var overlay = authOverlayEl();
             if (overlay && !overlay.classList.contains('hidden')) {
                 setAuthBackgroundInert(true);
+                refreshAuthLandingShowcase();
                 focusAuthFirstField(false);
             }
         }
@@ -6601,6 +6912,7 @@
                 loginBtn.className = "ui-btn ui-btn--secondary flex-1 text-sm";
             }
             syncAuthOffMode();
+            updateAuthIdentityConfirm();
             if (moveFocus) focusAuthFirstField(true);
         }
 
@@ -6618,6 +6930,7 @@
                 schoolBox.classList.remove('hidden');
             }
             syncAuthOffMode();
+            updateAuthIdentityConfirm();
             if (moveFocus) focusAuthFirstField(true);
         }
 
@@ -6746,6 +7059,7 @@
 
             activePassword = password;
             activeUserKey = userKey;
+            rememberLastSchool(school);
             loginUserSuccess(newUser, password);
         }
 
@@ -6759,6 +7073,7 @@
             let matchedUser = null;
             let userKey = null;
             let nicknameHint = '';
+            let typedSchool = '';
 
             if (mode === 'nickname') {
                 nicknameHint = document.getElementById('login-nickname').value.trim();
@@ -6768,6 +7083,7 @@
                 }
             } else {
                 const school = document.getElementById('login-school').value.trim();
+                typedSchool = school;
                 const className = normalizeClassName(document.getElementById('login-class').value.trim());
                 const classNo = document.getElementById('login-class-no').value.trim();
 
@@ -6827,6 +7143,7 @@
                         saveUsersDatabase(db);
                         activePassword = password;
                         activeUserKey = userKey;
+                        rememberLastSchool(cloudProfile.school || typedSchool);
                         const grantToast = describeGrantToast(res);
                         if (grantToast) {
                             errDiv.innerText = '登入成功！' + grantToast;
@@ -6869,6 +7186,7 @@
             activePassword = password;
             activeUserKey = userKey || `user_${matchedUser.nickname}`;
             errDiv.innerText = "";
+            rememberLastSchool(matchedUser.school || typedSchool);
             loginUserSuccess(matchedUser, password);
         }
 
@@ -6939,6 +7257,7 @@
                 grantedAdmin200k = true;
             }
 
+            rememberLastSchool(currentUser.school);
             localStorage.setItem('math_monster_active_session', currentUser.nickname);
 
             document.getElementById('logout-btn').classList.remove('hidden');
@@ -6948,6 +7267,8 @@
             updateUserDashboardUI();
             if (grantedAdmin200k) saveCurrentUserData();
             updateAdminUiVisibility();
+            try { renderOnboardingGuide(); } catch (e) {}
+            try { prefetchHonorRollStreaks(); } catch (e) {}
             renderMonsterCollection();
             selectGrade(parseGradeFromClass(currentUser.className));
             renderLeaderboard();
@@ -6965,6 +7286,7 @@
         }
 
         function logout() {
+            exitClassroomDemoMode(true);
             currentUser = null;
             activePassword = null;
             activeUserKey = null;
@@ -6979,6 +7301,7 @@
             try { renderHeaderAvatar(); } catch (e) {}
             try { updateDailyClaimButton(); } catch (e) {}
             try { renderDailyMissions(); } catch (e) {}
+            try { renderOnboardingGuide(); } catch (e) {}
             updateAdminUiVisibility();
             closeAdminStatsPanel();
             try { closeCardZoomModal(); } catch (e) {}
@@ -7004,10 +7327,16 @@
             var canonAvatar = canonicalAvatarId(currentUser.avatarId);
             if (canonAvatar) currentUser.avatarId = canonAvatar;
             else delete currentUser.avatarId;
+            if (isClassroomDemoMode) {
+                updateUserDashboardUI();
+                try { renderOnboardingGuide(); } catch (e) {}
+                return;
+            }
             const db = getUsersDatabase();
             db[`user_${currentUser.nickname}`] = currentUser;
             saveUsersDatabase(db);
             updateUserDashboardUI();
+            try { renderOnboardingGuide(); } catch (e) {}
             renderLeaderboard();
             cloudSaveCurrentUser();
         }
@@ -7054,7 +7383,10 @@
                 el.textContent = '';
                 return;
             }
-            var text = window.Achievements.getEquippedTitleText(currentUser, { isSsrId: isAchievementSsrId });
+            var text = window.Achievements.getEquippedTitleText(currentUser, {
+                isSsrId: isAchievementSsrId,
+                getHonorStreak: getPlayerHonorStreak
+            });
             if (text) {
                 el.textContent = text;
                 el.classList.remove('hidden');
@@ -7095,7 +7427,10 @@
             var grid = document.getElementById('achievements-grid');
             var summary = document.getElementById('achievements-summary');
             if (!grid || !window.Achievements) return;
-            var list = window.Achievements.evaluateAll(currentUser, { isSsrId: isAchievementSsrId });
+            var list = window.Achievements.evaluateAll(currentUser, {
+                isSsrId: isAchievementSsrId,
+                getHonorStreak: getPlayerHonorStreak
+            });
             var unlockedCount = list.filter(function (x) { return x.unlocked; }).length;
             var equippedId = currentUser ? window.Achievements.getEquippedTitleId(currentUser.nickname) : '';
             if (summary) {
@@ -7118,6 +7453,485 @@
                     '</article>'
                 );
             }).join('');
+        }
+
+        // ============================================================
+        // 歷屆榮譽榜（Hall of Fame）＋ 連霸徽章
+        // ============================================================
+        var honorRollCache = { loaded: false, loading: false, epochs: [], streaks: {}, isFallback: false, season: null };
+        var honorRollSelectedEpoch = 0;
+        var honorRollSelectedGrade = 'G6';
+        var honorRollReturnFocus = null;
+
+        function getPlayerHonorStreak(userOrNick) {
+            var nickStreak = 0;
+            if (window.HonorRoll && typeof window.HonorRoll.getStreakForUser === 'function') {
+                var info = window.HonorRoll.getStreakForUser(honorRollCache.streaks, userOrNick);
+                nickStreak = info ? info.best : 0;
+            }
+            var profileStreak = (userOrNick && typeof userOrNick === 'object')
+                ? Math.max(0, Math.floor(Number(userOrNick.honorStreak) || 0))
+                : 0;
+            return Math.max(nickStreak, profileStreak);
+        }
+
+        async function prefetchHonorRollStreaks() {
+            if (!SHEET_REPORT_URL || honorRollCache.loaded || honorRollCache.loading) return;
+            honorRollCache.loading = true;
+            try {
+                var res = await callBridge({ action: 'honorRoll' });
+                if (res && res.ok && Array.isArray(res.epochs) && res.epochs.length > 0) {
+                    var computed = (window.HonorRoll && typeof window.HonorRoll.computeConsecutiveTop3Streaks === 'function')
+                        ? window.HonorRoll.computeConsecutiveTop3Streaks(res.epochs)
+                        : { byNick: res.streaks || {} };
+                    honorRollCache.epochs = res.epochs;
+                    honorRollCache.streaks = res.streaks || computed.byNick || {};
+                    honorRollCache.season = res.season || null;
+                    honorRollCache.isFallback = false;
+                    honorRollCache.loaded = true;
+                    if (currentUser) {
+                        var myStreak = getPlayerHonorStreak(currentUser);
+                        if (myStreak > Math.floor(Number(currentUser.honorStreak) || 0)) {
+                            currentUser.honorStreak = myStreak;
+                        }
+                        try { syncEquippedTitleUI(); } catch (e) {}
+                        try {
+                            var rankedView = document.getElementById('view-ranked');
+                            if (rankedView && !rankedView.classList.contains('hidden')) {
+                                renderLeaderboard();
+                            }
+                        } catch (e) {}
+                    }
+                    try {
+                        var overlay = authOverlayEl();
+                        if (overlay && !overlay.classList.contains('hidden')) {
+                            loadAuthLandingLeaderboard(authLandingGrade);
+                        }
+                    } catch (e) {}
+                }
+            } catch (e) {}
+            honorRollCache.loading = false;
+        }
+
+        function openHonorRollModal() {
+            var modal = document.getElementById('honor-roll-modal');
+            if (!modal) return;
+            honorRollReturnFocus = document.activeElement;
+            honorRollSelectedGrade = currentUser ? parseGradeFromClass(currentUser.className) : authLandingGrade;
+            modal.classList.remove('hidden');
+            if (authInertOk) modal.inert = false;
+            var closeBtn = document.getElementById('btn-close-honor-roll');
+            if (closeBtn) {
+                try { closeBtn.focus(); } catch (e) {}
+            }
+            loadHonorRollData(false);
+        }
+
+        function closeHonorRollModal() {
+            var modal = document.getElementById('honor-roll-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            var overlay = authOverlayEl();
+            if (overlay && !overlay.classList.contains('hidden') && authInertOk) {
+                modal.inert = true;
+            }
+            if (isShownFocusTarget(honorRollReturnFocus)) {
+                try { honorRollReturnFocus.focus(); } catch (e) {}
+            }
+            honorRollReturnFocus = null;
+        }
+
+        function selectHonorRollEpoch(ep) {
+            honorRollSelectedEpoch = Math.floor(Number(ep) || 0);
+            renderHonorRollModal();
+        }
+
+        async function selectHonorRollGrade(grade) {
+            if (['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].indexOf(grade) === -1) return;
+            honorRollSelectedGrade = grade;
+            if (honorRollCache.isFallback && SHEET_REPORT_URL && !authLandingBoardCache[grade]) {
+                var statusEl = document.getElementById('honor-roll-status');
+                if (statusEl) statusEl.textContent = '正在讀取該年級實況排名…';
+                try {
+                    var res = await callBridge({ action: 'leaderboard', grade: grade });
+                    if (res && res.ok && Array.isArray(res.entries)) {
+                        authLandingBoardCache[grade] = res.entries.filter(leaderboardEntryVisible);
+                        if (honorRollCache.epochs && honorRollCache.epochs[0]) {
+                            var fb = window.HonorRoll.buildFallbackHonorRoll(
+                                { epoch: honorRollCache.epochs[0].epoch },
+                                Object.assign({}, authLandingBoardCache, { [grade]: authLandingBoardCache[grade] })
+                            );
+                            honorRollCache.epochs = [fb];
+                        }
+                    }
+                } catch (e) {}
+            }
+            renderHonorRollModal();
+        }
+
+        async function loadHonorRollData(force) {
+            var statusEl = document.getElementById('honor-roll-status');
+            if (statusEl) statusEl.textContent = '正在載入歷屆榮譽榜…';
+            renderHonorRollModal();
+
+            if (SHEET_REPORT_URL && (force || !honorRollCache.loaded || honorRollCache.isFallback)) {
+                try {
+                    var res = await callBridge({ action: 'honorRoll' });
+                    if (res && res.ok && Array.isArray(res.epochs) && res.epochs.length > 0) {
+                        var computed = (window.HonorRoll && typeof window.HonorRoll.computeConsecutiveTop3Streaks === 'function')
+                            ? window.HonorRoll.computeConsecutiveTop3Streaks(res.epochs)
+                            : { byNick: res.streaks || {} };
+                        honorRollCache.epochs = res.epochs;
+                        honorRollCache.streaks = res.streaks || computed.byNick || {};
+                        honorRollCache.season = res.season || null;
+                        honorRollCache.isFallback = false;
+                        honorRollCache.loaded = true;
+                        honorRollSelectedEpoch = res.epochs[0].epoch;
+                        renderHonorRollModal();
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            if (!honorRollCache.loaded || honorRollCache.isFallback) {
+                var gradeMap = {};
+                ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].forEach(function (g) {
+                    gradeMap[g] = authLandingBoardCache[g] || localLeaderboardUsers(g);
+                });
+                if (SHEET_REPORT_URL && !authLandingBoardCache[honorRollSelectedGrade]) {
+                    try {
+                        var lb = await callBridge({ action: 'leaderboard', grade: honorRollSelectedGrade });
+                        if (lb && lb.ok && Array.isArray(lb.entries)) {
+                            authLandingBoardCache[honorRollSelectedGrade] = lb.entries.filter(leaderboardEntryVisible);
+                            gradeMap[honorRollSelectedGrade] = authLandingBoardCache[honorRollSelectedGrade];
+                            if (lb.season) noteServerSeason(lb.season);
+                        }
+                    } catch (e) {}
+                }
+                var curEp = Math.max(1, currentClientSeasonEpoch());
+                if (serverSeasonInfo && Number(serverSeasonInfo.epoch) > 0) curEp = Math.floor(Number(serverSeasonInfo.epoch));
+                var fallbackEpoch = window.HonorRoll
+                    ? window.HonorRoll.buildFallbackHonorRoll({ epoch: curEp }, gradeMap)
+                    : { isFallback: true, epoch: curEp, grades: gradeMap };
+                honorRollCache.epochs = [fallbackEpoch];
+                honorRollCache.streaks = honorRollCache.streaks || {};
+                honorRollCache.isFallback = true;
+                honorRollCache.loaded = true;
+                honorRollSelectedEpoch = fallbackEpoch.epoch;
+            }
+            renderHonorRollModal();
+        }
+
+        function renderHonorRollModal() {
+            var statusEl = document.getElementById('honor-roll-status');
+            var epochTabsEl = document.getElementById('honor-roll-epoch-tabs');
+            var gradeTabsEl = document.getElementById('honor-roll-grade-tabs');
+            var podiumEl = document.getElementById('honor-roll-podium');
+            var streakHallEl = document.getElementById('honor-roll-streak-hall');
+            if (!podiumEl) return;
+
+            var epochs = Array.isArray(honorRollCache.epochs) ? honorRollCache.epochs : [];
+            if (!honorRollSelectedEpoch && epochs.length) {
+                honorRollSelectedEpoch = epochs[0].epoch;
+            }
+
+            if (statusEl) {
+                if (honorRollCache.isFallback) {
+                    var fbEp = epochs[0] ? epochs[0].epoch : Math.max(1, currentClientSeasonEpoch());
+                    statusEl.textContent = '目前為第 ' + fbEp + ' 賽季（進行中 · 暫時領先頭三）。首季結算並更新雲端後，歷屆冠軍與 👑/💎 連霸徽章會自動收錄喺呢度！';
+                } else {
+                    statusEl.textContent = '已收錄 ' + epochs.length + ' 個賽季結算歷史紀錄 · 連續奪得頭三即可解鎖連霸徽章與專屬成就稱號！';
+                }
+            }
+
+            if (epochTabsEl) {
+                epochTabsEl.innerHTML = '';
+                epochs.forEach(function (epObj) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    var active = epObj.epoch === honorRollSelectedEpoch;
+                    btn.className = 'honor-tab-btn' + (active ? ' is-active' : '');
+                    btn.setAttribute('role', 'tab');
+                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+                    btn.textContent = honorRollCache.isFallback
+                        ? ('第 ' + epObj.epoch + ' 賽季（進行中）')
+                        : ('第 ' + epObj.epoch + ' 賽季');
+                    btn.onclick = function () { selectHonorRollEpoch(epObj.epoch); };
+                    epochTabsEl.appendChild(btn);
+                });
+            }
+
+            var gradeLabels = { G1: '小一', G2: '小二', G3: '小三', G4: '小四', G5: '小五', G6: '小六' };
+            if (gradeTabsEl) {
+                gradeTabsEl.innerHTML = '';
+                ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].forEach(function (g) {
+                    var gBtn = document.createElement('button');
+                    gBtn.type = 'button';
+                    var active = g === honorRollSelectedGrade;
+                    gBtn.className = 'honor-tab-btn' + (active ? ' is-active' : '');
+                    gBtn.setAttribute('role', 'tab');
+                    gBtn.setAttribute('aria-selected', active ? 'true' : 'false');
+                    gBtn.textContent = gradeLabels[g];
+                    gBtn.onclick = function () { selectHonorRollGrade(g); };
+                    gradeTabsEl.appendChild(gBtn);
+                });
+            }
+
+            var chosenEpoch = epochs.find(function (e) { return e.epoch === honorRollSelectedEpoch; }) || epochs[0] || { grades: {} };
+            var gradeRows = (chosenEpoch.grades && Array.isArray(chosenEpoch.grades[honorRollSelectedGrade]))
+                ? chosenEpoch.grades[honorRollSelectedGrade]
+                : [];
+            var medals = ['🥇 冠軍', '🥈 亞軍', '🥉 季軍'];
+            podiumEl.innerHTML = '';
+            [1, 2, 3].forEach(function (rankNum, idx) {
+                var row = gradeRows.find(function (r) { return Math.floor(Number(r.rank) || 0) === rankNum; }) || gradeRows[idx] || null;
+                var card = document.createElement('article');
+                card.className = 'honor-podium-card honor-podium-card--' + rankNum;
+
+                var medalEl = document.createElement('div');
+                medalEl.className = 'honor-podium-card__medal';
+                medalEl.textContent = medals[idx];
+                card.appendChild(medalEl);
+
+                if (!row) {
+                    var emptyName = document.createElement('div');
+                    emptyName.className = 'honor-podium-card__name text-amber-900/55';
+                    emptyName.textContent = '虛位以待';
+                    var emptySub = document.createElement('div');
+                    emptySub.className = 'honor-podium-card__sub';
+                    emptySub.textContent = '打排位賽搶先霸榜！';
+                    card.appendChild(emptyName);
+                    card.appendChild(emptySub);
+                } else {
+                    var nameEl = document.createElement('div');
+                    nameEl.className = 'honor-podium-card__name';
+                    nameEl.textContent = row.nickname || '冒險者';
+                    var stCount = getPlayerHonorStreak(row);
+                    if (stCount >= 2 && window.HonorRoll && typeof window.HonorRoll.formatStreakBadge === 'function') {
+                        var badgeInfo = window.HonorRoll.formatStreakBadge(stCount);
+                        if (badgeInfo) {
+                            var badge = document.createElement('span');
+                            badge.className = 'streak-badge streak-badge--' + badgeInfo.tier;
+                            badge.title = badgeInfo.label;
+                            badge.textContent = badgeInfo.shortLabel;
+                            nameEl.appendChild(badge);
+                        }
+                    }
+                    var subEl = document.createElement('div');
+                    subEl.className = 'honor-podium-card__sub';
+                    subEl.textContent = (row.school || '個人學員') + (row.className ? ' · ' + row.className : '');
+                    var scoreEl = document.createElement('div');
+                    scoreEl.className = 'honor-podium-card__score';
+                    scoreEl.textContent = Math.max(0, Math.floor(Number(row.rankScore) || 0)) + ' 分';
+                    card.appendChild(nameEl);
+                    card.appendChild(subEl);
+                    card.appendChild(scoreEl);
+                }
+                podiumEl.appendChild(card);
+            });
+
+            if (streakHallEl) {
+                var streakEntries = Object.keys(honorRollCache.streaks || {}).map(function (k) {
+                    var rec = honorRollCache.streaks[k];
+                    if (!rec || typeof rec !== 'object') return null;
+                    var best = Math.max(Math.floor(Number(rec.max) || 0), Math.floor(Number(rec.current) || 0));
+                    if (best < 2) return null;
+                    return { nickname: rec.nickname || k, grade: rec.grade || '', best: best };
+                }).filter(Boolean).sort(function (a, b) { return b.best - a.best; });
+
+                if (!streakEntries.length) {
+                    streakHallEl.classList.add('hidden');
+                    streakHallEl.innerHTML = '';
+                } else {
+                    streakHallEl.classList.remove('hidden');
+                    streakHallEl.innerHTML = '';
+                    var sTitle = document.createElement('div');
+                    sTitle.className = 'honor-roll-streaks__title';
+                    sTitle.textContent = '✨ 連霸殿堂傳奇名單';
+                    var sList = document.createElement('div');
+                    sList.className = 'honor-roll-streaks__list';
+                    streakEntries.slice(0, 12).forEach(function (st) {
+                        var badgeMeta = window.HonorRoll.formatStreakBadge(st.best);
+                        var chip = document.createElement('span');
+                        chip.className = 'honor-streak-chip';
+                        chip.textContent = (badgeMeta ? badgeMeta.shortLabel + ' ' : '') + st.nickname + (st.grade && gradeLabels[st.grade] ? '（' + gradeLabels[st.grade] + '）' : '');
+                        sList.appendChild(chip);
+                    });
+                    streakHallEl.appendChild(sTitle);
+                    streakHallEl.appendChild(sList);
+                }
+            }
+        }
+
+        // ============================================================
+        // 新生 3 步導覽卡（Onboarding Checklist）
+        // ============================================================
+        function renderOnboardingGuide() {
+            var card = document.getElementById('onboarding-guide-card');
+            var pill = document.getElementById('onboarding-progress-pill');
+            var grid = document.getElementById('onboarding-steps-grid');
+            if (!card || !grid || !window.HonorRoll) return;
+
+            var state = window.HonorRoll.evaluateOnboarding(currentUser);
+            if (!state.shouldShow) {
+                card.classList.add('hidden');
+                return;
+            }
+            card.classList.remove('hidden');
+            if (pill) pill.textContent = state.completedCount + ' / ' + state.totalSteps + ' 完成';
+
+            var steps = [
+                {
+                    done: state.step1Done,
+                    title: '🥚 步驟 1：召喚第一位新夥伴',
+                    desc: '前往神獸抽蛋抽 1 次（單抽 200 金幣）',
+                    btnText: state.step1Done ? '✓ 已完成' : '前往抽蛋',
+                    disabled: state.step1Done,
+                    onClick: function () { switchView('gacha'); }
+                },
+                {
+                    done: state.step2Done,
+                    title: '📘 步驟 2：完成 1 個訓練場單元',
+                    desc: '挑一個年級單元完成挑戰（仲有詳解睇！）',
+                    btnText: state.step2Done ? '✓ 已完成' : '前往訓練場',
+                    disabled: state.step2Done,
+                    onClick: function () { enterTraining(); }
+                },
+                {
+                    done: state.step3Done,
+                    title: '🎁 步驟 3：開啟新手冒險寶箱',
+                    desc: '領取 +300 金幣 同 +3 經驗包啟動補給',
+                    btnText: state.canClaimChest ? '立即開啟寶箱！' : '完成前兩步解鎖',
+                    disabled: !state.canClaimChest,
+                    onClick: function () { claimOnboardingStarterChest(); }
+                }
+            ];
+
+            grid.innerHTML = '';
+            steps.forEach(function (st) {
+                var item = document.createElement('div');
+                item.className = 'onboarding-step-card' + (st.done ? ' is-done' : '');
+
+                var top = document.createElement('div');
+                var titleEl = document.createElement('div');
+                titleEl.className = 'onboarding-step-card__title';
+                titleEl.textContent = st.title;
+                var descEl = document.createElement('div');
+                descEl.className = 'onboarding-step-card__desc';
+                descEl.textContent = st.desc;
+                top.appendChild(titleEl);
+                top.appendChild(descEl);
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'onboarding-step-btn' + (st.done ? ' is-done' : '');
+                btn.textContent = st.btnText;
+                btn.disabled = !!st.disabled;
+                if (!st.disabled && typeof st.onClick === 'function') {
+                    btn.onclick = st.onClick;
+                }
+
+                item.appendChild(top);
+                item.appendChild(btn);
+                grid.appendChild(item);
+            });
+        }
+
+        function claimOnboardingStarterChest() {
+            if (!currentUser || !window.HonorRoll) return;
+            var state = window.HonorRoll.evaluateOnboarding(currentUser);
+            if (!state.canClaimChest) {
+                showSyncToast('請先完成「神獸抽蛋」同「訓練場通關 1 單元」先開寶箱！');
+                return;
+            }
+            currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + 300;
+            currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + 3;
+            currentUser.starterChestClaimed = true;
+            if (!isClassroomDemoMode) {
+                window.HonorRoll.markOnboardingClaimedLocally(currentUser.nickname);
+            }
+            saveCurrentUserData();
+            try { playSFX(1046.5, 'triangle', 0.25); } catch (e) {}
+            showSyncToast('🎁 已開啟新手寶箱！獲得金幣 +300、經驗包 +3！');
+            renderOnboardingGuide();
+        }
+
+        // ============================================================
+        // 老師課堂示範模式（純記憶體沙盒 · 唔扣金幣、唔存檔、唔上報）
+        // ============================================================
+        function syncClassroomDemoUI() {
+            var banner = document.getElementById('classroom-demo-banner');
+            var labelEl = document.getElementById('admin-demo-mode-label');
+            if (banner) {
+                if (isClassroomDemoMode) banner.classList.remove('hidden');
+                else banner.classList.add('hidden');
+            }
+            if (labelEl) {
+                labelEl.textContent = isClassroomDemoMode ? '🍎 示範模式進行中（點此退出）' : '🍎 課堂示範模式';
+            }
+            if (typeof document !== 'undefined' && document.body && document.body.classList) {
+                document.body.classList.toggle('classroom-demo-open', !!isClassroomDemoMode);
+            }
+        }
+
+        function enterClassroomDemoMode() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            if (isClassroomDemoMode) {
+                syncClassroomDemoUI();
+                showSyncToast('課堂示範模式已經開啟！');
+                return;
+            }
+            demoProfileSnapshot = JSON.parse(JSON.stringify(currentUser));
+            isClassroomDemoMode = true;
+            syncClassroomDemoUI();
+            showSyncToast('🍎 已進入課堂示範模式：抽蛋同對戰全屬本機沙盒，唔會改動任何真實存檔或上報成績。');
+        }
+
+        function exitClassroomDemoMode(silent) {
+            if (!isClassroomDemoMode) {
+                demoProfileSnapshot = null;
+                syncClassroomDemoUI();
+                return;
+            }
+            isClassroomDemoMode = false;
+            if (currentUser && demoProfileSnapshot) {
+                currentUser = JSON.parse(JSON.stringify(demoProfileSnapshot));
+            }
+            demoProfileSnapshot = null;
+            syncClassroomDemoUI();
+            if (currentUser) {
+                try { updateUserDashboardUI(); } catch (e) {}
+                try { renderMonsterCollection(); } catch (e) {}
+                try { renderOnboardingGuide(); } catch (e) {}
+                try { renderLeaderboard(); } catch (e) {}
+            }
+            if (!silent) {
+                showSyncToast('已退出課堂示範模式，帳號資料已完整還原！');
+            }
+        }
+
+        function toggleClassroomDemoMode() {
+            if (isClassroomDemoMode) exitClassroomDemoMode(false);
+            else enterClassroomDemoMode();
+        }
+
+        function demoFreeGacha(count) {
+            if (!isClassroomDemoMode || !currentUser || !currentUser.isAdmin) return;
+            if (typeof gachaBusy !== 'undefined' && gachaBusy) return;
+            var pulls = count === 10 ? 10 : 1;
+            switchView('gacha');
+            if (typeof activeGachaSeries !== 'undefined' && activeGachaSeries === 'star-trail' && !gachaPoolOpen('star-trail')) {
+                setGachaSeries('shanhaijing');
+            }
+            var cost = pulls * 200;
+            currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + cost;
+            drawGacha(pulls);
+        }
+
+        function demoQuickBattle() {
+            if (!isClassroomDemoMode || !currentUser) return;
+            enterTraining();
+            showSyncToast('⚔️ 課堂示範戰：請揀年級同單元即時示範答題（唔會上報紀錄）');
         }
 
         function getRankTitle(score) {
@@ -7765,7 +8579,10 @@
             if (viewName === 'shop') refreshShopPanel();
             if (viewName === 'ranked') renderLeaderboard();
             if (viewName === 'grade-boards') renderStaffGradeBoards();
-            if (viewName === 'home') updateAdminUiVisibility();
+            if (viewName === 'home') {
+                updateAdminUiVisibility();
+                try { renderOnboardingGuide(); } catch (e) {}
+            }
             if (viewName === 'missions') {
                 try { window.scrollTo(0, 0); } catch (e) {}
                 try { renderDailyMissions(); } catch (e) {}
@@ -8345,6 +9162,7 @@
             syncGachaDrawButtons(true);
 
             currentUser.gold -= cost;
+            currentUser.gachaDraws = Math.max(0, Math.floor(Number(currentUser.gachaDraws) || 0)) + count;
             const results = [];
             let convertedExpCount = 0;
 
@@ -10971,6 +11789,17 @@
                     meBadge.textContent = '你';
                     nick.appendChild(meBadge);
                 }
+                const streakCount = typeof getPlayerHonorStreak === 'function' ? getPlayerHonorStreak(u) : 0;
+                if (streakCount >= 2 && window.HonorRoll && typeof window.HonorRoll.formatStreakBadge === 'function') {
+                    const streakInfo = window.HonorRoll.formatStreakBadge(streakCount);
+                    if (streakInfo) {
+                        const sBadge = document.createElement('span');
+                        sBadge.className = 'streak-badge streak-badge--' + streakInfo.tier;
+                        sBadge.title = streakInfo.label;
+                        sBadge.textContent = streakInfo.shortLabel;
+                        nick.appendChild(sBadge);
+                    }
+                }
                 const sub = document.createElement('div');
                 sub.className = 'ranked-row__sub';
                 sub.textContent = (u.school || '個人學員') + ' (' + (u.className || '—') + ')';
@@ -11063,15 +11892,22 @@
         function updateAdminUiVisibility() {
             const card = document.getElementById('admin-stats-card');
             const boardsBtn = document.getElementById('admin-grade-boards-card');
+            const demoBtn = document.getElementById('admin-demo-mode-card');
             const panel = document.getElementById('admin-stats-panel');
             const isAdmin = !!(currentUser && currentUser.isAdmin);
-            [card, boardsBtn].forEach(function (el) {
+            [card, boardsBtn, demoBtn].forEach(function (el) {
                 if (!el) return;
                 if (isAdmin) el.classList.remove('hidden');
                 else el.classList.add('hidden');
             });
             if (panel && !isAdmin) panel.classList.add('hidden');
-            if (!isAdmin) closeStaffGradeBoards();
+            if (!isAdmin) {
+                closeStaffGradeBoards();
+                if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) {
+                    exitClassroomDemoMode(true);
+                }
+            }
+            if (typeof syncClassroomDemoUI === 'function') syncClassroomDemoUI();
         }
 
         var STAFF_BOARD_GRADES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'];

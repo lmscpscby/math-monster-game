@@ -77,7 +77,7 @@ function doGet() {
   return jsonOut({
     ok: true,
     service: 'math-monster-bridge',
-    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'playerStats', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
+    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'honor-roll', 'playerStats', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
     serverNowMs: now.getTime(),
     serverDateHK: todayHK_(now),
     dailyMissionsServerManaged: true,
@@ -95,6 +95,7 @@ function doPost(e) {
     if (action === 'login') return accountLogin(data);
     if (action === 'save') return accountSave(data);
     if (action === 'leaderboard') return leaderboardList(data);
+    if (action === 'honorRoll') return honorRollList(data);
     if (action === 'playerStats') return playerStats(data);
     if (action === 'settleSeason') return settleSeasonAdmin(data);
     if (action === 'seasonPreview') return seasonPreviewAdmin(data);
@@ -1250,6 +1251,120 @@ function readEpochSnapshot_(epoch) {
     });
   }
   return { sheet: sh, values: values, rows: rows };
+}
+
+function computeHonorRollFromRows_(values) {
+  var rows = Array.isArray(values) ? values : [];
+  var validGrades = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'];
+  var epochMap = {};
+
+  for (var i = 1; i < rows.length; i++) {
+    var row = rows[i];
+    if (!row || !row.length) continue;
+    var epoch = Math.floor(Number(row[1]) || 0);
+    if (epoch <= 0) continue;
+    var grade = String(row[2] || '').trim().toUpperCase();
+    if (validGrades.indexOf(grade) === -1) continue;
+    var rank = Math.floor(Number(row[3]) || 0);
+    if (rank < 1 || rank > 3) continue;
+    var key = String(row[4] || '').trim();
+    var nickname = String(row[5] || '').trim();
+    if (!nickname) continue;
+    if (isAdminProfile({ nickname: nickname }, key)) continue;
+
+    if (!epochMap[epoch]) {
+      epochMap[epoch] = {
+        epoch: epoch,
+        grades: { G1: [], G2: [], G3: [], G4: [], G5: [], G6: [] },
+        _seenRank: {}
+      };
+    }
+    var bucket = epochMap[epoch];
+    var dedupKey = grade + '#' + rank + '#' + nickname.toLowerCase();
+    if (bucket._seenRank[dedupKey]) continue;
+    bucket._seenRank[dedupKey] = true;
+
+    bucket.grades[grade].push({
+      rank: rank,
+      grade: grade,
+      nickname: nickname,
+      school: String(row[6] || '').trim(),
+      className: String(row[7] || '').trim(),
+      rankScore: Math.max(0, Math.floor(Number(row[9]) || 0)),
+      monsterId: String(row[12] || '').trim()
+    });
+  }
+
+  var epochNumsAsc = Object.keys(epochMap).map(function (k) {
+    return Math.floor(Number(k) || 0);
+  }).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+
+  var streaks = {};
+  var latestEpoch = epochNumsAsc.length ? epochNumsAsc[epochNumsAsc.length - 1] : 0;
+
+  for (var eIdx = 0; eIdx < epochNumsAsc.length; eIdx++) {
+    var epNum = epochNumsAsc[eIdx];
+    var epObj = epochMap[epNum];
+    var seenInEpoch = {};
+    for (var gIdx = 0; gIdx < validGrades.length; gIdx++) {
+      var g = validGrades[gIdx];
+      epObj.grades[g].sort(function (a, b) {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        return b.rankScore - a.rankScore;
+      });
+      if (epObj.grades[g].length > 3) epObj.grades[g] = epObj.grades[g].slice(0, 3);
+      for (var rIdx = 0; rIdx < epObj.grades[g].length; rIdx++) {
+        var entry = epObj.grades[g][rIdx];
+        var nk = entry.nickname.toLowerCase();
+        if (!nk || seenInEpoch[nk]) continue;
+        seenInEpoch[nk] = true;
+        if (!streaks[nk]) {
+          streaks[nk] = { current: 0, max: 0, nickname: entry.nickname, grade: g, lastEpoch: 0 };
+        }
+        var st = streaks[nk];
+        st.nickname = entry.nickname;
+        st.grade = g;
+        if (st.lastEpoch === epNum - 1) st.current += 1;
+        else if (st.lastEpoch !== epNum) st.current = 1;
+        st.lastEpoch = epNum;
+        if (st.current > st.max) st.max = st.current;
+      }
+    }
+  }
+
+  var streakKeys = Object.keys(streaks);
+  for (var sIdx = 0; sIdx < streakKeys.length; sIdx++) {
+    var sObj = streaks[streakKeys[sIdx]];
+    if (latestEpoch > 0 && sObj.lastEpoch !== latestEpoch) {
+      sObj.current = 0;
+    }
+    delete sObj.lastEpoch;
+  }
+
+  var epochsDesc = epochNumsAsc.slice().reverse().map(function (epNum) {
+    return {
+      epoch: epNum,
+      grades: epochMap[epNum].grades
+    };
+  });
+
+  return {
+    epochs: epochsDesc,
+    streaks: streaks
+  };
+}
+
+function honorRollList(data) {
+  var sh = ensureSheet_(SEASON_LOG, seasonLogHeaders_());
+  var values = sh.getDataRange().getValues();
+  var res = computeHonorRollFromRows_(values);
+  return jsonOut({
+    ok: true,
+    action: 'honorRoll',
+    season: seasonPublicInfo_(new Date()),
+    epochs: res.epochs,
+    streaks: res.streaks
+  });
 }
 
 function readAccountTable_() {
