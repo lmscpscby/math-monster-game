@@ -28,6 +28,7 @@
         #view-shop.hidden,
         #view-monsters.hidden,
         #view-pvp.hidden,
+        #view-ranch.hidden,
         #auth-modal-overlay.hidden,
         #login-mode-nickname.hidden,
         #login-mode-school.hidden,
@@ -533,10 +534,10 @@
                             <span class="island-hotspot__plate-label">星靈覺醒泉</span>
                         </span>
                     </button>
-                    <button type="button" class="island-hotspot island-hotspot--recreation island-hotspot--locked" data-locked-tip="未開放" onclick="showIslandLockedTip(this)" aria-label="小小休憩區（未開放）">
+                    <button type="button" class="island-hotspot island-hotspot--recreation" onclick="switchView('ranch')" aria-label="小小休憩區，進入星靈像素牧場">
                         <span class="island-hotspot__bob">
                             <img src="assets/bg/ui-scroll-plate-blank-178.png?v=f22a2191" alt="">
-                            <span class="island-hotspot__plate-label">小小休憩區（未開放）</span>
+                            <span class="island-hotspot__plate-label">小小休憩區</span>
                         </span>
                     </button>
                     <button type="button" class="island-hotspot island-hotspot--darkforest island-hotspot--locked" data-locked-tip="未開放" onclick="showIslandLockedTip(this)" aria-label="幽暗密林（未開放）">
@@ -2724,6 +2725,26 @@
             </div>
         </section>
 
+        <section id="view-ranch" class="hidden space-y-3" aria-label="小小休憩區">
+            <div class="ui-parchment p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" onclick="switchView('home')" class="ui-btn ui-btn--secondary min-h-[44px] shrink-0">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>返回主選單</span>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 class="text-lg sm:text-xl font-black text-amber-950 truncate">小小休憩區 · 星靈像素牧場</h2>
+                        <p class="text-xs font-bold text-amber-900/75 hidden sm:block">種植作物收成、數理甘露催熟（含讀題＋詳解）、換裝放養神獸、班級廣場拜訪同學</p>
+                    </div>
+                </div>
+                <button type="button" onclick="reloadRanchView()" class="ui-btn ui-btn--secondary min-h-[44px] text-xs shrink-0">
+                    <i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>重新進入</span>
+                </button>
+            </div>
+            <div class="w-full max-w-[1160px] mx-auto">
+                <iframe id="ranch-frame" title="小小休憩區 · 星靈像素牧場" class="w-full block rounded-[14px] border-[3px] border-[#8d5a28] bg-[#2a1810] shadow-[0_14px_34px_rgba(32,18,6,0.28)]" style="aspect-ratio: 16 / 10; min-height: 520px; max-height: 78vh;"></iframe>
+            </div>
+        </section>
+
     </main>
 
     <!-- Adventure tower result: stars, gold, EXP. Parchment frame, not the prototype panel. -->
@@ -3118,6 +3139,8 @@
     <script src="study-tools.js"></script>
     <!-- 歷屆榮譽榜與新手導覽模組 -->
     <script src="honor-roll.js"></script>
+    <!-- 小小休憩區（星靈像素牧場）ID 映射、壓縮存檔與班級合作模組 -->
+    <script src="ranch-bridge.js"></script>
     <!-- JAVASCRIPT GAME LOGIC -->
     <script>
         // 老師 Google Sheet 上報 + 跨裝置帳戶：Apps Script /exec URL（改 Code 後必須重新部署新版本）
@@ -4700,8 +4723,20 @@
             if (mergedDeck.length || Object.prototype.hasOwnProperty.call(local, 'battleDeck') || Object.prototype.hasOwnProperty.call(cloud, 'battleDeck')) {
                 base.battleDeck = mergedDeck;
             }
+            if ((local.ranchState || cloud.ranchState) && window.RanchBridge && typeof window.RanchBridge.mergeRanchStates === 'function') {
+                var mergedRanch = window.RanchBridge.mergeRanchStates(local.ranchState, cloud.ranchState, localNewer);
+                if (mergedRanch) base.ranchState = mergedRanch;
+            }
             stampUpdatedAt(base);
             return base;
+        }
+
+        function ranchStateFingerprint(p) {
+            if (!p || !p.ranchState || !window.RanchBridge || typeof window.RanchBridge.compactRanchState !== 'function') return '';
+            var compacted = window.RanchBridge.compactRanchState(p.ranchState);
+            if (!compacted) return '';
+            compacted.updatedAt = 0;
+            return JSON.stringify(compacted);
         }
 
         /** 冒險塔進度。adventureClimbFloor＝下一層要打的樓層；adventureClimbBest＝已通關最高層。 */
@@ -4776,6 +4811,7 @@
             if (trainingWindowFingerprint(a) !== trainingWindowFingerprint(b)) return true;
             if (dailyMissionsFingerprint(a) !== dailyMissionsFingerprint(b)) return true;
             if (battleDeckFingerprint(a) !== battleDeckFingerprint(b)) return true;
+            if (ranchStateFingerprint(a) !== ranchStateFingerprint(b)) return true;
             return false;
         }
 
@@ -4805,6 +4841,9 @@
             }
             if (Object.prototype.hasOwnProperty.call(user, 'battleDeck')) {
                 p.battleDeck = normalizeBattleDeck(user.battleDeck, user.ownedMonsters);
+            }
+            if (user.ranchState && typeof user.ranchState === 'object' && window.RanchBridge && typeof window.RanchBridge.compactRanchState === 'function') {
+                p.ranchState = window.RanchBridge.compactRanchState(user.ranchState);
             }
             return p;
         }
@@ -8524,6 +8563,190 @@
             };
         }
 
+        let ranchInitSentForFrame = false;
+
+        function collectLocalClassmatesForRanch(user) {
+            if (!user || !window.RanchBridge) return [];
+            const selfNick = String(user.nickname || '').trim().toLowerCase();
+            const targetClass = typeof normalizeClassName === 'function'
+                ? normalizeClassName(user.className || user.class || '')
+                : String(user.className || '').trim().toUpperCase();
+            const targetGrade = typeof parseGradeFromClass === 'function'
+                ? parseGradeFromClass(user.className || user.class || '')
+                : '';
+            let db = {};
+            try { db = getUsersDatabase(); } catch (e) { db = {}; }
+            const peers = [];
+            Object.keys(db).forEach(function (k) {
+                const p = db[k];
+                if (!p || typeof p !== 'object' || !p.nickname) return;
+                const nk = String(p.nickname || '').trim().toLowerCase();
+                if (!nk || nk === selfNick || p.isAdmin === true || nk === 'mr to' || nk === 'yin') return;
+                const pClass = typeof normalizeClassName === 'function'
+                    ? normalizeClassName(p.className || p.class || '')
+                    : String(p.className || '').trim().toUpperCase();
+                const pGrade = typeof parseGradeFromClass === 'function'
+                    ? parseGradeFromClass(p.className || p.class || '')
+                    : '';
+                if (targetClass) {
+                    if (pClass !== targetClass) return;
+                } else if (targetGrade && pGrade !== targetGrade) {
+                    return;
+                }
+                peers.push({
+                    nickname: String(p.nickname),
+                    school: String(p.school || ''),
+                    className: String(p.className || p.class || ''),
+                    rankScore: Math.max(0, Math.floor(Number(p.rankScore) || 0)),
+                    ranchPreview: window.RanchBridge.buildRanchPreview(p)
+                });
+            });
+            return peers;
+        }
+
+        function sendRanchInitToFrame(ranchFrame) {
+            if (!ranchFrame || !ranchFrame.contentWindow || !currentUser || !window.RanchBridge) return;
+            try {
+                const localPeers = collectLocalClassmatesForRanch(currentUser);
+                const payload = window.RanchBridge.buildRanchInitPayload(currentUser, {
+                    isDemoMode: Boolean(isClassroomDemoMode),
+                    honorStreak: typeof getPlayerHonorStreak === 'function' ? getPlayerHonorStreak(currentUser) : 0,
+                    wordBank: typeof WORD_QUESTION_BANK !== 'undefined' ? WORD_QUESTION_BANK : (window.WORD_QUESTION_BANK || []),
+                    blacklistSet: window.BATTLE_UNSOLVABLE_BLACKLIST_SET || null,
+                    classmates: localPeers
+                });
+                ranchFrame.contentWindow.postMessage(payload, '*');
+                ranchInitSentForFrame = true;
+                fetchRanchClassPeersAsync(ranchFrame);
+            } catch (e) {}
+        }
+
+        async function fetchRanchClassPeersAsync(ranchFrame) {
+            if (!SHEET_REPORT_URL || !currentUser || !window.RanchBridge || !ranchFrame) return;
+            const selfNick = String(currentUser.nickname || '').trim().toLowerCase();
+            const targetClass = typeof normalizeClassName === 'function'
+                ? normalizeClassName(currentUser.className || currentUser.class || '')
+                : String(currentUser.className || '').trim().toUpperCase();
+            let remotePeers = [];
+            try {
+                const res = await callBridge({
+                    action: 'ranchClassBoard',
+                    className: currentUser.className || ''
+                });
+                if (res && res.ok && Array.isArray(res.classmates)) {
+                    remotePeers = res.classmates;
+                } else {
+                    throw new Error('fallback_leaderboard');
+                }
+            } catch (e) {
+                try {
+                    const gradeCode = typeof parseGradeFromClass === 'function'
+                        ? parseGradeFromClass(currentUser.className || '')
+                        : '';
+                    const lb = await callBridge({ action: 'leaderboard', grade: gradeCode });
+                    if (lb && lb.ok && Array.isArray(lb.entries)) {
+                        remotePeers = lb.entries.filter(function (entry) {
+                            if (!entry || !entry.nickname) return false;
+                            const ec = typeof normalizeClassName === 'function'
+                                ? normalizeClassName(entry.className || '')
+                                : String(entry.className || '').trim().toUpperCase();
+                            return !targetClass || ec === targetClass;
+                        });
+                    }
+                } catch (e2) {}
+            }
+
+            if (ranchFrame.getAttribute('data-loaded') !== '1' || !ranchFrame.contentWindow) return;
+
+            const mergedByNick = {};
+            const ordered = [];
+            remotePeers.concat(collectLocalClassmatesForRanch(currentUser)).forEach(function (p) {
+                if (!p || !p.nickname) return;
+                const nk = String(p.nickname).trim().toLowerCase();
+                if (!nk || nk === selfNick || nk === 'mr to' || nk === 'yin') return;
+                if (mergedByNick[nk]) {
+                    if (!mergedByNick[nk].ranchPreview && p.ranchPreview) {
+                        mergedByNick[nk].ranchPreview = p.ranchPreview;
+                    }
+                    return;
+                }
+                const cleanPeer = {
+                    nickname: String(p.nickname),
+                    school: String(p.school || ''),
+                    className: String(p.className || ''),
+                    rankScore: Math.max(0, Math.floor(Number(p.rankScore) || 0)),
+                    ranchPreview: p.ranchPreview || {
+                        avatarMode: 'summoner',
+                        heroId: 'hero_elden',
+                        outfitId: 0,
+                        gender: 'm',
+                        activeMonsterIds: ['fire', 'water', 'grass']
+                    }
+                };
+                mergedByNick[nk] = cleanPeer;
+                ordered.push(cleanPeer);
+            });
+
+            const finalPeers = ordered.slice(0, 24);
+            const classCoop = window.RanchBridge.aggregateClassCoop(
+                currentUser.className || ('小' + window.RanchBridge.gradeNumberFromClass(currentUser.className)),
+                currentUser,
+                finalPeers
+            );
+            try {
+                ranchFrame.contentWindow.postMessage({
+                    type: 'ranch:classUpdate',
+                    classmates: finalPeers,
+                    classCoop: classCoop
+                }, '*');
+            } catch (e3) {}
+        }
+
+        function reloadRanchView() {
+            const ranchFrame = document.getElementById('ranch-frame');
+            if (!ranchFrame) return;
+            ranchInitSentForFrame = false;
+            ranchFrame.setAttribute('data-loaded', '1');
+            ranchFrame.src = 'ranch/index.html?t=' + Date.now();
+            ranchFrame.onload = function () {
+                if (!ranchInitSentForFrame) sendRanchInitToFrame(ranchFrame);
+                try { ranchFrame.contentWindow && ranchFrame.contentWindow.focus(); } catch (e) {}
+            };
+        }
+
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('message', function (ev) {
+                const msg = ev && ev.data;
+                if (!msg || typeof msg !== 'object') return;
+                if (msg.type !== 'ranch:ready' && msg.type !== 'ranch:sync' && msg.type !== 'ranch:close') return;
+                const rf = document.getElementById('ranch-frame');
+                if (rf && rf.contentWindow && ev.source && ev.source !== rf.contentWindow) return;
+                if (msg.type === 'ranch:ready') {
+                    sendRanchInitToFrame(rf);
+                    return;
+                }
+                if (msg.type === 'ranch:close') {
+                    switchView('home');
+                    return;
+                }
+                if (msg.type === 'ranch:sync') {
+                    if (!currentUser || !window.RanchBridge) return;
+                    const res = window.RanchBridge.applyRanchSyncToUser(currentUser, msg);
+                    saveCurrentUserData();
+                    if (!isClassroomDemoMode && (res.deltaCoins > 0 || res.deltaExp > 0 || res.deltaPot > 0)) {
+                        try {
+                            reportToTeacherSheet(buildStudentReportExtra({
+                                mode: '小小休憩區牧場',
+                                unit: '作物／牧場互動',
+                                result: `資源同步 +${res.deltaCoins}金 +${res.deltaExp}EXP +${res.deltaPot}藥水`,
+                                goldDelta: res.deltaCoins
+                            }));
+                        } catch (e) {}
+                    }
+                }
+            });
+        }
+
         function switchView(viewName) {
             if (!currentUser) {
                 showAuthOverlay();
@@ -8532,7 +8755,7 @@
 
             if (viewName === 'grade-boards' && !currentUser.isAdmin) viewName = 'home';
 
-            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'desert'];
+            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'desert', 'ranch'];
             const enteringTemple = viewName === 'temple' || viewName === 'temple-star' || viewName === 'temple-shanhai';
             const templeWasOpen = document.body.classList.contains('temple-open');
             views.forEach(v => {
@@ -8549,6 +8772,7 @@
             document.body.classList.toggle('training-open', viewName === 'training');
             document.body.classList.toggle('battle-open', viewName === 'battle');
             document.body.classList.toggle('gacha-open', viewName === 'gacha');
+            document.body.classList.toggle('ranch-open', viewName === 'ranch');
             document.body.classList.toggle('temple-open', enteringTemple);
             document.body.classList.toggle('temple-hall', viewName === 'temple');
             document.body.classList.toggle('temple-read', viewName === 'temple-star' || viewName === 'temple-shanhai');
@@ -8609,6 +8833,26 @@
                 } else if (desertFrame.getAttribute('data-loaded')) {
                     desertFrame.removeAttribute('data-loaded');
                     desertFrame.src = 'about:blank';
+                }
+            }
+            const ranchFrame = document.getElementById('ranch-frame');
+            if (ranchFrame) {
+                if (viewName === 'ranch') {
+                    if (!ranchFrame.getAttribute('data-loaded')) {
+                        ranchInitSentForFrame = false;
+                        ranchFrame.setAttribute('data-loaded', '1');
+                        ranchFrame.src = 'ranch/index.html';
+                        ranchFrame.onload = function () {
+                            if (!ranchInitSentForFrame) sendRanchInitToFrame(ranchFrame);
+                            try { ranchFrame.contentWindow && ranchFrame.contentWindow.focus(); } catch (e) {}
+                        };
+                    } else {
+                        sendRanchInitToFrame(ranchFrame);
+                    }
+                } else if (ranchFrame.getAttribute('data-loaded')) {
+                    ranchInitSentForFrame = false;
+                    ranchFrame.removeAttribute('data-loaded');
+                    ranchFrame.src = 'about:blank';
                 }
             }
             if (viewName === 'training') renderStrandsGrid();

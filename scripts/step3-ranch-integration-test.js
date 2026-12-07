@@ -1,0 +1,484 @@
+/**
+ * 第三步整合測試：小小休憩區（星靈像素牧場）
+ * 涵蓋：生產檔案與體積檢查、ranch-bridge.js 單元測試、sheets-bridge-Code.gs VM 測試、
+ * ranch/index.html 靜態與語法檢查、index.html VM 對接＋沙盒隔離＋跨裝置合併測試。
+ *
+ * node scripts/step3-ranch-integration-test.js
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { spawnSync } = require('child_process');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const ranchHtml = fs.readFileSync(path.join(root, 'ranch', 'index.html'), 'utf8');
+const gsSrc = fs.readFileSync(path.join(root, 'sheets-bridge-Code.gs'), 'utf8');
+const combinedHtml = require('./read-site-source').readCombinedIndexHtml(root);
+
+function assert(cond, msg) {
+  if (!cond) {
+    console.error('FAIL:', msg);
+    process.exitCode = 1;
+    throw new Error(msg);
+  }
+  console.log('ok:', msg);
+}
+
+// 1. 生產目錄與資源衛生檢查（< 2.5MB，無未清除示範檔／設計稿）
+const ranchDir = path.join(root, 'ranch');
+const assetsDir = path.join(ranchDir, 'assets');
+assert(fs.existsSync(path.join(ranchDir, 'index.html')), 'ranch/index.html exists');
+const ranchEntries = fs.readdirSync(ranchDir);
+assert(
+  ranchEntries.every(function (name) { return name === 'index.html' || name === 'assets'; }),
+  'ranch/ contains ONLY index.html and assets/ (no standalone/wave2/md files)'
+);
+const assetFiles = fs.readdirSync(assetsDir).filter(function (f) { return f.endsWith('.webp'); });
+assert(assetFiles.length === 110, 'ranch/assets/ contains exactly 110 .webp sprites (got ' + assetFiles.length + ')');
+
+function dirBytes(dir) {
+  let sum = 0;
+  for (const name of fs.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    const st = fs.statSync(full);
+    sum += st.isDirectory() ? dirBytes(full) : st.size;
+  }
+  return sum;
+}
+const totalRanchBytes = dirBytes(ranchDir);
+assert(totalRanchBytes < 2.5 * 1024 * 1024, 'ranch/ size is under 2.5 MB (' + (totalRanchBytes / 1024 / 1024).toFixed(2) + ' MB)');
+
+// 2. 語法與結構靜態檢查
+['ranch-bridge.js', 'study-tools.js', 'unsolvable-blacklist.js'].forEach(function (file) {
+  const res = spawnSync(process.execPath, ['--check', path.join(root, file)], { encoding: 'utf8' });
+  assert(res.status === 0, file + ' syntax ok');
+});
+
+const honorIdx = html.indexOf('<script src="honor-roll.js"></script>');
+const ranchBridgeIdx = html.indexOf('<script src="ranch-bridge.js"></script>');
+const logicIdx = html.indexOf('<!-- JAVASCRIPT GAME LOGIC -->');
+assert(honorIdx !== -1 && ranchBridgeIdx > honorIdx && logicIdx > ranchBridgeIdx, 'ranch-bridge.js loads after honor-roll.js and before inline script');
+
+const ranchScriptStart = ranchHtml.lastIndexOf('<script>') + '<script>'.length;
+const ranchScriptEnd = ranchHtml.lastIndexOf('</script>');
+const ranchScript = ranchHtml.slice(ranchScriptStart, ranchScriptEnd);
+new vm.Script(ranchScript, { filename: 'ranch/index.html' });
+console.log('ok: ranch/index.html inline script parses cleanly');
+
+const mainScriptStart = html.indexOf('<script>', logicIdx) + '<script>'.length;
+const mainScriptEnd = html.lastIndexOf('</script>');
+const mainScript = html.slice(mainScriptStart, mainScriptEnd);
+new vm.Script(mainScript, { filename: 'index.html' });
+console.log('ok: index.html inline script parses cleanly');
+
+assert(html.includes('#view-ranch.hidden'), 'first-party-room-hide covers #view-ranch.hidden');
+assert(!/\n\s*\.hidden\s*\{[^}]*display:\s*none/.test(combinedHtml), 'no global bare .hidden CSS rule');
+assert(html.includes('id="view-ranch"') && html.includes('id="ranch-frame"'), '#view-ranch and #ranch-frame markup exist');
+assert(!/gradeBoards|staffLeaderboard/.test(gsSrc), 'sheets-bridge-Code.gs stays free of forbidden identifiers');
+
+[
+  'study-tools.js',
+  'id="btnMathSpeak"',
+  'id="btnMathHighlight"',
+  'id="uiMathExplain"',
+  'id="friendsModal"',
+  'id="btnClassPlaza"',
+  'id="trophyStandHotspot"',
+  'id="uiDemoBadge"',
+  'CNY_EVENT',
+  'isHktWeekend',
+  'tryAwardCatchupSeasonalStamp',
+  'monster-thunder',
+  'correctAnswer:',
+  '@media (hover: hover) and (pointer: fine)',
+  '@media (pointer: coarse)'
+].forEach(function (token) {
+  assert(ranchHtml.includes(token), 'ranch/index.html contains ' + token);
+});
+
+// hero_caesar 嚴禁進入主站抽卡 SSR 池
+const gachaSection = html.slice(html.indexOf('GACHA_BASE_POOL'), html.indexOf('function updateGachaAltarHud'));
+assert(!gachaSection.includes('hero_caesar'), 'hero_caesar is never in main-site gacha pool');
+assert(!html.includes("'hero_caesar'") && !html.includes('"hero_caesar"'), 'hero_caesar is strictly ranch-only');
+
+// 3. ranch-bridge.js 單元測試
+const rbCtx = { console, Date, Math, JSON, Number, String, Boolean, Array, Object, Set };
+rbCtx.window = rbCtx;
+rbCtx.globalThis = rbCtx;
+vm.createContext(rbCtx);
+vm.runInContext(fs.readFileSync(path.join(root, 'unsolvable-blacklist.js'), 'utf8'), rbCtx, { filename: 'unsolvable-blacklist.js' });
+vm.runInContext(fs.readFileSync(path.join(root, '數學試題庫.js'), 'utf8'), rbCtx, { filename: '數學試題庫.js' });
+vm.runInContext(fs.readFileSync(path.join(root, 'ranch-bridge.js'), 'utf8'), rbCtx, { filename: 'ranch-bridge.js' });
+
+const RB = rbCtx.RanchBridge;
+assert(Object.keys(RB.MAIN_TO_RANCH_MONSTER).length === 14, 'all 14 ranch monsters are mapped');
+assert(Object.keys(RB.MAIN_TO_RANCH_HERO).length === 5, 'all 5 main heroes are mapped');
+
+const lowStudent = {
+  nickname: '低年級小將',
+  className: '2B',
+  gold: 300,
+  expPacks: 4,
+  hpPotions: 1,
+  rankScore: 400,
+  ownedMonsters: [
+    { id: 'thunder_base', level: 3 },
+    { id: 'sh1', level: 2 },
+    { id: 'st_elden', level: 5 }
+  ]
+};
+assert(
+  JSON.stringify(RB.getOwnedRanchMonsterIds(lowStudent)) === JSON.stringify(['thunder', 'sh_qinglong']),
+  'getOwnedRanchMonsterIds maps owned monsters including thunder & sh_qinglong and hides unowned'
+);
+assert(
+  JSON.stringify(RB.getOwnedRanchHeroIds(lowStudent)) === JSON.stringify(['hero_elden']),
+  'normal student does NOT unlock hero_caesar'
+);
+assert(
+  RB.getOwnedRanchHeroIds({ ...lowStudent, honorStreak: 2 }).includes('hero_caesar'),
+  'honorStreak >= 2 unlocks ranch-only hero_caesar'
+);
+assert(
+  RB.getOwnedRanchHeroIds({ ...lowStudent, isAdmin: true }).includes('hero_caesar'),
+  'admin unlocks ranch-only hero_caesar'
+);
+assert(
+  RB.getOwnedRanchHeroIds({ ...lowStudent, rankScore: 1500 }).includes('hero_caesar'),
+  'rankScore >= 1500 unlocks ranch-only hero_caesar'
+);
+
+// 題庫過濾測試：跳過有圖題與黑名單題
+const fakeBank = [
+  { id: 'img1', grade: 4, question: '看圖計算', image: 'foo.png', options: ['1', '2'], answer: '1' },
+  { id: 'img2', grade: 4, question: '有圖題', hasImage: true, options: ['1', '2'], answer: '1' },
+  { id: '3B_L14_Q07', grade: 4, question: '黑名單題', options: ['1', '2'], answer: '1' },
+  { id: 'clean1', grade: 4, topic: '分數', question: '1/2 + 1/2 = ?', options: ['1', '2'], answer: '1', steps: ['同分母相加'] }
+];
+const filteredPool = RB.buildRanchQuestionPool(fakeBank, rbCtx.BATTLE_UNSOLVABLE_BLACKLIST_SET);
+assert(filteredPool.length === 1 && filteredPool[0].id === 'clean1', 'buildRanchQuestionPool skips image & blacklisted questions');
+
+const realPool = RB.buildRanchQuestionPool(rbCtx.WORD_QUESTION_BANK, rbCtx.BATTLE_UNSOLVABLE_BLACKLIST_SET);
+assert(realPool.length > 0, 'real WORD_QUESTION_BANK yields filtered ranch questions (' + realPool.length + ')');
+assert(realPool.every(function (q) { return q && q.question && Array.isArray(q.options) && !rbCtx.BATTLE_UNSOLVABLE_BLACKLIST_SET[q.id]; }), 'zero blacklisted IDs remain in real ranch pool');
+
+// 存檔壓縮與跨裝置合併測試
+const merged = RB.mergeRanchStates(
+  {
+    unlockedOutfits: [0, 1],
+    xmasStamps: ['2026-12-01'],
+    cnyStamps: ['2027-01-01'],
+    monsterStats: { thunder: { affection: 3, lastBonusDay: '2026-12-07' } },
+    daily: { day: RB.getHktDateStr(), dewUsed: 1, waterCount: 4, petCount: 2, claimed: { water: true }, wateredFriends: ['小明'], catchupUsed: false },
+    coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 2, dews: 1, waters: 1, claimedTiers: [10] },
+    plots: [{ c: 'wheat', t: 1000, w: 1 }],
+    updatedAt: 2000
+  },
+  {
+    unlockedOutfits: [0, 4],
+    xmasStamps: ['2026-12-02'],
+    cnyStamps: ['2027-01-02'],
+    monsterStats: { thunder: { affection: 5, lastBonusDay: '2026-12-05' } },
+    daily: { day: RB.getHktDateStr(), dewUsed: 2, waterCount: 1, petCount: 3, claimed: { pet: true }, wateredFriends: ['小花'], catchupUsed: true },
+    coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 5, dews: 0, waters: 3, claimedTiers: [] },
+    plots: [{ c: 'berry', t: 999, w: 0 }],
+    updatedAt: 1500
+  },
+  true
+);
+assert(merged.unlockedOutfits.includes(1) && merged.unlockedOutfits.includes(4), 'mergeRanchStates unions unlockedOutfits');
+assert(merged.xmasStamps.length === 2 && merged.cnyStamps.length === 2, 'mergeRanchStates unions seasonal stamps');
+assert(merged.monsterStats.thunder.affection === 5, 'mergeRanchStates takes max monster affection');
+assert(merged.daily.dewUsed === 2 && merged.daily.waterCount === 4 && merged.daily.claimed.water && merged.daily.claimed.pet && merged.daily.catchupUsed === true && merged.daily.wateredFriends.length === 2, 'mergeRanchStates unions daily progress & wateredFriends');
+assert(merged.coopWeek.harvests === 5 && merged.coopWeek.waters === 3 && merged.coopWeek.claimedTiers.includes(10), 'mergeRanchStates maxes coopWeek & unions tiers');
+assert(merged.plots[0].c === 'wheat', 'mergeRanchStates keeps newer plots');
+
+// applyRanchSyncToUser 防刷夾限測試
+const syncUser = { gold: 100, expPacks: 2, hpPotions: 1 };
+const syncRes = RB.applyRanchSyncToUser(syncUser, {
+  deltaCoins: 99999,
+  deltaExp: 999,
+  deltaPot: 999,
+  ranchState: merged
+});
+assert(syncRes.deltaCoins === 1000 && syncUser.gold === 1100, 'applyRanchSyncToUser clamps gold delta to server-safe ceiling');
+assert(syncRes.deltaExp === 20 && syncRes.deltaPot === 10, 'applyRanchSyncToUser clamps exp & pot deltas');
+
+// aggregateClassCoop 班級合作統計
+const coopSum = RB.aggregateClassCoop(
+  '4A',
+  { nickname: '甲同學', isAdmin: false, ranchState: { coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 3, dews: 2, waters: 1 } } },
+  [
+    { nickname: '甲同學', ranchPreview: { coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 3, dews: 2, waters: 1 } } }, // 重複應去重
+    { nickname: '乙同學', ranchPreview: { coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 4, dews: 1, waters: 2 } } }
+  ]
+);
+assert(coopSum.memberCount === 2 && coopSum.harvests === 7 && coopSum.dews === 3 && coopSum.waters === 3 && coopSum.totalActions === 16, 'aggregateClassCoop dedupes members and computes totalActions correctly');
+
+// 4. sheets-bridge-Code.gs VM 後端測試
+const wkNow = RB.getHktWeekKey();
+const fakeAccRows = [
+  ['帳戶鍵', '密碼雜湊', '顯示名', '存檔JSON', '最後更新', '加金幣', '加EXP包', '班別', '班號', '加怪獸', '已結算賽季'],
+  ['user_mr to', 'SECRET_HASH', 'mr to', JSON.stringify({ nickname: 'mr to', className: '4A', isAdmin: true, ranchState: { coopWeek: { weekKey: wkNow, harvests: 99 } } }), '2026-12-07', 0, 0, '4A', 1, '', ''],
+  ['user_p1', 'HASH1', '阿寶', JSON.stringify({ nickname: '阿寶', school: '測試小學', className: '4A', rankScore: 900, ranchState: { avatarMode: 'summoner', outfitId: 2, gender: 'f', activeMonsterIds: ['thunder', 'sh_qinglong'], coopWeek: { weekKey: wkNow, harvests: 4, dews: 2, waters: 1 } } }), '2026-12-07', 0, 0, '4A', 2, '', ''],
+  ['user_p2', 'HASH2', '其他班', JSON.stringify({ nickname: '其他班', school: '測試小學', className: '5B', rankScore: 800 }), '2026-12-07', 0, 0, '5B', 3, '', '']
+];
+const gsCtx = {
+  console, Date, Math, JSON, Number, String, Boolean, Array, Object,
+  Utilities: { formatDate: function () { return RB.getHktDateStr(); }, DigestAlgorithm: {}, Charset: {} },
+  ContentService: {
+    MimeType: { JSON: 'application/json' },
+    createTextOutput: function (txt) { return { _text: txt, setMimeType: function () { return this; } }; }
+  },
+  SpreadsheetApp: {
+    openById: function () {
+      return {
+        getSheetByName: function () {
+          return {
+            getRange: function () { return { getValues: function () { return [fakeAccRows[0]]; }, setValues: function () {} }; },
+            getFrozenRows: function () { return 1; },
+            getDataRange: function () { return { getValues: function () { return fakeAccRows; } }; }
+          };
+        },
+        insertSheet: function () { return this.getSheetByName(); }
+      };
+    }
+  }
+};
+vm.createContext(gsCtx);
+vm.runInContext(gsSrc, gsCtx, { filename: 'sheets-bridge-Code.gs' });
+const doGetOut = JSON.parse(gsCtx.doGet()._text);
+assert(Array.isArray(doGetOut.features) && doGetOut.features.includes('ranch-social'), 'sheets-bridge doGet exposes ranch-social');
+
+const boardRes = JSON.parse(gsCtx.doPost({ postData: { contents: JSON.stringify({ action: 'ranchClassBoard', className: '4a' }) } })._text);
+assert(boardRes.ok === true && boardRes.action === 'ranchClassBoard' && boardRes.className === '4A', 'ranchClassBoard filters normalized class 4A');
+assert(boardRes.classmates.length === 1 && boardRes.classmates[0].nickname === '阿寶', 'ranchClassBoard excludes admins and other classes');
+assert(!('password' in boardRes.classmates[0]) && !('key' in boardRes.classmates[0]), 'ranchClassBoard exposes only public preview without credentials');
+assert(boardRes.classCoop.totalActions === 9 && boardRes.classmates[0].ranchPreview.outfitId === 2, 'ranchClassBoard aggregates coopWeek and preserves ranchPreview');
+
+// 5. index.html VM 對接＋沙盒隔離＋跨裝置合併測試
+function makeEl(id) {
+  const classes = new Set();
+  const el = {
+    id: id || '',
+    hidden: false,
+    textContent: '',
+    innerText: '',
+    value: '',
+    disabled: false,
+    className: '',
+    style: {},
+    dataset: {},
+    children: [],
+    attrs: {},
+    postedMessages: [],
+    setAttribute(k, v) {
+      this.attrs[k] = String(v);
+      if (k === 'class') {
+        classes.clear();
+        String(v).split(/\s+/).filter(Boolean).forEach(function (c) { classes.add(c); });
+        el.hidden = classes.has('hidden');
+      }
+    },
+    getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; },
+    removeAttribute(k) { delete this.attrs[k]; },
+    appendChild(child) { this.children.push(child); return child; },
+    addEventListener() {},
+    scrollIntoView() {},
+    focus() {},
+    querySelector() { return makeEl(''); },
+    querySelectorAll() { return []; },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 320, height: 180 }; }
+  };
+  if (id === 'ranch-frame') {
+    el.contentWindow = {
+      focus() {},
+      postMessage(msg, target) { el.postedMessages.push({ msg: msg, target: target }); }
+    };
+  }
+  el.classList = {
+    add() { Array.prototype.forEach.call(arguments, function (c) { classes.add(c); if (c === 'hidden') el.hidden = true; }); },
+    remove() { Array.prototype.forEach.call(arguments, function (c) { classes.delete(c); if (c === 'hidden') el.hidden = false; }); },
+    toggle(c, force) {
+      const next = (force !== undefined) ? !!force : !classes.has(c);
+      if (next) classes.add(c); else classes.delete(c);
+      if (c === 'hidden') el.hidden = next;
+      return next;
+    },
+    contains(c) { return classes.has(c); }
+  };
+  Object.defineProperty(el, 'innerHTML', {
+    get() { return this._html || ''; },
+    set(v) { this._html = String(v || ''); if (this._html === '') this.children = []; }
+  });
+  return el;
+}
+
+const els = Object.create(null);
+const storage = Object.create(null);
+const winListeners = [];
+let fetchRequests = [];
+let usersDbWrites = 0;
+
+const domCtx = {
+  console, Date, Math, JSON, Number, String, Boolean, Object, Array, Promise, Error, RegExp, Set, Map,
+  parseInt, parseFloat, isFinite, isNaN, encodeURIComponent, decodeURIComponent,
+  devicePixelRatio: 1,
+  location: { hash: '', pathname: '/', search: '' },
+  history: { replaceState() {} },
+  scrollTo() {},
+  requestAnimationFrame() { return 0; },
+  cancelAnimationFrame() {},
+  alert() {},
+  confirm() { return true; },
+  setTimeout() { return 0; },
+  clearTimeout() {},
+  setInterval() { return 0; },
+  clearInterval() {},
+  fetch: async function (_url, opts) {
+    let bodyObj = null;
+    try { bodyObj = opts && opts.body ? JSON.parse(opts.body) : null; } catch (e) {}
+    fetchRequests.push(bodyObj);
+    return { ok: false, status: 0, text: async function () { return '{"ok":false}'; } };
+  },
+  localStorage: {
+    getItem(k) { return Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null; },
+    setItem(k, v) {
+      if (k === 'math_monster_users') usersDbWrites += 1;
+      storage[k] = String(v);
+    },
+    removeItem(k) { delete storage[k]; }
+  },
+  performance: { now() { return 0; } },
+  navigator: { userAgent: 'node' },
+  addEventListener(type, fn) { winListeners.push({ type: type, fn: fn }); },
+  dispatchWindowMessage(data) {
+    winListeners.filter(function (l) { return l.type === 'message'; }).forEach(function (l) {
+      l.fn({ data: data, source: null });
+    });
+  },
+  document: {
+    getElementById(id) { if (!els[id]) els[id] = makeEl(id); return els[id]; },
+    querySelector() { return makeEl(''); },
+    querySelectorAll() { return []; },
+    createElement(tag) { return makeEl(tag); },
+    addEventListener() {},
+    documentElement: makeEl('html'),
+    body: makeEl('body')
+  }
+};
+domCtx.window = domCtx;
+domCtx.globalThis = domCtx;
+vm.createContext(domCtx);
+['unsolvable-blacklist.js', '數學試題庫.js', 'achievements.js', 'honor-roll.js', 'ranch-bridge.js'].forEach(function (f) {
+  vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), domCtx, { filename: f });
+});
+vm.runInContext(mainScript + `
+  globalThis.__t = {
+    getUser: function () { return currentUser; },
+    setUser: function (u) { currentUser = u; activeUserKey = u ? ('user_' + u.nickname) : null; activePassword = u ? (u.password || 'pw') : null; },
+    isDemo: function () { return isClassroomDemoMode; },
+    mergeProfiles: function (a, b, ln) { return mergeProgressProfiles(a, b, ln); }
+  };
+`, domCtx, { filename: 'index.html' });
+
+// 種子：本機用戶資料庫（同班同學）
+storage['math_monster_users'] = JSON.stringify({
+  user_peer: {
+    nickname: '同班小明',
+    school: '測試小學',
+    className: '4A',
+    rankScore: 1100,
+    ranchState: { avatarMode: 'summoner', outfitId: 5, gender: 'm', activeMonsterIds: ['fire', 'thunder'] }
+  },
+  user_student: {
+    nickname: '陳小樂',
+    school: '測試小學',
+    className: '4A',
+    gold: 500,
+    expPacks: 3,
+    hpPotions: 1,
+    rankScore: 800,
+    ownedMonsters: [{ id: 'thunder_base', level: 2, exp: 0 }, { id: 'st_elden', level: 4, exp: 0 }]
+  }
+});
+
+const mainStudent = JSON.parse(storage['math_monster_users']).user_student;
+domCtx.__t.setUser(mainStudent);
+
+// 切換入小小休憩區 -> iframe lazy mount -> ranch:ready 觸發 ranch:init
+domCtx.switchView('ranch');
+const rf = domCtx.document.getElementById('ranch-frame');
+assert(rf.getAttribute('data-loaded') === '1' && rf.src === 'ranch/index.html', 'switchView(ranch) mounts ranch iframe');
+assert(domCtx.document.body.classList.contains('ranch-open') === true, 'body gets ranch-open class');
+
+domCtx.dispatchWindowMessage({ type: 'ranch:ready', version: '3.1' });
+assert(rf.postedMessages.length >= 1 && rf.postedMessages[0].msg.type === 'ranch:init', 'ranch:ready sends ranch:init payload');
+const initPayload = rf.postedMessages[0].msg;
+assert(initPayload.ownedMonsterIds.includes('thunder') && !initPayload.ownedMonsterIds.includes('sh_taotie'), 'init payload passes ONLY owned ranch monsters');
+assert(initPayload.ownedHeroIds.includes('hero_elden') && !initPayload.ownedHeroIds.includes('hero_caesar'), 'init payload excludes unowned hero_caesar');
+assert(initPayload.classmates.length === 1 && initPayload.classmates[0].nickname === '同班小明', 'init payload injects local same-class classmates');
+
+// 正常帳號同步：金幣/EXP/牧場存檔寫入 currentUser 並儲存
+usersDbWrites = 0;
+domCtx.dispatchWindowMessage({
+  type: 'ranch:sync',
+  deltaCoins: 60,
+  deltaExp: 1,
+  deltaPot: 0,
+  ranchState: { gender: 'f', outfitId: 2, unlockedOutfits: [0, 2], xmasStamps: ['2026-12-07'], cnyStamps: [], activeMonsterIds: ['thunder'], coopWeek: { weekKey: wkNow, harvests: 1, dews: 0, waters: 0 }, plots: [] }
+});
+assert(domCtx.__t.getUser().gold === 560 && domCtx.__t.getUser().expPacks === 4, 'ranch:sync credits gold & expPacks to student');
+assert(domCtx.__t.getUser().ranchState.unlockedOutfits.includes(2) && usersDbWrites >= 1, 'ranch:sync saves student ranchState to local users DB');
+
+// ranch:close 回到大廳並卸載 iframe
+domCtx.dispatchWindowMessage({ type: 'ranch:close' });
+assert(rf.src === 'about:blank' && !rf.getAttribute('data-loaded'), 'ranch:close returns home and unloads ranch iframe');
+
+// 課堂示範模式隔離測試：ranch:sync 絕不可污染 localStorage 或發寫入請求
+const teacherUser = {
+  nickname: 'mr to',
+  school: '中央管理處',
+  className: '6A',
+  gold: 9000,
+  expPacks: 20,
+  isAdmin: true,
+  ownedMonsters: [{ id: 'fire_base', level: 30, exp: 0 }]
+};
+domCtx.__t.setUser(teacherUser);
+domCtx.enterClassroomDemoMode();
+usersDbWrites = 0;
+fetchRequests = [];
+rf.postedMessages = [];
+domCtx.switchView('ranch');
+domCtx.dispatchWindowMessage({ type: 'ranch:ready' });
+assert(rf.postedMessages[0].msg.isDemoMode === true, 'demo mode flags isDemoMode=true to ranch iframe');
+const syncFetchStart = fetchRequests.length;
+domCtx.dispatchWindowMessage({
+  type: 'ranch:sync',
+  deltaCoins: 100,
+  deltaExp: 5,
+  ranchState: { outfitId: 7, unlockedOutfits: [0, 7] }
+});
+assert(usersDbWrites === 0, 'demo mode ranch:sync writes ZERO times to localStorage math_monster_users');
+assert(fetchRequests.length === syncFetchStart, 'demo mode ranch:sync sends ZERO POST calls');
+assert(
+  fetchRequests.every(function (r) { const act = r && r.action ? r.action : 'report'; return act !== 'save' && act !== 'report'; }),
+  'demo mode never issues save or report POST writes'
+);
+
+domCtx.exitClassroomDemoMode();
+assert(domCtx.__t.getUser().gold === 9000 && !domCtx.__t.getUser().ranchState, 'exiting demo mode restores clean teacher profile');
+
+// 跨裝置 mergeProgressProfiles 保留兩側 ranchState 合集
+const mergedProf = domCtx.__t.mergeProfiles(
+  { nickname: 'A', gold: 100, expPacks: 2, updatedAt: 2000, ownedMonsters: [], ranchState: { unlockedOutfits: [0, 2], xmasStamps: ['2026-12-01'], updatedAt: 2000 } },
+  { nickname: 'A', gold: 100, expPacks: 2, updatedAt: 1000, ownedMonsters: [], ranchState: { unlockedOutfits: [0, 4], xmasStamps: ['2026-12-02'], updatedAt: 1000 } },
+  true
+);
+assert(mergedProf.ranchState && mergedProf.ranchState.unlockedOutfits.includes(2) && mergedProf.ranchState.unlockedOutfits.includes(4), 'mergeProgressProfiles merges ranchState across devices');
+
+console.log('\nALL STEP 3 INTEGRATION CHECKS PASSED!');

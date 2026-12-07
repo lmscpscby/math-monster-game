@@ -77,7 +77,7 @@ function doGet() {
   return jsonOut({
     ok: true,
     service: 'math-monster-bridge',
-    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'honor-roll', 'playerStats', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
+    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'honor-roll', 'ranch-social', 'playerStats', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
     serverNowMs: now.getTime(),
     serverDateHK: todayHK_(now),
     dailyMissionsServerManaged: true,
@@ -96,6 +96,7 @@ function doPost(e) {
     if (action === 'save') return accountSave(data);
     if (action === 'leaderboard') return leaderboardList(data);
     if (action === 'honorRoll') return honorRollList(data);
+    if (action === 'ranchClassBoard') return ranchClassBoardList(data);
     if (action === 'playerStats') return playerStats(data);
     if (action === 'settleSeason') return settleSeasonAdmin(data);
     if (action === 'seasonPreview') return seasonPreviewAdmin(data);
@@ -499,6 +500,48 @@ function parseGradeFromClass(className) {
   return 'G6';
 }
 
+function ranchWeekKeyHK_(now) {
+  var d = now instanceof Date ? now : new Date();
+  var str = todayHK_(d);
+  var parts = str.split('-');
+  var utc = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+  var sinceMon = (utc.getUTCDay() + 6) % 7;
+  var mon = new Date(utc.getTime() - sinceMon * 86400 * 1000);
+  var y = mon.getUTCFullYear();
+  var m = ('0' + (mon.getUTCMonth() + 1)).slice(-2);
+  var day = ('0' + mon.getUTCDate()).slice(-2);
+  return y + '-' + m + '-' + day;
+}
+
+function publicRanchPreviewFromProfile_(p, weekKey) {
+  var prof = p && typeof p === 'object' ? p : {};
+  var rs = (prof.ranchState && typeof prof.ranchState === 'object') ? prof.ranchState : {};
+  var wk = weekKey || ranchWeekKeyHK_(new Date());
+  var cw = (rs.coopWeek && typeof rs.coopWeek === 'object' && String(rs.coopWeek.weekKey || '') === wk)
+    ? rs.coopWeek
+    : {};
+  var active = [];
+  if (Array.isArray(rs.activeMonsterIds)) {
+    for (var i = 0; i < rs.activeMonsterIds.length && active.length < 3; i++) {
+      var id = String(rs.activeMonsterIds[i] || '').trim();
+      if (id && active.indexOf(id) === -1) active.push(id);
+    }
+  }
+  return {
+    avatarMode: rs.avatarMode === 'hero' ? 'hero' : 'summoner',
+    heroId: String(rs.heroId || 'hero_elden'),
+    outfitId: Math.max(0, Math.floor(Number(rs.outfitId) || 0)),
+    gender: rs.gender === 'f' ? 'f' : 'm',
+    activeMonsterIds: active,
+    coopWeek: {
+      weekKey: wk,
+      harvests: Math.max(0, Math.floor(Number(cw.harvests) || 0)),
+      dews: Math.max(0, Math.floor(Number(cw.dews) || 0)),
+      waters: Math.max(0, Math.floor(Number(cw.waters) || 0))
+    }
+  };
+}
+
 /**
  * 由帳戶 D 欄 JSON 抽出公開榜資料（唔回傳密碼雜湊）。
  * avatarId／avatarData 經同一套清洗：外鏈、壞 data URL、非法 id 變空字串。
@@ -526,7 +569,8 @@ function publicEntryFromProfile(displayName, profileJson, updatedAtCell) {
     updatedAt: String(p.updatedAt || updatedAtCell || ''),
     grade: parseGradeFromClass(p.className || p.class || ''),
     avatarId: avatarId,
-    avatarData: avatarData
+    avatarData: avatarData,
+    ranchPreview: publicRanchPreviewFromProfile_(p)
   };
 }
 
@@ -1364,6 +1408,80 @@ function honorRollList(data) {
     season: seasonPublicInfo_(new Date()),
     epochs: res.epochs,
     streaks: res.streaks
+  });
+}
+
+function computeRanchClassBoard_(values, classFilter, now) {
+  var rows = Array.isArray(values) ? values : [];
+  var targetClass = classFilter ? normalizeClassName(classFilter) : '';
+  var wk = ranchWeekKeyHK_(now || new Date());
+  var classmates = [];
+  var coopHarvests = 0;
+  var coopDews = 0;
+  var coopWaters = 0;
+
+  for (var i = 1; i < rows.length; i++) {
+    var key = String(rows[i][0] || '').trim();
+    if (!key) continue;
+    var profileObj = {};
+    try { profileObj = JSON.parse(String(rows[i][3] || '{}')); } catch (e) { profileObj = {}; }
+    if (isAdminProfile(profileObj, key)) continue;
+    var entry = publicEntryFromProfile(rows[i][2], rows[i][3], rows[i][4]);
+    var normClass = normalizeClassName(entry.className);
+    if (targetClass && normClass !== targetClass) continue;
+    var rp = entry.ranchPreview || publicRanchPreviewFromProfile_(profileObj, wk);
+    var cw = (rp && rp.coopWeek && rp.coopWeek.weekKey === wk) ? rp.coopWeek : { harvests: 0, dews: 0, waters: 0 };
+    coopHarvests += cw.harvests || 0;
+    coopDews += cw.dews || 0;
+    coopWaters += cw.waters || 0;
+    classmates.push({
+      nickname: entry.nickname,
+      school: entry.school,
+      className: entry.className,
+      rankScore: entry.rankScore,
+      ranchPreview: rp
+    });
+  }
+  classmates.sort(function (a, b) {
+    if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
+    return String(a.nickname).localeCompare(String(b.nickname), 'zh');
+  });
+  if (classmates.length > 30) classmates = classmates.slice(0, 30);
+
+  return {
+    className: targetClass || String(classFilter || ''),
+    weekKey: wk,
+    harvests: coopHarvests,
+    dews: coopDews,
+    waters: coopWaters,
+    totalActions: coopHarvests + coopDews * 2 + coopWaters,
+    memberCount: classmates.length,
+    tiers: [10, 25, 50],
+    classmates: classmates
+  };
+}
+
+function ranchClassBoardList(data) {
+  var classFilter = String((data && data.className) || '').trim();
+  var sheet = accountsSheet();
+  var values = sheet.getDataRange().getValues();
+  var board = computeRanchClassBoard_(values, classFilter, new Date());
+  return jsonOut({
+    ok: true,
+    action: 'ranchClassBoard',
+    className: board.className,
+    weekKey: board.weekKey,
+    classmates: board.classmates,
+    classCoop: {
+      className: board.className,
+      weekKey: board.weekKey,
+      harvests: board.harvests,
+      dews: board.dews,
+      waters: board.waters,
+      totalActions: board.totalActions,
+      memberCount: board.memberCount,
+      tiers: board.tiers
+    }
   });
 }
 

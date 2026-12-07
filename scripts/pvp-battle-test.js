@@ -348,7 +348,8 @@ const islandLinks = {
     gacha: "switchView('gacha')",
     cloudrealm: "switchView('pvp')",
     spring: "switchView('monsters')",
-    desert: "switchView('desert')"
+    desert: "switchView('desert')",
+    recreation: "switchView('ranch')"
 };
 Object.keys(islandLinks).forEach(function (cls) {
     const btn = islandButton(cls);
@@ -361,12 +362,12 @@ assert(!islandButton('temple').includes("switchView('monsters')") && !islandButt
 assert(islandButton('temple').includes("switchView('temple')"), '知識聖殿 opens the book hall');
 assert(!islandButton('temple').includes('island-hotspot--locked') && !islandButton('temple').includes('showIslandLockedTip'), '知識聖殿 plate is open');
 assert(islandButton('temple').includes('>知識聖殿<') && !islandButton('temple').includes('未開放'), 'temple plaque drops 未開放');
-['recreation', 'darkforest', 'sunkencity'].forEach(function (cls) {
+['darkforest', 'sunkencity'].forEach(function (cls) {
     const btn = islandButton(cls);
     assert(btn.includes('island-hotspot--locked') && btn.includes('showIslandLockedTip(this)') && btn.includes('data-locked-tip="未開放"'), cls + ' is a locked no-op');
     assert(!btn.includes("switchView(") && !btn.includes('enterAdventure') && !btn.includes('enterTraining'), cls + ' does not navigate');
 });
-assert(islandButton('recreation').includes('>小小休憩區（未開放）<'), 'recreation copy is 小小休憩區');
+assert(islandButton('recreation').includes('>小小休憩區<') && !islandButton('recreation').includes('未開放'), 'recreation copy is 小小休憩區');
 assert(islandButton('darkforest').includes('>幽暗密林（未開放）<'), 'forest copy is 密林');
 assert(islandButton('desert').includes('>黃金荒漠<') && !islandButton('desert').includes('未開放'), 'desert plaque is open');
 assert(islandButton('ocean').includes('>海上商人<') && islandButton('ocean').includes("switchView('shop')"), 'ocean plaque opens the sea merchant');

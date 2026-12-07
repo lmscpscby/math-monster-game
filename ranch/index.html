@@ -1,0 +1,3999 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小小休憩區：星靈像素牧場（Phase 2）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #F6E7C8;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #3E2716;
+      touch-action: manipulation;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 45%, #FAF1DA 0%, #F6E7C8 65%, #E3C997 100%);
+    }
+
+    /* ── 頂欄（木色金邊，對齊主站鎖定日常主視覺） ── */
+    .top-bar {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: linear-gradient(180deg, #6E4427 0%, #4E2F1A 100%);
+      border-bottom: 3px solid #D4A84B;
+      box-shadow: 0 3px 10px rgba(48, 26, 10, 0.35);
+      color: #FDF3DC;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-lobby-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #D4A84B;
+      background: rgba(246, 231, 200, 0.16);
+      color: #FDF3DC;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .back-lobby-btn.embedded { display: inline-flex; }
+
+    .brand-badge {
+      background: linear-gradient(180deg, #E5BC63 0%, #B8862B 100%);
+      color: #3B2210;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #FFF0C2;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .resource-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .res-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #F6E7C8;
+      color: #4A2C16;
+      border: 2px solid #C8993E;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      white-space: nowrap;
+    }
+
+    .res-pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+    .dot-coin { background: #F5B82E; }
+    .dot-exp  { background: #56B870; }
+    .dot-pot  { background: #E45B5B; }
+
+    /* ── 主場景容器（純 HTML/CSS 16:9 等比縮放舞台，獨立層疊上下文） ── */
+    .viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .ranch-stage {
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
+      width: min(100%, calc((100vh - 140px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      border: 4px solid #6E4427;
+      box-shadow: 0 10px 28px rgba(48, 26, 10, 0.35), 0 0 0 2px #D4A84B;
+      overflow: hidden;
+      background: #7CB553;
+      cursor: pointer;
+    }
+
+    .map-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* ── 可點擊地標（農舍門口、池塘） ── */
+    .hotspot {
+      position: absolute;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      cursor: pointer;
+      z-index: 150;
+    }
+    .hotspot:focus { outline: none; }
+
+    .house-hotspot {
+      left: 14%;
+      top: 12%;
+      width: 26%;
+      height: 44%;
+    }
+
+    .house-label {
+      position: absolute;
+      left: 52%;
+      bottom: 4%;
+      transform: translateX(-50%);
+      background: rgba(78, 47, 26, 0.9);
+      color: #FDF3DC;
+      border: 1.5px solid #D4A84B;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+
+    .pond-hotspot {
+      left: 6%;
+      top: 70%;
+      width: 31%;
+      height: 26%;
+      border-radius: 50%;
+    }
+
+    /* ── 菜園 16 格等角土格（對齊 bg.webp 實測中心點） ── */
+    .plot-slot {
+      position: absolute;
+      width: 5.8%;
+      height: 7.4%;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+    }
+
+    .plot-slot .soil-ring {
+      position: absolute;
+      inset: 12% 6%;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      pointer-events: none;
+    }
+
+    .plot-slot.watered .soil-ring {
+      background: radial-gradient(circle, rgba(56, 30, 14, 0.44) 0%, rgba(56, 30, 14, 0) 75%);
+    }
+
+    .plot-slot.ready .soil-ring {
+      border-color: rgba(255, 226, 110, 0.92);
+      box-shadow: 0 0 10px rgba(255, 215, 80, 0.78);
+      animation: readyPulse 1.4s ease-in-out infinite;
+    }
+
+    .plot-slot .crop-img {
+      position: absolute;
+      left: 50%;
+      bottom: 36%;
+      width: 92%;
+      height: auto;
+      max-height: 135%;
+      object-fit: contain;
+      transform: translateX(-50%);
+      transform-origin: bottom center;
+      filter: drop-shadow(0 2px 2px rgba(34, 18, 8, 0.45));
+      pointer-events: none;
+      animation: cropSway 3.2s ease-in-out infinite;
+    }
+
+    .plot-slot.stage-sprout .crop-img { width: 52%; bottom: 34%; }
+    .plot-slot.stage-mid .crop-img { width: 72%; bottom: 35%; }
+
+    .plot-badge {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(62, 36, 18, 0.94);
+      color: #FFE48A;
+      border: 1.5px solid #D4A84B;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ── 實體精靈（主角／星軌英雄／御三家／山海經神獸，統一高度比例） ── */
+    .entity {
+      position: absolute;
+      transform: translate(-50%, -88%);
+      pointer-events: none;
+      will-change: left, top;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .entity-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 2%;
+      width: 72%;
+      min-width: 28px;
+      height: 16%;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(36, 20, 8, 0.42) 0%, rgba(36, 20, 8, 0) 72%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .entity img {
+      position: relative;
+      display: block;
+      height: 100%;
+      width: auto;
+      max-width: none;
+      filter: drop-shadow(0 2px 2px rgba(28, 16, 8, 0.35));
+      transform-origin: bottom center;
+    }
+
+    .entity.flipped img { transform: scaleX(-1); }
+
+    .player-entity {
+      height: 14.5%;
+      transition: left 0.08s linear, top 0.08s linear;
+    }
+    .player-entity.walking img { animation: walkBob 0.34s ease-in-out infinite; }
+    .player-entity.walking.flipped img { animation: walkBobFlip 0.34s ease-in-out infinite; }
+
+    .monster-entity {
+      height: 10.6%;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .monster-entity.monster-grass { height: 9.6%; }
+    .monster-entity.monster-shanhai { height: 13.0%; }
+    .monster-entity .sprite-wrap {
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: idleFloat 2.2s ease-in-out infinite;
+    }
+    .monster-entity.hopping .sprite-wrap { animation: happyHop 0.55s cubic-bezier(0.25, 0.85, 0.4, 1); }
+
+    .speech-bubble {
+      position: absolute;
+      left: 50%;
+      bottom: 106%;
+      transform: translateX(-50%);
+      background: rgba(250, 242, 223, 0.96);
+      color: #4A2C16;
+      border: 2px solid #6E4427;
+      border-radius: 10px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(42, 24, 16, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .speech-bubble.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+    .fx-particle {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 16px;
+      pointer-events: none;
+      z-index: 950;
+      animation: fxRise 0.95s ease-out forwards;
+    }
+
+    .walk-marker {
+      position: absolute;
+      width: 26px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 248, 210, 0.92);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 120;
+      animation: markerPop 0.6s ease-out forwards;
+    }
+
+    /* ── 浮動控制按鈕 ── */
+    .top-float-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .wood-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid #D4A84B;
+      background: linear-gradient(180deg, #74492B 0%, #4E2F1A 100%);
+      color: #FDF3DC;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(48, 26, 10, 0.3);
+    }
+
+    .magic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid #F2D27A;
+      background: linear-gradient(180deg, #3A6EA5 0%, #244A75 100%);
+      color: #FFF7E0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(24, 52, 92, 0.38);
+    }
+
+    .parchment-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      border: 2px solid #B58742;
+      background: linear-gradient(180deg, #FDF5E3 0%, #EFE0BE 100%);
+      color: #4A2C16;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(62, 39, 22, 0.2);
+    }
+
+    .parchment-btn.active {
+      background: linear-gradient(180deg, #E7BF68 0%, #C89535 100%);
+      border-color: #6E4427;
+    }
+
+    .preview-tag {
+      font-size: 11px;
+      background: rgba(78, 47, 26, 0.86);
+      color: #F8E2B0;
+      border: 1.5px dashed #D4A84B;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .hint-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 30;
+      background: rgba(246, 231, 200, 0.92);
+      border: 2px solid #B58742;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #4A2C16;
+      box-shadow: 0 3px 8px rgba(62, 39, 22, 0.18);
+      pointer-events: none;
+    }
+
+    .dpad-wrap {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 32;
+      display: none;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 4px;
+    }
+    .dpad-wrap.visible { display: grid; }
+    .dpad-btn {
+      border-radius: 10px;
+      border: 2px solid #B58742;
+      background: rgba(246, 231, 200, 0.88);
+      color: #4A2C16;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ── 底部工具列 ── */
+    .bottom-dock {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, #EFE0BE 0%, #E2CBA0 100%);
+      border-top: 3px solid #9B6E34;
+      box-shadow: 0 -3px 10px rgba(62, 39, 22, 0.16);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .seed-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 4px 11px;
+      border-radius: 10px;
+      border: 2px solid #B58742;
+      background: #FAF2DF;
+      color: #4A2C16;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .seed-btn img { width: 26px; height: 26px; object-fit: contain; }
+    .seed-btn small { display: block; font-size: 11px; font-weight: 500; color: #7A5430; }
+    .seed-btn.active {
+      background: linear-gradient(180deg, #F0CB75 0%, #D39E3B 100%);
+      border-color: #6E4427;
+      color: #361E0D;
+      box-shadow: 0 0 0 2px rgba(212, 168, 75, 0.45);
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 45;
+      background: rgba(62, 36, 18, 0.95);
+      color: #FDF3DC;
+      border: 2px solid #D4A84B;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── 通用彈窗（最頂層 z-index: 9999，絕不被場景元素遮蓋） ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(38, 22, 10, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #F6E7C8;
+      border: 4px solid #6E4427;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(25, 13, 5, 0.5), inset 0 0 0 2px #D4A84B;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, #6E4427 0%, #4E2F1A 100%);
+      color: #FDF3DC;
+      border-bottom: 2px solid #D4A84B;
+    }
+    .modal-header h2 { margin: 0; font-size: 16px; }
+
+    /* ── 更衣室卡片（支援金幣解鎖） ── */
+    .wardrobe-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .outfit-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 2.5px solid #B58742;
+      background: linear-gradient(180deg, #FDF6E6 0%, #EFE0BE 100%);
+      cursor: pointer;
+      font-family: inherit;
+      color: #4A2C16;
+    }
+    .outfit-card.selected {
+      border-color: #6E4427;
+      background: linear-gradient(180deg, #F4D484 0%, #DCA644 100%);
+      box-shadow: 0 0 0 2px #6E4427;
+    }
+    .outfit-card.locked {
+      background: linear-gradient(180deg, #EFE5CE 0%, #E0D0B0 100%);
+    }
+    .outfit-card.locked img {
+      filter: grayscale(0.35) opacity(0.88) drop-shadow(0 2px 2px rgba(42, 24, 16, 0.2));
+    }
+    .outfit-card img {
+      height: 86px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 3px rgba(42, 24, 16, 0.25));
+    }
+    .outfit-card strong { font-size: 14px; }
+    .outfit-card span { font-size: 11px; color: #6E4427; }
+
+    .outfit-card .outfit-tag {
+      margin-top: 2px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .outfit-card .outfit-tag.tag-owned  { background: #3E8449; color: #FFFFFF; }
+    .outfit-card .outfit-tag.tag-active { background: #5A351C; color: #FFF2BE; }
+    .outfit-card .outfit-tag.tag-price  { background: #E5BC63; color: #3B2210; border: 1px solid #9B6E34; }
+    .outfit-card .outfit-tag.tag-event  { background: linear-gradient(180deg, #D9483B 0%, #A82D22 100%); color: #FFFFFF; border: 1px solid #F2C96B; }
+
+    /* ── 數理甘露答題彈窗 ── */
+    .math-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grade-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .grade-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .grade-tab {
+      min-height: 30px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1.5px solid #B58742;
+      background: #FAF2DF;
+      color: #4A2C16;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grade-tab.active {
+      background: #6E4427;
+      color: #FDF3DC;
+      border-color: #D4A84B;
+    }
+
+    .quiz-progress {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6E4427;
+      background: #EFE0BE;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #C8993E;
+    }
+
+    .question-box {
+      background: #FFF9EB;
+      border: 2.5px solid #B58742;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #3E2716;
+      line-height: 1.45;
+      box-shadow: inset 0 2px 6px rgba(130, 92, 42, 0.12);
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .choice-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2.5px solid #B58742;
+      background: linear-gradient(180deg, #FDF6E6 0%, #EFE0BE 100%);
+      color: #3E2716;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(62, 39, 22, 0.16);
+    }
+    .choice-btn.correct {
+      background: linear-gradient(180deg, #6CC46A 0%, #489E4A 100%);
+      color: #FFFFFF;
+      border-color: #2E6B32;
+    }
+    .choice-btn.wrong {
+      background: linear-gradient(180deg, #E86A6A 0%, #C44545 100%);
+      color: #FFFFFF;
+      border-color: #822424;
+    }
+
+    .quiz-note {
+      font-size: 12px;
+      color: #7A5430;
+      text-align: center;
+    }
+
+    /* ── 每日委託清單 ── */
+    .mission-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mission-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 2px solid #C8993E;
+      background: #FFF9EB;
+    }
+
+    .mission-info strong { display: block; font-size: 14px; color: #3E2716; }
+    .mission-info small { font-size: 12px; color: #7A5430; }
+
+    .mission-btn {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 9px;
+      border: 2px solid #B58742;
+      background: #EFE0BE;
+      color: #6E4427;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mission-btn.claimable {
+      background: linear-gradient(180deg, #F0CB75 0%, #D39E3B 100%);
+      border-color: #6E4427;
+      color: #361E0D;
+      cursor: pointer;
+    }
+    .mission-btn.claimed {
+      background: #56B870;
+      border-color: #38804A;
+      color: #FFFFFF;
+    }
+
+    /* ── 冬日聖誕 12 印章集印卡 ── */
+    .xmas-card {
+      margin: 14px 16px 2px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #B83A2D;
+      background: linear-gradient(180deg, #FFF5E6 0%, #FCE6D2 100%);
+      box-shadow: 0 3px 10px rgba(138, 34, 24, 0.14);
+    }
+    .xmas-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .xmas-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #8E2318;
+      line-height: 1.35;
+    }
+    .xmas-title small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6E4427;
+    }
+    .xmas-reward-preview {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFBF2;
+      border: 1.5px solid #D4A84B;
+      border-radius: 10px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+    .xmas-reward-preview img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .stamp-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 2px dashed #CFA06A;
+      background: rgba(255, 252, 244, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #A67B4B;
+    }
+    .stamp-cell.stamped {
+      border-style: solid;
+      border-color: #B83A2D;
+      background: linear-gradient(180deg, #E85648 0%, #B83428 100%);
+      color: #FFF7DE;
+      box-shadow: 0 2px 5px rgba(142, 35, 24, 0.28);
+    }
+    .stamp-cell.stamped .s-ico { font-size: 16px; line-height: 1; }
+    .xmas-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6E4427;
+    }
+    .tag-event {
+      background: linear-gradient(180deg, #D9483B 0%, #A82D22 100%);
+      color: #FFF7DE;
+      border: 1px solid #F2C96B;
+    }
+
+    /* ── 第 12 印解鎖限定服飾：畫面正中光芒慶祝彈窗 ── */
+    .unlock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(34, 18, 8, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .unlock-overlay.open {
+      display: flex;
+    }
+    .unlock-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: unlockPop 0.45s cubic-bezier(0.2, 1.15, 0.35, 1) forwards;
+    }
+    .sunburst-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sunburst-rays {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 224, 118, 0.55) 0deg 12deg,
+        rgba(255, 224, 118, 0) 12deg 24deg
+      );
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 70%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 70%);
+      animation: spinRays 12s linear infinite;
+      pointer-events: none;
+    }
+    .sunburst-glow {
+      position: absolute;
+      width: 310px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 232, 140, 0.72) 0%, rgba(255, 198, 72, 0.25) 50%, rgba(255, 198, 72, 0) 75%);
+      animation: glowPulse 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .unlock-banner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 28px;
+      border-radius: 26px;
+      border: 4px solid #C89B42;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FDF3DC 100%);
+      box-shadow:
+        0 0 0 3px rgba(255, 236, 165, 0.8),
+        0 0 36px rgba(255, 208, 86, 0.85),
+        0 14px 30px rgba(34, 18, 8, 0.5);
+    }
+    .unlock-banner img {
+      height: 98px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(62, 39, 22, 0.3));
+      animation: idleFloat 2s ease-in-out infinite;
+    }
+    .unlock-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+    .unlock-text .u-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #8E2318;
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+    .unlock-text .u-sub {
+      font-size: 22px;
+      font-weight: 800;
+      color: #6E4427;
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+    .unlock-text .u-caption {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #A86F24;
+    }
+    .unlock-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+    }
+    .unlock-sparkle {
+      position: absolute;
+      font-size: 20px;
+      pointer-events: none;
+      z-index: 3;
+      animation: twinkleStar 1.5s ease-in-out infinite;
+    }
+    .us-1 { top: -18px; left: 16px; animation-delay: 0s; }
+    .us-2 { top: -14px; right: 20px; animation-delay: 0.4s; }
+    .us-3 { bottom: -16px; left: 32px; animation-delay: 0.8s; }
+    .us-4 { bottom: -14px; right: 28px; animation-delay: 1.1s; }
+
+    @keyframes spinRays {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes unlockPop {
+      0% { opacity: 0; transform: scale(0.55); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes twinkleStar {
+      0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.25) rotate(15deg); opacity: 1; }
+    }
+
+    /* ── 動畫定義 ── */
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.02); }
+    }
+    @keyframes walkBobFlip {
+      0%, 100% { transform: scaleX(-1) translateY(0); }
+      50% { transform: scaleX(-1) translateY(-3px); }
+    }
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-2px) scale(1.015, 0.985); }
+    }
+    @keyframes happyHop {
+      0% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(-18px) scale(0.95, 1.08); }
+      55% { transform: translateY(0) scale(1.08, 0.92); }
+      75% { transform: translateY(-9px) scale(0.98, 1.03); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes cropSway {
+      0%, 100% { transform: translateX(-50%) rotate(-1.5deg); }
+      50% { transform: translateX(-50%) rotate(1.5deg); }
+    }
+    @keyframes readyPulse {
+      0%, 100% { opacity: 0.7; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes fxRise {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -170%) scale(1.25); }
+    }
+    @keyframes markerPop {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+    }
+
+    @media (max-width: 640px) {
+      .hint-pill { display: none; }
+      .brand-title { font-size: 14px; }
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 0;
+      border-bottom: 2px solid rgba(181, 135, 66, 0.35);
+      background: #F0DFBB;
+      flex-wrap: wrap;
+    }
+    .modal-tab {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 10px 10px 0 0;
+      border: 2px solid #B58742;
+      border-bottom: none;
+      background: #FAF2DF;
+      color: #6E4427;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-tab.active {
+      background: #F6E7C8;
+      color: #3E2716;
+      border-color: #6E4427;
+      box-shadow: 0 2px 0 #F6E7C8;
+    }
+    .roster-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6E4427;
+      flex-wrap: wrap;
+    }
+
+    .gender-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px 0;
+      flex-wrap: wrap;
+    }
+    .gender-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .gender-tab {
+      min-height: 36px;
+      padding: 5px 14px;
+      border-radius: 10px;
+      border: 2px solid #B58742;
+      background: #FAF2DF;
+      color: #4A2C16;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gender-tab.active {
+      background: linear-gradient(180deg, #74492B 0%, #4E2F1A 100%);
+      color: #FDF3DC;
+      border-color: #D4A84B;
+    }
+    .gender-note {
+      font-size: 11px;
+      color: #7A5430;
+    }
+
+    .demo-pill {
+      background: #9f1239;
+      color: #fffbeb;
+      border-color: #fbbf24;
+    }
+
+    .monster-thunder img,
+    .monster-thunder-img {
+      filter: hue-rotate(46deg) saturate(1.45) brightness(1.16) drop-shadow(0 2px 3px rgba(234, 179, 8, 0.55));
+    }
+
+    .trophy-stand-hotspot {
+      left: 41.5%;
+      top: 38%;
+      transform: translate(-50%, -50%);
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: rgba(78, 47, 26, 0.9);
+      border: 2px solid #D4A84B;
+      color: #FDF3DC;
+      box-shadow: 0 3px 10px rgba(34, 18, 8, 0.35);
+      z-index: 155;
+      min-height: 30px;
+    }
+    .trophy-stand-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ── 數理甘露教學工具列與答錯詳解 ── */
+    .math-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .math-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #9B6E34;
+      background: #FFF9EB;
+      color: #4A2C16;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .math-tool-btn.is-active,
+    .math-tool-btn.is-speaking {
+      background: linear-gradient(180deg, #FEF08A, #F59E0B);
+      border-color: #92400E;
+      color: #3A1A04;
+    }
+    .study-hl-num {
+      display: inline;
+      padding: 1px 4px;
+      border-radius: 6px;
+      background: #FEF08A;
+      color: #713F12;
+      border-bottom: 2px solid #EAB308;
+    }
+    .study-hl-key {
+      display: inline;
+      padding: 1px 4px;
+      border-radius: 6px;
+      background: #DBEAFE;
+      color: #1E3A8A;
+      border-bottom: 2px solid #3B82F6;
+    }
+    .math-explain {
+      border-radius: 12px;
+      border: 2px solid #B45309;
+      background: linear-gradient(180deg, #FFFBEB, #FDECC8);
+      padding: 10px 12px;
+      color: #3A2412;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .math-explain[hidden] { display: none; }
+    .math-explain__head {
+      font-weight: 800;
+      color: #92400E;
+      margin-bottom: 5px;
+    }
+    .math-explain__steps {
+      margin: 0;
+      padding-left: 18px;
+      font-weight: 600;
+    }
+    .math-explain__tip {
+      margin: 6px 0 0;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed rgba(180, 83, 9, 0.4);
+      font-size: 12px;
+      font-weight: 700;
+      color: #78350F;
+    }
+
+    /* ── 班級廣場：同學互訪 & 全班合作目標 ── */
+    .plaza-body {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .friends-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .friend-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #C8993E;
+      background: #FFF9EB;
+      flex-wrap: wrap;
+    }
+    .friend-card__info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .friend-card__avatar {
+      width: 44px;
+      height: 52px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 2px rgba(42, 24, 16, 0.25));
+    }
+    .friend-card__name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #3E2716;
+    }
+    .friend-card__sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #7A5430;
+      margin-top: 2px;
+    }
+    .friend-preview-box {
+      padding: 12px;
+      border-radius: 14px;
+      border: 2.5px solid #9B6E34;
+      background: linear-gradient(180deg, #E8F5D8 0%, #D4EAC0 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .friend-preview-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.45);
+      min-height: 92px;
+    }
+    .friend-preview-stage img {
+      height: 64px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 2px rgba(28, 16, 8, 0.35));
+    }
+    .coop-board {
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid #C8993E;
+      background: #FFF9EB;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .coop-bar {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: #E8D5AE;
+      border: 1.5px solid #9B6E34;
+      overflow: hidden;
+    }
+    .coop-bar__fill {
+      height: 100%;
+      background: linear-gradient(90deg, #56B870, #E5BC63);
+      transition: width 0.25s ease;
+    }
+    .coop-tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .coop-tier-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #B58742;
+      background: #FAF2DF;
+    }
+    .xmas-card.theme-cny {
+      border-color: #C42B2B;
+      background: linear-gradient(180deg, #FFF2EA 0%, #FFE0D0 100%);
+    }
+
+    /* ── 硬規則：Hover 只放喺精細指標裝置，避開 iPad Safari 黏貼 hover ── */
+    @media (hover: hover) and (pointer: fine) {
+      .wood-btn:hover,
+      .magic-btn:hover,
+      .parchment-btn:hover,
+      .seed-btn:hover,
+      .preview-tag:hover,
+      .outfit-card:hover,
+      .choice-btn:hover,
+      .gender-tab:hover,
+      .modal-tab:hover,
+      .mission-btn.claimable:hover,
+      .math-tool-btn:hover,
+      .trophy-stand-hotspot:hover {
+        filter: brightness(1.06);
+      }
+      .plot-slot:hover .soil-ring {
+        border-color: rgba(255, 245, 200, 0.75);
+      }
+    }
+    @media (pointer: coarse) {
+      .math-tool-btn,
+      .grade-tab,
+      .wood-btn,
+      .magic-btn,
+      .parchment-btn,
+      .modal-tab,
+      .mission-btn {
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="brand-group">
+        <button class="back-lobby-btn" id="btnBackLobby" type="button">← 返回大廳</button>
+        <span class="brand-badge">小小休憩區</span>
+        <span class="brand-title">星靈像素牧場</span>
+      </div>
+      <div class="resource-strip">
+        <div class="res-pill demo-pill" id="uiDemoBadge" style="display:none;">🍎 示範沙盒</div>
+        <div class="res-pill"><span class="dot dot-coin"></span><span id="uiCoins">500</span> 金幣</div>
+        <div class="res-pill"><span class="dot dot-exp"></span><span id="uiExp">12</span> EXP包</div>
+        <div class="res-pill"><span class="dot dot-pot"></span><span id="uiPot">2</span> 藥水</div>
+      </div>
+    </header>
+
+    <main class="viewport">
+      <div class="ranch-stage" id="stage">
+        <img class="map-bg" id="mapBg" src="./assets/bg.webp" alt="星靈像素牧場" draggable="false" />
+
+        <button class="hotspot house-hotspot" id="houseHotspot" type="button" aria-label="進入星靈農舍更衣室">
+          <span class="house-label">🏠 農舍更衣室</span>
+        </button>
+        <button class="hotspot trophy-stand-hotspot" id="trophyStandHotspot" type="button" aria-label="牧場榮譽與節慶擺設">
+          <span class="trophy-stand-badges" id="trophyStandBadges">🌱 牧場小樹</span>
+        </button>
+        <button class="hotspot pond-hotspot" id="pondHotspot" type="button" aria-label="星願池塘"></button>
+
+        <div id="plotsLayer"></div>
+        <div id="entitiesLayer"></div>
+
+        <div class="hint-pill">
+          <strong>牧場日常：</strong><br />
+          • 種植作物第二日收成（澆水 ×1.25）<br />
+          • 每日可用<strong>數理甘露</strong>答 3 題催熟（含讀題＋詳解）<br />
+          • 去<strong>班級廣場</strong>拜訪同學幫淋水＋衝全班目標
+        </div>
+
+        <div class="top-float-right">
+          <button class="magic-btn" id="btnMathDew" type="button">✨ 數理甘露 (3/3)</button>
+          <button class="wood-btn" id="btnWardrobe" type="button">🏠 農舍更衣室</button>
+          <button class="wood-btn" id="btnMonsters" type="button">🐾 牧場怪獸 (3/3)</button>
+          <button class="parchment-btn" id="btnMissions" type="button">📜 今日委託 (0/3)</button>
+          <button class="parchment-btn" id="btnClassPlaza" type="button">🤝 班級廣場</button>
+          <button class="parchment-btn" id="btnToggleDpad" type="button">🎮 方向鍵：關</button>
+          <button class="preview-tag" id="btnFastForward" type="button">⏩ 試玩快轉 +6小時</button>
+        </div>
+
+        <div class="dpad-wrap" id="dpadWrap">
+          <div></div>
+          <button class="dpad-btn" data-dir="N" type="button">▲</button>
+          <div></div>
+          <button class="dpad-btn" data-dir="W" type="button">◀</button>
+          <button class="dpad-btn" id="dpadStop" type="button">✦</button>
+          <button class="dpad-btn" data-dir="E" type="button">▶</button>
+          <div></div>
+          <button class="dpad-btn" data-dir="S" type="button">▼</button>
+          <div></div>
+        </div>
+
+        <div id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <footer class="bottom-dock">
+      <div class="tool-group">
+        <button class="seed-btn active" data-tool="wheat" type="button">
+          <img src="./assets/crop_wheat.webp" alt="" />
+          <div>黃金麥<small>18h · +60金</small></div>
+        </button>
+        <button class="seed-btn" data-tool="berry" type="button">
+          <img src="./assets/crop_berry.webp" alt="" />
+          <div>經驗果<small>20h · +3EXP</small></div>
+        </button>
+        <button class="seed-btn" data-tool="herb" type="button">
+          <img src="./assets/crop_herb.webp" alt="" />
+          <div>回血草<small>24h · +1藥水</small></div>
+        </button>
+        <button class="seed-btn" data-tool="water" type="button">
+          <span style="font-size:20px;">💧</span>
+          <div>澆水壺<small>成長加速 ×1.25</small></div>
+        </button>
+      </div>
+      <div class="tool-group">
+        <button class="parchment-btn" id="btnResetDemo" type="button">↺ 重設示範</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 1. 農舍更衣室 Modal（小召喚師換裝 + 星軌英雄切換） -->
+  <div class="modal-backdrop" id="wardrobeModal" role="dialog" aria-modal="true" aria-labelledby="wardrobeTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="wardrobeTitle">🏠 星靈農舍 · 召喚師更衣室</h2>
+        <button class="parchment-btn" id="btnCloseWardrobe" type="button" style="min-height:30px;">完成</button>
+      </div>
+      <div class="modal-tabs" id="wardrobeCatTabs">
+        <button class="modal-tab active" data-wtab="summoner" type="button">🧑‍🎓 小召喚師（8套）</button>
+        <button class="modal-tab" data-wtab="hero" type="button">✨ 星軌英雄（6位）</button>
+      </div>
+      <div class="gender-bar" id="genderBar">
+        <div class="gender-tabs" id="genderTabs">
+          <button class="gender-tab active" data-gender="m" type="button">👦 男生角色</button>
+          <button class="gender-tab" data-gender="f" type="button">👧 女生角色</button>
+        </div>
+        <span class="gender-note">解鎖服飾同時包含男女兩款，隨時免費切換</span>
+      </div>
+      <div class="wardrobe-grid" id="wardrobeGrid"></div>
+    </div>
+  </div>
+
+  <!-- 1B. 牧場怪獸放養名單 Modal（起始夥伴 + 山海經神獸） -->
+  <div class="modal-backdrop" id="monstersModal" role="dialog" aria-modal="true" aria-labelledby="monstersTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="monstersTitle">🐾 牧場放養名單（最多同時放養 3 隻）</h2>
+        <button class="parchment-btn" id="btnCloseMonsters" type="button" style="min-height:30px;">完成</button>
+      </div>
+      <div class="modal-tabs" id="monsterCatTabs">
+        <button class="modal-tab active" data-mtab="starter" type="button">🌱 起始夥伴（4）</button>
+        <button class="modal-tab" data-mtab="shanhai" type="button">🐉 山海經神獸（10）</button>
+      </div>
+      <div class="roster-bar" id="monsterRosterInfo"></div>
+      <div class="wardrobe-grid" id="monsterGrid"></div>
+    </div>
+  </div>
+
+  <!-- 2. 數理甘露答題催熟 Modal（嚴格純文字題 + 教學工具列 + 答錯詳解） -->
+  <div class="modal-backdrop" id="mathModal" role="dialog" aria-modal="true" aria-labelledby="mathTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="mathTitle">✨ 數理甘露魔法 · 答對 3 題全場催熟 +6 小時</h2>
+        <button class="parchment-btn" id="btnCloseMath" type="button" style="min-height:30px;">取消</button>
+      </div>
+      <div class="math-body">
+        <div class="grade-row">
+          <div class="grade-tabs" id="gradeTabs"></div>
+          <span class="quiz-progress" id="uiQuizProgress">第 1 / 3 題</span>
+        </div>
+        <div class="math-tools-row">
+          <button class="math-tool-btn" id="btnMathSpeak" type="button">🔊 讀題</button>
+          <button class="math-tool-btn" id="btnMathHighlight" type="button">🔍 標亮關鍵字</button>
+        </div>
+        <div class="question-box" id="uiQuestionText">載入題目中…</div>
+        <div class="choices-grid" id="uiChoices"></div>
+        <div class="math-explain" id="uiMathExplain" hidden></div>
+        <div class="quiz-note" id="uiQuizNote">每日最多施展 3 次（香港時間 00:00 重置），完成另獎 +15 金幣、+1 EXP包</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 今日牧場委託 Modal（含季節 12 印章集印卡） -->
+  <div class="modal-backdrop" id="missionsModal" role="dialog" aria-modal="true" aria-labelledby="missionsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="missionsTitle">📜 今日牧場小委託 & 🎄 季節集印卡</h2>
+        <button class="parchment-btn" id="btnCloseMissions" type="button" style="min-height:30px;">關閉</button>
+      </div>
+      <div id="xmasStampBox"></div>
+      <div class="mission-list" id="missionList"></div>
+    </div>
+  </div>
+
+  <!-- 3B. 班級廣場 Modal（拜訪同學牧場 + 全班合作目標看板） -->
+  <div class="modal-backdrop" id="friendsModal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="friendsTitle">🤝 班級廣場 · 同學互訪 & 全班合作</h2>
+        <button class="parchment-btn" id="btnCloseFriends" type="button" style="min-height:30px;">關閉</button>
+      </div>
+      <div class="modal-tabs" id="plazaTabs">
+        <button class="modal-tab active" data-ptab="visit" type="button">🤝 拜訪同學牧場</button>
+        <button class="modal-tab" data-ptab="coop" type="button">🏆 全班合作目標</button>
+      </div>
+      <div class="plaza-body" id="friendsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 4. 第 12 個蓋印達成：畫面正中光芒慶祝彈窗 -->
+  <div class="unlock-overlay" id="xmasUnlockOverlay" role="dialog" aria-modal="true" aria-label="季節限定獎勵已解鎖">
+    <div class="unlock-stage">
+      <div class="sunburst-wrap">
+        <div class="sunburst-rays"></div>
+        <div class="sunburst-glow"></div>
+        <span class="unlock-sparkle us-1">✨</span>
+        <span class="unlock-sparkle us-2">⭐</span>
+        <span class="unlock-sparkle us-3">❄️</span>
+        <span class="unlock-sparkle us-4">✨</span>
+        <div class="unlock-banner">
+          <img id="unlockOutfitImg" src="./assets/summoner_santa_f.webp" alt="限定獎勵" draggable="false" />
+          <div class="unlock-text">
+            <span class="u-title" id="unlockTitleText">冬日聖誕裝</span>
+            <span class="u-sub">已解鎖</span>
+            <span class="u-caption" id="unlockCaptionText">🎄 集滿 12 個季節印章限定獎勵</span>
+          </div>
+        </div>
+      </div>
+      <div class="unlock-actions">
+        <button class="wood-btn" id="btnEquipXmasNow" type="button">✨ 立即換上！</button>
+        <button class="parchment-btn" id="btnCloseUnlock" type="button">太棒了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../study-tools.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. 資產路徑 & 香港時間日期工具
+         ===================================================================== */
+      const ASSET_PATHS = window.__INLINED_ASSETS__ || {
+        bg: './assets/bg.webp',
+        monster_fire: './assets/monster_fire.webp',
+        monster_fire_w1: './assets/monster_fire_w1.webp',
+        monster_fire_w2: './assets/monster_fire_w2.webp',
+        monster_water: './assets/monster_water.webp',
+        monster_water_w1: './assets/monster_water_w1.webp',
+        monster_water_w2: './assets/monster_water_w2.webp',
+        monster_grass: './assets/monster_grass.webp',
+        monster_grass_w1: './assets/monster_grass_w1.webp',
+        monster_grass_w2: './assets/monster_grass_w2.webp',
+        summoner_0: './assets/summoner_0.webp',
+        summoner_0_w1: './assets/summoner_0_w1.webp',
+        summoner_0_w2: './assets/summoner_0_w2.webp',
+        summoner_0_f: './assets/summoner_0_f.webp',
+        summoner_0_f_w1: './assets/summoner_0_f_w1.webp',
+        summoner_0_f_w2: './assets/summoner_0_f_w2.webp',
+        summoner_1: './assets/summoner_1.webp',
+        summoner_1_w1: './assets/summoner_1_w1.webp',
+        summoner_1_w2: './assets/summoner_1_w2.webp',
+        summoner_1_f: './assets/summoner_1_f.webp',
+        summoner_1_f_w1: './assets/summoner_1_f_w1.webp',
+        summoner_1_f_w2: './assets/summoner_1_f_w2.webp',
+        summoner_2: './assets/summoner_2.webp',
+        summoner_2_w1: './assets/summoner_2_w1.webp',
+        summoner_2_w2: './assets/summoner_2_w2.webp',
+        summoner_2_f: './assets/summoner_2_f.webp',
+        summoner_2_f_w1: './assets/summoner_2_f_w1.webp',
+        summoner_2_f_w2: './assets/summoner_2_f_w2.webp',
+        summoner_3: './assets/summoner_3.webp',
+        summoner_3_w1: './assets/summoner_3_w1.webp',
+        summoner_3_w2: './assets/summoner_3_w2.webp',
+        summoner_3_m: './assets/summoner_3_m.webp',
+        summoner_3_m_w1: './assets/summoner_3_m_w1.webp',
+        summoner_3_m_w2: './assets/summoner_3_m_w2.webp',
+        summoner_school_m: './assets/summoner_school_m.webp',
+        summoner_school_m_w1: './assets/summoner_school_m_w1.webp',
+        summoner_school_m_w2: './assets/summoner_school_m_w2.webp',
+        summoner_school_f: './assets/summoner_school_f.webp',
+        summoner_school_f_w1: './assets/summoner_school_f_w1.webp',
+        summoner_school_f_w2: './assets/summoner_school_f_w2.webp',
+        summoner_paladin_m: './assets/summoner_paladin_m.webp',
+        summoner_paladin_m_w1: './assets/summoner_paladin_m_w1.webp',
+        summoner_paladin_m_w2: './assets/summoner_paladin_m_w2.webp',
+        summoner_paladin_f: './assets/summoner_paladin_f.webp',
+        summoner_paladin_f_w1: './assets/summoner_paladin_f_w1.webp',
+        summoner_paladin_f_w2: './assets/summoner_paladin_f_w2.webp',
+        summoner_hanfu_m: './assets/summoner_hanfu_m.webp',
+        summoner_hanfu_m_w1: './assets/summoner_hanfu_m_w1.webp',
+        summoner_hanfu_m_w2: './assets/summoner_hanfu_m_w2.webp',
+        summoner_hanfu_f: './assets/summoner_hanfu_f.webp',
+        summoner_hanfu_f_w1: './assets/summoner_hanfu_f_w1.webp',
+        summoner_hanfu_f_w2: './assets/summoner_hanfu_f_w2.webp',
+        summoner_santa_m: './assets/summoner_santa_m.webp',
+        summoner_santa_m_w1: './assets/summoner_santa_m_w1.webp',
+        summoner_santa_m_w2: './assets/summoner_santa_m_w2.webp',
+        summoner_santa_f: './assets/summoner_santa_f.webp',
+        summoner_santa_f_w1: './assets/summoner_santa_f_w1.webp',
+        summoner_santa_f_w2: './assets/summoner_santa_f_w2.webp',
+        hero_caesar: './assets/hero_caesar.webp',
+        hero_caesar_w1: './assets/hero_caesar_w1.webp',
+        hero_caesar_w2: './assets/hero_caesar_w2.webp',
+        hero_elden: './assets/hero_elden.webp',
+        hero_elden_w1: './assets/hero_elden_w1.webp',
+        hero_elden_w2: './assets/hero_elden_w2.webp',
+        hero_elijah: './assets/hero_elijah.webp',
+        hero_elijah_w1: './assets/hero_elijah_w1.webp',
+        hero_elijah_w2: './assets/hero_elijah_w2.webp',
+        hero_fey: './assets/hero_fey.webp',
+        hero_fey_w1: './assets/hero_fey_w1.webp',
+        hero_fey_w2: './assets/hero_fey_w2.webp',
+        hero_lucia: './assets/hero_lucia.webp',
+        hero_lucia_w1: './assets/hero_lucia_w1.webp',
+        hero_lucia_w2: './assets/hero_lucia_w2.webp',
+        hero_malakor: './assets/hero_malakor.webp',
+        hero_malakor_w1: './assets/hero_malakor_w1.webp',
+        hero_malakor_w2: './assets/hero_malakor_w2.webp',
+        sh_qinglong: './assets/sh_qinglong.webp',
+        sh_qinglong_w1: './assets/sh_qinglong_w1.webp',
+        sh_qinglong_w2: './assets/sh_qinglong_w2.webp',
+        sh_dijiang: './assets/sh_dijiang.webp',
+        sh_dijiang_w1: './assets/sh_dijiang_w1.webp',
+        sh_dijiang_w2: './assets/sh_dijiang_w2.webp',
+        sh_bifang: './assets/sh_bifang.webp',
+        sh_bifang_w1: './assets/sh_bifang_w1.webp',
+        sh_bifang_w2: './assets/sh_bifang_w2.webp',
+        sh_zhulong: './assets/sh_zhulong.webp',
+        sh_zhulong_w1: './assets/sh_zhulong_w1.webp',
+        sh_zhulong_w2: './assets/sh_zhulong_w2.webp',
+        sh_yinglong: './assets/sh_yinglong.webp',
+        sh_yinglong_w1: './assets/sh_yinglong_w1.webp',
+        sh_yinglong_w2: './assets/sh_yinglong_w2.webp',
+        sh_baize: './assets/sh_baize.webp',
+        sh_baize_w1: './assets/sh_baize_w1.webp',
+        sh_baize_w2: './assets/sh_baize_w2.webp',
+        sh_qiongqi: './assets/sh_qiongqi.webp',
+        sh_qiongqi_w1: './assets/sh_qiongqi_w1.webp',
+        sh_qiongqi_w2: './assets/sh_qiongqi_w2.webp',
+        sh_zhuyan: './assets/sh_zhuyan.webp',
+        sh_zhuyan_w1: './assets/sh_zhuyan_w1.webp',
+        sh_zhuyan_w2: './assets/sh_zhuyan_w2.webp',
+        sh_jiuwei: './assets/sh_jiuwei.webp',
+        sh_jiuwei_w1: './assets/sh_jiuwei_w1.webp',
+        sh_jiuwei_w2: './assets/sh_jiuwei_w2.webp',
+        sh_taotie: './assets/sh_taotie.webp',
+        sh_taotie_w1: './assets/sh_taotie_w1.webp',
+        sh_taotie_w2: './assets/sh_taotie_w2.webp',
+        crop_sprout: './assets/crop_sprout.webp',
+        crop_wheat: './assets/crop_wheat.webp',
+        crop_berry: './assets/crop_berry.webp',
+        crop_herb: './assets/crop_herb.webp'
+      };
+
+      if (window.__INLINED_ASSETS__) {
+        document.getElementById('mapBg').src = ASSET_PATHS.bg;
+        document.querySelector('[data-tool="wheat"] img').src = ASSET_PATHS.crop_wheat;
+        document.querySelector('[data-tool="berry"] img').src = ASSET_PATHS.crop_berry;
+        document.querySelector('[data-tool="herb"] img').src = ASSET_PATHS.crop_herb;
+        const uImg = document.getElementById('unlockOutfitImg');
+        if (uImg) uImg.src = ASSET_PATHS.summoner_santa_f;
+      }
+
+      // 統一使用香港時間 (UTC+8) 計算「今日」與週期
+      function toHktDateObj(dateObj) {
+        const ms = (dateObj instanceof Date && Number.isFinite(dateObj.getTime())) ? dateObj.getTime() : Date.now();
+        return new Date(ms + 8 * 3600 * 1000);
+      }
+
+      function getHktDateStr(dateObj) {
+        const hkt = toHktDateObj(dateObj);
+        const y = hkt.getUTCFullYear();
+        const m = String(hkt.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(hkt.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getHktDayOfWeek(dateObj) {
+        return toHktDateObj(dateObj).getUTCDay(); // 0=日..6=六
+      }
+
+      function isHktWeekend(dateObj) {
+        const d = getHktDayOfWeek(dateObj);
+        return d === 0 || d === 6;
+      }
+
+      function getHktWeekKey(dateObj) {
+        const hkt = toHktDateObj(dateObj);
+        const sinceMon = (hkt.getUTCDay() + 6) % 7;
+        const mon = new Date(hkt.getTime() - sinceMon * 86400 * 1000);
+        const y = mon.getUTCFullYear();
+        const m = String(mon.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(mon.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const SAVE_KEY = 'starlight_ranch_phase2_v1';
+      const MAX_DAILY_DEW = 3;
+      const XMAS_EVENT = {
+        id: 'xmas',
+        outfitId: 4,
+        requiredStamps: 12,
+        startHkt: '2026-12-01',
+        deadlineHkt: '2026-12-31', // 香港時間 2026-12-31 23:59 截止
+        title: '🎄 冬日聖誕集印活動（期間限定）',
+        subtitle: '截止日期：2026年12月31日 23:59（香港時間） · 週末雙倍印章 · 集滿 12 印免費送',
+        outfitName: '冬日聖誕裝',
+        caption: '🎄 集滿 12 個聖誕印章限定獎勵',
+        stampsKey: 'xmasStamps',
+        icon: '🎄'
+      };
+      const CNY_EVENT = {
+        id: 'cny',
+        outfitId: 7,
+        requiredStamps: 12,
+        startHkt: '2027-01-01',
+        deadlineHkt: '2027-02-28', // 2027 年初無縫接軌新春集印
+        title: '🧧 2027 新春迎福集印活動（期間限定）',
+        subtitle: '活動期：2027年1月1日 – 2月28日（香港時間） · 週末雙倍印章 · 集滿 12 印免費送',
+        outfitName: '山海仙袍',
+        caption: '🧧 集滿 12 個新春迎福印章限定獎勵',
+        stampsKey: 'cnyStamps',
+        icon: '🧧'
+      };
+
+      function getActiveSeasonalEvent(dateObj) {
+        const today = getHktDateStr(dateObj);
+        if (today <= XMAS_EVENT.deadlineHkt) return XMAS_EVENT;
+        if (today >= CNY_EVENT.startHkt && today <= CNY_EVENT.deadlineHkt) return CNY_EVENT;
+        return null;
+      }
+
+      function isXmasEventActive() {
+        return getHktDateStr() <= XMAS_EVENT.deadlineHkt;
+      }
+
+      const CROPS = {
+        wheat: { name: '黃金麥', hours: 18, cost: 10, rewardType: 'coins', rewardAmt: 60, rewardText: '+60 金幣', img: ASSET_PATHS.crop_wheat },
+        berry: { name: '經驗果', hours: 20, cost: 15, rewardType: 'exp',   rewardAmt: 3,  rewardText: '+3 EXP包', img: ASSET_PATHS.crop_berry },
+        herb:  { name: '回血草', hours: 24, cost: 20, rewardType: 'pot',   rewardAmt: 1,  rewardText: '+1 活力藥水', img: ASSET_PATHS.crop_herb }
+      };
+
+      // 全套 8 款服飾（全部同時支援男女 m / f 兩款與多幀行走動態）
+      const OUTFITS = [
+        {
+          id: 0, name: '見習法袍', desc: '星靈學院經典藍袍', price: 0,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_0,   frames: [ASSET_PATHS.summoner_0,   ASSET_PATHS.summoner_0_w1,   ASSET_PATHS.summoner_0,   ASSET_PATHS.summoner_0_w2] },
+            f: { img: ASSET_PATHS.summoner_0_f, frames: [ASSET_PATHS.summoner_0_f, ASSET_PATHS.summoner_0_f_w1, ASSET_PATHS.summoner_0_f, ASSET_PATHS.summoner_0_f_w2] }
+          }
+        },
+        {
+          id: 1, name: '火焰學徒', desc: '赤焰金邊魔法長袍', price: 300,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_1,   frames: [ASSET_PATHS.summoner_1,   ASSET_PATHS.summoner_1_w1,   ASSET_PATHS.summoner_1,   ASSET_PATHS.summoner_1_w2] },
+            f: { img: ASSET_PATHS.summoner_1_f, frames: [ASSET_PATHS.summoner_1_f, ASSET_PATHS.summoner_1_f_w1, ASSET_PATHS.summoner_1_f, ASSET_PATHS.summoner_1_f_w2] }
+          }
+        },
+        {
+          id: 2, name: '翡翠園丁', desc: '草帽與輕便牧場裝', price: 500,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_2,   frames: [ASSET_PATHS.summoner_2,   ASSET_PATHS.summoner_2_w1,   ASSET_PATHS.summoner_2,   ASSET_PATHS.summoner_2_w2] },
+            f: { img: ASSET_PATHS.summoner_2_f, frames: [ASSET_PATHS.summoner_2_f, ASSET_PATHS.summoner_2_f_w1, ASSET_PATHS.summoner_2_f, ASSET_PATHS.summoner_2_f_w2] }
+          }
+        },
+        {
+          id: 5, name: '星光校服', desc: '整齊海軍藍魔法學院風', price: 800,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_school_m, frames: [ASSET_PATHS.summoner_school_m, ASSET_PATHS.summoner_school_m_w1, ASSET_PATHS.summoner_school_m, ASSET_PATHS.summoner_school_m_w2] },
+            f: { img: ASSET_PATHS.summoner_school_f, frames: [ASSET_PATHS.summoner_school_f, ASSET_PATHS.summoner_school_f_w1, ASSET_PATHS.summoner_school_f, ASSET_PATHS.summoner_school_f_w2] }
+          }
+        },
+        {
+          id: 6, name: '聖光騎士', desc: '銀白金邊盔甲與天藍披風', price: 1500,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_paladin_m, frames: [ASSET_PATHS.summoner_paladin_m, ASSET_PATHS.summoner_paladin_m_w1, ASSET_PATHS.summoner_paladin_m, ASSET_PATHS.summoner_paladin_m_w2] },
+            f: { img: ASSET_PATHS.summoner_paladin_f, frames: [ASSET_PATHS.summoner_paladin_f, ASSET_PATHS.summoner_paladin_f_w1, ASSET_PATHS.summoner_paladin_f, ASSET_PATHS.summoner_paladin_f_w2] }
+          }
+        },
+        {
+          id: 3, name: '星穹禮服', desc: '星光皇冠紫金禮服', price: 2000,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_3_m, frames: [ASSET_PATHS.summoner_3_m, ASSET_PATHS.summoner_3_m_w1, ASSET_PATHS.summoner_3_m, ASSET_PATHS.summoner_3_m_w2] },
+            f: { img: ASSET_PATHS.summoner_3,   frames: [ASSET_PATHS.summoner_3,   ASSET_PATHS.summoner_3_w1,   ASSET_PATHS.summoner_3,   ASSET_PATHS.summoner_3_w2] }
+          }
+        },
+        {
+          id: 7, name: '山海仙袍', desc: '翠玉流金仙俠漢服', price: 2500,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_hanfu_m, frames: [ASSET_PATHS.summoner_hanfu_m, ASSET_PATHS.summoner_hanfu_m_w1, ASSET_PATHS.summoner_hanfu_m, ASSET_PATHS.summoner_hanfu_m_w2] },
+            f: { img: ASSET_PATHS.summoner_hanfu_f, frames: [ASSET_PATHS.summoner_hanfu_f, ASSET_PATHS.summoner_hanfu_f_w1, ASSET_PATHS.summoner_hanfu_f, ASSET_PATHS.summoner_hanfu_f_w2] }
+          }
+        },
+        {
+          id: 4, name: '冬日聖誕裝', desc: '🎄 12月限定 · 集滿12印章免費解鎖', price: 0, eventOnly: true,
+          variants: {
+            m: { img: ASSET_PATHS.summoner_santa_m, frames: [ASSET_PATHS.summoner_santa_m, ASSET_PATHS.summoner_santa_m_w1, ASSET_PATHS.summoner_santa_m, ASSET_PATHS.summoner_santa_m_w2] },
+            f: { img: ASSET_PATHS.summoner_santa_f, frames: [ASSET_PATHS.summoner_santa_f, ASSET_PATHS.summoner_santa_f_w1, ASSET_PATHS.summoner_santa_f, ASSET_PATHS.summoner_santa_f_w2] }
+          }
+        }
+      ];
+
+      // 星軌英雄 Q 版（僅作牧場更衣室主角外觀切換；凱薩爾嚴格僅作牧場外觀，不列入抽卡SSR池）
+      const HEROES = [
+        { id: 'hero_caesar',  name: '白金帝皇・凱薩爾',   desc: '牧場特別外觀 · 皇冠與黃金權杖', img: ASSET_PATHS.hero_caesar,  frames: [ASSET_PATHS.hero_caesar_w1, ASSET_PATHS.hero_caesar_w2] },
+        { id: 'hero_elden',   name: '聖堂勇士・艾爾德',   desc: '不屈聖盾與晨曦光劍',           img: ASSET_PATHS.hero_elden,   frames: [ASSET_PATHS.hero_elden, ASSET_PATHS.hero_elden_w1] },
+        { id: 'hero_elijah',  name: '念力主宰・伊利亞',   desc: '懸浮紫晶念力刃',               img: ASSET_PATHS.hero_elijah,  frames: [ASSET_PATHS.hero_elijah, ASSET_PATHS.hero_elijah_w1, ASSET_PATHS.hero_elijah, ASSET_PATHS.hero_elijah_w2] },
+        { id: 'hero_fey',     name: '翡翠巡林客・菲雅',   desc: '森林精靈與翡翠長弓',           img: ASSET_PATHS.hero_fey,     frames: [ASSET_PATHS.hero_fey, ASSET_PATHS.hero_fey_w1, ASSET_PATHS.hero_fey, ASSET_PATHS.hero_fey_w2] },
+        { id: 'hero_lucia',   name: '聖泉祈求者・露西亞', desc: '治癒聖杯與晨曦白袍',           img: ASSET_PATHS.hero_lucia,   frames: [ASSET_PATHS.hero_lucia, ASSET_PATHS.hero_lucia_w1, ASSET_PATHS.hero_lucia, ASSET_PATHS.hero_lucia_w2] },
+        { id: 'hero_malakor', name: '冥界死靈師・馬爾科斯', desc: '幽焰骷髏法杖與夜袍',         img: ASSET_PATHS.hero_malakor, frames: [ASSET_PATHS.hero_malakor, ASSET_PATHS.hero_malakor_w1, ASSET_PATHS.hero_malakor, ASSET_PATHS.hero_malakor_w2] }
+      ];
+
+      // 全部 14 種牧場怪獸（4 起始夥伴 + 10 山海經神獸）
+      const MONSTER_CATALOG = [
+        {
+          id: 'fire', cat: 'starter', name: '烈焰小龍', desc: '火系起始精靈 · 活力滿滿', extraClass: '',
+          idleImg: ASSET_PATHS.monster_fire, walkFrames: [ASSET_PATHS.monster_fire_w1, ASSET_PATHS.monster_fire_w2],
+          lines: ['嗚咪～好暖呀！', '噗噗～開心♪', '尾巴火苗更旺了！']
+        },
+        {
+          id: 'water', cat: 'starter', name: '浪花小龜', desc: '水系起始精靈 · 溫柔乖巧', extraClass: '',
+          idleImg: ASSET_PATHS.monster_water, walkFrames: [ASSET_PATHS.monster_water_w1, ASSET_PATHS.monster_water_w2],
+          lines: ['咕嚕咕嚕～♪', '好舒服呀～', '送你一粒水泡泡！']
+        },
+        {
+          id: 'grass', cat: 'starter', name: '翡翠葉靈', desc: '草系起始精靈 · 治癒小芽', extraClass: 'monster-grass',
+          idleImg: ASSET_PATHS.monster_grass, walkFrames: [ASSET_PATHS.monster_grass_w1, ASSET_PATHS.monster_grass_w2],
+          lines: ['沙沙～好鍾意你！', '頭頂塊葉搖緊♪', '今日都要加油！']
+        },
+        {
+          id: 'thunder', cat: 'starter', name: '奔雷小獸', desc: '雷系起始精靈 · 電光閃耀', extraClass: 'monster-thunder',
+          idleImg: ASSET_PATHS.monster_fire, walkFrames: [ASSET_PATHS.monster_fire_w1, ASSET_PATHS.monster_fire_w2],
+          lines: ['噼啪～充電滿滿！', '今日速度提升 200%♪', '雷電火花陪你做數！']
+        },
+        {
+          id: 'sh_qinglong', cat: 'shanhai', name: '青龍', desc: '東方神龍 · 幽藍靈火', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_qinglong, walkFrames: [ASSET_PATHS.sh_qinglong_w1, ASSET_PATHS.sh_qinglong_w2],
+          lines: ['昂～！雲氣隨行♪', '東方春雷護佑牧場！', '見到主人好開心～']
+        },
+        {
+          id: 'sh_dijiang', cat: 'shanhai', name: '帝江', desc: '渾敦神鳥 · 四翼六足', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_dijiang, walkFrames: [ASSET_PATHS.sh_dijiang_w1, ASSET_PATHS.sh_dijiang_w2],
+          lines: ['咕嘟嚕～♪（開心拍翼）', '最鍾意聽你唱歌跳舞！', '四對翅膀飛呀飛～']
+        },
+        {
+          id: 'sh_bifang', cat: 'shanhai', name: '畢方', desc: '單足青羽 · 熾焰神鳥', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_bifang, walkFrames: [ASSET_PATHS.sh_bifang_w1, ASSET_PATHS.sh_bifang_w2],
+          lines: ['啾鳴～星火閃耀♪', '單腳企都一樣好穩！', '今日幫你暖一暖菜園～']
+        },
+        {
+          id: 'sh_zhulong', cat: 'shanhai', name: '燭龍', desc: '睜目為晝 · 赤焰神龍', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_zhulong, walkFrames: [ASSET_PATHS.sh_zhulong_w1, ASSET_PATHS.sh_zhulong_w2],
+          lines: ['有我喺度，陽光特別暖！', '呼～唔小心又照亮成片草地♪', '威嚴之中帶點乖巧～']
+        },
+        {
+          id: 'sh_yinglong', cat: 'shanhai', name: '應龍', desc: '黃金雙翼 · 呼風喚雨', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_yinglong, walkFrames: [ASSET_PATHS.sh_yinglong_w1, ASSET_PATHS.sh_yinglong_w2],
+          lines: ['需要我幫菜園落少少甘露嗎？', '金色羽翼晒太陽好舒服♪', '同你一齊守護牧場！']
+        },
+        {
+          id: 'sh_baize', cat: 'shanhai', name: '白澤', desc: '通曉萬物 · 祥瑞神獸', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_baize, walkFrames: [ASSET_PATHS.sh_baize_w1, ASSET_PATHS.sh_baize_w2],
+          lines: ['今日運氣指數：100分♪', '我知你一定答得啱數理甘露！', '毛茸茸好想你摸多兩下～']
+        },
+        {
+          id: 'sh_qiongqi', cat: 'shanhai', name: '窮奇', desc: '疾風飛翼 · 霸氣猛虎', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_qiongqi, walkFrames: [ASSET_PATHS.sh_qiongqi_w1, ASSET_PATHS.sh_qiongqi_w2],
+          lines: ['吼嗚～（其實好受落摸摸）', '我睇住圍欄，邊個都唔敢偷菜！', '威風凜凜大貓咪♪']
+        },
+        {
+          id: 'sh_zhuyan', cat: 'shanhai', name: '朱厭', desc: '白首紅爪 · 剛猛靈猿', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_zhuyan, walkFrames: [ASSET_PATHS.sh_zhuyan_w1, ASSET_PATHS.sh_zhuyan_w2],
+          lines: ['呼哈！今日精力充沛！', '有重嘢搬交畀我就得♪', '大力士最鍾意食經驗果！']
+        },
+        {
+          id: 'sh_jiuwei', cat: 'shanhai', name: '九尾狐', desc: '雪白九尾 · 靈氣幻狐', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_jiuwei, walkFrames: [ASSET_PATHS.sh_jiuwei_w1, ASSET_PATHS.sh_jiuwei_w2],
+          lines: ['九條尾巴好暖架，想唔想摸？', '嚶～今日你特別叻仔／叻女♪', '靈氣滿滿陪伴你！']
+        },
+        {
+          id: 'sh_taotie', cat: 'shanhai', name: '饕餮', desc: '青銅古紋 · 貪吃神獸', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_taotie, walkFrames: [ASSET_PATHS.sh_taotie_w1, ASSET_PATHS.sh_taotie_w2],
+          lines: ['啲黃金麥好似好香口喎…', '我會忍住唔偷食，乖乖等你收成♪', '喀嚓～好想食點心！']
+        }
+      ];
+
+      function getOutfitVariant(outfitId, gender) {
+        const o = OUTFITS.find(x => x.id === outfitId) || OUTFITS[0];
+        return o.variants[gender === 'f' ? 'f' : 'm'] || o.variants.m;
+      }
+
+      const PLOT_COORDS = [
+        { id: 0,  x: 67.86, y: 34.54 },
+        { id: 1,  x: 64.25, y: 37.22 },
+        { id: 2,  x: 71.02, y: 37.36 },
+        { id: 3,  x: 61.19, y: 40.67 },
+        { id: 4,  x: 67.63, y: 40.17 },
+        { id: 5,  x: 74.36, y: 40.33 },
+        { id: 6,  x: 57.80, y: 43.20 },
+        { id: 7,  x: 64.30, y: 43.47 },
+        { id: 8,  x: 71.05, y: 43.52 },
+        { id: 9,  x: 77.42, y: 43.23 },
+        { id: 10, x: 60.93, y: 46.20 },
+        { id: 11, x: 67.67, y: 46.49 },
+        { id: 12, x: 73.99, y: 46.14 },
+        { id: 13, x: 64.41, y: 49.42 },
+        { id: 14, x: 70.51, y: 49.36 },
+        { id: 15, x: 67.25, y: 52.06 }
+      ];
+
+      const MISSION_DEFS = [
+        { id: 'water', title: '細心照料：幫作物澆水 1 次', target: 1, rewardCoins: 20, rewardExp: 0, rewardText: '+20 金幣' },
+        { id: 'pet',   title: '精靈夥伴：摸摸牧場怪獸 2 次', target: 2, rewardCoins: 0,  rewardExp: 2, rewardText: '+2 EXP包' },
+        { id: 'dew',   title: '數理魔法：施展數理甘露 1 次', target: 1, rewardCoins: 40, rewardExp: 1, rewardText: '+40 金幣 · +1 EXP包' }
+      ];
+
+      function defaultDaily() {
+        return {
+          day: getHktDateStr(),
+          dewUsed: 0,
+          waterCount: 0,
+          petCount: 0,
+          claimed: {},
+          wateredFriends: [],
+          catchupUsed: false
+        };
+      }
+
+      function defaultCoopWeek() {
+        return {
+          weekKey: getHktWeekKey(),
+          harvests: 0,
+          dews: 0,
+          waters: 0,
+          claimedTiers: []
+        };
+      }
+
+      function defaultPlots() {
+        const now = Date.now();
+        return PLOT_COORDS.map((pt, idx) => {
+          if (idx === 0 || idx === 2) return { ...pt, crop: 'wheat', plantedAt: now - 1000 * 3600 * 19, watered: true };
+          if (idx === 4) return { ...pt, crop: 'berry', plantedAt: now - 1000 * 3600 * 11, watered: true };
+          if (idx === 7) return { ...pt, crop: 'herb',  plantedAt: now - 1000 * 3600 * 4,  watered: false };
+          return { ...pt, crop: null, plantedAt: 0, watered: false };
+        });
+      }
+
+      function expandPlots(rawPlots) {
+        if (!Array.isArray(rawPlots) || rawPlots.length !== 16) return defaultPlots();
+        return PLOT_COORDS.map((pt, idx) => {
+          const p = rawPlots[idx] || {};
+          const rawCrop = p.crop !== undefined ? p.crop : (p.c || null);
+          const crop = (rawCrop === 'wheat' || rawCrop === 'berry' || rawCrop === 'herb') ? rawCrop : null;
+          const plantedAt = crop ? Math.max(0, Math.floor(Number(p.plantedAt !== undefined ? p.plantedAt : p.t) || 0)) : 0;
+          const watered = Boolean(crop && (p.watered === true || p.w === 1 || p.w === true));
+          return { ...pt, crop, plantedAt, watered };
+        });
+      }
+
+      function packPlotsForSync(plots) {
+        return (Array.isArray(plots) ? plots : []).slice(0, 16).map(p => ({
+          c: (p && (p.crop === 'wheat' || p.crop === 'berry' || p.crop === 'herb')) ? p.crop : '',
+          t: (p && p.crop) ? Math.max(0, Math.floor(Number(p.plantedAt) || 0)) : 0,
+          w: (p && p.crop && p.watered) ? 1 : 0
+        }));
+      }
+
+      function defaultState() {
+        return {
+          coins: 500,
+          exp: 12,
+          pot: 2,
+          grade: 4,
+          gender: 'm',
+          avatarMode: 'summoner',
+          heroId: 'hero_elden',
+          selectedTool: 'wheat',
+          outfitId: 0,
+          unlockedOutfits: [0],
+          xmasStamps: [],
+          cnyStamps: [],
+          activeMonsterIds: ['fire', 'water', 'grass'],
+          monsterStats: {},
+          daily: defaultDaily(),
+          coopWeek: defaultCoopWeek(),
+          plots: defaultPlots(),
+          updatedAt: Date.now()
+        };
+      }
+
+      function ensureToday(st) {
+        const today = getHktDateStr();
+        if (!st.daily || st.daily.day !== today) {
+          st.daily = defaultDaily();
+        } else {
+          if (!st.daily.claimed || typeof st.daily.claimed !== 'object') st.daily.claimed = {};
+          if (!Array.isArray(st.daily.wateredFriends)) st.daily.wateredFriends = [];
+          st.daily.catchupUsed = Boolean(st.daily.catchupUsed);
+        }
+        const wk = getHktWeekKey();
+        if (!st.coopWeek || st.coopWeek.weekKey !== wk) {
+          st.coopWeek = defaultCoopWeek();
+        } else {
+          st.coopWeek.harvests = Math.max(0, Math.floor(Number(st.coopWeek.harvests) || 0));
+          st.coopWeek.dews = Math.max(0, Math.floor(Number(st.coopWeek.dews) || 0));
+          st.coopWeek.waters = Math.max(0, Math.floor(Number(st.coopWeek.waters) || 0));
+          if (!Array.isArray(st.coopWeek.claimedTiers)) st.coopWeek.claimedTiers = [];
+        }
+        if (!Array.isArray(st.xmasStamps)) st.xmasStamps = [];
+        if (!Array.isArray(st.cnyStamps)) st.cnyStamps = [];
+        if (!Array.isArray(st.activeMonsterIds)) st.activeMonsterIds = ['fire', 'water', 'grass'];
+        if (!st.monsterStats || typeof st.monsterStats !== 'object') st.monsterStats = {};
+        if (st.avatarMode !== 'hero' && st.avatarMode !== 'summoner') st.avatarMode = 'summoner';
+        if (!st.heroId) st.heroId = 'hero_elden';
+        return st;
+      }
+
+      function loadState() {
+        try {
+          if (window.self !== window.top) return defaultState();
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          const mergedPlots = expandPlots(parsed.plots);
+          const stats = (parsed.monsterStats && typeof parsed.monsterStats === 'object') ? { ...parsed.monsterStats } : {};
+          if (Array.isArray(parsed.monsters)) {
+            parsed.monsters.forEach(m => {
+              if (m && m.id && !stats[m.id]) {
+                stats[m.id] = { affection: m.affection || 1, lastBonusDay: m.lastBonusDay || '' };
+              }
+            });
+          }
+          return ensureToday({
+            ...base,
+            ...parsed,
+            unlockedOutfits: Array.isArray(parsed.unlockedOutfits) && parsed.unlockedOutfits.length ? parsed.unlockedOutfits : [0],
+            xmasStamps: Array.isArray(parsed.xmasStamps) ? parsed.xmasStamps : [],
+            cnyStamps: Array.isArray(parsed.cnyStamps) ? parsed.cnyStamps : [],
+            activeMonsterIds: Array.isArray(parsed.activeMonsterIds) ? parsed.activeMonsterIds.slice(0, 3) : base.activeMonsterIds,
+            monsterStats: stats,
+            plots: mergedPlots
+          });
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        state.updatedAt = Date.now();
+        if (isEmbedded || isDemoMode) return;
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      /* =====================================================================
+         2. 主站 iframe postMessage 橋接層（Phase 3 正式對接版）
+         ===================================================================== */
+      const isEmbedded = window.self !== window.top;
+      let externalQuestionPool = null; // 若主站傳入 WORD_QUESTION_BANK，嚴格 skip 有 image 及黑名單題
+      let allowedMonsterIds = null;    // 嚴格遵守「學生只見已擁有怪獸，未擁有完全隱藏」政策
+      let allowedHeroIds = null;       // 嚴格遵守「學生只見已擁有星軌英雄」政策
+      let isAdminMode = !isEmbedded;   // 獨立預覽預設開啟試玩鍵；嵌入主站時僅管理員可見
+      let isDemoMode = false;
+      let playerProfile = { nickname: '冒險者', school: '', className: '', rankScore: 0, honorStreak: 0 };
+      let classPeers = [];
+      let classCoopState = null;
+      let baseCoopSnapshot = { harvests: 0, dews: 0, waters: 0 };
+
+      function applyAdminControls() {
+        const ff = document.getElementById('btnFastForward');
+        const rs = document.getElementById('btnResetDemo');
+        if (ff) ff.style.display = isAdminMode ? '' : 'none';
+        if (rs) rs.style.display = isAdminMode ? '' : 'none';
+      }
+
+      function applyDemoBadge() {
+        const badge = document.getElementById('uiDemoBadge');
+        if (badge) badge.style.display = isDemoMode ? '' : 'none';
+      }
+
+      function getEffectiveClassCoop() {
+        const wk = getHktWeekKey();
+        const cw = (state.coopWeek && state.coopWeek.weekKey === wk) ? state.coopWeek : defaultCoopWeek();
+        const base = (classCoopState && classCoopState.weekKey === wk)
+          ? classCoopState
+          : {
+              className: playerProfile.className || '我的班級',
+              weekKey: wk,
+              harvests: 0,
+              dews: 0,
+              waters: 0,
+              memberCount: Math.max(1, classPeers.length + 1),
+              tiers: [10, 25, 50]
+            };
+        const peerH = Math.max(0, (Number(base.harvests) || 0) - (Number(baseCoopSnapshot.harvests) || 0));
+        const peerD = Math.max(0, (Number(base.dews) || 0) - (Number(baseCoopSnapshot.dews) || 0));
+        const peerW = Math.max(0, (Number(base.waters) || 0) - (Number(baseCoopSnapshot.waters) || 0));
+        const harvests = peerH + (cw.harvests || 0);
+        const dews = peerD + (cw.dews || 0);
+        const waters = peerW + (cw.waters || 0);
+        return {
+          className: base.className || playerProfile.className || '我的班級',
+          weekKey: wk,
+          harvests,
+          dews,
+          waters,
+          totalActions: harvests + dews * 2 + waters,
+          memberCount: Math.max(1, Number(base.memberCount) || (classPeers.length + 1)),
+          tiers: Array.isArray(base.tiers) && base.tiers.length ? base.tiers : [10, 25, 50]
+        };
+      }
+
+      if (isEmbedded) {
+        document.getElementById('btnBackLobby').classList.add('embedded');
+        applyAdminControls();
+        window.parent.postMessage({ type: 'ranch:ready', version: '3.1' }, '*');
+      }
+
+      document.getElementById('btnBackLobby').addEventListener('click', () => {
+        if (window.StudyTools && typeof window.StudyTools.stopSpeech === 'function') {
+          window.StudyTools.stopSpeech();
+        }
+        if (isEmbedded) {
+          window.parent.postMessage({ type: 'ranch:close' }, '*');
+        }
+      });
+
+      function syncToParent(delta = {}) {
+        state.updatedAt = Date.now();
+        if (!isEmbedded) return;
+        window.parent.postMessage({
+          type: 'ranch:sync',
+          deltaCoins: delta.coins || 0,
+          deltaExp: delta.exp || 0,
+          deltaPot: delta.pot || 0,
+          ranchState: {
+            gender: state.gender,
+            avatarMode: state.avatarMode,
+            heroId: state.heroId,
+            outfitId: state.outfitId,
+            unlockedOutfits: state.unlockedOutfits,
+            xmasStamps: state.xmasStamps,
+            cnyStamps: state.cnyStamps,
+            activeMonsterIds: state.activeMonsterIds,
+            monsterStats: state.monsterStats,
+            coopWeek: state.coopWeek,
+            plots: packPlotsForSync(state.plots),
+            daily: state.daily,
+            updatedAt: state.updatedAt
+          }
+        }, '*');
+      }
+
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'ranch:init') {
+          if (typeof msg.isAdmin === 'boolean') {
+            isAdminMode = msg.isAdmin;
+            applyAdminControls();
+          }
+          isDemoMode = Boolean(msg.isDemoMode);
+          applyDemoBadge();
+          if (msg.playerProfile && typeof msg.playerProfile === 'object') {
+            playerProfile = {
+              nickname: String(msg.playerProfile.nickname || '冒險者'),
+              school: String(msg.playerProfile.school || ''),
+              className: String(msg.playerProfile.className || ''),
+              rankScore: Math.max(0, Math.floor(Number(msg.playerProfile.rankScore) || 0)),
+              honorStreak: Math.max(0, Math.floor(Number(msg.playerProfile.honorStreak) || 0))
+            };
+          }
+          // 先回到乾淨預設狀態，避免同瀏覽器切換帳戶／示範沙盒時殘留上一個號的田地或服飾
+          state = defaultState();
+          if (msg.savedRanchState && typeof msg.savedRanchState === 'object') {
+            const s = msg.savedRanchState;
+            if (s.gender === 'm' || s.gender === 'f') state.gender = s.gender;
+            if (s.avatarMode === 'hero' || s.avatarMode === 'summoner') state.avatarMode = s.avatarMode;
+            if (typeof s.heroId === 'string' && HEROES.some(h => h.id === s.heroId)) state.heroId = s.heroId;
+            if (typeof s.outfitId === 'number') state.outfitId = s.outfitId;
+            if (Array.isArray(s.unlockedOutfits) && s.unlockedOutfits.length) state.unlockedOutfits = s.unlockedOutfits;
+            if (Array.isArray(s.xmasStamps)) state.xmasStamps = s.xmasStamps;
+            if (Array.isArray(s.cnyStamps)) state.cnyStamps = s.cnyStamps;
+            if (Array.isArray(s.activeMonsterIds)) state.activeMonsterIds = s.activeMonsterIds.slice(0, 3);
+            if (s.monsterStats && typeof s.monsterStats === 'object') state.monsterStats = s.monsterStats;
+            if (Array.isArray(s.plots) && s.plots.length === 16) {
+              state.plots = expandPlots(s.plots);
+            }
+            if (s.daily && typeof s.daily === 'object') state.daily = s.daily;
+            if (s.coopWeek && typeof s.coopWeek === 'object') state.coopWeek = s.coopWeek;
+            if (Array.isArray(s.monsters)) {
+              s.monsters.forEach(m => {
+                if (m && m.id && !state.monsterStats[m.id]) {
+                  state.monsterStats[m.id] = { affection: m.affection || 1, lastBonusDay: m.lastBonusDay || '' };
+                }
+              });
+            }
+          }
+          ensureToday(state);
+          if (typeof msg.coins === 'number') state.coins = msg.coins;
+          if (typeof msg.exp === 'number') state.exp = msg.exp;
+          if (typeof msg.pot === 'number') state.pot = msg.pot;
+          if (typeof msg.grade === 'number' && msg.grade >= 1 && msg.grade <= 6) state.grade = msg.grade;
+          if (Array.isArray(msg.ownedHeroIds)) {
+            allowedHeroIds = new Set(msg.ownedHeroIds);
+            if (state.avatarMode === 'hero' && !allowedHeroIds.has(state.heroId)) {
+              state.avatarMode = 'summoner';
+            }
+          }
+          if (Array.isArray(msg.ownedMonsterIds)) {
+            allowedMonsterIds = new Set(msg.ownedMonsterIds);
+            state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id));
+            if (state.activeMonsterIds.length === 0) {
+              state.activeMonsterIds = MONSTER_CATALOG
+                .filter(m => allowedMonsterIds.has(m.id))
+                .slice(0, 3)
+                .map(m => m.id);
+            }
+          }
+          if (Array.isArray(msg.questionPool)) {
+            // 硬規則：戰鬥／牧場抽題一律 skip 所有帶 image 嘅題目
+            externalQuestionPool = msg.questionPool.filter(q =>
+              q && !q.image && !q.img && !q.hasImage &&
+              typeof q.question === 'string' && Array.isArray(q.options) && q.options.length >= 2
+            );
+          }
+          if (Array.isArray(msg.classmates)) classPeers = msg.classmates;
+          else classPeers = [];
+          classCoopState = (msg.classCoop && typeof msg.classCoop === 'object') ? msg.classCoop : null;
+          baseCoopSnapshot = {
+            harvests: Number(state.coopWeek && state.coopWeek.harvests) || 0,
+            dews: Number(state.coopWeek && state.coopWeek.dews) || 0,
+            waters: Number(state.coopWeek && state.coopWeek.waters) || 0
+          };
+          rebuildPastureMonsters();
+          player.lastSrc = '';
+          syncPlayerDom();
+          renderPlots();
+          updateHud();
+          return;
+        }
+        if (msg.type === 'ranch:classUpdate') {
+          if (Array.isArray(msg.classmates)) classPeers = msg.classmates;
+          if (msg.classCoop && typeof msg.classCoop === 'object') {
+            classCoopState = msg.classCoop;
+            baseCoopSnapshot = {
+              harvests: Number(state.coopWeek && state.coopWeek.harvests) || 0,
+              dews: Number(state.coopWeek && state.coopWeek.dews) || 0,
+              waters: Number(state.coopWeek && state.coopWeek.waters) || 0
+            };
+          }
+          updateHud();
+          if (typeof renderFriendsModal === 'function' && document.getElementById('friendsModal').classList.contains('open')) {
+            renderFriendsModal();
+          }
+        }
+      });
+
+      /* =====================================================================
+         3. UI 輔助與每日委託／榮譽陳列座計算
+         ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function spawnFx(xPct, yPct, emoji, count = 4) {
+        const stage = document.getElementById('stage');
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('div');
+          el.className = 'fx-particle';
+          el.textContent = emoji;
+          el.style.left = (xPct + (Math.random() - 0.5) * 4) + '%';
+          el.style.top = (yPct - 2 + (Math.random() - 0.5) * 3) + '%';
+          el.style.animationDelay = (i * 0.08) + 's';
+          stage.appendChild(el);
+          setTimeout(() => el.remove(), 1100);
+        }
+      }
+
+      function getMissionProgress(id) {
+        ensureToday(state);
+        if (id === 'water') return state.daily.waterCount;
+        if (id === 'pet')   return state.daily.petCount;
+        if (id === 'dew')   return state.daily.dewUsed;
+        return 0;
+      }
+
+      function renderTrophyStand() {
+        const el = document.getElementById('trophyStandBadges');
+        if (!el) return;
+        const badges = [];
+        const coop = getEffectiveClassCoop();
+        const ev = getActiveSeasonalEvent();
+        if (playerProfile.honorStreak >= 1 || playerProfile.rankScore >= 1500) {
+          badges.push(playerProfile.honorStreak >= 2 ? `🏆 榮譽連霸×${playerProfile.honorStreak}` : '🏅 學期榮譽盃');
+        }
+        if (ev) {
+          const arr = Array.isArray(state[ev.stampsKey]) ? state[ev.stampsKey] : [];
+          badges.push(`${ev.icon} ${arr.length}/${ev.requiredStamps}`);
+        }
+        if (coop.totalActions >= 50) badges.push('🌟 全班達標×50');
+        else if (coop.totalActions >= 25) badges.push('🌿 合作Lv2');
+        else if (coop.totalActions >= 10) badges.push('🌱 合作Lv1');
+        if (!badges.length) badges.push('🌱 牧場小樹');
+        el.textContent = badges.join(' · ');
+      }
+
+      function updateHud() {
+        ensureToday(state);
+        document.getElementById('uiCoins').textContent = state.coins;
+        document.getElementById('uiExp').textContent = state.exp;
+        document.getElementById('uiPot').textContent = state.pot;
+        applyDemoBadge();
+        document.querySelectorAll('.seed-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tool === state.selectedTool);
+        });
+
+        const dewLeft = Math.max(0, MAX_DAILY_DEW - state.daily.dewUsed);
+        document.getElementById('btnMathDew').textContent = `✨ 數理甘露 (${dewLeft}/${MAX_DAILY_DEW})`;
+        const monBtn = document.getElementById('btnMonsters');
+        if (monBtn) monBtn.textContent = `🐾 牧場怪獸 (${monsterEntities.length}/3)`;
+
+        let completed = 0;
+        let hasClaimable = false;
+        MISSION_DEFS.forEach(m => {
+          const prog = getMissionProgress(m.id);
+          if (state.daily.claimed[m.id]) completed++;
+          else if (prog >= m.target) hasClaimable = true;
+        });
+        const mBtn = document.getElementById('btnMissions');
+        mBtn.textContent = hasClaimable ? `📜 今日委託 (可領獎!)` : `📜 今日委託 (${completed}/${MISSION_DEFS.length})`;
+        mBtn.classList.toggle('active', hasClaimable);
+
+        const coop = getEffectiveClassCoop();
+        const claimed = new Set(Array.isArray(state.coopWeek && state.coopWeek.claimedTiers) ? state.coopWeek.claimedTiers : []);
+        const hasCoopClaim = (coop.tiers || [10, 25, 50]).some(t => coop.totalActions >= t && !claimed.has(t));
+        const plazaBtn = document.getElementById('btnClassPlaza');
+        if (plazaBtn) {
+          plazaBtn.textContent = hasCoopClaim ? '🤝 班級廣場 (有獎勵!)' : '🤝 班級廣場';
+          plazaBtn.classList.toggle('active', hasCoopClaim);
+        }
+        renderTrophyStand();
+      }
+
+      /* =====================================================================
+         4. 菜園作物系統
+         ===================================================================== */
+      function getPlotProgress(plot) {
+        if (!plot.crop) return 0;
+        const cfg = CROPS[plot.crop];
+        const totalMs = cfg.hours * 3600 * 1000;
+        const mult = plot.watered ? 1.25 : 1.0;
+        return Math.min(1, Math.max(0, ((Date.now() - plot.plantedAt) * mult) / totalMs));
+      }
+
+      function formatRemaining(plot) {
+        if (!plot.crop) return '';
+        const cfg = CROPS[plot.crop];
+        const totalMs = cfg.hours * 3600 * 1000;
+        const mult = plot.watered ? 1.25 : 1.0;
+        const rem = Math.max(0, (totalMs - (Date.now() - plot.plantedAt) * mult) / mult);
+        if (rem <= 0) return '可收成！';
+        const h = Math.floor(rem / 3600000);
+        const m = Math.ceil((rem % 3600000) / 60000);
+        return h > 0 ? `約 ${h}小時${m}分` : `約 ${m}分鐘`;
+      }
+
+      function renderPlots() {
+        const layer = document.getElementById('plotsLayer');
+        layer.innerHTML = '';
+        state.plots.forEach((plot, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'plot-slot';
+          btn.style.left = plot.x + '%';
+          btn.style.top = plot.y + '%';
+          btn.style.zIndex = Math.round(plot.y * 10);
+
+          const prog = getPlotProgress(plot);
+          if (plot.watered) btn.classList.add('watered');
+
+          const ring = document.createElement('span');
+          ring.className = 'soil-ring';
+          btn.appendChild(ring);
+
+          if (plot.crop) {
+            const img = document.createElement('img');
+            img.className = 'crop-img';
+            img.draggable = false;
+            if (prog >= 1) {
+              btn.classList.add('ready');
+              img.src = CROPS[plot.crop].img;
+              const badge = document.createElement('span');
+              badge.className = 'plot-badge';
+              badge.textContent = '✨ 收成';
+              btn.appendChild(badge);
+            } else if (prog >= 0.5) {
+              btn.classList.add('stage-mid');
+              img.src = ASSET_PATHS.crop_sprout;
+            } else {
+              btn.classList.add('stage-sprout');
+              img.src = ASSET_PATHS.crop_sprout;
+            }
+            btn.appendChild(img);
+          }
+
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            walkTo(Math.max(46, plot.x - 4), Math.min(62, plot.y + 5), () => interactPlot(idx));
+          });
+          layer.appendChild(btn);
+        });
+      }
+
+      function interactPlot(idx) {
+        ensureToday(state);
+        const plot = state.plots[idx];
+        const prog = getPlotProgress(plot);
+        if (plot.crop && prog >= 1) {
+          const cfg = CROPS[plot.crop];
+          const delta = {};
+          if (cfg.rewardType === 'coins') { state.coins += cfg.rewardAmt; delta.coins = cfg.rewardAmt; }
+          if (cfg.rewardType === 'exp')   { state.exp += cfg.rewardAmt;   delta.exp = cfg.rewardAmt; }
+          if (cfg.rewardType === 'pot')   { state.pot += cfg.rewardAmt;   delta.pot = cfg.rewardAmt; }
+          plot.crop = null;
+          plot.plantedAt = 0;
+          plot.watered = false;
+          state.coopWeek.harvests = (state.coopWeek.harvests || 0) + 1;
+          spawnFx(plot.x, plot.y, '✨', 6);
+          showToast(`✨ 收成【${cfg.name}】！獲得 ${cfg.rewardText}`);
+          updateHud();
+          renderPlots();
+          saveState();
+          syncToParent(delta);
+          return;
+        }
+        if (plot.crop) {
+          const cfg = CROPS[plot.crop];
+          if (!plot.watered) {
+            plot.watered = true;
+            state.daily.waterCount += 1;
+            spawnFx(plot.x, plot.y, '💧', 5);
+            showToast(`💧 已幫【${cfg.name}】澆水！成長速度 ×1.25（剩餘 ${formatRemaining(plot)}）`);
+            updateHud();
+            renderPlots();
+            saveState();
+            syncToParent();
+          } else {
+            showToast(`🌱 【${cfg.name}】成長中（${Math.floor(prog * 100)}%，剩餘 ${formatRemaining(plot)}）`);
+          }
+          return;
+        }
+        if (state.selectedTool === 'water') {
+          showToast('💧 呢格仲係空地，先喺下面揀種子播種啦！');
+          return;
+        }
+        const cfg = CROPS[state.selectedTool];
+        if (!cfg) return;
+        if (state.coins < cfg.cost) {
+          showToast(`金幣唔夠播種（需要 ${cfg.cost} 金幣）`);
+          return;
+        }
+        state.coins -= cfg.cost;
+        plot.crop = state.selectedTool;
+        plot.plantedAt = Date.now();
+        plot.watered = false;
+        spawnFx(plot.x, plot.y, '🌱', 4);
+        showToast(`🌱 種好【${cfg.name}】（-${cfg.cost} 金幣），第二日返嚟收成！`);
+        updateHud();
+        renderPlots();
+        saveState();
+        syncToParent({ coins: -cfg.cost });
+      }
+
+      /* =====================================================================
+         5. 主角與御三家 DOM 實體（多幀行走動態）
+         ===================================================================== */
+      const entitiesLayer = document.getElementById('entitiesLayer');
+
+      const player = {
+        x: 47.5, y: 63.5,
+        tx: null, ty: null,
+        flipped: false,
+        walking: false,
+        animTimer: 0,
+        animIdx: 0,
+        lastSrc: '',
+        pending: null,
+        el: null, imgEl: null
+      };
+
+      function getActivePlayerVisual() {
+        if (state.avatarMode === 'hero') {
+          const hero = HEROES.find(h => h.id === state.heroId);
+          if (hero && (!allowedHeroIds || allowedHeroIds.has(hero.id))) {
+            return { img: hero.img, frames: hero.frames, alt: hero.name };
+          }
+        }
+        const v = getOutfitVariant(state.outfitId, state.gender);
+        return { img: v.img, frames: v.frames, alt: state.gender === 'f' ? '女召喚師' : '男召喚師' };
+      }
+
+      function createPlayerDom() {
+        const el = document.createElement('div');
+        el.className = 'entity player-entity';
+        const initialVisual = getActivePlayerVisual();
+        el.innerHTML = `<div class="entity-shadow"></div><img alt="${initialVisual.alt}" draggable="false" />`;
+        player.el = el;
+        player.imgEl = el.querySelector('img');
+        player.imgEl.src = initialVisual.img;
+        player.lastSrc = initialVisual.img;
+        entitiesLayer.appendChild(el);
+        syncPlayerDom();
+      }
+
+      function syncPlayerDom() {
+        if (!player.el || !player.imgEl) return;
+        player.el.style.left = player.x + '%';
+        player.el.style.top = player.y + '%';
+        player.el.style.zIndex = Math.round(player.y * 10) + 5;
+        player.el.classList.toggle('walking', player.walking);
+        player.el.classList.toggle('flipped', player.flipped);
+        const visual = getActivePlayerVisual();
+        const nextSrc = player.walking ? visual.frames[player.animIdx % visual.frames.length] : visual.img;
+        if (player.imgEl.alt !== visual.alt) player.imgEl.alt = visual.alt;
+        if (player.lastSrc !== nextSrc) {
+          player.imgEl.src = nextSrc;
+          player.lastSrc = nextSrc;
+        }
+      }
+
+      const PASTURE_SPOTS = [
+        { x: 69.5, y: 71.0, flipped: false, wait: 1.5 },
+        { x: 76.5, y: 77.5, flipped: true,  wait: 2.3 },
+        { x: 84.0, y: 74.0, flipped: false, wait: 1.0 }
+      ];
+
+      let monsterEntities = [];
+
+      function rebuildPastureMonsters() {
+        const prevMap = new Map(monsterEntities.map(m => [m.id, m]));
+        monsterEntities.forEach(m => {
+          if (m.el && m.el.parentNode) m.el.remove();
+        });
+        monsterEntities = [];
+
+        const eligibleSet = new Set(
+          MONSTER_CATALOG
+            .filter(cfg => !allowedMonsterIds || allowedMonsterIds.has(cfg.id))
+            .map(cfg => cfg.id)
+        );
+        const desiredIds = (Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : [])
+          .filter(id => eligibleSet.has(id))
+          .slice(0, 3);
+
+        desiredIds.forEach((id, idx) => {
+          const cfg = MONSTER_CATALOG.find(c => c.id === id);
+          if (!cfg) return;
+          const prev = prevMap.get(id);
+          const spot = PASTURE_SPOTS[idx % PASTURE_SPOTS.length];
+          const m = {
+            id: cfg.id,
+            name: cfg.name,
+            idleImg: cfg.idleImg,
+            walkFrames: cfg.walkFrames,
+            extraClass: cfg.extraClass || '',
+            x: prev ? prev.x : spot.x,
+            y: prev ? prev.y : spot.y,
+            tx: prev ? prev.tx : spot.x,
+            ty: prev ? prev.ty : spot.y,
+            wait: prev ? prev.wait : spot.wait,
+            flipped: prev ? prev.flipped : spot.flipped,
+            moving: false,
+            animTimer: 0,
+            animIdx: 0,
+            lastSrc: '',
+            el: null,
+            imgEl: null,
+            bubbleEl: null
+          };
+          const el = document.createElement('div');
+          el.className = `entity monster-entity monster-${cfg.id}${cfg.extraClass ? ' ' + cfg.extraClass : ''}`;
+          el.innerHTML = `
+            <div class="speech-bubble"></div>
+            <div class="entity-shadow"></div>
+            <div class="sprite-wrap"><img src="${m.idleImg}" alt="${cfg.name}" draggable="false" /></div>
+          `;
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            walkTo(Math.max(54, m.x - 6), Math.min(82, m.y), () => petMonster(m));
+          });
+          m.el = el;
+          m.imgEl = el.querySelector('img');
+          m.lastSrc = m.idleImg;
+          m.bubbleEl = el.querySelector('.speech-bubble');
+          entitiesLayer.appendChild(el);
+          syncMonsterDom(m);
+          monsterEntities.push(m);
+        });
+      }
+
+      function syncMonsterDom(m) {
+        m.el.style.left = m.x + '%';
+        m.el.style.top = m.y + '%';
+        m.el.style.zIndex = Math.round(m.y * 10);
+        m.el.classList.toggle('flipped', m.flipped);
+        const nextSrc = m.moving ? m.walkFrames[m.animIdx % m.walkFrames.length] : m.idleImg;
+        if (m.lastSrc !== nextSrc) {
+          m.imgEl.src = nextSrc;
+          m.lastSrc = nextSrc;
+        }
+      }
+
+      function petMonster(m) {
+        ensureToday(state);
+        m.el.classList.remove('hopping');
+        void m.el.offsetWidth;
+        m.el.classList.add('hopping');
+
+        state.daily.petCount += 1;
+
+        const cfg = MONSTER_CATALOG.find(c => c.id === m.id) || { name: m.name || m.id, lines: ['開心♪'] };
+        if (!state.monsterStats || typeof state.monsterStats !== 'object') state.monsterStats = {};
+        if (!state.monsterStats[m.id]) state.monsterStats[m.id] = { affection: 1, lastBonusDay: '' };
+        const mStat = state.monsterStats[m.id];
+
+        const arr = (cfg.lines && cfg.lines.length) ? cfg.lines : ['開心♪'];
+        m.bubbleEl.textContent = arr[Math.floor(Math.random() * arr.length)];
+        m.bubbleEl.classList.add('show');
+        clearTimeout(m._bTimer);
+        m._bTimer = setTimeout(() => m.bubbleEl.classList.remove('show'), 2300);
+
+        spawnFx(m.x, m.y - 5, '❤️', 5);
+
+        const today = getHktDateStr();
+        if (mStat.lastBonusDay !== today) {
+          mStat.lastBonusDay = today;
+          mStat.affection += 1;
+          state.coins += 10;
+          state.exp += 1;
+          showToast(`❤️ 摸咗【${cfg.name}】！今日親密獎勵 +10 金幣、+1 EXP包（親密度 Lv.${mStat.affection}）`);
+          updateHud();
+          saveState();
+          syncToParent({ coins: 10, exp: 1 });
+        } else {
+          showToast(`❤️ 【${cfg.name}】好開心咁跳起！（親密度 Lv.${mStat.affection}）`);
+          updateHud();
+          saveState();
+        }
+      }
+
+      function walkTo(tx, ty, onArrive = null) {
+        player.tx = Math.max(32, Math.min(86, tx));
+        player.ty = Math.max(36, Math.min(88, ty));
+        player.pending = onArrive;
+      }
+
+      const stageEl = document.getElementById('stage');
+      stageEl.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = stageEl.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+        const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+        const mk = document.createElement('div');
+        mk.className = 'walk-marker';
+        mk.style.left = xPct + '%';
+        mk.style.top = yPct + '%';
+        stageEl.appendChild(mk);
+        setTimeout(() => mk.remove(), 650);
+        walkTo(xPct, yPct, null);
+      });
+
+      document.getElementById('houseHotspot').addEventListener('click', (e) => {
+        e.stopPropagation();
+        walkTo(37, 56, () => openWardrobe());
+      });
+
+      document.getElementById('pondHotspot').addEventListener('click', (e) => {
+        e.stopPropagation();
+        spawnFx(20, 82, '✨', 5);
+        showToast('🪷 星願池塘波光粼粼，心情好放鬆～');
+      });
+
+      const trophyHotspotEl = document.getElementById('trophyStandHotspot');
+      if (trophyHotspotEl) {
+        trophyHotspotEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          renderMissions();
+          missionsModal.classList.add('open');
+          spawnFx(41.5, 36, '🏆', 5);
+        });
+      }
+
+      const keys = {};
+      let dpadDir = null;
+      window.addEventListener('keydown', (e) => {
+        if (document.querySelector('.modal-backdrop.open')) return;
+        keys[e.code] = true;
+      });
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+      const dpadWrap = document.getElementById('dpadWrap');
+      const btnToggleDpad = document.getElementById('btnToggleDpad');
+      btnToggleDpad.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const on = dpadWrap.classList.toggle('visible');
+        btnToggleDpad.textContent = on ? '🎮 方向鍵：開' : '🎮 方向鍵：關';
+        btnToggleDpad.classList.toggle('active', on);
+      });
+      dpadWrap.querySelectorAll('[data-dir]').forEach(btn => {
+        const start = (e) => { e.preventDefault(); e.stopPropagation(); dpadDir = btn.dataset.dir; };
+        const end = () => { dpadDir = null; };
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', end);
+        btn.addEventListener('pointerleave', end);
+        btn.addEventListener('pointercancel', end);
+      });
+      document.getElementById('dpadStop').addEventListener('click', (e) => {
+        e.stopPropagation();
+        dpadDir = null;
+      });
+
+      let lastT = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        let dx = 0, dy = 0;
+        if (keys['ArrowUp'] || keys['KeyW'] || dpadDir === 'N') dy -= 1;
+        if (keys['ArrowDown'] || keys['KeyS'] || dpadDir === 'S') dy += 1;
+        if (keys['ArrowLeft'] || keys['KeyA'] || dpadDir === 'W') dx -= 1;
+        if (keys['ArrowRight'] || keys['KeyD'] || dpadDir === 'E') dx += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          player.tx = null;
+          player.ty = null;
+          player.pending = null;
+          const len = Math.hypot(dx, dy);
+          player.x = Math.max(32, Math.min(86, player.x + (dx / len) * 18 * dt));
+          player.y = Math.max(36, Math.min(88, player.y + (dy / len) * 16 * dt));
+          if (dx < 0) player.flipped = true;
+          if (dx > 0) player.flipped = false;
+          player.walking = true;
+        } else if (player.tx !== null) {
+          const rx = player.tx - player.x;
+          const ry = player.ty - player.y;
+          const dist = Math.hypot(rx, ry);
+          if (dist < 0.8) {
+            player.x = player.tx;
+            player.y = player.ty;
+            player.tx = null;
+            player.ty = null;
+            player.walking = false;
+            if (player.pending) {
+              const fn = player.pending;
+              player.pending = null;
+              fn();
+            }
+          } else {
+            const step = Math.min(dist, 22 * dt);
+            player.x += (rx / dist) * step;
+            player.y += (ry / dist) * step;
+            if (rx < -0.2) player.flipped = true;
+            if (rx > 0.2) player.flipped = false;
+            player.walking = true;
+          }
+        } else {
+          player.walking = false;
+        }
+
+        if (player.walking) {
+          player.animTimer += dt;
+          if (player.animTimer >= 0.14) {
+            player.animTimer = 0;
+            player.animIdx = (player.animIdx + 1) % 4;
+          }
+        } else {
+          player.animTimer = 0;
+          player.animIdx = 0;
+        }
+        syncPlayerDom();
+
+        monsterEntities.forEach(m => {
+          if (m.el && m.el.style.display === 'none') return;
+          const mx = m.tx - m.x;
+          const my = m.ty - m.y;
+          const dist = Math.hypot(mx, my);
+          if (dist < 0.5) {
+            m.moving = false;
+            m.wait -= dt;
+            if (m.wait <= 0) {
+              m.tx = 66 + Math.random() * 19;
+              m.ty = 67 + Math.random() * 13;
+              m.wait = 1.6 + Math.random() * 2.6;
+            }
+          } else {
+            m.moving = true;
+            const spd = 4.6 * dt;
+            m.x += (mx / dist) * spd;
+            m.y += (my / dist) * spd;
+            m.flipped = mx < 0;
+            m.animTimer += dt;
+            if (m.animTimer >= 0.2) {
+              m.animTimer = 0;
+              m.animIdx = (m.animIdx + 1) % m.walkFrames.length;
+            }
+          }
+          syncMonsterDom(m);
+        });
+
+        requestAnimationFrame(tick);
+      }
+
+      /* =====================================================================
+         6. 農舍更衣室（男女角色切換 + 金幣解鎖系統）
+         ===================================================================== */
+      const wardrobeModal = document.getElementById('wardrobeModal');
+      const monstersModal = document.getElementById('monstersModal');
+      let wardrobeTab = 'summoner';
+      let monsterTab = 'starter';
+
+      function renderWardrobe() {
+        const visibleHeroes = HEROES.filter(h => !allowedHeroIds || allowedHeroIds.has(h.id));
+        const heroTabBtn = document.querySelector('#wardrobeCatTabs [data-wtab="hero"]');
+        if (heroTabBtn) {
+          heroTabBtn.style.display = visibleHeroes.length ? '' : 'none';
+          heroTabBtn.textContent = `✨ 星軌英雄（${visibleHeroes.length}位）`;
+        }
+        if (wardrobeTab === 'hero' && !visibleHeroes.length) wardrobeTab = 'summoner';
+
+        document.querySelectorAll('#wardrobeCatTabs .modal-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.wtab === wardrobeTab);
+        });
+        const genderBar = document.getElementById('genderBar');
+        if (genderBar) genderBar.style.display = wardrobeTab === 'summoner' ? '' : 'none';
+
+        document.querySelectorAll('#genderTabs .gender-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.gender === (state.gender === 'f' ? 'f' : 'm'));
+        });
+
+        const grid = document.getElementById('wardrobeGrid');
+        grid.innerHTML = '';
+
+        if (wardrobeTab === 'hero') {
+          visibleHeroes.forEach(h => {
+            const active = state.avatarMode === 'hero' && state.heroId === h.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'outfit-card' + (active ? ' selected' : '');
+            const tagHtml = active
+              ? '<span class="outfit-tag tag-active">使用中</span>'
+              : '<span class="outfit-tag tag-owned">已擁有 · 點擊切換</span>';
+            btn.innerHTML = `
+              <img src="${h.img}" alt="${h.name}" draggable="false" />
+              <strong>${h.name}</strong>
+              <span>${h.desc}</span>
+              ${tagHtml}
+            `;
+            btn.addEventListener('click', () => {
+              state.avatarMode = 'hero';
+              state.heroId = h.id;
+              player.lastSrc = '';
+              syncPlayerDom();
+              saveState();
+              renderWardrobe();
+              spawnFx(player.x, player.y - 4, '✨', 7);
+              showToast(`✨ 已切換為星軌英雄【${h.name}】！`);
+              syncToParent();
+            });
+            grid.appendChild(btn);
+          });
+          return;
+        }
+
+        OUTFITS.forEach(o => {
+          const owned = state.unlockedOutfits.includes(o.id);
+          // 過咗 12 月 31 日仍未解鎖嘅限定服飾自動隱藏；已解鎖嘅永久保留
+          if (o.eventOnly && !owned && !isXmasEventActive()) return;
+
+          const active = state.avatarMode === 'summoner' && state.outfitId === o.id;
+          const variant = getOutfitVariant(o.id, state.gender);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'outfit-card' + (active ? ' selected' : '') + (!owned ? ' locked' : '');
+          const activeEvt = getActiveSeasonalEvent();
+          const isCnyReward = activeEvt && activeEvt.id === 'cny' && o.id === CNY_EVENT.outfitId;
+          const tagHtml = active
+            ? '<span class="outfit-tag tag-active">穿著中</span>'
+            : owned
+              ? '<span class="outfit-tag tag-owned">已擁有 · 點擊換上</span>'
+              : o.eventOnly
+                ? `<span class="outfit-tag tag-event">🎄 集印 ${(state.xmasStamps || []).length}/${XMAS_EVENT.requiredStamps} 解鎖</span>`
+                : isCnyReward
+                  ? `<span class="outfit-tag tag-event">🧧 新春集印 ${(state.cnyStamps || []).length}/${CNY_EVENT.requiredStamps} 或 🔒 ${o.price.toLocaleString()}金幣</span>`
+                  : `<span class="outfit-tag tag-price">🔒 ${o.price.toLocaleString()} 金幣解鎖</span>`;
+          btn.innerHTML = `
+            <img src="${variant.img}" alt="${o.name}" draggable="false" />
+            <strong>${o.name}</strong>
+            <span>${o.desc}</span>
+            ${tagHtml}
+          `;
+          btn.addEventListener('click', () => {
+            if (!owned) {
+              if (o.eventOnly) {
+                wardrobeModal.classList.remove('open');
+                renderMissions();
+                missionsModal.classList.add('open');
+                showToast(`🎄 每日完成全部 3 項花園委託可蓋 1 印，集滿 12 個即免費解鎖！`);
+                return;
+              }
+              if (state.coins < o.price) {
+                showToast(`金幣唔夠解鎖【${o.name}】（需要 ${o.price.toLocaleString()} 金幣）`);
+                return;
+              }
+              state.coins -= o.price;
+              state.unlockedOutfits.push(o.id);
+              state.avatarMode = 'summoner';
+              state.outfitId = o.id;
+              player.lastSrc = '';
+              syncPlayerDom();
+              updateHud();
+              saveState();
+              renderWardrobe();
+              spawnFx(player.x, player.y - 4, '✨', 8);
+              showToast(`🎉 成功以 ${o.price.toLocaleString()} 金幣解鎖並換上【${o.name}】！`);
+              syncToParent({ coins: -o.price });
+              return;
+            }
+            state.avatarMode = 'summoner';
+            state.outfitId = o.id;
+            player.lastSrc = '';
+            syncPlayerDom();
+            saveState();
+            renderWardrobe();
+            showToast(`✨ 已換上【${o.name}】！`);
+            syncToParent();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll('#wardrobeCatTabs .modal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          wardrobeTab = tab.dataset.wtab === 'hero' ? 'hero' : 'summoner';
+          renderWardrobe();
+        });
+      });
+
+      document.querySelectorAll('#genderTabs .gender-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.avatarMode = 'summoner';
+          state.gender = tab.dataset.gender === 'f' ? 'f' : 'm';
+          player.lastSrc = '';
+          syncPlayerDom();
+          saveState();
+          renderWardrobe();
+          showToast(state.gender === 'f' ? '👧 已切換為女生角色！' : '👦 已切換為男生角色！');
+          syncToParent();
+        });
+      });
+
+      function openWardrobe() {
+        wardrobeTab = state.avatarMode === 'hero' ? 'hero' : 'summoner';
+        renderWardrobe();
+        wardrobeModal.classList.add('open');
+      }
+
+      document.getElementById('btnWardrobe').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openWardrobe();
+      });
+      document.getElementById('btnCloseWardrobe').addEventListener('click', () => {
+        wardrobeModal.classList.remove('open');
+      });
+
+      function renderMonsterRoster() {
+        const eligibleAll = MONSTER_CATALOG.filter(m => !allowedMonsterIds || allowedMonsterIds.has(m.id));
+        const startersCount = eligibleAll.filter(m => m.cat === 'starter').length;
+        const shanhaiCount = eligibleAll.filter(m => m.cat === 'shanhai').length;
+        const starterTabBtn = document.querySelector('#monsterCatTabs [data-mtab="starter"]');
+        const shanhaiTabBtn = document.querySelector('#monsterCatTabs [data-mtab="shanhai"]');
+        if (starterTabBtn) {
+          starterTabBtn.style.display = startersCount ? '' : 'none';
+          starterTabBtn.textContent = `🌱 起始夥伴（${startersCount}）`;
+        }
+        if (shanhaiTabBtn) {
+          shanhaiTabBtn.style.display = shanhaiCount ? '' : 'none';
+          shanhaiTabBtn.textContent = `🐉 山海經神獸（${shanhaiCount}）`;
+        }
+        if (monsterTab === 'starter' && !startersCount && shanhaiCount) monsterTab = 'shanhai';
+        if (monsterTab === 'shanhai' && !shanhaiCount && startersCount) monsterTab = 'starter';
+
+        document.querySelectorAll('#monsterCatTabs .modal-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.mtab === monsterTab);
+        });
+
+        const activeSet = new Set(Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : []);
+        const activeNames = MONSTER_CATALOG.filter(m => activeSet.has(m.id) && (!allowedMonsterIds || allowedMonsterIds.has(m.id))).map(m => m.name);
+        const infoEl = document.getElementById('monsterRosterInfo');
+        if (infoEl) {
+          infoEl.innerHTML = `
+            <span>放養中：<strong>${activeNames.length} / 3</strong>${activeNames.length ? '（' + activeNames.join(' · ') + '）' : '（尚未選擇怪獸）'}</span>
+            <span style="font-size:11px; color:#7A5430;">點擊派出或收回 · 最多同時 3 隻於草地散步</span>
+          `;
+        }
+
+        const grid = document.getElementById('monsterGrid');
+        grid.innerHTML = '';
+        const list = eligibleAll.filter(m => m.cat === monsterTab);
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#7A5430; font-size:13px;">暫時未擁有此類別怪獸～</div>';
+          return;
+        }
+        list.forEach(m => {
+          const isActive = activeSet.has(m.id);
+          const stat = (state.monsterStats && state.monsterStats[m.id]) || { affection: 1 };
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'outfit-card' + (isActive ? ' selected' : '');
+          const tagHtml = isActive
+            ? '<span class="outfit-tag tag-active">放養中 · 點擊收回</span>'
+            : '<span class="outfit-tag tag-owned">點擊派出牧場</span>';
+          btn.innerHTML = `
+            <img class="${m.extraClass === 'monster-thunder' ? 'monster-thunder-img' : ''}" src="${m.idleImg}" alt="${m.name}" draggable="false" />
+            <strong>${m.name}</strong>
+            <span>${m.desc} · 親密 Lv.${stat.affection || 1}</span>
+            ${tagHtml}
+          `;
+          btn.addEventListener('click', () => {
+            let next = Array.isArray(state.activeMonsterIds) ? [...state.activeMonsterIds] : [];
+            if (next.includes(m.id)) {
+              if (next.length <= 1) {
+                showToast('🐾 牧場至少要保留 1 隻怪獸散步呀～');
+                return;
+              }
+              next = next.filter(id => id !== m.id);
+              state.activeMonsterIds = next;
+              rebuildPastureMonsters();
+              updateHud();
+              saveState();
+              renderMonsterRoster();
+              showToast(`📦 已將【${m.name}】收回休息！`);
+              syncToParent();
+              return;
+            }
+            if (next.length >= 3) {
+              showToast(`🐾 牧場最多同時放養 3 隻怪獸！請先收回其中 1 隻再派出【${m.name}】`);
+              return;
+            }
+            next.push(m.id);
+            state.activeMonsterIds = next;
+            rebuildPastureMonsters();
+            updateHud();
+            saveState();
+            renderMonsterRoster();
+            spawnFx(75, 74, '✨', 6);
+            showToast(`🐾 【${m.name}】已來到牧場散步啦！`);
+            syncToParent();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll('#monsterCatTabs .modal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          monsterTab = tab.dataset.mtab === 'shanhai' ? 'shanhai' : 'starter';
+          renderMonsterRoster();
+        });
+      });
+
+      document.getElementById('btnMonsters').addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderMonsterRoster();
+        monstersModal.classList.add('open');
+      });
+      document.getElementById('btnCloseMonsters').addEventListener('click', () => {
+        monstersModal.classList.remove('open');
+      });
+
+      /* =====================================================================
+         7. 數理甘露：小一至小六純文字題庫生成器（或優先抽主站無圖題庫）
+         ===================================================================== */
+      const mathModal = document.getElementById('mathModal');
+      let quizStep = 0;
+      let quizLocked = false;
+      let currentQ = null;
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function makeChoices(correctVal, formatter = (v) => String(v)) {
+        const set = new Set([correctVal]);
+        let guard = 0;
+        while (set.size < 4 && guard < 40) {
+          guard++;
+          const delta = randInt(-12, 12);
+          if (delta === 0) continue;
+          const cand = correctVal + delta;
+          if (cand >= 0) set.add(cand);
+        }
+        while (set.size < 4) set.add(correctVal + set.size + 1);
+        const arr = [...set].sort(() => Math.random() - 0.5);
+        return { options: arr.map(formatter), answer: formatter(correctVal) };
+      }
+
+      function generateLocalMathQuestion(grade) {
+        if (grade === 1) {
+          const a = randInt(3, 18), b = randInt(2, 15);
+          if (Math.random() < 0.55) {
+            const c = makeChoices(a + b);
+            return { question: `${a} + ${b} = ?`, ...c };
+          }
+          const big = Math.max(a, b) + 2, small = Math.min(a, b);
+          const c = makeChoices(big - small);
+          return { question: `${big} − ${small} = ?`, ...c };
+        }
+        if (grade === 2) {
+          if (Math.random() < 0.5) {
+            const a = randInt(2, 9), b = randInt(2, 9);
+            const c = makeChoices(a * b);
+            return { question: `${a} × ${b} = ?`, ...c };
+          }
+          const a = randInt(18, 65), b = randInt(12, 34);
+          const c = makeChoices(a + b);
+          return { question: `${a} + ${b} = ?`, ...c };
+        }
+        if (grade === 3) {
+          if (Math.random() < 0.55) {
+            const a = randInt(6, 15), b = randInt(3, 9);
+            const c = makeChoices(a * b);
+            return { question: `${a} × ${b} = ?`, ...c };
+          }
+          const b = randInt(3, 9), ans = randInt(4, 12);
+          const c = makeChoices(ans);
+          return { question: `${b * ans} ÷ ${b} = ?`, ...c };
+        }
+        if (grade === 4) {
+          const a = randInt(12, 35), b = randInt(3, 9), d = randInt(5, 25);
+          if (Math.random() < 0.5) {
+            const ans = a * b + d;
+            const c = makeChoices(ans);
+            return { question: `${a} × ${b} + ${d} = ?`, ...c };
+          }
+          const div = randInt(4, 9), q = randInt(11, 24);
+          const c = makeChoices(q);
+          return { question: `${div * q} ÷ ${div} = ?`, ...c };
+        }
+        if (grade === 5) {
+          if (Math.random() < 0.5) {
+            // 小數加減（避免浮點誤差用整數十分位計算）
+            const a = randInt(15, 85), b = randInt(12, 65);
+            const ans = a + b;
+            const c = makeChoices(ans, v => (v / 10).toFixed(1));
+            return { question: `${(a / 10).toFixed(1)} + ${(b / 10).toFixed(1)} = ?`, ...c };
+          }
+          const base = randInt(4, 15), h = randInt(4, 12);
+          const area = base * h;
+          const c = makeChoices(area, v => `${v} cm²`);
+          return { question: `長方形長 ${base} cm、闊 ${h} cm，面積是多少？`, ...c };
+        }
+        // 小六：百分數或簡易方程
+        if (Math.random() < 0.5) {
+          const pct = [10, 20, 25, 40, 50, 75][randInt(0, 5)];
+          const total = [40, 60, 80, 100, 120, 200][randInt(0, 5)];
+          const ans = (total * pct) / 100;
+          const c = makeChoices(ans);
+          return { question: `${total} 的 ${pct}% 是多少？`, ...c };
+        }
+        const x = randInt(3, 15), m = randInt(2, 6), add = randInt(4, 18);
+        const rhs = m * x + add;
+        const c = makeChoices(x);
+        return { question: `解方程：${m}y + ${add} = ${rhs}，y = ?`, ...c };
+      }
+
+      function pickMathQuestion(grade) {
+        if (externalQuestionPool && externalQuestionPool.length > 0) {
+          const matching = externalQuestionPool.filter(q => Number(q.grade) === grade);
+          const pool = matching.length ? matching : externalQuestionPool;
+          const q = pool[Math.floor(Math.random() * pool.length)];
+          return {
+            question: q.question,
+            options: q.options,
+            answer: String(q.answer),
+            steps: Array.isArray(q.steps) ? q.steps : [],
+            unitId: q.unitName || q.unitKey || ''
+          };
+        }
+        return generateLocalMathQuestion(grade);
+      }
+
+      let mathHighlightOn = false;
+
+      function resetMathSpeakUi() {
+        if (window.StudyTools && typeof window.StudyTools.stopSpeech === 'function') {
+          window.StudyTools.stopSpeech();
+        }
+        const speakBtn = document.getElementById('btnMathSpeak');
+        if (speakBtn) {
+          speakBtn.classList.remove('is-speaking');
+          speakBtn.textContent = '🔊 讀題';
+        }
+      }
+
+      function renderQuestionText() {
+        const qEl = document.getElementById('uiQuestionText');
+        const hlBtn = document.getElementById('btnMathHighlight');
+        if (hlBtn) hlBtn.classList.toggle('is-active', mathHighlightOn);
+        if (!qEl || !currentQ) return;
+        if (mathHighlightOn && window.StudyTools && typeof window.StudyTools.highlightQuestionHtml === 'function') {
+          qEl.innerHTML = window.StudyTools.highlightQuestionHtml(currentQ.question);
+        } else {
+          qEl.textContent = currentQ.question;
+        }
+      }
+
+      function renderWrongScaffolding(chosen) {
+        const box = document.getElementById('uiMathExplain');
+        if (!box || !currentQ) return;
+        const ansStr = String(currentQ.answer || '').trim();
+        let heading = '💡 諗一諗解題步驟，再試多一次：';
+        let steps = [];
+        let tip = '提示：先圈出題目入面嘅數字同關鍵字，再分步計多次！';
+        if (window.StudyTools && typeof window.StudyTools.buildExplanation === 'function') {
+          const res = window.StudyTools.buildExplanation(
+            {
+              question: currentQ.question,
+              correctAnswer: ansStr,
+              steps: currentQ.steps || [],
+              unitId: currentQ.unitId || ''
+            },
+            chosen,
+            currentQ.unitId || ''
+          );
+          if (res && res.heading) heading = `${res.heading}（再試揀正確答案！）`;
+          const escaped = ansStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const eqRe = escaped ? new RegExp('([=＝]\\s*)' + escaped + '$') : null;
+          steps = (Array.isArray(res && res.steps) ? res.steps : [])
+            .filter(s => s && !s.includes('核對正確答案'))
+            .map(s => (eqRe ? s.replace(eqRe, '$1？') : s));
+          if (res && res.tip) tip = res.tip;
+        }
+        const stepsHtml = steps.length
+          ? `<ol class="math-explain__steps">${steps.map(s => `<li>${escapeHtmlLocal(s)}</li>`).join('')}</ol>`
+          : '';
+        box.innerHTML = `
+          <div class="math-explain__head">${escapeHtmlLocal(heading)}</div>
+          ${stepsHtml}
+          <div class="math-explain__tip">${escapeHtmlLocal(tip)}</div>
+        `;
+        box.hidden = false;
+      }
+
+      function escapeHtmlLocal(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      const btnMathSpeak = document.getElementById('btnMathSpeak');
+      if (btnMathSpeak) {
+        btnMathSpeak.addEventListener('click', () => {
+          if (!currentQ || !window.StudyTools || typeof window.StudyTools.speakText !== 'function') {
+            showToast('呢部裝置暫時未支援語音讀題～');
+            return;
+          }
+          if (btnMathSpeak.classList.contains('is-speaking')) {
+            resetMathSpeakUi();
+            return;
+          }
+          const ok = window.StudyTools.speakText(currentQ.question, (speaking) => {
+            btnMathSpeak.classList.toggle('is-speaking', Boolean(speaking));
+            btnMathSpeak.textContent = speaking ? '🔇 停止' : '🔊 讀題';
+          });
+          if (!ok) showToast('呢部裝置暫時未支援語音讀題～');
+        });
+      }
+
+      const btnMathHighlight = document.getElementById('btnMathHighlight');
+      if (btnMathHighlight) {
+        btnMathHighlight.addEventListener('click', () => {
+          mathHighlightOn = !mathHighlightOn;
+          renderQuestionText();
+        });
+      }
+
+      function renderGradeTabs() {
+        const wrap = document.getElementById('gradeTabs');
+        wrap.innerHTML = '';
+        for (let g = 1; g <= 6; g++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'grade-tab' + (state.grade === g ? ' active' : '');
+          b.textContent = `小${['一','二','三','四','五','六'][g - 1]}`;
+          b.addEventListener('click', () => {
+            state.grade = g;
+            saveState();
+            renderGradeTabs();
+            loadNextQuestion();
+          });
+          wrap.appendChild(b);
+        }
+      }
+
+      function loadNextQuestion() {
+        quizLocked = false;
+        resetMathSpeakUi();
+        const explainBox = document.getElementById('uiMathExplain');
+        if (explainBox) {
+          explainBox.hidden = true;
+          explainBox.innerHTML = '';
+        }
+        document.getElementById('uiQuizProgress').textContent = `第 ${quizStep + 1} / 3 題`;
+        currentQ = pickMathQuestion(state.grade);
+        renderQuestionText();
+        const grid = document.getElementById('uiChoices');
+        grid.innerHTML = '';
+        currentQ.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'choice-btn';
+          b.textContent = opt;
+          b.addEventListener('click', () => handleAnswer(b, String(opt)));
+          grid.appendChild(b);
+        });
+      }
+
+      function handleAnswer(btn, chosen) {
+        if (quizLocked) return;
+        if (chosen === String(currentQ.answer)) {
+          quizLocked = true;
+          resetMathSpeakUi();
+          btn.classList.add('correct');
+          quizStep += 1;
+          if (quizStep >= 3) {
+            setTimeout(() => completeMathDew(), 420);
+          } else {
+            setTimeout(() => loadNextQuestion(), 420);
+          }
+        } else {
+          btn.classList.add('wrong');
+          btn.disabled = true;
+          renderWrongScaffolding(chosen);
+          showToast('差少少！睇下下面解題提示再試過～');
+        }
+      }
+
+      function completeMathDew() {
+        ensureToday(state);
+        resetMathSpeakUi();
+        mathModal.classList.remove('open');
+        state.daily.dewUsed += 1;
+        state.coopWeek.dews = (state.coopWeek.dews || 0) + 1;
+        state.coins += 15;
+        state.exp += 1;
+
+        const shift = 6 * 3600 * 1000;
+        let boosted = 0;
+        state.plots.forEach(p => {
+          if (p.crop && getPlotProgress(p) < 1) {
+            p.plantedAt -= shift;
+            boosted++;
+            spawnFx(p.x, p.y, '💧', 3);
+            spawnFx(p.x, p.y - 2, '✨', 3);
+          }
+        });
+
+        const gotCatchup = (state.daily.dewUsed >= 2 && !state.daily.catchupUsed)
+          ? tryAwardCatchupSeasonalStamp()
+          : false;
+
+        updateHud();
+        renderPlots();
+        saveState();
+        syncToParent({ coins: 15, exp: 1 });
+        if (!gotCatchup) {
+          showToast(boosted > 0
+            ? `✨ 數理甘露成功！${boosted} 棵作物即時催熟 +6 小時，另獲 +15 金幣、+1 EXP包！`
+            : `✨ 數理甘露完成！獲得 +15 金幣、+1 EXP包（種咗作物再施展可全場催熟喔！）`
+          );
+        }
+      }
+
+      document.getElementById('btnMathDew').addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureToday(state);
+        if (state.daily.dewUsed >= MAX_DAILY_DEW) {
+          showToast('✨ 今日 3 次數理甘露已用完，聽日再嚟施展魔法啦！');
+          return;
+        }
+        quizStep = 0;
+        renderGradeTabs();
+        loadNextQuestion();
+        mathModal.classList.add('open');
+      });
+      document.getElementById('btnCloseMath').addEventListener('click', () => {
+        resetMathSpeakUi();
+        mathModal.classList.remove('open');
+      });
+
+      /* =====================================================================
+         8. 今日牧場委託 & 季節 12 印章集印卡（聖誕 2026 -> 2027 新春無縫接軌 + 週末雙倍 + 甘露補印）
+         ===================================================================== */
+      const missionsModal = document.getElementById('missionsModal');
+      const xmasUnlockOverlay = document.getElementById('xmasUnlockOverlay');
+      let lastUnlockedEvent = XMAS_EVENT;
+
+      function showSeasonalUnlockCelebration(ev) {
+        const activeEvt = ev || getActiveSeasonalEvent() || XMAS_EVENT;
+        lastUnlockedEvent = activeEvt;
+        const imgEl = document.getElementById('unlockOutfitImg');
+        if (imgEl) imgEl.src = getOutfitVariant(activeEvt.outfitId, state.gender).img;
+        const tEl = document.getElementById('unlockTitleText');
+        if (tEl) tEl.textContent = activeEvt.outfitName;
+        const cEl = document.getElementById('unlockCaptionText');
+        if (cEl) cEl.textContent = activeEvt.caption;
+        xmasUnlockOverlay.classList.add('open');
+      }
+
+      document.getElementById('btnCloseUnlock').addEventListener('click', () => {
+        xmasUnlockOverlay.classList.remove('open');
+      });
+
+      document.getElementById('btnEquipXmasNow').addEventListener('click', () => {
+        const targetEvt = lastUnlockedEvent || getActiveSeasonalEvent() || XMAS_EVENT;
+        state.avatarMode = 'summoner';
+        state.outfitId = targetEvt.outfitId;
+        player.lastSrc = '';
+        syncPlayerDom();
+        saveState();
+        syncToParent();
+        xmasUnlockOverlay.classList.remove('open');
+        missionsModal.classList.remove('open');
+        spawnFx(player.x, player.y - 5, targetEvt.icon, 6);
+        spawnFx(player.x, player.y - 7, '✨', 6);
+        showToast(`${targetEvt.icon} 已換上期間限定【${targetEvt.outfitName}】！`);
+      });
+
+      function checkUnlockSeasonalOutfit(ev) {
+        const activeEvt = ev || getActiveSeasonalEvent();
+        if (!activeEvt) return false;
+        const arr = Array.isArray(state[activeEvt.stampsKey]) ? state[activeEvt.stampsKey] : [];
+        const alreadyUnlocked = state.unlockedOutfits.includes(activeEvt.outfitId);
+        if (!alreadyUnlocked && arr.length >= activeEvt.requiredStamps) {
+          state.unlockedOutfits.push(activeEvt.outfitId);
+          saveState();
+          syncToParent();
+          spawnFx(player.x, player.y - 5, activeEvt.icon, 6);
+          spawnFx(player.x, player.y - 7, '✨', 6);
+          showSeasonalUnlockCelebration(activeEvt);
+          showToast(`🎉 恭喜集滿 ${activeEvt.requiredStamps} 個季節印章！已解鎖【${activeEvt.outfitName}】！`);
+          return true;
+        }
+        return false;
+      }
+
+      function checkUnlockXmasOutfit() {
+        return checkUnlockSeasonalOutfit(getActiveSeasonalEvent() || XMAS_EVENT);
+      }
+
+      function tryAwardDailyXmasStamp() {
+        const ev = getActiveSeasonalEvent();
+        if (!ev) return;
+        const allClaimed = MISSION_DEFS.every(m => !!state.daily.claimed[m.id]);
+        if (!allClaimed) return;
+        const today = getHktDateStr();
+        if (!Array.isArray(state[ev.stampsKey])) state[ev.stampsKey] = [];
+        const arr = state[ev.stampsKey];
+        if (arr.includes(today)) return;
+        arr.push(today);
+        let added = 1;
+        if (isHktWeekend() && arr.length < ev.requiredStamps) {
+          const wkndTag = `${today}#wknd`;
+          if (!arr.includes(wkndTag)) {
+            arr.push(wkndTag);
+            added = 2;
+          }
+        }
+        saveState();
+        syncToParent();
+        if (!checkUnlockSeasonalOutfit(ev)) {
+          showToast(added === 2
+            ? `${ev.icon} 週末雙倍印章！一口氣蓋下 2 個印章（${arr.length}/${ev.requiredStamps}）！`
+            : `${ev.icon} 今日全清花園委託！成功蓋下第 ${arr.length}/${ev.requiredStamps} 個季節印章！`
+          );
+        }
+      }
+
+      function tryAwardCatchupSeasonalStamp() {
+        const ev = getActiveSeasonalEvent();
+        if (!ev || state.daily.catchupUsed || state.daily.dewUsed < 2) return false;
+        if (!Array.isArray(state[ev.stampsKey])) state[ev.stampsKey] = [];
+        const arr = state[ev.stampsKey];
+        if (state.unlockedOutfits.includes(ev.outfitId) || arr.length >= ev.requiredStamps) return false;
+        const today = getHktDateStr();
+        const tag = `${today}#catchup`;
+        if (arr.includes(tag)) return false;
+        arr.push(tag);
+        state.daily.catchupUsed = true;
+        saveState();
+        syncToParent();
+        if (!checkUnlockSeasonalOutfit(ev)) {
+          showToast(`✨ 今日完成 2 次數理甘露！獲得補印獎勵 ${ev.icon}（${arr.length}/${ev.requiredStamps}）`);
+        }
+        return true;
+      }
+
+      function renderXmasStampCard() {
+        const box = document.getElementById('xmasStampBox');
+        const ev = getActiveSeasonalEvent();
+        const fallbackXmas = !ev && state.unlockedOutfits.includes(XMAS_EVENT.outfitId) ? XMAS_EVENT : null;
+        const cardEvt = ev || fallbackXmas;
+        if (!cardEvt) {
+          box.innerHTML = '';
+          return;
+        }
+        const stampsArr = Array.isArray(state[cardEvt.stampsKey]) ? state[cardEvt.stampsKey] : [];
+        const unlocked = state.unlockedOutfits.includes(cardEvt.outfitId);
+        const count = stampsArr.length;
+        const today = getHktDateStr();
+        const todayStamped = stampsArr.includes(today);
+        const weekendNow = isHktWeekend();
+
+        let cellsHtml = '';
+        for (let i = 0; i < cardEvt.requiredStamps; i++) {
+          const stamped = i < count;
+          const rawStamp = stampsArr[i] || '';
+          const dateLabel = stamped && rawStamp
+            ? (rawStamp.includes('#wknd') ? '雙倍' : rawStamp.includes('#catchup') ? '補印' : rawStamp.slice(5, 10).replace('-', '/'))
+            : `#${i + 1}`;
+          cellsHtml += `
+            <div class="stamp-cell ${stamped ? 'stamped' : ''}">
+              ${stamped ? `<span class="s-ico">${cardEvt.icon}</span>` : ''}
+              <span>${dateLabel}</span>
+            </div>
+          `;
+        }
+
+        const statusText = unlocked
+          ? `🎉 已集滿 ${cardEvt.requiredStamps} 印章並永久解鎖【${cardEvt.outfitName}】！`
+          : todayStamped
+            ? `✅ 今日已蓋印（${count}/${cardEvt.requiredStamps}）${state.daily.catchupUsed ? ' · 甘露補印已領' : ' · 做滿2次數理甘露可再補領1印'}`
+            : `完成下方 3 項委託蓋印${weekendNow ? '（🔥 週末雙倍印章生效中！）' : '（做滿2次數理甘露可補領1印）'}`;
+
+        box.innerHTML = `
+          <div class="xmas-card ${cardEvt.id === 'cny' ? 'theme-cny' : ''}">
+            <div class="xmas-head">
+              <div class="xmas-title">
+                ${cardEvt.title}
+                <small>${cardEvt.subtitle}</small>
+              </div>
+              <div class="xmas-reward-preview">
+                <img src="${getOutfitVariant(cardEvt.outfitId, state.gender).img}" alt="${cardEvt.outfitName}" draggable="false" />
+                <div style="font-size:11px;font-weight:700;color:#8E2318;line-height:1.25;">${cardEvt.outfitName}<br /><span style="color:#6E4427;font-weight:600;">${unlocked ? '已解鎖' : `${count}/${cardEvt.requiredStamps} 印`}</span></div>
+              </div>
+            </div>
+            <div class="stamp-grid">${cellsHtml}</div>
+            <div class="xmas-foot">
+              <span>${statusText}</span>
+              ${isAdminMode && !unlocked ? `<button class="preview-tag" id="btnTestStamp" type="button">${cardEvt.icon} 試玩：+1 印章</button>` : ''}
+            </div>
+          </div>
+        `;
+
+        const testBtn = document.getElementById('btnTestStamp');
+        if (testBtn) {
+          testBtn.addEventListener('click', () => {
+            if (!Array.isArray(state[cardEvt.stampsKey])) state[cardEvt.stampsKey] = [];
+            const arr = state[cardEvt.stampsKey];
+            if (arr.length >= cardEvt.requiredStamps) return;
+            const prefix = cardEvt.id === 'cny' ? '2027-01-' : '2026-12-';
+            arr.push(`${prefix}${String(arr.length + 1).padStart(2, '0')}`);
+            saveState();
+            syncToParent();
+            if (!checkUnlockSeasonalOutfit(cardEvt)) {
+              showToast(`${cardEvt.icon} 試玩蓋印成功（${arr.length}/${cardEvt.requiredStamps}）`);
+            }
+            updateHud();
+            renderMissions();
+          });
+        }
+      }
+
+      function renderMissions() {
+        ensureToday(state);
+        renderXmasStampCard();
+        const list = document.getElementById('missionList');
+        list.innerHTML = '';
+        MISSION_DEFS.forEach(m => {
+          const prog = Math.min(m.target, getMissionProgress(m.id));
+          const claimed = !!state.daily.claimed[m.id];
+          const ready = prog >= m.target && !claimed;
+
+          const row = document.createElement('div');
+          row.className = 'mission-item';
+          row.innerHTML = `
+            <div class="mission-info">
+              <strong>${m.title}（${prog}/${m.target}）</strong>
+              <small>獎勵：${m.rewardText}</small>
+            </div>
+          `;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mission-btn' + (claimed ? ' claimed' : ready ? ' claimable' : '');
+          btn.textContent = claimed ? '✓ 已領取' : ready ? '領取獎勵' : '進行中';
+          btn.disabled = !ready;
+          if (ready) {
+            btn.addEventListener('click', () => {
+              state.daily.claimed[m.id] = true;
+              state.coins += m.rewardCoins;
+              state.exp += m.rewardExp;
+              updateHud();
+              saveState();
+              spawnFx(player.x, player.y - 4, '✨', 6);
+              showToast(`🎁 完成委託！獲得 ${m.rewardText}`);
+              syncToParent({ coins: m.rewardCoins, exp: m.rewardExp });
+              tryAwardDailyXmasStamp();
+              renderMissions();
+            });
+          }
+          row.appendChild(btn);
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('btnMissions').addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderMissions();
+        missionsModal.classList.add('open');
+      });
+      document.getElementById('btnCloseMissions').addEventListener('click', () => {
+        missionsModal.classList.remove('open');
+      });
+
+      /* =====================================================================
+         8B. 班級廣場：拜訪同學牧場（每日幫淋水 +15 金幣）& 全班合作目標看板
+         ===================================================================== */
+      const friendsModal = document.getElementById('friendsModal');
+      let plazaTab = 'visit';
+      let visitingPeerNick = '';
+      const MAX_DAILY_FRIEND_WATER = 3;
+      const COOP_REWARD_TIERS = [
+        { goal: 10, title: '🌱 班級嫩芽里程碑', coins: 30, exp: 0, text: '+30 金幣' },
+        { goal: 25, title: '🌿 班級豐收里程碑', coins: 50, exp: 1, text: '+50 金幣 · +1 EXP包' },
+        { goal: 50, title: '🏆 班級星靈奇蹟獎', coins: 100, exp: 2, text: '+100 金幣 · +2 EXP包' }
+      ];
+
+      function getPeerAvatarSrc(prev) {
+        const rp = (prev && typeof prev === 'object') ? prev : {};
+        if (rp.avatarMode === 'hero' && rp.heroId) {
+          const hero = HEROES.find(h => h.id === rp.heroId);
+          if (hero) return { src: hero.img, label: hero.name };
+        }
+        const oid = Math.max(0, Math.floor(Number(rp.outfitId) || 0));
+        const gender = rp.gender === 'f' ? 'f' : 'm';
+        const oObj = OUTFITS.find(o => o.id === oid) || OUTFITS[0];
+        return { src: getOutfitVariant(oid, gender).img, label: oObj.name };
+      }
+
+      function waterFriendFarm(peer) {
+        ensureToday(state);
+        if (!peer || !peer.nickname) return;
+        const list = state.daily.wateredFriends;
+        if (list.includes(peer.nickname)) {
+          showToast(`💧 今日已經幫【${peer.nickname}】淋過水啦～`);
+          return;
+        }
+        if (list.length >= MAX_DAILY_FRIEND_WATER) {
+          showToast(`💧 今日幫同學淋水次數已達上限（${MAX_DAILY_FRIEND_WATER} 次），聽日繼續互助！`);
+          return;
+        }
+        list.push(peer.nickname);
+        state.coins += 15;
+        state.coopWeek.waters = (state.coopWeek.waters || 0) + 1;
+        updateHud();
+        saveState();
+        syncToParent({ coins: 15 });
+        spawnFx(50, 50, '💧', 5);
+        showToast(`💧 幫【${peer.nickname}】嘅菜園淋水成功！獲得 +15 金幣，全班合作進度 +1！`);
+        renderFriendsModal();
+      }
+
+      function renderFriendsModal() {
+        ensureToday(state);
+        document.querySelectorAll('#plazaTabs .modal-tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.ptab === plazaTab);
+        });
+        const body = document.getElementById('friendsModalBody');
+        if (!body) return;
+
+        if (plazaTab === 'coop') {
+          const coop = getEffectiveClassCoop();
+          const pct = Math.min(100, Math.round((coop.totalActions / 50) * 100));
+          const claimed = new Set(Array.isArray(state.coopWeek && state.coopWeek.claimedTiers) ? state.coopWeek.claimedTiers : []);
+          const tiersHtml = COOP_REWARD_TIERS.map(tier => {
+            const unlocked = coop.totalActions >= tier.goal;
+            const isClaimed = claimed.has(tier.goal);
+            const btnLabel = isClaimed ? '✓ 已領取' : unlocked ? '領取全班獎勵' : `還差 ${Math.max(0, tier.goal - coop.totalActions)} 分`;
+            return `
+              <div class="coop-tier-card">
+                <div class="mission-info">
+                  <strong>${tier.title}（${tier.goal} 分）</strong>
+                  <small>個人獎勵：${tier.text}</small>
+                </div>
+                <button type="button" class="mission-btn ${isClaimed ? 'claimed' : unlocked ? 'claimable' : ''}" data-cooptier="${tier.goal}" ${unlocked && !isClaimed ? '' : 'disabled'}>${btnLabel}</button>
+              </div>
+            `;
+          }).join('');
+
+          body.innerHTML = `
+            <div class="coop-board">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:15px;color:#3E2716;">🏆 ${escapeHtmlLocal(coop.className || '我的班級')} · 本週合作目標</strong>
+                <span style="font-size:12px;font-weight:700;color:#7A5430;">活躍 ${coop.memberCount} 位同學 · 進度 ${coop.totalActions} / 50 分</span>
+              </div>
+              <div class="coop-bar"><div class="coop-bar__fill" style="width:${pct}%"></div></div>
+              <div style="font-size:12px;font-weight:600;color:#5B3D24;display:flex;gap:12px;flex-wrap:wrap;">
+                <span>🌾 全班收成：${coop.harvests} 次（+1分/次）</span>
+                <span>✨ 數理甘露：${coop.dews} 次（+2分/次）</span>
+                <span>💧 鄰居互助淋水：${coop.waters} 次（+1分/次）</span>
+              </div>
+            </div>
+            <div class="coop-tier-list">${tiersHtml}</div>
+          `;
+
+          body.querySelectorAll('[data-cooptier]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const goal = Number(btn.dataset.cooptier);
+              const tier = COOP_REWARD_TIERS.find(t => t.goal === goal);
+              if (!tier) return;
+              const curCoop = getEffectiveClassCoop();
+              if (curCoop.totalActions < tier.goal) return;
+              if (!Array.isArray(state.coopWeek.claimedTiers)) state.coopWeek.claimedTiers = [];
+              if (state.coopWeek.claimedTiers.includes(tier.goal)) return;
+              state.coopWeek.claimedTiers.push(tier.goal);
+              state.coins += tier.coins;
+              state.exp += tier.exp;
+              updateHud();
+              saveState();
+              syncToParent({ coins: tier.coins, exp: tier.exp });
+              spawnFx(player.x, player.y - 4, '🏆', 6);
+              showToast(`🎉 領取【${tier.title}】獎勵！獲得 ${tier.text}`);
+              renderFriendsModal();
+            });
+          });
+          return;
+        }
+
+        const watered = state.daily.wateredFriends || [];
+        const remainWater = Math.max(0, MAX_DAILY_FRIEND_WATER - watered.length);
+        let previewHtml = '';
+        if (visitingPeerNick) {
+          const peer = classPeers.find(p => p && p.nickname === visitingPeerNick);
+          if (peer) {
+            const rp = peer.ranchPreview || {};
+            const av = getPeerAvatarSrc(rp);
+            const monImgs = (Array.isArray(rp.activeMonsterIds) ? rp.activeMonsterIds : ['fire'])
+              .slice(0, 3)
+              .map(id => MONSTER_CATALOG.find(m => m.id === id))
+              .filter(Boolean)
+              .map(m => `<img class="${m.extraClass === 'monster-thunder' ? 'monster-thunder-img' : ''}" src="${m.idleImg}" alt="${escapeHtmlLocal(m.name)}" title="${escapeHtmlLocal(m.name)}" />`)
+              .join('');
+            previewHtml = `
+              <div class="friend-preview-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong style="font-size:13px;color:#2E4A1E;">🏡 正在參觀：${escapeHtmlLocal(peer.nickname)} 嘅牧場（${escapeHtmlLocal(av.label)}）</strong>
+                  <button type="button" class="parchment-btn" id="btnClosePeerPreview" style="min-height:28px;font-size:11px;padding:3px 9px;">收起</button>
+                </div>
+                <div class="friend-preview-stage">
+                  <img src="${av.src}" alt="${escapeHtmlLocal(peer.nickname)}" />
+                  ${monImgs}
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        if (!classPeers.length) {
+          body.innerHTML = `
+            <div style="padding:18px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;line-height:1.6;">
+              🌱 暫時未有同班同學牧場資料～<br />
+              只要登入正式帳戶並填好<strong>班別</strong>（例如 4A / 5B），就可以見到同班同學，每日免費幫最多 3 位同學淋水（每次獲 +15 金幣）兼齊齊衝全班週目標！
+            </div>
+          `;
+          return;
+        }
+
+        const cardsHtml = classPeers.map((peer, idx) => {
+          const av = getPeerAvatarSrc(peer.ranchPreview);
+          const already = watered.includes(peer.nickname);
+          const mons = ((peer.ranchPreview && peer.ranchPreview.activeMonsterIds) || []).length;
+          return `
+            <div class="friend-card">
+              <div class="friend-card__info">
+                <img class="friend-card__avatar" src="${av.src}" alt="${escapeHtmlLocal(peer.nickname)}" />
+                <div>
+                  <div class="friend-card__name">${escapeHtmlLocal(peer.nickname)} <span style="font-size:11px;color:#8E5C2A;font-weight:600;">${escapeHtmlLocal(peer.className || '')}</span></div>
+                  <div class="friend-card__sub">${escapeHtmlLocal(av.label)} · 放養中 ${mons} 隻精靈</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="parchment-btn" data-visit-idx="${idx}" style="min-height:36px;">👀 參觀</button>
+                <button type="button" class="wood-btn" data-water-idx="${idx}" style="min-height:36px;" ${already || remainWater <= 0 ? 'disabled' : ''}>
+                  ${already ? '✓ 已淋水' : '💧 幫淋水 (+15金)'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6E4427;flex-wrap:wrap;">
+            <span>🤝 同班夥伴牧場（${classPeers.length} 位）</span>
+            <span>💧 今日仲可以幫同學淋水：<strong>${remainWater} / ${MAX_DAILY_FRIEND_WATER}</strong> 次</span>
+          </div>
+          ${previewHtml}
+          <div class="friends-list">${cardsHtml}</div>
+        `;
+
+        const closePrev = document.getElementById('btnClosePeerPreview');
+        if (closePrev) {
+          closePrev.addEventListener('click', () => {
+            visitingPeerNick = '';
+            renderFriendsModal();
+          });
+        }
+        body.querySelectorAll('[data-visit-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = classPeers[Number(btn.dataset.visitIdx)];
+            if (!p) return;
+            visitingPeerNick = p.nickname;
+            renderFriendsModal();
+          });
+        });
+        body.querySelectorAll('[data-water-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = classPeers[Number(btn.dataset.waterIdx)];
+            if (p) waterFriendFarm(p);
+          });
+        });
+      }
+
+      document.querySelectorAll('#plazaTabs .modal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          plazaTab = tab.dataset.ptab === 'coop' ? 'coop' : 'visit';
+          renderFriendsModal();
+        });
+      });
+
+      const btnClassPlaza = document.getElementById('btnClassPlaza');
+      if (btnClassPlaza) {
+        btnClassPlaza.addEventListener('click', (e) => {
+          e.stopPropagation();
+          renderFriendsModal();
+          friendsModal.classList.add('open');
+        });
+      }
+      const btnCloseFriends = document.getElementById('btnCloseFriends');
+      if (btnCloseFriends) {
+        btnCloseFriends.addEventListener('click', () => {
+          friendsModal.classList.remove('open');
+        });
+      }
+
+      /* =====================================================================
+         9. 工具列與試玩控制
+         ===================================================================== */
+      document.querySelectorAll('.seed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedTool = btn.dataset.tool;
+          updateHud();
+          saveState();
+        });
+      });
+
+      document.getElementById('btnFastForward').addEventListener('click', (e) => {
+        e.stopPropagation();
+        let cnt = 0;
+        const shift = 6 * 3600 * 1000;
+        state.plots.forEach(p => {
+          if (p.crop) { p.plantedAt -= shift; cnt++; }
+        });
+        saveState();
+        renderPlots();
+        showToast(cnt > 0 ? '⏩ 預覽快轉 +6 小時完成！' : '菜園暫時未種作物，先點空土格播種～');
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        localStorage.removeItem(SAVE_KEY);
+        state = defaultState();
+        if (allowedMonsterIds) {
+          state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id));
+          if (!state.activeMonsterIds.length) {
+            state.activeMonsterIds = MONSTER_CATALOG.filter(m => allowedMonsterIds.has(m.id)).slice(0, 3).map(m => m.id);
+          }
+        }
+        player.lastSrc = '';
+        syncPlayerDom();
+        rebuildPastureMonsters();
+        updateHud();
+        renderPlots();
+        showToast('↺ 已重設回初始示範狀態！');
+      });
+
+      // 啟動
+      createPlayerDom();
+      rebuildPastureMonsters();
+      renderPlots();
+      updateHud();
+      setInterval(renderPlots, 30000);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
