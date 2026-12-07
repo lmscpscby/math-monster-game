@@ -131,7 +131,7 @@
             }
         });
 
-        var clearsObj = u.trainingClears || {};
+        var clearsObj = u.trainingUnitClears || u.trainingClears || {};
         var trainingClears = Object.keys(clearsObj).filter(function (k) { return Number(clearsObj[k]) > 0; }).length;
         var owned = Array.isArray(u.ownedMonsters) ? u.ownedMonsters : [];
         var maxLv = 0;

@@ -55,12 +55,17 @@
             : [];
         var source = String(entry.source || '訓練場');
 
+        var steps = Array.isArray(entry.steps)
+            ? entry.steps.map(function (s) { return String(s == null ? '' : s).trim(); }).filter(Boolean)
+            : [];
+
         var item = {
             id: 'wn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             prompt: prompt,
             userAnswer: userAnswer || '（未作答）',
             correctAnswer: correctAnswer,
             options: opts,
+            steps: steps,
             source: source,
             ts: Date.now()
         };
@@ -86,7 +91,7 @@
         return sessionWrongs.slice();
     }
 
-    function renderSessionReview(containerId) {
+    function renderSessionReview(containerId, opts) {
         var el = document.getElementById(containerId);
         if (!el) return;
         if (!sessionWrongs.length) {
@@ -94,8 +99,13 @@
             el.innerHTML = '';
             return;
         }
+        var showSteps = !(opts && opts.showSteps === false);
         el.classList.remove('hidden');
         var rows = sessionWrongs.map(function (w, idx) {
+            var stepsHtml = '';
+            if (showSteps && Array.isArray(w.steps) && w.steps.length) {
+                stepsHtml = '<div class="wrong-review-steps">💡 解題：' + escHtml(w.steps.join(' ')) + '</div>';
+            }
             return (
                 '<li class="wrong-review-item">' +
                     '<div class="wrong-review-q">' + (idx + 1) + '. ' + escHtml(w.prompt) + '</div>' +
@@ -103,6 +113,7 @@
                         '<span class="wrong-review-yours">你的答案：' + escHtml(w.userAnswer) + '</span>' +
                         '<span class="wrong-review-correct">正確答案：' + escHtml(w.correctAnswer) + '</span>' +
                     '</div>' +
+                    stepsHtml +
                 '</li>'
             );
         }).join('');

@@ -4011,21 +4011,46 @@ body.training-open {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.08); }
 }
+#boss-attack-timer-badge.is-paused {
+    background: rgba(254, 243, 199, 0.96) !important;
+    border-color: #d97706 !important;
+    color: #92400e !important;
+}
+#view-battle #quiz-options-grid > button.is-correct-pick,
 .battle-option.is-correct-pick {
+    border-image: none !important;
+    border-width: 2px !important;
+    border-radius: 0.75rem !important;
     border-color: #16a34a !important;
     background: linear-gradient(180deg, #dcfce7, #86efac) !important;
     color: #14532d !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
     box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.45), 0 4px 14px rgba(22, 163, 74, 0.35) !important;
 }
+#view-battle #quiz-options-grid > button.is-wrong-pick,
 .battle-option.is-wrong-pick {
+    border-image: none !important;
+    border-width: 2px !important;
+    border-radius: 0.75rem !important;
     border-color: #dc2626 !important;
     background: linear-gradient(180deg, #fee2e2, #fca5a5) !important;
     color: #7f1d1d !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
     animation: vfxShakeLight 0.28s ease-out;
 }
+#view-battle #quiz-options-grid > button.is-correct-reveal,
 .battle-option.is-correct-reveal {
+    border-image: none !important;
+    border-width: 2px !important;
+    border-radius: 0.75rem !important;
     border-color: #15803d !important;
-    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.7) !important;
+    background: linear-gradient(180deg, #dcfce7, #bbf7d0) !important;
+    color: #14532d !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.7) !important;
 }
 @media (prefers-reduced-motion: reduce) {
     .codex-art-zoom, .adventure-total-strip__fill { transition: none; }
@@ -7239,4 +7264,314 @@ body.temple-read > footer {
         border-color: rgba(141, 90, 40, 0.85);
     }
 }
+
+/* =========================================================================
+   教學工具列（讀題／審題放大鏡／草稿紙）＋ 訓練區答錯詳解
+   ========================================================================= */
+.battle-study-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.55rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(251, 243, 224, 0.96), rgba(238, 217, 179, 0.94));
+    border: 2px solid #8d5a28;
+    box-shadow: 0 6px 14px rgba(70, 42, 16, 0.16);
+    color: #3a2412;
+}
+.study-tool-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.78rem;
+    border-radius: 10px;
+    border: 1.5px solid #8d5a28;
+    background: linear-gradient(180deg, #fffdf7, #f5e2ba);
+    color: #45230b;
+    font-weight: 900;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 2px 0 rgba(122, 72, 28, 0.45);
+    transition: filter 0.14s ease, transform 0.12s ease;
+}
+.study-tool-btn--sm {
+    padding: 0.28rem 0.65rem;
+    font-size: 0.75rem;
+}
+.study-tool-btn:active {
+    transform: translateY(1px);
+}
+.study-tool-btn.is-active,
+.study-tool-btn.is-speaking {
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    border-color: #92400e;
+    color: #3a1a04;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 2px 0 #78350f;
+}
+.study-tool-btn:focus-visible {
+    outline: 3px solid #d97706;
+    outline-offset: 2px;
+}
+.study-toolbar-hint {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #6b4424;
+}
+@media (max-width: 640px) {
+    .study-toolbar-hint {
+        display: none;
+    }
+}
+@media (hover: hover) and (pointer: fine) {
+    .study-tool-btn:hover {
+        filter: brightness(1.04);
+    }
+}
+
+.study-hl-num {
+    display: inline;
+    padding: 0.04rem 0.28rem;
+    margin: 0 0.04rem;
+    border-radius: 6px;
+    background: #fef08a;
+    color: #713f12;
+    border-bottom: 2px solid #eab308;
+    font-weight: 900;
+}
+.study-hl-key {
+    display: inline;
+    padding: 0.04rem 0.26rem;
+    margin: 0 0.04rem;
+    border-radius: 6px;
+    background: #dbeafe;
+    color: #1e3a8a;
+    border-bottom: 2px solid #3b82f6;
+    font-weight: 900;
+}
+
+.battle-wrong-explain {
+    border-radius: 16px;
+    border: 2px solid #b45309;
+    background: linear-gradient(180deg, rgba(255, 251, 238, 0.98), rgba(250, 236, 202, 0.97));
+    box-shadow: 0 10px 24px rgba(70, 42, 16, 0.22);
+    padding: 0.9rem 1rem;
+    color: #3a2412;
+    text-align: left;
+}
+.battle-wrong-explain__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(141, 90, 40, 0.25);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+.battle-wrong-explain__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+    font-weight: 900;
+    font-size: 1rem;
+    color: #92400e;
+}
+.battle-wrong-explain__compare {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.7rem;
+    margin-bottom: 0.65rem;
+}
+.explain-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.26rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+.explain-pill--wrong {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+}
+.explain-pill--correct {
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    color: #166534;
+}
+.battle-wrong-explain__steps {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #3a2412;
+}
+.battle-wrong-explain__tip {
+    margin: 0.6rem 0 0;
+    padding: 0.48rem 0.7rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px dashed rgba(180, 83, 9, 0.45);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #78350f;
+}
+.battle-wrong-explain__actions {
+    margin-top: 0.8rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.wrong-review-steps {
+    margin-top: 0.3rem;
+    padding-top: 0.28rem;
+    border-top: 1px dashed rgba(141, 90, 40, 0.24);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #78350f;
+    line-height: 1.45;
+}
+
+/* 草稿紙彈窗 */
+.scratchpad-modal {
+    color: #3a2412;
+}
+.scratchpad-preview {
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(255, 251, 240, 0.88);
+    border: 1px solid rgba(141, 90, 40, 0.3);
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #3a2412;
+    max-height: 4.8rem;
+    overflow-y: auto;
+}
+.scratchpad-tabs {
+    display: flex;
+    gap: 0.45rem;
+}
+.scratchpad-tab {
+    flex: 1;
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(141, 90, 40, 0.45);
+    background: rgba(255, 250, 240, 0.72);
+    color: #5c3a1c;
+    font-weight: 900;
+    font-size: 0.84rem;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.scratchpad-tab.is-active {
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    border-color: #92400e;
+    color: #3a1a04;
+}
+.scratchpad-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.55rem;
+}
+.scratchpad-color-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 2px solid #fff8e6;
+    box-shadow: 0 0 0 1.5px rgba(58, 36, 18, 0.45);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.scratchpad-color-btn.is-active {
+    box-shadow: 0 0 0 3px #f59e0b, 0 0 0 4.5px #451a03;
+    transform: scale(1.06);
+}
+.scratchpad-canvas-wrap {
+    border-radius: 14px;
+    border: 2px solid rgba(141, 90, 40, 0.5);
+    background-color: #fffdf6;
+    background-image:
+        linear-gradient(to right, rgba(180, 130, 70, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 130, 70, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+    overflow: hidden;
+}
+#study-scratchpad-canvas {
+    display: block;
+    width: 100%;
+    height: 250px;
+    touch-action: none;
+    cursor: crosshair;
+}
+.scratchpad-sym-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+}
+.scratchpad-sym-btn {
+    min-width: 38px;
+    min-height: 36px;
+    padding: 0.25rem 0.55rem;
+    border-radius: 8px;
+    border: 1.5px solid #8d5a28;
+    background: #fffbeb;
+    color: #451a03;
+    font-weight: 900;
+    font-size: 0.95rem;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.scratchpad-textarea {
+    width: 100%;
+    min-height: 210px;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    border: 2px solid rgba(141, 90, 40, 0.5);
+    background: #fffdf8;
+    color: #3a2412;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans TC", monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.55;
+    resize: vertical;
+}
+@media (pointer: coarse) {
+    .study-tool-btn,
+    .scratchpad-tab,
+    .scratchpad-sym-btn {
+        min-height: 44px;
+    }
+    .scratchpad-color-btn {
+        position: relative;
+        width: 36px;
+        height: 36px;
+    }
+    .scratchpad-color-btn::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 44px;
+        height: 44px;
+        transform: translate(-50%, -50%);
+    }
+}
+
 

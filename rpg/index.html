@@ -1964,7 +1964,7 @@
           player.shards[k] = Math.max(0, Math.floor(Number(msg.rpgShards[k]) || 0));
         }
       });
-      updateHUD();
+      updateTopHUD();
     });
 
     const collisionBtn = document.getElementById('btn-collision');
