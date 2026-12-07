@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = require('./read-site-source').readCombinedIndexHtml(root);
 
 function assert(cond, msg) {
   if (!cond) {
