@@ -27,6 +27,45 @@
         st_malakor: 'hero_malakor'
     };
 
+    var DECOR_ALLOWLISTS = {
+        house: ['classic', 'sakura', 'starlight', 'palace'],
+        pond: ['lotus', 'koi', 'ducks', 'fountain'],
+        slotLeft: ['none', 'scarecrow', 'lantern', 'swing'],
+        slotTop: ['none', 'windmill', 'tent', 'observatory'],
+        slotBottom: ['none', 'picnic', 'doghouse', 'statue'],
+        weather: ['sunny', 'auto_daynight', 'sakura', 'snow', 'meteor']
+    };
+
+    var PROP_IDS = ['scarecrow', 'lantern', 'swing', 'windmill', 'tent', 'observatory', 'picnic', 'doghouse', 'statue'];
+    var PROP_SLOT_GROUP = {
+        scarecrow: 'slotLeft',
+        lantern: 'slotLeft',
+        swing: 'slotLeft',
+        windmill: 'slotTop',
+        tent: 'slotTop',
+        observatory: 'slotTop',
+        picnic: 'slotBottom',
+        doghouse: 'slotBottom',
+        statue: 'slotBottom'
+    };
+    var PROP_DEFAULTS = {
+        scarecrow: { x: 15.8, y: 61.8 },
+        lantern: { x: 35.5, y: 69.5 },
+        swing: { x: 17.0, y: 60.5 },
+        windmill: { x: 55.8, y: 24.8 },
+        tent: { x: 48.0, y: 25.5 },
+        observatory: { x: 55.8, y: 24.8 },
+        picnic: { x: 45.0, y: 78.0 },
+        doghouse: { x: 54.5, y: 77.2 },
+        statue: { x: 54.5, y: 77.2 }
+    };
+
+    var STICKER_IDS = ['pretty', 'watered', 'cool_pet', 'coop', 'harvest', 'thanks'];
+
+    var WATER_MULTIPLIERS = { 1: 1.25, 2: 1.35, 3: 1.5 };
+
+    var CROP_HOURS = { wheat: 18, berry: 20, herb: 24 };
+
     function toHktShiftedDate(dateObj) {
         var ms = (dateObj instanceof Date && isFinite(dateObj.getTime()))
             ? dateObj.getTime()
@@ -168,6 +207,9 @@
                 petCount: 0,
                 claimed: {},
                 wateredFriends: [],
+                pickedFriends: [],
+                likedFriends: [],
+                visitPetCount: 0,
                 catchupUsed: false
             };
         }
@@ -184,6 +226,9 @@
             petCount: Math.max(0, Math.min(999, Math.floor(Number(d.petCount) || 0))),
             claimed: claimed,
             wateredFriends: uniqueStrings(d.wateredFriends, 10),
+            pickedFriends: uniqueStrings(d.pickedFriends, 10),
+            likedFriends: uniqueStrings(d.likedFriends, 10),
+            visitPetCount: Math.max(0, Math.min(10, Math.floor(Number(d.visitPetCount) || 0))),
             catchupUsed: Boolean(d.catchupUsed)
         };
     }
@@ -233,6 +278,164 @@
         return out;
     }
 
+    function normalizePlacedProps(rawPlaced, legacySlots) {
+        var out = [];
+        var seen = {};
+        if (Array.isArray(rawPlaced)) {
+            for (var i = 0; i < rawPlaced.length && out.length < 6; i++) {
+                var item = rawPlaced[i];
+                if (!item || typeof item !== 'object') continue;
+                var id = String(item.id || '').trim();
+                if (PROP_IDS.indexOf(id) === -1 || seen[id]) continue;
+                seen[id] = true;
+                var defPos = PROP_DEFAULTS[id] || { x: 50, y: 65 };
+                var nx = Number(item.x);
+                var ny = Number(item.y);
+                var cx = isFinite(nx) ? Math.max(9, Math.min(91, nx)) : defPos.x;
+                var cy = isFinite(ny) ? Math.max(21, Math.min(87, ny)) : defPos.y;
+                out.push({
+                    id: id,
+                    x: Math.round(cx * 10) / 10,
+                    y: Math.round(cy * 10) / 10
+                });
+            }
+            return out;
+        }
+        var legacy = (legacySlots && typeof legacySlots === 'object') ? legacySlots : {};
+        ['slotLeft', 'slotTop', 'slotBottom'].forEach(function (slotKey) {
+            var val = String(legacy[slotKey] || 'none');
+            if (val !== 'none' && PROP_IDS.indexOf(val) !== -1 && !seen[val] && out.length < 6) {
+                seen[val] = true;
+                var def = PROP_DEFAULTS[val] || { x: 50, y: 65 };
+                out.push({ id: val, x: def.x, y: def.y });
+            }
+        });
+        return out;
+    }
+
+    function normalizeDecor(rawDecor) {
+        var d = (rawDecor && typeof rawDecor === 'object') ? rawDecor : {};
+        var house = DECOR_ALLOWLISTS.house.indexOf(d.house) !== -1 ? d.house : 'classic';
+        var pond = DECOR_ALLOWLISTS.pond.indexOf(d.pond) !== -1 ? d.pond : 'lotus';
+        var slotLeft = DECOR_ALLOWLISTS.slotLeft.indexOf(d.slotLeft) !== -1 ? d.slotLeft : 'none';
+        var slotTop = DECOR_ALLOWLISTS.slotTop.indexOf(d.slotTop) !== -1 ? d.slotTop : 'none';
+        var slotBottom = DECOR_ALLOWLISTS.slotBottom.indexOf(d.slotBottom) !== -1 ? d.slotBottom : 'none';
+        var weather = DECOR_ALLOWLISTS.weather.indexOf(d.weather) !== -1 ? d.weather : 'sunny';
+
+        var placed = normalizePlacedProps(d.placed, { slotLeft: slotLeft, slotTop: slotTop, slotBottom: slotBottom });
+
+        var validToken = {};
+        Object.keys(DECOR_ALLOWLISTS).forEach(function (cat) {
+            DECOR_ALLOWLISTS[cat].forEach(function (val) {
+                if (val !== 'none') validToken[cat + ':' + val] = true;
+            });
+        });
+
+        var defaults = ['house:classic', 'pond:lotus', 'weather:sunny', 'weather:auto_daynight'];
+        var rawUnlocked = Array.isArray(d.unlocked) ? d.unlocked : [];
+        var seen = {};
+        var unlocked = [];
+        defaults.concat(rawUnlocked).forEach(function (tok) {
+            var s = String(tok || '').trim();
+            if (!s || !validToken[s] || seen[s]) return;
+            if (unlocked.length >= 40) return;
+            seen[s] = true;
+            unlocked.push(s);
+        });
+        [
+            ['house', house, 'classic'],
+            ['pond', pond, 'lotus'],
+            ['slotLeft', slotLeft, 'none'],
+            ['slotTop', slotTop, 'none'],
+            ['slotBottom', slotBottom, 'none'],
+            ['weather', weather, 'sunny']
+        ].forEach(function (entry) {
+            var tok = entry[0] + ':' + entry[1];
+            if (entry[1] !== entry[2] && validToken[tok] && !seen[tok] && unlocked.length < 40) {
+                seen[tok] = true;
+                unlocked.push(tok);
+            }
+        });
+        placed.forEach(function (p) {
+            var grp = PROP_SLOT_GROUP[p.id];
+            if (!grp) return;
+            var tok = grp + ':' + p.id;
+            if (validToken[tok] && !seen[tok] && unlocked.length < 40) {
+                seen[tok] = true;
+                unlocked.push(tok);
+            }
+        });
+
+        return {
+            house: house,
+            pond: pond,
+            slotLeft: slotLeft,
+            slotTop: slotTop,
+            slotBottom: slotBottom,
+            weather: weather,
+            unlocked: unlocked,
+            placed: placed
+        };
+    }
+
+    function normalizeUpgrades(rawUpgrades) {
+        var u = (rawUpgrades && typeof rawUpgrades === 'object') ? rawUpgrades : {};
+        return {
+            waterLv: Math.max(1, Math.min(3, Math.floor(Number(u.waterLv) || 1))),
+            soilLv: Math.max(1, Math.min(3, Math.floor(Number(u.soilLv) || 1))),
+            fenceLv: Math.max(1, Math.min(2, Math.floor(Number(u.fenceLv) || 1)))
+        };
+    }
+
+    function normalizeGuestbook(rawGb) {
+        var arr = Array.isArray(rawGb) ? rawGb : [];
+        var validKinds = { water: true, pick: true, sticker: true };
+        var clean = [];
+        for (var i = 0; i < arr.length; i++) {
+            var item = arr[i];
+            if (!item || typeof item !== 'object') continue;
+            var from = String(item.from || '').trim().slice(0, 32);
+            if (!from) continue;
+            var kind = validKinds[item.kind] ? item.kind : 'sticker';
+            var sid = String(item.stickerId || '').trim();
+            if (kind === 'sticker' && STICKER_IDS.indexOf(sid) === -1) sid = 'pretty';
+            if (kind !== 'sticker' && STICKER_IDS.indexOf(sid) === -1) sid = '';
+            var at = Math.max(0, Math.floor(Number(item.at) || 0));
+            clean.push({
+                from: from,
+                className: String(item.className || '').trim().slice(0, 16),
+                kind: kind,
+                stickerId: sid,
+                at: at
+            });
+        }
+        clean.sort(function (a, b) { return b.at - a.at; });
+        return clean.slice(0, 12);
+    }
+
+    function compactPlotsForPreview(rawPlots, waterLv, nowMs) {
+        var compacted = compactPlots(rawPlots);
+        var mult = WATER_MULTIPLIERS[Math.max(1, Math.min(3, Math.floor(Number(waterLv) || 1)))] || 1.25;
+        var now = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
+        var out = [];
+        for (var i = 0; i < compacted.length; i++) {
+            var p = compacted[i];
+            if (!p || !p.c) continue;
+            var hours = CROP_HOURS[p.c] || 18;
+            var totalMs = hours * 3600 * 1000;
+            var elapsed = Math.max(0, now - p.t);
+            var prog = Math.min(1, (elapsed * (p.w ? mult : 1)) / totalMs);
+            out.push({
+                i: i,
+                c: p.c,
+                w: p.w ? 1 : 0,
+                r: prog >= 1 ? 1 : 0,
+                p: Math.round(prog * 100)
+            });
+        }
+        return out;
+    }
+
     function compactRanchState(raw, nowDate) {
         if (!raw || typeof raw !== 'object') return null;
         var today = getHktDateStr(nowDate);
@@ -242,6 +445,9 @@
         var heroId = String(raw.heroId || 'hero_elden').trim() || 'hero_elden';
         var outfitId = Math.max(0, Math.floor(Number(raw.outfitId) || 0));
         var updatedAt = Math.max(0, Math.floor(Number(raw.updatedAt) || Date.now()));
+        var decor = normalizeDecor(raw.decor);
+        var upgrades = normalizeUpgrades(raw.upgrades);
+        var maxMon = upgrades.fenceLv >= 2 ? 4 : 3;
         return {
             gender: gender,
             avatarMode: avatarMode,
@@ -250,11 +456,16 @@
             unlockedOutfits: normalizeUnlockedOutfits(raw.unlockedOutfits),
             xmasStamps: uniqueStrings(raw.xmasStamps, 20),
             cnyStamps: uniqueStrings(raw.cnyStamps, 20),
-            activeMonsterIds: uniqueStrings(raw.activeMonsterIds, 3),
+            activeMonsterIds: uniqueStrings(raw.activeMonsterIds, maxMon),
             monsterStats: normalizeMonsterStats(raw.monsterStats),
             daily: normalizeDaily(raw.daily, today),
             coopWeek: normalizeCoopWeek(raw.coopWeek, weekKey),
             plots: compactPlots(raw.plots),
+            decor: decor,
+            upgrades: upgrades,
+            likesCount: Math.max(0, Math.floor(Number(raw.likesCount) || 0)),
+            guestbook: normalizeGuestbook(raw.guestbook),
+            lastReadGuestbookAt: Math.max(0, Math.floor(Number(raw.lastReadGuestbookAt) || 0)),
             updatedAt: updatedAt
         };
     }
@@ -312,9 +523,33 @@
                 petCount: Math.max(a.daily.petCount, b.daily.petCount),
                 claimed: mergedClaimed,
                 wateredFriends: uniqueStrings(a.daily.wateredFriends.concat(b.daily.wateredFriends), 10),
+                pickedFriends: uniqueStrings((a.daily.pickedFriends || []).concat(b.daily.pickedFriends || []), 10),
+                likedFriends: uniqueStrings((a.daily.likedFriends || []).concat(b.daily.likedFriends || []), 10),
+                visitPetCount: Math.max(a.daily.visitPetCount || 0, b.daily.visitPetCount || 0),
                 catchupUsed: Boolean(a.daily.catchupUsed || b.daily.catchupUsed)
             };
         }
+
+        var mergedDecor = normalizeDecor(Object.assign({}, winner.decor, {
+            unlocked: (a.decor ? a.decor.unlocked : []).concat(b.decor ? b.decor.unlocked : [])
+        }));
+
+        var mergedUpgrades = {
+            waterLv: Math.max(a.upgrades.waterLv, b.upgrades.waterLv),
+            soilLv: Math.max(a.upgrades.soilLv, b.upgrades.soilLv),
+            fenceLv: Math.max(a.upgrades.fenceLv, b.upgrades.fenceLv)
+        };
+        var maxMon = mergedUpgrades.fenceLv >= 2 ? 4 : 3;
+
+        var gbSeen = {};
+        var mergedGb = [];
+        a.guestbook.concat(b.guestbook).forEach(function (entry) {
+            var dedupeKey = entry.from + '|' + entry.kind + '|' + entry.stickerId + '|' + Math.floor(entry.at / 60000);
+            if (gbSeen[dedupeKey]) return;
+            gbSeen[dedupeKey] = true;
+            mergedGb.push(entry);
+        });
+        mergedGb = normalizeGuestbook(mergedGb);
 
         return {
             gender: winner.gender,
@@ -324,11 +559,16 @@
             unlockedOutfits: normalizeUnlockedOutfits(a.unlockedOutfits.concat(b.unlockedOutfits)),
             xmasStamps: uniqueStrings(a.xmasStamps.concat(b.xmasStamps), 20),
             cnyStamps: uniqueStrings(a.cnyStamps.concat(b.cnyStamps), 20),
-            activeMonsterIds: winner.activeMonsterIds.slice(0, 3),
+            activeMonsterIds: winner.activeMonsterIds.slice(0, maxMon),
             monsterStats: mergedStats,
             daily: mergedDaily,
             coopWeek: mergedCoop,
             plots: winner.plots,
+            decor: mergedDecor,
+            upgrades: mergedUpgrades,
+            likesCount: Math.max(a.likesCount || 0, b.likesCount || 0),
+            guestbook: mergedGb,
+            lastReadGuestbookAt: Math.max(a.lastReadGuestbookAt || 0, b.lastReadGuestbookAt || 0),
             updatedAt: Math.max(a.updatedAt, b.updatedAt)
         };
     }
@@ -389,15 +629,30 @@
         var rs = user.ranchState && typeof user.ranchState === 'object' ? user.ranchState : {};
         var wk = getHktWeekKey();
         var cw = normalizeCoopWeek(rs.coopWeek, wk);
+        var upgrades = normalizeUpgrades(rs.upgrades);
+        var decorFull = normalizeDecor(rs.decor);
+        var maxMon = upgrades.fenceLv >= 2 ? 4 : 3;
         var active = Array.isArray(rs.activeMonsterIds) && rs.activeMonsterIds.length
-            ? uniqueStrings(rs.activeMonsterIds, 3)
-            : getOwnedRanchMonsterIds(user).slice(0, 3);
+            ? uniqueStrings(rs.activeMonsterIds, maxMon)
+            : getOwnedRanchMonsterIds(user).slice(0, maxMon);
         return {
             avatarMode: rs.avatarMode === 'hero' ? 'hero' : 'summoner',
             heroId: String(rs.heroId || 'hero_elden'),
             outfitId: Math.max(0, Math.floor(Number(rs.outfitId) || 0)),
             gender: rs.gender === 'f' ? 'f' : 'm',
             activeMonsterIds: active,
+            decor: {
+                house: decorFull.house,
+                pond: decorFull.pond,
+                slotLeft: decorFull.slotLeft,
+                slotTop: decorFull.slotTop,
+                slotBottom: decorFull.slotBottom,
+                weather: decorFull.weather,
+                placed: decorFull.placed
+            },
+            upgrades: upgrades,
+            likesCount: Math.max(0, Math.floor(Number(rs.likesCount) || 0)),
+            plots: compactPlotsForPreview(rs.plots, upgrades.waterLv),
             coopWeek: cw
         };
     }
@@ -468,7 +723,11 @@
                 heroId: 'hero_elden',
                 outfitId: 0,
                 gender: 'm',
-                activeMonsterIds: ['fire', 'water', 'grass']
+                activeMonsterIds: ['fire', 'water', 'grass'],
+                decor: { house: 'classic', pond: 'lotus', slotLeft: 'none', slotTop: 'none', slotBottom: 'none', weather: 'sunny', placed: [] },
+                upgrades: { waterLv: 1, soilLv: 1, fenceLv: 1 },
+                likesCount: 0,
+                plots: []
             };
             classmates.push({
                 nickname: String(p.nickname),
@@ -546,11 +805,19 @@
     global.RanchBridge = {
         MAIN_TO_RANCH_MONSTER: MAIN_TO_RANCH_MONSTER,
         MAIN_TO_RANCH_HERO: MAIN_TO_RANCH_HERO,
+        DECOR_ALLOWLISTS: DECOR_ALLOWLISTS,
+        PROP_IDS: PROP_IDS,
+        STICKER_IDS: STICKER_IDS,
         getHktDateStr: getHktDateStr,
         getHktWeekKey: getHktWeekKey,
         gradeNumberFromClass: gradeNumberFromClass,
         getOwnedRanchMonsterIds: getOwnedRanchMonsterIds,
         getOwnedRanchHeroIds: getOwnedRanchHeroIds,
+        normalizePlacedProps: normalizePlacedProps,
+        normalizeDecor: normalizeDecor,
+        normalizeUpgrades: normalizeUpgrades,
+        normalizeGuestbook: normalizeGuestbook,
+        compactPlotsForPreview: compactPlotsForPreview,
         compactRanchState: compactRanchState,
         mergeRanchStates: mergeRanchStates,
         buildRanchQuestionPool: buildRanchQuestionPool,

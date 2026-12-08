@@ -210,6 +210,252 @@
       border-radius: 50%;
     }
 
+    .mailbox-hotspot {
+      left: 40.5%;
+      top: 57.5%;
+      width: 6.4%;
+      height: 11.5%;
+      transform: translate(-50%, -50%);
+      z-index: 260;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mailbox-hotspot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 3px rgba(34, 18, 8, 0.45));
+      pointer-events: none;
+    }
+    .mailbox-dot {
+      display: none;
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #E11D48;
+      border: 2px solid #FFF8E6;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      animation: badgePulse 1.4s ease-in-out infinite;
+    }
+    .mailbox-dot.show { display: block; }
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    /* ── Phase A：牧場外觀疊層與天氣特效（正常模式 pointer-events: none 絕不阻擋點擊） ── */
+    .decor-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .decor-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .decor-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 3px rgba(26, 14, 6, 0.35));
+    }
+    .decor-house { left: 29.2%; top: 38.2%; width: 14.2%; height: 22%; z-index: 145; }
+    .decor-house--sakura { left: 30.8%; top: 43.2%; width: 17.5%; height: 27%; }
+    .decor-pond { left: 21.8%; top: 82.0%; width: 15.2%; height: 18%; z-index: 115; }
+    .decor-pond--koi, .decor-pond--ducks { animation: pondBob 3.6s ease-in-out infinite; }
+    .decor-prop { width: 9.4%; height: 15.2%; }
+    .decor-slot-left { left: 15.8%; top: 61.8%; width: 9.2%; height: 15.5%; z-index: 210; }
+    .decor-slot-top { left: 55.8%; top: 24.8%; width: 9.4%; height: 15.8%; z-index: 110; }
+    .decor-slot-bottom { left: 54.5%; top: 77.2%; width: 9.4%; height: 14.8%; z-index: 265; }
+
+    .decor-prop.is-editable {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      z-index: 620 !important;
+      border-radius: 12px;
+      border: 2px dashed rgba(254, 240, 138, 0.92);
+      background: rgba(254, 243, 199, 0.22);
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .decor-prop.is-selected {
+      z-index: 640 !important;
+      border: 2.5px solid #FDE047;
+      background: rgba(254, 240, 138, 0.38);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
+    }
+    .decor-prop.is-dragging {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.07);
+      transition: none;
+    }
+    .decor-prop.is-blocked {
+      border-color: #FB7185 !important;
+      background: rgba(244, 63, 94, 0.28) !important;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.4) !important;
+    }
+    .decor-prop-label {
+      position: absolute;
+      left: 50%;
+      top: -19px;
+      transform: translateX(-50%);
+      background: rgba(78, 47, 26, 0.94);
+      color: #FEF3C7;
+      border: 1px solid #F5C451;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    .decor-remove-btn {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #FFF8E6;
+      background: #E11D48;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+      padding: 0;
+    }
+
+    .edit-zones-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 590;
+      display: none;
+    }
+    #stage.is-editing-layout .edit-zones-layer {
+      display: block;
+    }
+    #stage.is-editing-layout .hotspot,
+    #stage.is-editing-layout .plot-slot,
+    #stage.is-editing-layout .entity {
+      pointer-events: none !important;
+    }
+    #stage.is-editing-layout .house-label {
+      display: none;
+    }
+    .edit-forbidden-zone {
+      position: absolute;
+      border-radius: 16px;
+      border: 2px dashed rgba(251, 113, 133, 0.85);
+      background: rgba(225, 29, 72, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .edit-forbidden-zone span {
+      background: rgba(136, 19, 55, 0.84);
+      color: #FFE4E6;
+      border: 1px solid rgba(253, 164, 175, 0.75);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    @keyframes pondBob {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+      50% { transform: translate(-50%, -50%) translateY(-2.5px); }
+    }
+
+    .weather-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 480;
+    }
+    .weather-tint {
+      position: absolute;
+      inset: 0;
+      transition: background 0.6s ease;
+    }
+    .weather-tint.dusk {
+      background: linear-gradient(180deg, rgba(251, 146, 60, 0.18) 0%, rgba(217, 119, 6, 0.14) 55%, rgba(88, 28, 135, 0.12) 100%);
+    }
+    .weather-tint.night {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.34) 0%, rgba(30, 41, 89, 0.24) 65%, rgba(15, 23, 42, 0.26) 100%);
+    }
+    .weather-particle {
+      position: absolute;
+      top: -8%;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: weatherFall linear infinite;
+    }
+    .weather-petal {
+      width: 9px;
+      height: 6px;
+      border-radius: 70% 30% 70% 30%;
+      background: linear-gradient(135deg, #FFC0CB, #FF7EA5);
+      box-shadow: 0 0 4px rgba(255, 160, 190, 0.65);
+    }
+    .weather-snow {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 6px rgba(224, 242, 254, 0.9);
+    }
+    .weather-firefly {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FEF08A;
+      box-shadow: 0 0 9px 2px rgba(250, 204, 21, 0.85);
+      animation: fireflyGlow 3.2s ease-in-out infinite;
+    }
+    .weather-meteor {
+      width: 34px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FEF08A, #FFFFFF);
+      transform: rotate(28deg);
+      animation: meteorStreak 4.5s linear infinite;
+    }
+    @keyframes weatherFall {
+      0% { transform: translate3d(0, -5%, 0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.95; }
+      90% { opacity: 0.9; }
+      100% { transform: translate3d(38px, 112vh, 0) rotate(320deg); opacity: 0; }
+    }
+    @keyframes fireflyGlow {
+      0%, 100% { opacity: 0.25; transform: translate(0, 0) scale(0.8); }
+      50% { opacity: 1; transform: translate(6px, -8px) scale(1.25); }
+    }
+    @keyframes meteorStreak {
+      0%, 72% { opacity: 0; transform: translate3d(-40px, -20px, 0) rotate(28deg); }
+      78% { opacity: 1; }
+      92% { opacity: 0; transform: translate3d(260px, 150px, 0) rotate(28deg); }
+      100% { opacity: 0; }
+    }
+
     /* ── 菜園 16 格等角土格（對齊 bg.webp 實測中心點） ── */
     .plot-slot {
       position: absolute;
@@ -236,6 +482,17 @@
       pointer-events: none;
     }
 
+    .plot-slot.soil-lv2 .soil-ring {
+      background: radial-gradient(circle, rgba(46, 24, 10, 0.34) 0%, rgba(46, 24, 10, 0) 76%);
+      border-color: rgba(110, 68, 39, 0.35);
+    }
+
+    .plot-slot.soil-lv3 .soil-ring {
+      background: radial-gradient(circle, rgba(161, 98, 7, 0.28) 0%, rgba(161, 98, 7, 0) 76%);
+      border-color: rgba(245, 196, 81, 0.72);
+      box-shadow: inset 0 0 6px rgba(254, 240, 138, 0.45);
+    }
+
     .plot-slot.watered .soil-ring {
       background: radial-gradient(circle, rgba(56, 30, 14, 0.44) 0%, rgba(56, 30, 14, 0) 75%);
     }
@@ -244,6 +501,16 @@
       border-color: rgba(255, 226, 110, 0.92);
       box-shadow: 0 0 10px rgba(255, 215, 80, 0.78);
       animation: readyPulse 1.4s ease-in-out infinite;
+    }
+
+    .plot-slot.visit-share .soil-ring {
+      border-color: rgba(110, 231, 183, 0.92);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+    }
+    .plot-badge.share-badge {
+      background: linear-gradient(180deg, #047857, #065F46);
+      color: #ECFDF5;
+      border-color: #6EE7B7;
     }
 
     .plot-slot .crop-img {
@@ -1521,6 +1788,269 @@
       background: linear-gradient(180deg, #FFF2EA 0%, #FFE0D0 100%);
     }
 
+    /* ── Phase A+B：建設商店、小信箱與拜訪同學模式樣式 ── */
+    .top-bar.is-visiting {
+      background: linear-gradient(180deg, #2B603A 0%, #1C4327 100%);
+      border-bottom-color: #93E18A;
+    }
+    .top-bar.is-editing-layout {
+      background: linear-gradient(180deg, #6E4514 0%, #4A2C0A 100%);
+      border-bottom-color: #F7C75B;
+    }
+    .top-bar.is-editing-layout .brand-badge {
+      background: #FFD86E;
+      color: #462605;
+      border-color: #8A5310;
+    }
+    .top-bar.is-editing-layout .visit-like-pill {
+      background: rgba(255, 244, 212, 0.18);
+      border-color: rgba(255, 221, 134, 0.6);
+      color: #FFF4D4;
+    }
+    .visit-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .visit-brand-group[hidden],
+    .brand-group[hidden],
+    .dock-mode-wrap[hidden],
+    .build-props-bar[hidden] {
+      display: none !important;
+    }
+    .dock-mode-wrap {
+      display: contents;
+    }
+    .dock-mode-wrap > .seed-btn,
+    .dock-mode-wrap > .magic-btn,
+    .dock-mode-wrap > .visit-green-btn,
+    .dock-mode-wrap > .edit-amber-btn {
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .edit-amber-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 2px solid #7A4A0B;
+      background: linear-gradient(180deg, #FFE48F 0%, #E7A127 100%);
+      color: #3D2204;
+      font-weight: 800;
+      font-size: 0.9rem;
+      line-height: 1.15;
+      cursor: pointer;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 2px 0 #563206;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .edit-amber-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 #563206;
+    }
+    .edit-amber-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+    .build-props-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin: 0 0 12px;
+      border-radius: 12px;
+      background: rgba(255, 245, 218, 0.96);
+      border: 2px solid #C89B54;
+      color: #4A2D0C;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 2px 0 rgba(122, 74, 11, 0.16);
+    }
+    .visit-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #A8E89A;
+      background: rgba(236, 253, 245, 0.16);
+      color: #ECFDF5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .visit-like-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 241, 242, 0.94);
+      color: #9F1239;
+      border: 1.5px solid #FDA4AF;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .visit-green-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 2px solid #A8E89A;
+      background: linear-gradient(180deg, #4BAE5B 0%, #2E8040 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(20, 62, 32, 0.35);
+      white-space: nowrap;
+    }
+    .visit-green-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .visit-sticker-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .host-entity {
+      height: 13.8%;
+      pointer-events: none;
+    }
+    .host-name-tag {
+      position: absolute;
+      left: 50%;
+      bottom: 104%;
+      transform: translateX(-50%);
+      background: rgba(28, 67, 39, 0.92);
+      color: #ECFDF5;
+      border: 1.5px solid #93E18A;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .build-grid {
+      padding: 14px 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .build-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 2.5px solid #B58742;
+      background: linear-gradient(180deg, #FDF6E6 0%, #EFE0BE 100%);
+      cursor: pointer;
+      font-family: inherit;
+      color: #4A2C16;
+    }
+    .build-card.selected {
+      border-color: #6E4427;
+      background: linear-gradient(180deg, #F4D484 0%, #DCA644 100%);
+      box-shadow: 0 0 0 2px #6E4427;
+    }
+    .build-card.locked {
+      background: linear-gradient(180deg, #EFE5CE 0%, #E0D0B0 100%);
+    }
+    .build-card__thumb {
+      height: 68px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+    }
+    .build-card__thumb img {
+      max-height: 68px;
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 3px rgba(42, 24, 16, 0.28));
+    }
+    .build-card strong { font-size: 13.5px; }
+    .build-card small { font-size: 11px; color: #6E4427; line-height: 1.35; }
+    .build-card__tag {
+      margin-top: auto;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .build-card__tag.is-active { background: #5A351C; color: #FFF2BE; }
+    .build-card__tag.is-owned  { background: #3E8449; color: #FFFFFF; }
+    .build-card__tag.is-price  { background: #E5BC63; color: #3B2210; border: 1px solid #9B6E34; }
+
+    .gb-body {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gb-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #D4A84B;
+      background: #FFF9EB;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4A2C16;
+    }
+    .gb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #C8993E;
+      background: #FAF2DF;
+      flex-wrap: wrap;
+    }
+    .gb-item__text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .gb-item__text strong { font-size: 13px; color: #3E2716; }
+    .gb-item__text span { font-size: 12px; color: #6E4427; font-weight: 600; }
+    .gb-item__text small { font-size: 11px; color: #8E5C2A; }
+
     /* ── 硬規則：Hover 只放喺精細指標裝置，避開 iPad Safari 黏貼 hover ── */
     @media (hover: hover) and (pointer: fine) {
       .wood-btn:hover,
@@ -1528,14 +2058,21 @@
       .parchment-btn:hover,
       .seed-btn:hover,
       .dock-trigger:hover,
+      .visit-green-btn:hover,
+      .visit-back-btn:hover,
+      .edit-amber-btn:hover:not(:disabled),
+      .decor-remove-btn:hover,
+      .decor-prop.is-editable:hover,
       .preview-tag:hover,
       .outfit-card:hover,
+      .build-card:hover,
       .choice-btn:hover,
       .gender-tab:hover,
       .modal-tab:hover,
       .mission-btn.claimable:hover,
       .math-tool-btn:hover,
-      .trophy-stand-hotspot:hover {
+      .trophy-stand-hotspot:hover,
+      .mailbox-hotspot:hover {
         filter: brightness(1.06);
       }
       .dock-group:hover .dock-popover {
@@ -1561,7 +2098,11 @@
       .modal-tab,
       .mission-btn,
       .dock-trigger,
-      .dock-popover button {
+      .dock-popover button,
+      .visit-green-btn,
+      .visit-back-btn,
+      .edit-amber-btn,
+      .build-card {
         min-height: 44px;
       }
     }
@@ -1569,11 +2110,23 @@
 </head>
 <body>
   <div id="app">
-    <header class="top-bar">
-      <div class="brand-group">
+    <header class="top-bar" id="topBar">
+      <div class="brand-group" id="topHomeBrand">
         <button class="back-lobby-btn" id="btnBackLobby" type="button">← 返回大廳</button>
         <span class="brand-badge">小小休憩區</span>
         <span class="brand-title">星靈像素牧場</span>
+      </div>
+      <div class="visit-brand-group" id="topVisitBrand" hidden>
+        <button class="visit-back-btn" id="btnExitVisitTop" type="button">← 返回自己牧場</button>
+        <span class="brand-badge" id="visitPeerBadge">串門子中</span>
+        <span class="brand-title" id="visitPeerTitle">正在拜訪同學牧場</span>
+        <span class="visit-like-pill" id="visitPeerLikes">❤️ 人氣 0</span>
+      </div>
+      <div class="visit-brand-group" id="topEditBrand" hidden>
+        <button class="edit-amber-btn" id="btnEditDoneTop" type="button">✓ 完成擺設</button>
+        <span class="brand-badge">自由佈置</span>
+        <span class="brand-title" id="editHeaderHint">拖曳擺設到草地，或點擺設再點空地擺放</span>
+        <span class="visit-like-pill" id="editPlacedCount">擺設 0/6</span>
       </div>
       <div class="resource-strip">
         <div class="res-pill demo-pill" id="uiDemoBadge" style="display:none;">🍎 示範沙盒</div>
@@ -1586,9 +2139,14 @@
     <main class="viewport">
       <div class="ranch-stage" id="stage">
         <img class="map-bg" id="mapBg" src="./assets/bg.webp" alt="星靈像素牧場" draggable="false" />
+        <div class="decor-layer" id="decorLayer"></div>
 
         <button class="hotspot house-hotspot" id="houseHotspot" type="button" aria-label="進入星靈農舍更衣室">
           <span class="house-label">🏠 農舍更衣室</span>
+        </button>
+        <button class="hotspot mailbox-hotspot" id="mailboxHotspot" type="button" aria-label="牧場小信箱">
+          <img id="mailboxIconImg" src="./assets/decor_mailbox.webp" alt="牧場信箱" draggable="false" />
+          <span class="mailbox-dot" id="mailboxBadgeDot"></span>
         </button>
         <button class="hotspot trophy-stand-hotspot" id="trophyStandHotspot" type="button" aria-label="牧場榮譽與節慶擺設">
           <span class="trophy-stand-badges" id="trophyStandBadges">🌱 牧場小樹</span>
@@ -1597,6 +2155,12 @@
 
         <div id="plotsLayer"></div>
         <div id="entitiesLayer"></div>
+        <div class="edit-zones-layer" id="editZonesLayer" aria-hidden="true">
+          <div class="edit-forbidden-zone" style="left:18%;top:18%;width:23%;height:37%;"><span>農舍區</span></div>
+          <div class="edit-forbidden-zone" style="left:53%;top:30%;width:29%;height:26%;"><span>農田區</span></div>
+          <div class="edit-forbidden-zone" style="left:8%;top:69%;width:29%;height:23%;"><span>池塘區</span></div>
+        </div>
+        <div class="weather-layer" id="weatherLayer"></div>
 
         <div class="dpad-wrap" id="dpadWrap">
           <div></div>
@@ -1615,71 +2179,100 @@
     </main>
 
     <footer class="bottom-dock">
-      <div class="dock-group dock-group--left" data-dock="seeds">
-        <button class="dock-trigger active" id="dockSeedTrigger" data-dock-toggle="seeds" type="button" aria-expanded="false">
-          <img id="dockSeedIcon" src="./assets/crop_wheat.webp" alt="" />
-          <span id="dockSeedLabel">種子 · 黃金麥</span>
-          <span class="dock-caret">▲</span>
+      <div class="dock-mode-wrap" id="homeDockGroup">
+        <div class="dock-group dock-group--left" data-dock="seeds">
+          <button class="dock-trigger active" id="dockSeedTrigger" data-dock-toggle="seeds" type="button" aria-expanded="false">
+            <img id="dockSeedIcon" src="./assets/crop_wheat.webp" alt="" />
+            <span id="dockSeedLabel">種子 · 黃金麥</span>
+            <span class="dock-caret">▲</span>
+          </button>
+          <div class="dock-popover" role="menu" aria-label="播種工具">
+            <div class="dock-popover-hint">先選種子，再點空泥格播種</div>
+            <button class="seed-btn active" data-tool="wheat" type="button">
+              <img src="./assets/crop_wheat.webp" alt="" />
+              <div>黃金麥<small>18h · +60金</small></div>
+            </button>
+            <button class="seed-btn" data-tool="berry" type="button">
+              <img src="./assets/crop_berry.webp" alt="" />
+              <div>經驗果<small>20h · +3EXP</small></div>
+            </button>
+            <button class="seed-btn" data-tool="herb" type="button">
+              <img src="./assets/crop_herb.webp" alt="" />
+              <div>回血草<small>24h · +1藥水</small></div>
+            </button>
+          </div>
+        </div>
+
+        <button class="seed-btn" id="btnWaterTool" data-tool="water" type="button">
+          <span style="font-size:18px; line-height:1;">💧</span>
+          <div id="waterToolText">澆水壺<small>×1.25</small></div>
         </button>
-        <div class="dock-popover" role="menu" aria-label="播種工具">
-          <div class="dock-popover-hint">先選種子，再點空泥格播種</div>
-          <button class="seed-btn active" data-tool="wheat" type="button">
-            <img src="./assets/crop_wheat.webp" alt="" />
-            <div>黃金麥<small>18h · +60金</small></div>
+
+        <button class="magic-btn" id="btnMathDew" type="button">✨ 數理甘露 (3/3)</button>
+
+        <div class="dock-group" data-dock="manage">
+          <button class="dock-trigger" id="dockManageTrigger" data-dock-toggle="manage" type="button" aria-expanded="false">
+            <span>🏡 牧場管理</span>
+            <span class="dock-caret">▲</span>
           </button>
-          <button class="seed-btn" data-tool="berry" type="button">
-            <img src="./assets/crop_berry.webp" alt="" />
-            <div>經驗果<small>20h · +3EXP</small></div>
+          <div class="dock-popover" role="menu" aria-label="牧場管理">
+            <button class="wood-btn" id="btnBuildShop" type="button">🏗️ 牧場建設 (300-2500金)</button>
+            <button class="wood-btn" id="btnEditLayout" type="button">📐 自由佈置擺設</button>
+            <button class="wood-btn" id="btnWardrobe" type="button">🏠 農舍更衣室</button>
+            <button class="wood-btn" id="btnMonsters" type="button">🐾 牧場怪獸 (3/3)</button>
+          </div>
+        </div>
+
+        <div class="dock-group" data-dock="activity">
+          <button class="dock-trigger" id="dockActivityTrigger" data-dock-toggle="activity" type="button" aria-expanded="false">
+            <span>📜 委託與廣場</span>
+            <span class="dock-caret">▲</span>
+            <span class="dock-badge-dot" id="dockActivityDot"></span>
           </button>
-          <button class="seed-btn" data-tool="herb" type="button">
-            <img src="./assets/crop_herb.webp" alt="" />
-            <div>回血草<small>24h · +1藥水</small></div>
+          <div class="dock-popover" role="menu" aria-label="委託與班級廣場">
+            <button class="parchment-btn" id="btnMissions" type="button">📜 今日委託 (0/3)</button>
+            <button class="parchment-btn" id="btnClassPlaza" type="button">🤝 班級廣場</button>
+            <button class="parchment-btn" id="btnMailbox" type="button">📬 牧場信箱</button>
+          </div>
+        </div>
+
+        <div class="dock-group dock-group--right" data-dock="more">
+          <button class="dock-trigger" id="dockMoreTrigger" data-dock-toggle="more" type="button" aria-expanded="false">
+            <span>⚙️ 更多</span>
+            <span class="dock-caret">▲</span>
           </button>
+          <div class="dock-popover" role="menu" aria-label="更多功能">
+            <button class="parchment-btn" id="btnToggleDpad" type="button">🎮 方向鍵：關</button>
+            <button class="parchment-btn" id="btnRanchHelp" type="button">📖 牧場指南</button>
+            <button class="parchment-btn" id="btnReloadRanch" type="button">↻ 重新載入牧場</button>
+            <button class="preview-tag" id="btnTestCoins" type="button">💰 測試加 +3000 金幣</button>
+            <button class="preview-tag" id="btnFastForward" type="button">⏩ 試玩快轉 +6小時</button>
+            <button class="parchment-btn" id="btnResetDemo" type="button">↺ 重設示範</button>
+          </div>
         </div>
       </div>
 
-      <button class="seed-btn" data-tool="water" type="button">
-        <span style="font-size:18px; line-height:1;">💧</span>
-        <div>澆水壺<small>×1.25</small></div>
-      </button>
-
-      <button class="magic-btn" id="btnMathDew" type="button">✨ 數理甘露 (3/3)</button>
-
-      <div class="dock-group" data-dock="manage">
-        <button class="dock-trigger" id="dockManageTrigger" data-dock-toggle="manage" type="button" aria-expanded="false">
-          <span>🏡 牧場管理</span>
-          <span class="dock-caret">▲</span>
-        </button>
-        <div class="dock-popover" role="menu" aria-label="牧場管理">
-          <button class="wood-btn" id="btnWardrobe" type="button">🏠 農舍更衣室</button>
-          <button class="wood-btn" id="btnMonsters" type="button">🐾 牧場怪獸 (3/3)</button>
+      <div class="dock-mode-wrap" id="visitDockGroup" hidden>
+        <button class="visit-green-btn" id="btnVisitWater" type="button">💧 幫同學淋水 (+15金)</button>
+        <button class="wood-btn" id="btnVisitPick" type="button">🍎 採分享果 (+15金)</button>
+        <div class="dock-group" data-dock="stickers">
+          <button class="dock-trigger" id="dockStickerTrigger" data-dock-toggle="stickers" type="button" aria-expanded="false">
+            <span>💌 送讚貼紙</span>
+            <span class="dock-caret">▲</span>
+          </button>
+          <div class="dock-popover" role="menu" aria-label="預設鼓勵貼紙">
+            <div class="dock-popover-hint">點選預設貼紙送到同學牧場信箱</div>
+            <div class="visit-sticker-grid" id="visitStickerList"></div>
+          </div>
         </div>
+        <button class="parchment-btn" id="btnVisitNextPeer" type="button">🤝 換同學</button>
+        <button class="parchment-btn" id="btnExitVisitDock" type="button">← 返回自己牧場</button>
       </div>
-
-      <div class="dock-group" data-dock="activity">
-        <button class="dock-trigger" id="dockActivityTrigger" data-dock-toggle="activity" type="button" aria-expanded="false">
-          <span>📜 委託與廣場</span>
-          <span class="dock-caret">▲</span>
-          <span class="dock-badge-dot" id="dockActivityDot"></span>
-        </button>
-        <div class="dock-popover" role="menu" aria-label="委託與班級廣場">
-          <button class="parchment-btn" id="btnMissions" type="button">📜 今日委託 (0/3)</button>
-          <button class="parchment-btn" id="btnClassPlaza" type="button">🤝 班級廣場</button>
-        </div>
-      </div>
-
-      <div class="dock-group dock-group--right" data-dock="more">
-        <button class="dock-trigger" id="dockMoreTrigger" data-dock-toggle="more" type="button" aria-expanded="false">
-          <span>⚙️ 更多</span>
-          <span class="dock-caret">▲</span>
-        </button>
-        <div class="dock-popover" role="menu" aria-label="更多功能">
-          <button class="parchment-btn" id="btnToggleDpad" type="button">🎮 方向鍵：關</button>
-          <button class="parchment-btn" id="btnRanchHelp" type="button">📖 牧場指南</button>
-          <button class="parchment-btn" id="btnReloadRanch" type="button">↻ 重新載入牧場</button>
-          <button class="preview-tag" id="btnFastForward" type="button">⏩ 試玩快轉 +6小時</button>
-          <button class="parchment-btn" id="btnResetDemo" type="button">↺ 重設示範</button>
-        </div>
+      <div class="dock-mode-wrap" id="editDockGroup" hidden>
+        <button class="wood-btn" id="btnEditAddProp" type="button">➕ 添加已解鎖擺設</button>
+        <button class="parchment-btn" id="btnEditRemoveSelected" type="button" disabled>🗑️ 收起選中擺設</button>
+        <button class="parchment-btn" id="btnEditResetPos" type="button">↺ 重置擺位</button>
+        <button class="edit-amber-btn" id="btnEditDone" type="button">✓ 完成擺設</button>
       </div>
     </footer>
   </div>
@@ -1692,11 +2285,43 @@
         <button class="parchment-btn" id="btnCloseRanchHelp" type="button" style="min-height:30px;">知道</button>
       </div>
       <div style="padding:14px 16px; color:#4A2B13; font-size:13.5px; line-height:1.7;">
-        <p style="margin:0 0 8px;"><strong>🌾 種植與收成：</strong>在下方「種子」分項揀作物後點空泥格播種，第二日即可收成；使用「澆水壺」可令生長速度 <strong>×1.25</strong>！</p>
-        <p style="margin:0 0 8px;"><strong>✨ 數理甘露：</strong>每日可答 3 題數理問題全場催熟 <strong>+6 小時</strong>（附語音讀題＋詳解），完成再獎金幣與 EXP 包！</p>
-        <p style="margin:0 0 8px;"><strong>🏡 牧場與互動：</strong>點擊或指住下方分項即可彈出小選單，打開<strong>農舍更衣室</strong>、調整<strong>牧場怪獸</strong>、接取<strong>今日委託</strong>或前往<strong>班級廣場</strong>幫同學淋水！</p>
-        <p style="margin:0; color:#7A5230; font-size:12px;">💡 直接點擊草原空地或打開「方向鍵」即可自由走動。</p>
+        <p style="margin:0 0 8px;"><strong>🌾 種植與收成：</strong>在下方「種子」分項揀作物後點空泥格播種，第二日即可收成；升級<strong>灑水設施</strong>更可一鍵全場澆水＋加速！</p>
+        <p style="margin:0 0 8px;"><strong>🏗️ 牧場建設與自由擺設：</strong>去「🏡 牧場管理 → 牧場建設」換農舍／池塘／天氣／設施升級，最多可同時在草地擺放 6 件擺設，點「📐 自由佈置擺設」即可自由拖曳！</p>
+        <p style="margin:0 0 8px;"><strong>🤝 真・拜訪同學牧場：</strong>經「📜 委託與廣場 → 班級廣場」實地走入同學牧場，幫淋水、採零扣減「🎁 分享果」、摸神獸兼送鼓勵貼紙！</p>
+        <p style="margin:0; color:#7A5230; font-size:12px;">💡 點擊草原空地或「方向鍵」即可自由走動；進入「自由佈置」可拖曳擺設或「點擺設→點草地」搬位。</p>
       </div>
+    </div>
+  </div>
+
+  <!-- 0B. Phase A 牧場建設商店 Modal -->
+  <div class="modal-backdrop" id="buildModal" role="dialog" aria-modal="true" aria-labelledby="buildTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="buildTitle">🏗️ 牧場建設 · 外觀裝飾與設施升級（300–2500金）</h2>
+        <button class="parchment-btn" id="btnCloseBuild" type="button" style="min-height:30px;">完成</button>
+      </div>
+      <div class="modal-tabs" id="buildTabs">
+        <button class="modal-tab active" data-btab="appear" type="button">🏠 外觀與池塘</button>
+        <button class="modal-tab" data-btab="props" type="button">🌾 草地擺設 (6)</button>
+        <button class="modal-tab" data-btab="weather" type="button">🌦️ 天氣氛圍</button>
+        <button class="modal-tab" data-btab="upgrade" type="button">⚡ 設施升級</button>
+      </div>
+      <div class="build-props-bar" id="buildPropsBar" hidden>
+        <span id="buildPropsStatus">草地上已擺放 0 / 6 件擺設（可自由拖曳擺放）</span>
+        <button class="edit-amber-btn" id="btnOpenEditFromBuild" type="button">📐 進入自由擺位</button>
+      </div>
+      <div class="build-grid" id="buildGrid"></div>
+    </div>
+  </div>
+
+  <!-- 0C. Phase B 牧場小信箱與人氣 Modal -->
+  <div class="modal-backdrop" id="mailboxModal" role="dialog" aria-modal="true" aria-labelledby="mailboxTitle">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 id="mailboxTitle">📬 牧場小信箱 · 鄰居互助與讚好記錄</h2>
+        <button class="parchment-btn" id="btnCloseMailbox" type="button" style="min-height:30px;">關閉</button>
+      </div>
+      <div class="gb-body" id="mailboxModalBody"></div>
     </div>
   </div>
 
@@ -1933,7 +2558,23 @@
         crop_sprout: './assets/crop_sprout.webp',
         crop_wheat: './assets/crop_wheat.webp',
         crop_berry: './assets/crop_berry.webp',
-        crop_herb: './assets/crop_herb.webp'
+        crop_herb: './assets/crop_herb.webp',
+        decor_house_sakura: './assets/decor_house_sakura.webp',
+        decor_house_starlight: './assets/decor_house_starlight.webp',
+        decor_house_palace: './assets/decor_house_palace.webp',
+        decor_pond_koi: './assets/decor_pond_koi.webp',
+        decor_pond_ducks: './assets/decor_pond_ducks.webp',
+        decor_pond_fountain: './assets/decor_pond_fountain.webp',
+        decor_prop_scarecrow: './assets/decor_prop_scarecrow.webp',
+        decor_prop_lantern: './assets/decor_prop_lantern.webp',
+        decor_prop_swing: './assets/decor_prop_swing.webp',
+        decor_prop_windmill: './assets/decor_prop_windmill.webp',
+        decor_prop_tent: './assets/decor_prop_tent.webp',
+        decor_prop_observatory: './assets/decor_prop_observatory.webp',
+        decor_prop_picnic: './assets/decor_prop_picnic.webp',
+        decor_prop_doghouse: './assets/decor_prop_doghouse.webp',
+        decor_prop_statue: './assets/decor_prop_statue.webp',
+        decor_mailbox: './assets/decor_mailbox.webp'
       };
 
       if (window.__INLINED_ASSETS__) {
@@ -1943,7 +2584,165 @@
         document.querySelector('[data-tool="herb"] img').src = ASSET_PATHS.crop_herb;
         const uImg = document.getElementById('unlockOutfitImg');
         if (uImg) uImg.src = ASSET_PATHS.summoner_santa_f;
+        const mImg = document.getElementById('mailboxIconImg');
+        if (mImg) mImg.src = ASSET_PATHS.decor_mailbox;
       }
+
+      const MAX_PLACED_PROPS = 6;
+      const PROP_META = {
+        scarecrow:   { id: 'scarecrow',   slot: 'slotLeft',   key: 'scarecrow',   name: '🌾 笑容稻草人',     shortName: '稻草人',     price: 300,  img: ASSET_PATHS.decor_prop_scarecrow,   defaultPos: { x: 15.8, y: 61.8 } },
+        lantern:     { id: 'lantern',     slot: 'slotLeft',   key: 'lantern',     name: '🏮 暖光草坪燈柱',   shortName: '暖光燈柱',   price: 600,  img: ASSET_PATHS.decor_prop_lantern,     defaultPos: { x: 14.5, y: 58.0 } },
+        swing:       { id: 'swing',       slot: 'slotLeft',   key: 'swing',       name: '🌺 花藤木鞦韆',     shortName: '花藤鞦韆',   price: 1200, img: ASSET_PATHS.decor_prop_swing,       defaultPos: { x: 16.5, y: 62.5 } },
+        windmill:    { id: 'windmill',    slot: 'slotTop',    key: 'windmill',    name: '🌬️ 荷蘭小風車',     shortName: '小風車',     price: 900,  img: ASSET_PATHS.decor_prop_windmill,    defaultPos: { x: 55.8, y: 24.5 } },
+        tent:        { id: 'tent',        slot: 'slotTop',    key: 'tent',        name: '🏕️ 精靈露營帳篷',   shortName: '露營帳篷',   price: 1400, img: ASSET_PATHS.decor_prop_tent,        defaultPos: { x: 64.5, y: 24.5 } },
+        observatory: { id: 'observatory', slot: 'slotTop',    key: 'observatory', name: '🔭 觀星天文小亭',   shortName: '天文小亭',   price: 2200, img: ASSET_PATHS.decor_prop_observatory, defaultPos: { x: 74.5, y: 24.5 } },
+        picnic:      { id: 'picnic',      slot: 'slotBottom', key: 'picnic',      name: '🧺 紅格仔野餐墊',   shortName: '野餐墊',     price: 450,  img: ASSET_PATHS.decor_prop_picnic,      defaultPos: { x: 51.5, y: 76.5 } },
+        doghouse:    { id: 'doghouse',    slot: 'slotBottom', key: 'doghouse',    name: '🐶 柴犬看門小屋',   shortName: '柴犬小屋',   price: 1100, img: ASSET_PATHS.decor_prop_doghouse,    defaultPos: { x: 46.5, y: 81.5 } },
+        statue:      { id: 'statue',      slot: 'slotBottom', key: 'statue',      name: '🦉 黃金智慧貓頭鷹像', shortName: '智慧金像', price: 2500, img: ASSET_PATHS.decor_prop_statue,      defaultPos: { x: 52.0, y: 65.5 } }
+      };
+      const SAFE_PRESET_SPOTS = [
+        { x: 15.8, y: 61.8 },
+        { x: 55.8, y: 24.5 },
+        { x: 51.5, y: 76.5 },
+        { x: 74.5, y: 24.5 },
+        { x: 52.0, y: 65.5 },
+        { x: 45.5, y: 24.8 },
+        { x: 13.5, y: 39.0 },
+        { x: 43.0, y: 78.5 }
+      ];
+
+      const BUILD_CATALOG = [
+        // 外觀與池塘
+        { tab: 'appear', slot: 'house', key: 'classic',   token: 'house:classic',   name: '經典紅瓦木屋', desc: '星靈學院原裝木屋門面', price: 0,    emoji: '🏠' },
+        { tab: 'appear', slot: 'house', key: 'sakura',    token: 'house:sakura',    name: '🌸 櫻花花環屋', desc: '粉色櫻花藤蔓裝點農舍前廊', price: 500,  img: ASSET_PATHS.decor_house_sakura },
+        { tab: 'appear', slot: 'house', key: 'starlight', token: 'house:starlight', name: '🔮 星空月燈屋', desc: '金月掛燈與閃爍彩星門飾', price: 1200, img: ASSET_PATHS.decor_house_starlight },
+        { tab: 'appear', slot: 'house', key: 'palace',    token: 'house:palace',    name: '🏮 喜慶紅燈門', desc: '大紅雙燈籠配吉祥結流蘇', price: 2000, img: ASSET_PATHS.decor_house_palace },
+        { tab: 'appear', slot: 'pond',  key: 'lotus',     token: 'pond:lotus',      name: '清幽荷花池',   desc: '原生態粉紅蓮花與清澈池水', price: 0,    emoji: '🪷' },
+        { tab: 'appear', slot: 'pond',  key: 'koi',       token: 'pond:koi',        name: '🐟 雙魚錦鯉池', desc: '雙條金紅錦鯉悠閒劃水波', price: 400,  img: ASSET_PATHS.decor_pond_koi },
+        { tab: 'appear', slot: 'pond',  key: 'ducks',     token: 'pond:ducks',      name: '🦆 小黃鴨家族', desc: '鴨媽媽帶住兩隻小鴨遊水', price: 800,  img: ASSET_PATHS.decor_pond_ducks },
+        { tab: 'appear', slot: 'pond',  key: 'fountain',  token: 'pond:fountain',   name: '⛲ 水晶許願泉', desc: '蔚藍魔法水晶噴出星願水花', price: 1600, img: ASSET_PATHS.decor_pond_fountain },
+        // 草地自由擺設（300–2500 金 · 最多同時放 6 件）
+        { tab: 'props', slot: 'slotLeft',   key: 'scarecrow',   token: 'slotLeft:scarecrow',   name: '🌾 笑容稻草人',   desc: '草帽格子衫，守護菜園好幫手', price: 300,  img: ASSET_PATHS.decor_prop_scarecrow },
+        { tab: 'props', slot: 'slotLeft',   key: 'lantern',     token: 'slotLeft:lantern',     name: '🏮 暖光草坪燈柱', desc: '木製庭園暖燈照亮夜晚池邊', price: 600,  img: ASSET_PATHS.decor_prop_lantern },
+        { tab: 'props', slot: 'slotLeft',   key: 'swing',       token: 'slotLeft:swing',       name: '🌺 花藤木鞦韆',   desc: '開滿小花嘅休閒木鞦韆', price: 1200, img: ASSET_PATHS.decor_prop_swing },
+        { tab: 'props', slot: 'slotTop',    key: 'windmill',    token: 'slotTop:windmill',     name: '🌬️ 荷蘭小風車',   desc: '木造小風車迎接山頂清風', price: 900,  img: ASSET_PATHS.decor_prop_windmill },
+        { tab: 'props', slot: 'slotTop',    key: 'tent',        token: 'slotTop:tent',         name: '🏕️ 精靈露營帳篷', desc: '粉藍格仔小帳篷連暖光營燈', price: 1400, img: ASSET_PATHS.decor_prop_tent },
+        { tab: 'props', slot: 'slotTop',    key: 'observatory', token: 'slotTop:observatory',  name: '🔭 觀星天文小亭', desc: '深藍圓頂配黃銅觀星望遠鏡', price: 2200, img: ASSET_PATHS.decor_prop_observatory },
+        { tab: 'props', slot: 'slotBottom', key: 'picnic',      token: 'slotBottom:picnic',    name: '🧺 紅格仔野餐墊', desc: '藤籃水果撻，邀同學開野餐', price: 450,  img: ASSET_PATHS.decor_prop_picnic },
+        { tab: 'props', slot: 'slotBottom', key: 'doghouse',    token: 'slotBottom:doghouse',  name: '🐶 柴犬看門小屋', desc: '可愛小柴犬探頭看守木柵欄', price: 1100, img: ASSET_PATHS.decor_prop_doghouse },
+        { tab: 'props', slot: 'slotBottom', key: 'statue',      token: 'slotBottom:statue',    name: '🦉 黃金智慧貓頭鷹像', desc: '最高榮耀紀念金像！同學一睇就嘩一聲', price: 2500, img: ASSET_PATHS.decor_prop_statue },
+        // 天氣與氛圍
+        { tab: 'weather', slot: 'weather', key: 'sunny',         token: 'weather:sunny',         name: '☀️ 晴朗日常',     desc: '清新明亮嘅日間草原風景', price: 0,    emoji: '☀️' },
+        { tab: 'weather', slot: 'weather', key: 'auto_daynight', token: 'weather:auto_daynight', name: '🕰️ 自動香港日夜', desc: '隨香港時間變換黃昏彩霞與螢火蟲星夜', price: 0, emoji: '🌅' },
+        { tab: 'weather', slot: 'weather', key: 'sakura',        token: 'weather:sakura',        name: '🌸 櫻花飄落',     desc: '全場飄落柔和粉紅櫻花花瓣', price: 700,  emoji: '🌸' },
+        { tab: 'weather', slot: 'weather', key: 'snow',          token: 'weather:snow',          name: '❄️ 冬日飄雪',     desc: '漫天純白雪花輕輕飄降牧場', price: 700,  emoji: '❄️' },
+        { tab: 'weather', slot: 'weather', key: 'meteor',        token: 'weather:meteor',        name: '🌠 星夜流星雨',   desc: '夜空光影配上金色流星與螢火蟲', price: 1500, emoji: '🌠' }
+      ];
+
+      const UPGRADE_DEFS = [
+        { key: 'waterLv', targetLv: 2, name: '🌈 彩虹花灑 (Lv.2)', desc: '解鎖【一鍵全場澆水】，成長加速升至 ×1.35', price: 600,  emoji: '🚿' },
+        { key: 'waterLv', targetLv: 3, name: '⛲ 星靈自動泉 (Lv.3)', desc: '終極【一鍵全場澆水】，成長加速飆升至 ×1.50！', price: 1800, emoji: '💧' },
+        { key: 'soilLv',  targetLv: 2, name: '🌱 肥沃黑土 (Lv.2)', desc: '16格菜園升級！收成時有 20% 機率【大豐收 ×2】', price: 800,  emoji: '🪴' },
+        { key: 'soilLv',  targetLv: 3, name: '✨ 星光金土 (Lv.3)', desc: '閃亮金邊土格！收成有 35% 機率觸發【大豐收 ×2】', price: 2200, emoji: '🌟' },
+        { key: 'fenceLv', targetLv: 2, name: '🐾 豪華大圍欄 (Lv.2)', desc: '牧場放養怪獸上限由 3 隻提升至 4 隻同時散步！', price: 1400, emoji: '🏡' }
+      ];
+
+      const STICKER_DEFS = [
+        { id: 'pretty',   emoji: '👍', label: '👍 好靚嘅牧場！' },
+        { id: 'watered',  emoji: '💧', label: '💧 幫你淋咗水啦！' },
+        { id: 'cool_pet', emoji: '🐉', label: '🐉 你隻神獸好型！' },
+        { id: 'coop',     emoji: '🏆', label: '🏆 一齊衝全班目標！' },
+        { id: 'harvest',  emoji: '🌾', label: '🌾 祝你大豐收！' },
+        { id: 'thanks',   emoji: '🍎', label: '🍎 多謝分享果實！' }
+      ];
+
+      const DEMO_SIMULATED_PEERS = [
+        {
+          nickname: '小雅',
+          className: '4A',
+          rankScore: 1420,
+          ranchPreview: {
+            avatarMode: 'summoner',
+            outfitId: 2,
+            gender: 'f',
+            activeMonsterIds: ['grass', 'sh_jiuwei', 'sh_baize'],
+            decor: {
+              house: 'sakura', pond: 'ducks', slotLeft: 'swing', slotTop: 'tent', slotBottom: 'picnic', weather: 'sakura',
+              placed: [
+                { id: 'swing', x: 16.5, y: 62.5 },
+                { id: 'tent', x: 58.0, y: 24.5 },
+                { id: 'picnic', x: 51.5, y: 76.5 },
+                { id: 'scarecrow', x: 13.5, y: 39.0 }
+              ]
+            },
+            upgrades: { waterLv: 2, soilLv: 2, fenceLv: 1 },
+            likesCount: 18,
+            plots: [
+              { i: 0, c: 'wheat', w: 1, r: 1, p: 100 },
+              { i: 1, c: 'berry', w: 1, r: 1, p: 100 },
+              { i: 4, c: 'herb',  w: 0, r: 0, p: 45 },
+              { i: 5, c: 'wheat', w: 0, r: 0, p: 62 },
+              { i: 8, c: 'berry', w: 1, r: 0, p: 78 }
+            ]
+          }
+        },
+        {
+          nickname: '阿豪',
+          className: '4A',
+          rankScore: 1680,
+          ranchPreview: {
+            avatarMode: 'hero',
+            heroId: 'hero_elden',
+            outfitId: 6,
+            gender: 'm',
+            activeMonsterIds: ['thunder', 'sh_yinglong', 'sh_qinglong', 'fire'],
+            decor: {
+              house: 'starlight', pond: 'fountain', slotLeft: 'lantern', slotTop: 'observatory', slotBottom: 'statue', weather: 'meteor',
+              placed: [
+                { id: 'lantern', x: 15.8, y: 61.8 },
+                { id: 'observatory', x: 72.0, y: 24.5 },
+                { id: 'statue', x: 52.0, y: 75.5 },
+                { id: 'windmill', x: 54.0, y: 24.5 }
+              ]
+            },
+            upgrades: { waterLv: 3, soilLv: 3, fenceLv: 2 },
+            likesCount: 31,
+            plots: [
+              { i: 0, c: 'herb',  w: 1, r: 1, p: 100 },
+              { i: 2, c: 'wheat', w: 1, r: 1, p: 100 },
+              { i: 6, c: 'berry', w: 0, r: 0, p: 38 },
+              { i: 10, c: 'wheat', w: 0, r: 0, p: 55 }
+            ]
+          }
+        },
+        {
+          nickname: '詩詩',
+          className: '4A',
+          rankScore: 1290,
+          ranchPreview: {
+            avatarMode: 'summoner',
+            outfitId: 7,
+            gender: 'f',
+            activeMonsterIds: ['water', 'sh_dijiang', 'sh_zhulong'],
+            decor: {
+              house: 'palace', pond: 'koi', slotLeft: 'scarecrow', slotTop: 'windmill', slotBottom: 'doghouse', weather: 'auto_daynight',
+              placed: [
+                { id: 'scarecrow', x: 15.8, y: 61.8 },
+                { id: 'windmill', x: 55.8, y: 24.5 },
+                { id: 'doghouse', x: 49.5, y: 76.5 }
+              ]
+            },
+            upgrades: { waterLv: 2, soilLv: 1, fenceLv: 1 },
+            likesCount: 24,
+            plots: [
+              { i: 3, c: 'wheat', w: 1, r: 1, p: 100 },
+              { i: 4, c: 'berry', w: 0, r: 0, p: 50 },
+              { i: 7, c: 'herb',  w: 0, r: 0, p: 25 },
+              { i: 11, c: 'wheat', w: 1, r: 1, p: 100 }
+            ]
+          }
+        }
+      ];
 
       // 統一使用香港時間 (UTC+8) 計算「今日」與週期
       function toHktDateObj(dateObj) {
@@ -2206,8 +3005,183 @@
           petCount: 0,
           claimed: {},
           wateredFriends: [],
+          pickedFriends: [],
+          likedFriends: [],
+          visitPetCount: 0,
           catchupUsed: false
         };
+      }
+
+      function defaultDecor() {
+        return {
+          house: 'classic',
+          pond: 'lotus',
+          slotLeft: 'none',
+          slotTop: 'none',
+          slotBottom: 'none',
+          placed: [],
+          weather: 'sunny',
+          unlocked: ['house:classic', 'pond:lotus', 'weather:sunny', 'weather:auto_daynight']
+        };
+      }
+
+      const EDIT_FORBIDDEN_ZONES = [
+        { x1: 18, y1: 18, x2: 41, y2: 55, label: '農舍區' },
+        { x1: 53, y1: 30, x2: 82, y2: 56, label: '農田區' },
+        { x1: 8,  y1: 69, x2: 37, y2: 92, label: '池塘區' }
+      ];
+
+      function clampGrassCoord(rawX, rawY) {
+        const x = Math.round(Math.max(9, Math.min(91, Number(rawX) || 50)) * 10) / 10;
+        const y = Math.round(Math.max(21, Math.min(87, Number(rawY) || 60)) * 10) / 10;
+        return { x, y };
+      }
+
+      function isPointInForbiddenZone(x, y) {
+        const nx = Number(x);
+        const ny = Number(y);
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) return true;
+        return EDIT_FORBIDDEN_ZONES.some(z => nx >= z.x1 && nx <= z.x2 && ny >= z.y1 && ny <= z.y2);
+      }
+
+      function snapToSafeGrass(rawX, rawY) {
+        const base = clampGrassCoord(rawX, rawY);
+        if (!isPointInForbiddenZone(base.x, base.y)) {
+          return { x: base.x, y: base.y, snapped: false };
+        }
+        const candidates = [];
+        EDIT_FORBIDDEN_ZONES.forEach(z => {
+          candidates.push(clampGrassCoord(z.x1 - 0.8, base.y));
+          candidates.push(clampGrassCoord(z.x2 + 0.8, base.y));
+          candidates.push(clampGrassCoord(base.x, z.y1 - 0.8));
+          candidates.push(clampGrassCoord(base.x, z.y2 + 0.8));
+        });
+        SAFE_PRESET_SPOTS.forEach(pt => candidates.push(clampGrassCoord(pt.x, pt.y)));
+
+        let best = null;
+        let bestDist = Infinity;
+        candidates.forEach(cand => {
+          if (isPointInForbiddenZone(cand.x, cand.y)) return;
+          const d = (cand.x - base.x) * (cand.x - base.x) + (cand.y - base.y) * (cand.y - base.y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = cand;
+          }
+        });
+        if (!best) best = { x: 45.5, y: 24.8 };
+        return { x: best.x, y: best.y, snapped: true };
+      }
+
+      function normalizeLocalPlaced(decorObj) {
+        const d = (decorObj && typeof decorObj === 'object') ? decorObj : {};
+        let rawList = null;
+        if (Array.isArray(d.placed)) {
+          rawList = d.placed;
+        } else {
+          rawList = [];
+          ['slotLeft', 'slotTop', 'slotBottom'].forEach(slotKey => {
+            const propId = d[slotKey];
+            if (propId && propId !== 'none' && PROP_META[propId]) {
+              rawList.push({ id: propId, x: PROP_META[propId].defaultPos.x, y: PROP_META[propId].defaultPos.y });
+            }
+          });
+        }
+        const seen = new Set();
+        const out = [];
+        rawList.forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          const id = String(item.id || '').trim();
+          const meta = PROP_META[id];
+          if (!meta || seen.has(id) || out.length >= MAX_PLACED_PROPS) return;
+          seen.add(id);
+          const safe = snapToSafeGrass(
+            Number.isFinite(Number(item.x)) ? Number(item.x) : meta.defaultPos.x,
+            Number.isFinite(Number(item.y)) ? Number(item.y) : meta.defaultPos.y
+          );
+          out.push({ id, x: safe.x, y: safe.y });
+        });
+        return out;
+      }
+
+      function syncLegacySlotsFromPlaced(decorObj) {
+        if (!decorObj || typeof decorObj !== 'object') return;
+        const list = Array.isArray(decorObj.placed) ? decorObj.placed : [];
+        let left = 'none';
+        let top = 'none';
+        let bottom = 'none';
+        list.forEach(item => {
+          const meta = item && PROP_META[item.id];
+          if (!meta) return;
+          if (meta.slot === 'slotLeft' && left === 'none') left = meta.id;
+          if (meta.slot === 'slotTop' && top === 'none') top = meta.id;
+          if (meta.slot === 'slotBottom' && bottom === 'none') bottom = meta.id;
+        });
+        decorObj.slotLeft = left;
+        decorObj.slotTop = top;
+        decorObj.slotBottom = bottom;
+      }
+
+      function pickFreeGrassSpot(propId) {
+        const existing = (state && state.decor && Array.isArray(state.decor.placed)) ? state.decor.placed : [];
+        const meta = PROP_META[propId];
+        const pool = [];
+        if (meta && meta.defaultPos) pool.push(meta.defaultPos);
+        SAFE_PRESET_SPOTS.forEach(pt => pool.push(pt));
+
+        for (let i = 0; i < pool.length; i++) {
+          const cand = snapToSafeGrass(pool[i].x, pool[i].y);
+          const tooClose = existing.some(p => Math.hypot(p.x - cand.x, p.y - cand.y) < 8);
+          if (!tooClose) return { x: cand.x, y: cand.y };
+        }
+        let best = snapToSafeGrass(pool[0] ? pool[0].x : 45.5, pool[0] ? pool[0].y : 24.8);
+        let bestMinD = -1;
+        pool.forEach(pt => {
+          const cand = snapToSafeGrass(pt.x, pt.y);
+          const minD = existing.length
+            ? Math.min(...existing.map(p => Math.hypot(p.x - cand.x, p.y - cand.y)))
+            : 999;
+          if (minD > bestMinD) {
+            bestMinD = minD;
+            best = cand;
+          }
+        });
+        return { x: best.x, y: best.y };
+      }
+
+      function defaultUpgrades() {
+        return { waterLv: 1, soilLv: 1, fenceLv: 1 };
+      }
+
+      function getMaxMonsters(stObj) {
+        const ref = stObj || state;
+        const lv = (ref && ref.upgrades && Number(ref.upgrades.fenceLv)) || 1;
+        return lv >= 2 ? 4 : 3;
+      }
+
+      function cloneDemoPeers() {
+        return DEMO_SIMULATED_PEERS.map(p => ({
+          ...p,
+          ranchPreview: {
+            ...p.ranchPreview,
+            decor: {
+              ...(p.ranchPreview.decor || {}),
+              placed: Array.isArray(p.ranchPreview.decor && p.ranchPreview.decor.placed)
+                ? p.ranchPreview.decor.placed.map(it => ({ ...it }))
+                : undefined
+            },
+            upgrades: { ...(p.ranchPreview.upgrades || {}) },
+            activeMonsterIds: [...(p.ranchPreview.activeMonsterIds || [])],
+            plots: (p.ranchPreview.plots || []).map(pl => ({ ...pl }))
+          }
+        }));
+      }
+
+      function defaultDemoGuestbook() {
+        const now = Date.now();
+        return [
+          { from: '小雅', className: '4A', kind: 'sticker', stickerId: 'pretty', at: now - 18 * 60 * 1000 },
+          { from: '阿豪', className: '4A', kind: 'water', stickerId: 'watered', at: now - 52 * 60 * 1000 }
+        ];
       }
 
       function defaultCoopWeek() {
@@ -2266,6 +3240,11 @@
           cnyStamps: [],
           activeMonsterIds: ['fire', 'water', 'grass'],
           monsterStats: {},
+          decor: defaultDecor(),
+          upgrades: defaultUpgrades(),
+          likesCount: 0,
+          guestbook: [],
+          lastReadGuestbookAt: 0,
           daily: defaultDaily(),
           coopWeek: defaultCoopWeek(),
           plots: defaultPlots(),
@@ -2280,6 +3259,9 @@
         } else {
           if (!st.daily.claimed || typeof st.daily.claimed !== 'object') st.daily.claimed = {};
           if (!Array.isArray(st.daily.wateredFriends)) st.daily.wateredFriends = [];
+          if (!Array.isArray(st.daily.pickedFriends)) st.daily.pickedFriends = [];
+          if (!Array.isArray(st.daily.likedFriends)) st.daily.likedFriends = [];
+          st.daily.visitPetCount = Math.max(0, Math.floor(Number(st.daily.visitPetCount) || 0));
           st.daily.catchupUsed = Boolean(st.daily.catchupUsed);
         }
         const wk = getHktWeekKey();
@@ -2295,16 +3277,34 @@
         if (!Array.isArray(st.cnyStamps)) st.cnyStamps = [];
         if (!Array.isArray(st.activeMonsterIds)) st.activeMonsterIds = ['fire', 'water', 'grass'];
         if (!st.monsterStats || typeof st.monsterStats !== 'object') st.monsterStats = {};
+        if (!st.decor || typeof st.decor !== 'object') st.decor = defaultDecor();
+        if (!Array.isArray(st.decor.unlocked)) st.decor.unlocked = defaultDecor().unlocked;
+        st.decor.placed = normalizeLocalPlaced(st.decor);
+        syncLegacySlotsFromPlaced(st.decor);
+        if (!st.upgrades || typeof st.upgrades !== 'object') st.upgrades = defaultUpgrades();
+        st.upgrades.waterLv = Math.max(1, Math.min(3, Math.floor(Number(st.upgrades.waterLv) || 1)));
+        st.upgrades.soilLv = Math.max(1, Math.min(3, Math.floor(Number(st.upgrades.soilLv) || 1)));
+        st.upgrades.fenceLv = Math.max(1, Math.min(2, Math.floor(Number(st.upgrades.fenceLv) || 1)));
+        st.likesCount = Math.max(0, Math.floor(Number(st.likesCount) || 0));
+        if (!Array.isArray(st.guestbook)) st.guestbook = [];
+        st.lastReadGuestbookAt = Math.max(0, Math.floor(Number(st.lastReadGuestbookAt) || 0));
         if (st.avatarMode !== 'hero' && st.avatarMode !== 'summoner') st.avatarMode = 'summoner';
         if (!st.heroId) st.heroId = 'hero_elden';
         return st;
       }
 
+      const isEmbedded = window.self !== window.top;
+
       function loadState() {
         try {
-          if (window.self !== window.top) return defaultState();
+          if (isEmbedded) return defaultState();
           const raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return defaultState();
+          if (!raw) {
+            const fresh = defaultState();
+            fresh.likesCount = 12;
+            fresh.guestbook = defaultDemoGuestbook();
+            return fresh;
+          }
           const parsed = JSON.parse(raw);
           const base = defaultState();
           const mergedPlots = expandPlots(parsed.plots);
@@ -2316,14 +3316,22 @@
               }
             });
           }
+          const mergedUpgrades = { ...defaultUpgrades(), ...(parsed.upgrades && typeof parsed.upgrades === 'object' ? parsed.upgrades : {}) };
+          const maxMon = (Number(mergedUpgrades.fenceLv) || 1) >= 2 ? 4 : 3;
+          const rawDecor = (parsed.decor && typeof parsed.decor === 'object') ? parsed.decor : {};
+          const mergedDecor = { ...defaultDecor(), ...rawDecor };
+          if (!Array.isArray(rawDecor.placed)) delete mergedDecor.placed;
           return ensureToday({
             ...base,
             ...parsed,
             unlockedOutfits: Array.isArray(parsed.unlockedOutfits) && parsed.unlockedOutfits.length ? parsed.unlockedOutfits : [0],
             xmasStamps: Array.isArray(parsed.xmasStamps) ? parsed.xmasStamps : [],
             cnyStamps: Array.isArray(parsed.cnyStamps) ? parsed.cnyStamps : [],
-            activeMonsterIds: Array.isArray(parsed.activeMonsterIds) ? parsed.activeMonsterIds.slice(0, 3) : base.activeMonsterIds,
+            activeMonsterIds: Array.isArray(parsed.activeMonsterIds) ? parsed.activeMonsterIds.slice(0, maxMon) : base.activeMonsterIds,
             monsterStats: stats,
+            decor: mergedDecor,
+            upgrades: mergedUpgrades,
+            guestbook: Array.isArray(parsed.guestbook) ? parsed.guestbook : [],
             plots: mergedPlots
           });
         } catch {
@@ -2341,22 +3349,26 @@
       /* =====================================================================
          2. 主站 iframe postMessage 橋接層（Phase 3 正式對接版）
          ===================================================================== */
-      const isEmbedded = window.self !== window.top;
       let externalQuestionPool = null; // 若主站傳入 WORD_QUESTION_BANK，嚴格 skip 有 image 及黑名單題
       let allowedMonsterIds = null;    // 嚴格遵守「學生只見已擁有怪獸，未擁有完全隱藏」政策
       let allowedHeroIds = null;       // 嚴格遵守「學生只見已擁有星軌英雄」政策
       let isAdminMode = !isEmbedded;   // 獨立預覽預設開啟試玩鍵；嵌入主站時僅管理員可見
       let isDemoMode = false;
       let playerProfile = { nickname: '冒險者', school: '', className: '', rankScore: 0, honorStreak: 0 };
-      let classPeers = [];
+      let classPeers = !isEmbedded ? cloneDemoPeers() : [];
       let classCoopState = null;
       let baseCoopSnapshot = { harvests: 0, dews: 0, waters: 0 };
+      let visitingPeer = null;
+      let isEditLayoutMode = false;
+      let selectedPropId = '';
 
       function applyAdminControls() {
         const ff = document.getElementById('btnFastForward');
         const rs = document.getElementById('btnResetDemo');
+        const tc = document.getElementById('btnTestCoins');
         if (ff) ff.style.display = isAdminMode ? '' : 'none';
         if (rs) rs.style.display = isAdminMode ? '' : 'none';
+        if (tc) tc.style.display = isAdminMode ? '' : 'none';
       }
 
       function applyDemoBadge() {
@@ -2429,6 +3441,11 @@
             cnyStamps: state.cnyStamps,
             activeMonsterIds: state.activeMonsterIds,
             monsterStats: state.monsterStats,
+            decor: state.decor,
+            upgrades: state.upgrades,
+            likesCount: state.likesCount,
+            guestbook: state.guestbook,
+            lastReadGuestbookAt: state.lastReadGuestbookAt,
             coopWeek: state.coopWeek,
             plots: packPlotsForSync(state.plots),
             daily: state.daily,
@@ -2441,6 +3458,10 @@
         const msg = ev.data;
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'ranch:init') {
+          visitingPeer = null;
+          visitingPeerNick = '';
+          isEditLayoutMode = false;
+          selectedPropId = '';
           if (typeof msg.isAdmin === 'boolean') {
             isAdminMode = msg.isAdmin;
             applyAdminControls();
@@ -2467,7 +3488,19 @@
             if (Array.isArray(s.unlockedOutfits) && s.unlockedOutfits.length) state.unlockedOutfits = s.unlockedOutfits;
             if (Array.isArray(s.xmasStamps)) state.xmasStamps = s.xmasStamps;
             if (Array.isArray(s.cnyStamps)) state.cnyStamps = s.cnyStamps;
-            if (Array.isArray(s.activeMonsterIds)) state.activeMonsterIds = s.activeMonsterIds.slice(0, 3);
+            if (s.upgrades && typeof s.upgrades === 'object') state.upgrades = { ...defaultUpgrades(), ...s.upgrades };
+            if (s.decor && typeof s.decor === 'object') {
+              state.decor = {
+                ...defaultDecor(),
+                ...s.decor,
+                unlocked: Array.isArray(s.decor.unlocked) ? s.decor.unlocked : defaultDecor().unlocked
+              };
+              if (!Array.isArray(s.decor.placed)) delete state.decor.placed;
+            }
+            if (typeof s.likesCount === 'number') state.likesCount = Math.max(0, Math.floor(s.likesCount));
+            if (Array.isArray(s.guestbook)) state.guestbook = s.guestbook;
+            if (typeof s.lastReadGuestbookAt === 'number') state.lastReadGuestbookAt = Math.max(0, Math.floor(s.lastReadGuestbookAt));
+            if (Array.isArray(s.activeMonsterIds)) state.activeMonsterIds = s.activeMonsterIds.slice(0, getMaxMonsters(state));
             if (s.monsterStats && typeof s.monsterStats === 'object') state.monsterStats = s.monsterStats;
             if (Array.isArray(s.plots) && s.plots.length === 16) {
               state.plots = expandPlots(s.plots);
@@ -2495,11 +3528,11 @@
           }
           if (Array.isArray(msg.ownedMonsterIds)) {
             allowedMonsterIds = new Set(msg.ownedMonsterIds);
-            state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id));
+            state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id)).slice(0, getMaxMonsters(state));
             if (state.activeMonsterIds.length === 0) {
               state.activeMonsterIds = MONSTER_CATALOG
                 .filter(m => allowedMonsterIds.has(m.id))
-                .slice(0, 3)
+                .slice(0, getMaxMonsters(state))
                 .map(m => m.id);
             }
           }
@@ -2510,14 +3543,20 @@
               typeof q.question === 'string' && Array.isArray(q.options) && q.options.length >= 2
             );
           }
-          if (Array.isArray(msg.classmates)) classPeers = msg.classmates;
+          if (Array.isArray(msg.classmates) && msg.classmates.length) classPeers = msg.classmates;
+          else if (isDemoMode) classPeers = cloneDemoPeers();
           else classPeers = [];
+          if (isDemoMode && !state.guestbook.length) {
+            state.likesCount = Math.max(state.likesCount, 12);
+            state.guestbook = defaultDemoGuestbook();
+          }
           classCoopState = (msg.classCoop && typeof msg.classCoop === 'object') ? msg.classCoop : null;
           baseCoopSnapshot = {
             harvests: Number(state.coopWeek && state.coopWeek.harvests) || 0,
             dews: Number(state.coopWeek && state.coopWeek.dews) || 0,
             waters: Number(state.coopWeek && state.coopWeek.waters) || 0
           };
+          renderStageAppearance();
           rebuildPastureMonsters();
           player.lastSrc = '';
           syncPlayerDom();
@@ -2527,6 +3566,11 @@
         }
         if (msg.type === 'ranch:classUpdate') {
           if (Array.isArray(msg.classmates)) classPeers = msg.classmates;
+          else if (isDemoMode && !classPeers.length) classPeers = cloneDemoPeers();
+          if (visitingPeer) {
+            const refreshed = classPeers.find(p => p && p.nickname === visitingPeer.nickname);
+            if (refreshed) visitingPeer = refreshed;
+          }
           if (msg.classCoop && typeof msg.classCoop === 'object') {
             classCoopState = msg.classCoop;
             baseCoopSnapshot = {
@@ -2535,6 +3579,7 @@
               waters: Number(state.coopWeek && state.coopWeek.waters) || 0
             };
           }
+          renderStageAppearance();
           updateHud();
           if (typeof renderFriendsModal === 'function' && document.getElementById('friendsModal').classList.contains('open')) {
             renderFriendsModal();
@@ -2596,19 +3641,473 @@
         el.textContent = badges.join(' · ');
       }
 
+      function getActivePeers() {
+        if (Array.isArray(classPeers) && classPeers.length) return classPeers;
+        return !isEmbedded ? cloneDemoPeers() : [];
+      }
+
+      function getWaterMultiplier(waterLv) {
+        const lv = Math.max(1, Math.min(3, Math.floor(Number(waterLv) || 1)));
+        return lv >= 3 ? 1.5 : lv === 2 ? 1.35 : 1.25;
+      }
+
+      let isDraggingProp = false;
+      let lastPropPointerUpAt = 0;
+      let lastPropDragEndAt = 0;
+
+      function enterEditLayoutMode(selectId = '') {
+        if (visitingPeer) {
+          showToast('請先返回自己牧場先可以自由佈置喔！');
+          return;
+        }
+        ['buildModal', 'wardrobeModal', 'monstersModal', 'missionsModal', 'friendsModal', 'mailboxModal', 'ranchHelpModal'].forEach(mid => {
+          const m = document.getElementById(mid);
+          if (m) m.classList.remove('open');
+        });
+        if (typeof closeAllDockMenus === 'function') closeAllDockMenus();
+        if (!state.decor || typeof state.decor !== 'object') state.decor = defaultDecor();
+        state.decor.placed = normalizeLocalPlaced(state.decor);
+        syncLegacySlotsFromPlaced(state.decor);
+        isEditLayoutMode = true;
+        const placed = state.decor.placed;
+        if (selectId && placed.some(p => p.id === selectId)) {
+          selectedPropId = selectId;
+        } else if (!selectedPropId || !placed.some(p => p.id === selectedPropId)) {
+          selectedPropId = placed[0] ? placed[0].id : '';
+        }
+        renderStageAppearance();
+        updateHud();
+        showToast(placed.length > 0
+          ? '📐 已進入自由佈置模式！可直接拖曳擺設，或點擺設再點空草地擺放'
+          : '📐 暫未擺放草地擺設，點下方「➕ 添加已解鎖擺設」開始佈置！'
+        );
+      }
+
+      function exitEditLayoutMode(silent = false) {
+        if (!isEditLayoutMode) return;
+        isEditLayoutMode = false;
+        selectedPropId = '';
+        isDraggingProp = false;
+        renderStageAppearance();
+        updateHud();
+        if (!silent) {
+          saveState();
+          syncToParent();
+          showToast('✅ 牧場擺設佈置已儲存！');
+        }
+      }
+
+      function movePlacedProp(propId, rawX, rawY, opts = {}) {
+        const silentToast = Boolean(opts && opts.silentToast);
+        if (!state.decor || !Array.isArray(state.decor.placed)) return;
+        const item = state.decor.placed.find(p => p && p.id === propId);
+        if (!item) return;
+        const res = snapToSafeGrass(rawX, rawY);
+        item.x = res.x;
+        item.y = res.y;
+        syncLegacySlotsFromPlaced(state.decor);
+        saveState();
+        syncToParent();
+        renderDecorLayer();
+        updateHud();
+        spawnFx(res.x, res.y - 3, '✨', 4);
+        if (!silentToast) {
+          const meta = PROP_META[propId];
+          showToast(res.snapped
+            ? '🌿 該處為農舍／農田／池塘保護區，已自動貼齊最近空草地！'
+            : `✨ 已移動【${meta ? meta.shortName : propId}】到新位置！`
+          );
+        }
+      }
+
+      function removePlacedProp(propId) {
+        if (!state.decor || !Array.isArray(state.decor.placed)) return;
+        state.decor.placed = state.decor.placed.filter(p => p && p.id !== propId);
+        syncLegacySlotsFromPlaced(state.decor);
+        if (selectedPropId === propId) {
+          selectedPropId = state.decor.placed[0] ? state.decor.placed[0].id : '';
+        }
+        saveState();
+        syncToParent();
+        renderDecorLayer();
+        updateHud();
+        if (typeof buildModal !== 'undefined' && buildModal && buildModal.classList.contains('open') && typeof renderBuildShop === 'function') {
+          renderBuildShop();
+        }
+        showToast('📦 已收起擺設（隨時可在建設商店重新擺出）');
+      }
+
+      function resetPlacedPositions() {
+        if (!state.decor || !Array.isArray(state.decor.placed)) return;
+        const used = [];
+        state.decor.placed = state.decor.placed.map(item => {
+          const meta = PROP_META[item.id];
+          const candidates = [meta ? meta.defaultPos : { x: 50, y: 60 }, ...SAFE_PRESET_SPOTS];
+          let chosen = snapToSafeGrass(candidates[0].x, candidates[0].y);
+          for (let i = 0; i < candidates.length; i++) {
+            const cand = snapToSafeGrass(candidates[i].x, candidates[i].y);
+            if (!used.some(u => Math.hypot(u.x - cand.x, u.y - cand.y) < 7)) {
+              chosen = cand;
+              break;
+            }
+          }
+          used.push(chosen);
+          return { id: item.id, x: chosen.x, y: chosen.y };
+        });
+        syncLegacySlotsFromPlaced(state.decor);
+        saveState();
+        syncToParent();
+        renderDecorLayer();
+        updateHud();
+        showToast('↺ 已將全部擺設重置為推薦位置！');
+      }
+
+      function renderDecorLayer(decorObj) {
+        const layer = document.getElementById('decorLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        const d = (decorObj && typeof decorObj === 'object') ? decorObj : (state.decor || defaultDecor());
+
+        const houseMap = {
+          sakura: { key: 'decor_house_sakura', cls: 'decor-house decor-house--sakura', alt: '櫻花花環農舍' },
+          starlight: { key: 'decor_house_starlight', cls: 'decor-house', alt: '星空月燈農舍' },
+          palace: { key: 'decor_house_palace', cls: 'decor-house', alt: '喜慶紅燈籠門庭' }
+        };
+        if (houseMap[d.house] && ASSET_PATHS[houseMap[d.house].key]) {
+          const cfg = houseMap[d.house];
+          const div = document.createElement('div');
+          div.className = `decor-item ${cfg.cls}`;
+          div.innerHTML = `<img src="${ASSET_PATHS[cfg.key]}" alt="${cfg.alt}" draggable="false" />`;
+          layer.appendChild(div);
+        }
+
+        const pondMap = {
+          koi: { key: 'decor_pond_koi', cls: 'decor-pond decor-pond--koi', alt: '雙魚錦鯉池塘' },
+          ducks: { key: 'decor_pond_ducks', cls: 'decor-pond decor-pond--ducks', alt: '小黃鴨家族池塘' },
+          fountain: { key: 'decor_pond_fountain', cls: 'decor-pond', alt: '水晶許願噴泉' }
+        };
+        if (pondMap[d.pond] && ASSET_PATHS[pondMap[d.pond].key]) {
+          const cfg = pondMap[d.pond];
+          const div = document.createElement('div');
+          div.className = `decor-item ${cfg.cls}`;
+          div.innerHTML = `<img src="${ASSET_PATHS[cfg.key]}" alt="${cfg.alt}" draggable="false" />`;
+          layer.appendChild(div);
+        }
+
+        const placedList = normalizeLocalPlaced(d);
+        const editable = isEditLayoutMode && !visitingPeer && (!decorObj || decorObj === state.decor);
+        placedList.forEach(item => {
+          const meta = PROP_META[item.id];
+          if (!meta || !meta.img) return;
+          const div = document.createElement('div');
+          div.className = 'decor-item decor-prop'
+            + (editable ? ' is-editable' : '')
+            + (editable && selectedPropId === item.id ? ' is-selected' : '');
+          div.dataset.propId = item.id;
+          div.style.left = item.x + '%';
+          div.style.top = item.y + '%';
+          div.style.zIndex = Math.round(item.y * 10);
+
+          const img = document.createElement('img');
+          img.src = meta.img;
+          img.alt = meta.shortName;
+          img.draggable = false;
+          div.appendChild(img);
+
+          if (editable) {
+            const label = document.createElement('span');
+            label.className = 'decor-prop-label';
+            label.textContent = meta.shortName;
+            div.appendChild(label);
+
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'decor-remove-btn';
+            rmBtn.setAttribute('aria-label', `收起${meta.shortName}`);
+            rmBtn.textContent = '✕';
+            rmBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+            rmBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              removePlacedProp(item.id);
+            });
+            div.appendChild(rmBtn);
+
+            let dragStart = null;
+            div.addEventListener('pointerdown', (e) => {
+              if (e.target.closest('.decor-remove-btn')) return;
+              e.stopPropagation();
+              const stageNode = document.getElementById('stage');
+              if (!stageNode) return;
+              dragStart = {
+                pointerId: e.pointerId,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                rect: stageNode.getBoundingClientRect(),
+                moved: false,
+                curX: item.x,
+                curY: item.y
+              };
+              isDraggingProp = true;
+              try { div.setPointerCapture(e.pointerId); } catch {}
+            });
+            div.addEventListener('pointermove', (e) => {
+              if (!dragStart || e.pointerId !== dragStart.pointerId) return;
+              const dist = Math.hypot(e.clientX - dragStart.startClientX, e.clientY - dragStart.startClientY);
+              if (!dragStart.moved && dist <= 6) return;
+              dragStart.moved = true;
+              div.classList.add('is-dragging', 'is-selected');
+              const rect = dragStart.rect;
+              const rawX = rect.width ? ((e.clientX - rect.left) / rect.width) * 100 : item.x;
+              const rawY = rect.height ? ((e.clientY - rect.top) / rect.height) * 100 : item.y;
+              const clamped = clampGrassCoord(rawX, rawY);
+              dragStart.curX = clamped.x;
+              dragStart.curY = clamped.y;
+              div.style.left = clamped.x + '%';
+              div.style.top = clamped.y + '%';
+              div.style.zIndex = Math.round(clamped.y * 10);
+              div.classList.toggle('is-blocked', isPointInForbiddenZone(clamped.x, clamped.y));
+            });
+            const finishPointer = (e) => {
+              if (!dragStart || e.pointerId !== dragStart.pointerId) return;
+              const ds = dragStart;
+              dragStart = null;
+              isDraggingProp = false;
+              lastPropPointerUpAt = Date.now();
+              try {
+                if (div.hasPointerCapture && div.hasPointerCapture(e.pointerId)) {
+                  div.releasePointerCapture(e.pointerId);
+                }
+              } catch {}
+              div.classList.remove('is-dragging', 'is-blocked');
+              if (ds.moved) {
+                lastPropDragEndAt = Date.now();
+                selectedPropId = item.id;
+                movePlacedProp(item.id, ds.curX, ds.curY);
+              } else {
+                selectedPropId = item.id;
+                renderDecorLayer();
+                updateHud();
+              }
+            };
+            div.addEventListener('pointerup', finishPointer);
+            div.addEventListener('pointercancel', finishPointer);
+            div.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (Date.now() - lastPropPointerUpAt > 120) {
+                selectedPropId = item.id;
+                renderDecorLayer();
+                updateHud();
+              }
+            });
+          }
+
+          layer.appendChild(div);
+        });
+      }
+
+      function renderWeatherLayer(weatherKey) {
+        const layer = document.getElementById('weatherLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+
+        let mode = weatherKey || 'sunny';
+        if (mode === 'auto_daynight') {
+          const h = toHktDateObj().getUTCHours();
+          if (h >= 19 || h < 6) mode = 'auto_night';
+          else if (h >= 17) mode = 'auto_dusk';
+          else mode = 'sunny';
+        }
+
+        if (mode === 'auto_dusk') {
+          const tint = document.createElement('div');
+          tint.className = 'weather-tint dusk';
+          layer.appendChild(tint);
+          for (let i = 0; i < 6; i++) {
+            const ff = document.createElement('div');
+            ff.className = 'weather-firefly';
+            ff.style.position = 'absolute';
+            ff.style.pointerEvents = 'none';
+            ff.style.left = (12 + (i * 15) % 78) + '%';
+            ff.style.top = (48 + (i * 11) % 36) + '%';
+            ff.style.animationDelay = (i * 0.45) + 's';
+            layer.appendChild(ff);
+          }
+          return;
+        }
+
+        if (mode === 'auto_night' || mode === 'meteor') {
+          const tint = document.createElement('div');
+          tint.className = 'weather-tint night';
+          layer.appendChild(tint);
+          for (let i = 0; i < 12; i++) {
+            const ff = document.createElement('div');
+            ff.className = 'weather-firefly';
+            ff.style.position = 'absolute';
+            ff.style.pointerEvents = 'none';
+            ff.style.left = (8 + (i * 19 + 5) % 84) + '%';
+            ff.style.top = (38 + (i * 13 + 7) % 48) + '%';
+            ff.style.animationDelay = ((i * 0.37) % 3) + 's';
+            ff.style.animationDuration = (2.6 + (i % 3) * 0.5) + 's';
+            layer.appendChild(ff);
+          }
+          if (mode === 'meteor') {
+            for (let i = 0; i < 6; i++) {
+              const mt = document.createElement('div');
+              mt.className = 'weather-meteor';
+              mt.style.position = 'absolute';
+              mt.style.pointerEvents = 'none';
+              mt.style.left = (8 + (i * 14) % 68) + '%';
+              mt.style.top = (5 + (i * 6) % 24) + '%';
+              mt.style.animationDelay = (i * 0.85) + 's';
+              layer.appendChild(mt);
+            }
+          }
+          return;
+        }
+
+        if (mode === 'sakura' || mode === 'snow') {
+          const count = mode === 'snow' ? 22 : 18;
+          const cls = mode === 'snow' ? 'weather-particle weather-snow' : 'weather-particle weather-petal';
+          for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.className = cls;
+            p.style.left = (3 + (i * 17 + (i % 3) * 5) % 94) + '%';
+            p.style.animationDelay = ((i * 0.43) % 5.5) + 's';
+            p.style.animationDuration = (4.8 + (i % 4) * 0.85) + 's';
+            layer.appendChild(p);
+          }
+        }
+      }
+
+      function renderStageAppearance() {
+        const activeDecor = (visitingPeer && visitingPeer.ranchPreview && visitingPeer.ranchPreview.decor)
+          ? visitingPeer.ranchPreview.decor
+          : (state.decor || defaultDecor());
+        renderDecorLayer(activeDecor);
+        renderWeatherLayer(activeDecor.weather || 'sunny');
+        const hideExtra = Boolean(visitingPeer || isEditLayoutMode);
+        const mailHotspot = document.getElementById('mailboxHotspot');
+        if (mailHotspot) mailHotspot.style.display = hideExtra ? 'none' : '';
+        const trophySpot = document.getElementById('trophyStandHotspot');
+        if (trophySpot) trophySpot.style.display = hideExtra ? 'none' : '';
+        const houseLabel = document.querySelector('#houseHotspot .house-label');
+        if (houseLabel) {
+          houseLabel.textContent = visitingPeer
+            ? `🏠 ${visitingPeer.nickname} 農舍`
+            : '🏠 農舍更衣室';
+        }
+      }
+
+      function waterAllPlots() {
+        ensureToday(state);
+        if (visitingPeer) return;
+        const targets = state.plots.filter(p => p.crop && !p.watered && getPlotProgress(p) < 1);
+        const wLv = (state.upgrades && state.upgrades.waterLv) || 1;
+        const multStr = getWaterMultiplier(wLv).toFixed(2);
+        if (!targets.length) {
+          state.selectedTool = 'water';
+          updateHud();
+          saveState();
+          showToast('💧 成長中嘅作物都已經濕潤飽滿！選種子點空地播種啦～');
+          return;
+        }
+        targets.forEach(p => {
+          p.watered = true;
+          spawnFx(p.x, p.y, '💧', 4);
+        });
+        state.daily.waterCount += targets.length;
+        updateHud();
+        renderPlots();
+        saveState();
+        syncToParent();
+        showToast(`💧 【一鍵全場澆水】已幫 ${targets.length} 棵作物淋水（加速 ×${multStr}）！`);
+      }
+
       function updateHud() {
         ensureToday(state);
+        const isVisiting = Boolean(visitingPeer);
+        const isEditing = !isVisiting && isEditLayoutMode;
         document.getElementById('uiCoins').textContent = state.coins;
         document.getElementById('uiExp').textContent = state.exp;
         document.getElementById('uiPot').textContent = state.pot;
         applyDemoBadge();
+
+        const topBar = document.getElementById('topBar');
+        if (topBar) {
+          topBar.classList.toggle('is-visiting', isVisiting);
+          topBar.classList.toggle('is-editing-layout', isEditing);
+        }
+        const stageElRef = document.getElementById('stage');
+        if (stageElRef) stageElRef.classList.toggle('is-editing-layout', isEditing);
+
+        const topHomeBrand = document.getElementById('topHomeBrand');
+        if (topHomeBrand) topHomeBrand.hidden = isVisiting || isEditing;
+        const topVisitBrand = document.getElementById('topVisitBrand');
+        if (topVisitBrand) topVisitBrand.hidden = !isVisiting;
+        const topEditBrand = document.getElementById('topEditBrand');
+        if (topEditBrand) topEditBrand.hidden = !isEditing;
+
+        const homeDockGroup = document.getElementById('homeDockGroup');
+        if (homeDockGroup) homeDockGroup.hidden = isVisiting || isEditing;
+        const visitDockGroup = document.getElementById('visitDockGroup');
+        if (visitDockGroup) visitDockGroup.hidden = !isVisiting;
+        const editDockGroup = document.getElementById('editDockGroup');
+        if (editDockGroup) editDockGroup.hidden = !isEditing;
+
+        if (isEditing) {
+          const placedList = Array.isArray(state.decor && state.decor.placed) ? state.decor.placed : [];
+          const countEl = document.getElementById('editPlacedCount');
+          if (countEl) countEl.textContent = `擺設 ${placedList.length}/${MAX_PLACED_PROPS}`;
+          const hintEl = document.getElementById('editHeaderHint');
+          if (hintEl) {
+            const selMeta = selectedPropId && PROP_META[selectedPropId] ? PROP_META[selectedPropId] : null;
+            hintEl.textContent = selMeta && placedList.some(p => p.id === selectedPropId)
+              ? `已選中【${selMeta.shortName}】· 可拖曳或點空草地擺放`
+              : '拖曳擺設到草地，或點擺設再點空地擺放';
+          }
+          const rmSelBtn = document.getElementById('btnEditRemoveSelected');
+          if (rmSelBtn) {
+            rmSelBtn.disabled = !selectedPropId || !placedList.some(p => p.id === selectedPropId);
+          }
+        }
+
+        if (isVisiting) {
+          const rp = visitingPeer.ranchPreview || {};
+          const vTitle = document.getElementById('visitPeerTitle');
+          if (vTitle) {
+            vTitle.textContent = `${visitingPeer.nickname} 嘅牧場${visitingPeer.className ? ' (' + visitingPeer.className + ')' : ''}`;
+          }
+          const vLikes = document.getElementById('visitPeerLikes');
+          if (vLikes) {
+            vLikes.textContent = `❤️ 人氣 ${Math.max(0, Math.floor(Number(rp.likesCount) || 0))}`;
+          }
+          const peerNick = visitingPeer.nickname;
+          const wateredList = state.daily.wateredFriends || [];
+          const pickedList = state.daily.pickedFriends || [];
+          const alreadyW = wateredList.includes(peerNick);
+          const remainW = Math.max(0, MAX_DAILY_FRIEND_WATER - wateredList.length);
+          const btnVW = document.getElementById('btnVisitWater');
+          if (btnVW) {
+            btnVW.disabled = alreadyW || remainW <= 0;
+            btnVW.textContent = alreadyW ? '✓ 今日已幫淋水' : remainW <= 0 ? '💧 今日次數已滿' : '💧 幫同學淋水 (+15金)';
+          }
+          const alreadyP = pickedList.includes(peerNick);
+          const remainP = Math.max(0, 3 - pickedList.length);
+          const hasShareReady = Array.isArray(rp.plots) && rp.plots.some(pl => pl && pl.c && (pl.r || Number(pl.p) >= 100));
+          const btnVP = document.getElementById('btnVisitPick');
+          if (btnVP) {
+            btnVP.disabled = alreadyP || remainP <= 0 || !hasShareReady;
+            btnVP.textContent = alreadyP ? '✓ 今日已採分享果' : remainP <= 0 ? '🍎 今日分享已滿' : !hasShareReady ? '🌱 暫無成熟分享果' : '🍎 採分享果 (+15金)';
+          }
+        }
+
         document.querySelectorAll('.seed-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tool === state.selectedTool);
         });
         const SEED_META = {
-          wheat: { icon: './assets/crop_wheat.webp', label: '種子 · 黃金麥' },
-          berry: { icon: './assets/crop_berry.webp', label: '種子 · 經驗果' },
-          herb: { icon: './assets/crop_herb.webp', label: '種子 · 回血草' }
+          wheat: { icon: ASSET_PATHS.crop_wheat, label: '種子 · 黃金麥' },
+          berry: { icon: ASSET_PATHS.crop_berry, label: '種子 · 經驗果' },
+          herb: { icon: ASSET_PATHS.crop_herb, label: '種子 · 回血草' }
         };
         const activeSeed = SEED_META[state.selectedTool];
         const dockSeedTrigger = document.getElementById('dockSeedTrigger');
@@ -2618,10 +4117,22 @@
         if (dockSeedIcon && activeSeed) dockSeedIcon.src = activeSeed.icon;
         if (dockSeedLabel) dockSeedLabel.textContent = activeSeed ? activeSeed.label : '種子';
 
+        const wLv = (state.upgrades && state.upgrades.waterLv) || 1;
+        const wMult = getWaterMultiplier(wLv).toFixed(2);
+        const waterToolText = document.getElementById('waterToolText');
+        if (waterToolText) {
+          waterToolText.innerHTML = wLv >= 2
+            ? `一鍵澆水<small>Lv.${wLv} ×${wMult}</small>`
+            : `澆水壺<small>×${wMult}</small>`;
+        }
+
         const dewLeft = Math.max(0, MAX_DAILY_DEW - state.daily.dewUsed);
         document.getElementById('btnMathDew').textContent = `✨ 數理甘露 (${dewLeft}/${MAX_DAILY_DEW})`;
+        const maxMon = getMaxMonsters(state);
         const monBtn = document.getElementById('btnMonsters');
-        if (monBtn) monBtn.textContent = `🐾 牧場怪獸 (${monsterEntities.length}/3)`;
+        if (monBtn) monBtn.textContent = `🐾 牧場怪獸 (${isVisiting ? state.activeMonsterIds.length : monsterEntities.length}/${maxMon})`;
+        const mTitle = document.getElementById('monstersTitle');
+        if (mTitle) mTitle.textContent = `🐾 牧場放養名單（最多同時放養 ${maxMon} 隻）`;
 
         let completed = 0;
         let hasClaimable = false;
@@ -2642,10 +4153,23 @@
           plazaBtn.textContent = hasCoopClaim ? '🤝 班級廣場 (有獎勵!)' : '🤝 班級廣場';
           plazaBtn.classList.toggle('active', hasCoopClaim);
         }
+
+        const lastRead = Math.max(0, Math.floor(Number(state.lastReadGuestbookAt) || 0));
+        const gb = Array.isArray(state.guestbook) ? state.guestbook : [];
+        const unreadMail = gb.filter(g => g && Number(g.at) > lastRead).length;
+        const mailDot = document.getElementById('mailboxBadgeDot');
+        if (mailDot) mailDot.classList.toggle('show', !isVisiting && !isEditing && unreadMail > 0);
+        const mailBtn = document.getElementById('btnMailbox');
+        if (mailBtn) mailBtn.textContent = unreadMail > 0 ? `📬 牧場信箱 (${unreadMail}新!)` : `📬 牧場信箱 (${gb.length})`;
+        const mailSpot = document.getElementById('mailboxHotspot');
+        if (mailSpot) mailSpot.style.display = (isVisiting || isEditing) ? 'none' : '';
+        const trophySpot = document.getElementById('trophyStandHotspot');
+        if (trophySpot) trophySpot.style.display = (isVisiting || isEditing) ? 'none' : '';
+
         const dockActivityDot = document.getElementById('dockActivityDot');
         const dockActivityTrigger = document.getElementById('dockActivityTrigger');
-        if (dockActivityDot) dockActivityDot.classList.toggle('show', hasClaimable || hasCoopClaim);
-        if (dockActivityTrigger) dockActivityTrigger.classList.toggle('active', hasClaimable || hasCoopClaim);
+        if (dockActivityDot) dockActivityDot.classList.toggle('show', hasClaimable || hasCoopClaim || unreadMail > 0);
+        if (dockActivityTrigger) dockActivityTrigger.classList.toggle('active', hasClaimable || hasCoopClaim || unreadMail > 0);
         renderTrophyStand();
       }
 
@@ -2656,7 +4180,7 @@
         if (!plot.crop) return 0;
         const cfg = CROPS[plot.crop];
         const totalMs = cfg.hours * 3600 * 1000;
-        const mult = plot.watered ? 1.25 : 1.0;
+        const mult = plot.watered ? getWaterMultiplier(state.upgrades && state.upgrades.waterLv) : 1.0;
         return Math.min(1, Math.max(0, ((Date.now() - plot.plantedAt) * mult) / totalMs));
       }
 
@@ -2664,7 +4188,7 @@
         if (!plot.crop) return '';
         const cfg = CROPS[plot.crop];
         const totalMs = cfg.hours * 3600 * 1000;
-        const mult = plot.watered ? 1.25 : 1.0;
+        const mult = plot.watered ? getWaterMultiplier(state.upgrades && state.upgrades.waterLv) : 1.0;
         const rem = Math.max(0, (totalMs - (Date.now() - plot.plantedAt) * mult) / mult);
         if (rem <= 0) return '可收成！';
         const h = Math.floor(rem / 3600000);
@@ -2675,10 +4199,79 @@
       function renderPlots() {
         const layer = document.getElementById('plotsLayer');
         layer.innerHTML = '';
+
+        if (visitingPeer) {
+          const rp = visitingPeer.ranchPreview || {};
+          const peerPlots = Array.isArray(rp.plots) ? rp.plots : [];
+          const byIdx = new Map(peerPlots.map(pl => [Number(pl && pl.i), pl]));
+          const pSoilLv = Math.max(1, Math.min(3, Math.floor(Number(rp.upgrades && rp.upgrades.soilLv) || 1)));
+
+          PLOT_COORDS.forEach((pt, idx) => {
+            const pData = byIdx.get(idx);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'plot-slot';
+            if (pSoilLv === 2) btn.classList.add('soil-lv2');
+            if (pSoilLv >= 3) btn.classList.add('soil-lv3');
+            btn.style.left = pt.x + '%';
+            btn.style.top = pt.y + '%';
+            btn.style.zIndex = Math.round(pt.y * 10);
+
+            const ring = document.createElement('span');
+            ring.className = 'soil-ring';
+            btn.appendChild(ring);
+
+            const cfg = (pData && CROPS[pData.c]) ? CROPS[pData.c] : null;
+            const isReady = Boolean(pData && cfg && (pData.r || Number(pData.p) >= 100));
+            if (pData && cfg) {
+              if (pData.w) btn.classList.add('watered');
+              const img = document.createElement('img');
+              img.className = 'crop-img';
+              img.draggable = false;
+              if (isReady) {
+                btn.classList.add('ready', 'visit-share');
+                img.src = cfg.img;
+                const badge = document.createElement('span');
+                badge.className = 'plot-badge share-badge';
+                badge.textContent = '🎁 分享果';
+                btn.appendChild(badge);
+              } else if (Number(pData.p) >= 50) {
+                btn.classList.add('stage-mid');
+                img.src = ASSET_PATHS.crop_sprout;
+              } else {
+                btn.classList.add('stage-sprout');
+                img.src = ASSET_PATHS.crop_sprout;
+              }
+              btn.appendChild(img);
+            }
+
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              walkTo(Math.max(46, pt.x - 4), Math.min(62, pt.y + 5), () => {
+                if (!visitingPeer) return;
+                if (isReady) {
+                  pickFriendShareFruit(visitingPeer);
+                } else if (pData && cfg && !pData.w) {
+                  waterFriendFarm(visitingPeer, { keepModalClosed: true });
+                } else if (pData && cfg) {
+                  showToast(`🌱 ${visitingPeer.nickname} 嘅【${cfg.name}】成長中（${Math.round(Number(pData.p) || 0)}%）`);
+                } else {
+                  showToast('🌱 呢塊係同學留低嘅空泥格～');
+                }
+              });
+            });
+            layer.appendChild(btn);
+          });
+          return;
+        }
+
+        const soilLv = Math.max(1, Math.min(3, Number(state.upgrades && state.upgrades.soilLv) || 1));
         state.plots.forEach((plot, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'plot-slot';
+          if (soilLv === 2) btn.classList.add('soil-lv2');
+          if (soilLv >= 3) btn.classList.add('soil-lv3');
           btn.style.left = plot.x + '%';
           btn.style.top = plot.y + '%';
           btn.style.zIndex = Math.round(plot.y * 10);
@@ -2712,6 +4305,7 @@
           }
 
           btn.addEventListener('click', (e) => {
+            if (isEditLayoutMode) return;
             e.stopPropagation();
             walkTo(Math.max(46, plot.x - 4), Math.min(62, plot.y + 5), () => interactPlot(idx));
           });
@@ -2720,21 +4314,31 @@
       }
 
       function interactPlot(idx) {
+        if (visitingPeer || isEditLayoutMode) return;
         ensureToday(state);
         const plot = state.plots[idx];
         const prog = getPlotProgress(plot);
         if (plot.crop && prog >= 1) {
           const cfg = CROPS[plot.crop];
+          const soilLv = Math.max(1, Math.min(3, Number(state.upgrades && state.upgrades.soilLv) || 1));
+          const bonusChance = soilLv >= 3 ? 0.35 : soilLv === 2 ? 0.20 : 0;
+          const isBumper = bonusChance > 0 && Math.random() < bonusChance;
+          const totalAmt = cfg.rewardAmt * (isBumper ? 2 : 1);
           const delta = {};
-          if (cfg.rewardType === 'coins') { state.coins += cfg.rewardAmt; delta.coins = cfg.rewardAmt; }
-          if (cfg.rewardType === 'exp')   { state.exp += cfg.rewardAmt;   delta.exp = cfg.rewardAmt; }
-          if (cfg.rewardType === 'pot')   { state.pot += cfg.rewardAmt;   delta.pot = cfg.rewardAmt; }
+          if (cfg.rewardType === 'coins') { state.coins += totalAmt; delta.coins = totalAmt; }
+          if (cfg.rewardType === 'exp')   { state.exp += totalAmt;   delta.exp = totalAmt; }
+          if (cfg.rewardType === 'pot')   { state.pot += totalAmt;   delta.pot = totalAmt; }
           plot.crop = null;
           plot.plantedAt = 0;
           plot.watered = false;
           state.coopWeek.harvests = (state.coopWeek.harvests || 0) + 1;
-          spawnFx(plot.x, plot.y, '✨', 6);
-          showToast(`✨ 收成【${cfg.name}】！獲得 ${cfg.rewardText}`);
+          spawnFx(plot.x, plot.y, isBumper ? '🌟' : '✨', 6);
+          if (isBumper) {
+            const unitTxt = cfg.rewardType === 'coins' ? '金幣' : cfg.rewardType === 'exp' ? 'EXP包' : '活力藥水';
+            showToast(`🌾 大豐收 ×2！收成【${cfg.name}】獲得 +${totalAmt} ${unitTxt}！`);
+          } else {
+            showToast(`✨ 收成【${cfg.name}】！獲得 ${cfg.rewardText}`);
+          }
           updateHud();
           renderPlots();
           saveState();
@@ -2746,8 +4350,9 @@
           if (!plot.watered) {
             plot.watered = true;
             state.daily.waterCount += 1;
+            const multStr = getWaterMultiplier(state.upgrades && state.upgrades.waterLv).toFixed(2);
             spawnFx(plot.x, plot.y, '💧', 5);
-            showToast(`💧 已幫【${cfg.name}】澆水！成長速度 ×1.25（剩餘 ${formatRemaining(plot)}）`);
+            showToast(`💧 已幫【${cfg.name}】澆水！成長速度 ×${multStr}（剩餘 ${formatRemaining(plot)}）`);
             updateHud();
             renderPlots();
             saveState();
@@ -2839,10 +4444,12 @@
       const PASTURE_SPOTS = [
         { x: 69.5, y: 71.0, flipped: false, wait: 1.5 },
         { x: 76.5, y: 77.5, flipped: true,  wait: 2.3 },
-        { x: 84.0, y: 74.0, flipped: false, wait: 1.0 }
+        { x: 84.0, y: 74.0, flipped: false, wait: 1.0 },
+        { x: 75.5, y: 67.5, flipped: false, wait: 1.9 }
       ];
 
       let monsterEntities = [];
+      let hostNpcEl = null;
 
       function rebuildPastureMonsters() {
         const prevMap = new Map(monsterEntities.map(m => [m.id, m]));
@@ -2850,15 +4457,38 @@
           if (m.el && m.el.parentNode) m.el.remove();
         });
         monsterEntities = [];
+        if (hostNpcEl && hostNpcEl.parentNode) {
+          hostNpcEl.remove();
+          hostNpcEl = null;
+        }
 
-        const eligibleSet = new Set(
-          MONSTER_CATALOG
-            .filter(cfg => !allowedMonsterIds || allowedMonsterIds.has(cfg.id))
-            .map(cfg => cfg.id)
-        );
-        const desiredIds = (Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : [])
-          .filter(id => eligibleSet.has(id))
-          .slice(0, 3);
+        let desiredIds = [];
+        if (visitingPeer) {
+          const rp = visitingPeer.ranchPreview || {};
+          const av = getPeerAvatarSrc(rp);
+          const npc = document.createElement('div');
+          npc.className = 'entity host-entity';
+          npc.style.left = '35.5%';
+          npc.style.top = '56.5%';
+          npc.style.zIndex = 568;
+          npc.innerHTML = `<div class="host-name-tag">${escapeHtmlLocal(visitingPeer.nickname)}</div><div class="entity-shadow"></div><img src="${av.src}" alt="${escapeHtmlLocal(visitingPeer.nickname)}" draggable="false" />`;
+          entitiesLayer.appendChild(npc);
+          hostNpcEl = npc;
+
+          const peerMax = (rp.upgrades && Number(rp.upgrades.fenceLv) >= 2) ? 4 : 3;
+          desiredIds = (Array.isArray(rp.activeMonsterIds) && rp.activeMonsterIds.length ? rp.activeMonsterIds : ['fire', 'water', 'grass'])
+            .filter(id => MONSTER_CATALOG.some(c => c.id === id))
+            .slice(0, peerMax);
+        } else {
+          const eligibleSet = new Set(
+            MONSTER_CATALOG
+              .filter(cfg => !allowedMonsterIds || allowedMonsterIds.has(cfg.id))
+              .map(cfg => cfg.id)
+          );
+          desiredIds = (Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : [])
+            .filter(id => eligibleSet.has(id))
+            .slice(0, getMaxMonsters(state));
+        }
 
         desiredIds.forEach((id, idx) => {
           const cfg = MONSTER_CATALOG.find(c => c.id === id);
@@ -2893,6 +4523,7 @@
             <div class="sprite-wrap"><img src="${m.idleImg}" alt="${cfg.name}" draggable="false" /></div>
           `;
           el.addEventListener('click', (e) => {
+            if (isEditLayoutMode) return;
             e.stopPropagation();
             walkTo(Math.max(54, m.x - 6), Math.min(82, m.y), () => petMonster(m));
           });
@@ -2924,13 +4555,7 @@
         void m.el.offsetWidth;
         m.el.classList.add('hopping');
 
-        state.daily.petCount += 1;
-
         const cfg = MONSTER_CATALOG.find(c => c.id === m.id) || { name: m.name || m.id, lines: ['開心♪'] };
-        if (!state.monsterStats || typeof state.monsterStats !== 'object') state.monsterStats = {};
-        if (!state.monsterStats[m.id]) state.monsterStats[m.id] = { affection: 1, lastBonusDay: '' };
-        const mStat = state.monsterStats[m.id];
-
         const arr = (cfg.lines && cfg.lines.length) ? cfg.lines : ['開心♪'];
         m.bubbleEl.textContent = arr[Math.floor(Math.random() * arr.length)];
         m.bubbleEl.classList.add('show');
@@ -2938,6 +4563,27 @@
         m._bTimer = setTimeout(() => m.bubbleEl.classList.remove('show'), 2300);
 
         spawnFx(m.x, m.y - 5, '❤️', 5);
+
+        if (visitingPeer) {
+          const curCount = Math.max(0, Math.floor(Number(state.daily.visitPetCount) || 0));
+          if (curCount < 3) {
+            state.daily.visitPetCount = curCount + 1;
+            state.coins += 5;
+            updateHud();
+            saveState();
+            syncToParent({ coins: 5 });
+            showToast(`❤️ 摸咗【${visitingPeer.nickname}】嘅【${cfg.name}】！獲得 +5 金幣（今日拜訪摸寵 ${state.daily.visitPetCount}/3）`);
+          } else {
+            showToast(`❤️ 【${visitingPeer.nickname}】嘅【${cfg.name}】開心咁搖尾巴～`);
+          }
+          return;
+        }
+
+        state.daily.petCount += 1;
+
+        if (!state.monsterStats || typeof state.monsterStats !== 'object') state.monsterStats = {};
+        if (!state.monsterStats[m.id]) state.monsterStats[m.id] = { affection: 1, lastBonusDay: '' };
+        const mStat = state.monsterStats[m.id];
 
         const today = getHktDateStr();
         if (mStat.lastBonusDay !== today) {
@@ -2964,6 +4610,19 @@
 
       const stageEl = document.getElementById('stage');
       stageEl.addEventListener('click', (e) => {
+        if (isEditLayoutMode) {
+          if (e.target.closest('button') || e.target.closest('.decor-prop')) return;
+          if (Date.now() - lastPropDragEndAt < 180 || Date.now() - lastPropPointerUpAt < 180) return;
+          const rect = stageEl.getBoundingClientRect();
+          const xPct = rect.width ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+          const yPct = rect.height ? ((e.clientY - rect.top) / rect.height) * 100 : 60;
+          if (selectedPropId && state.decor && Array.isArray(state.decor.placed) && state.decor.placed.some(p => p.id === selectedPropId)) {
+            movePlacedProp(selectedPropId, xPct, yPct);
+          } else {
+            showToast('💡 先點選草地上嘅擺設，或者按下方「➕ 添加已解鎖擺設」喔！');
+          }
+          return;
+        }
         if (e.target.closest('button')) return;
         const rect = stageEl.getBoundingClientRect();
         const xPct = ((e.clientX - rect.left) / rect.width) * 100;
@@ -2978,20 +4637,35 @@
       });
 
       document.getElementById('houseHotspot').addEventListener('click', (e) => {
+        if (isEditLayoutMode) return;
         e.stopPropagation();
+        if (visitingPeer) {
+          walkTo(37, 56, () => showToast(`🏡 呢度係【${visitingPeer.nickname}】嘅星靈農舍，用下方貼紙可以打氣讚好喔～`));
+          return;
+        }
         walkTo(37, 56, () => openWardrobe());
       });
 
       document.getElementById('pondHotspot').addEventListener('click', (e) => {
+        if (isEditLayoutMode) return;
         e.stopPropagation();
         spawnFx(20, 82, '✨', 5);
-        showToast('🪷 星願池塘波光粼粼，心情好放鬆～');
+        showToast(visitingPeer
+          ? `🪷 【${visitingPeer.nickname}】嘅星願池塘波光粼粼～`
+          : '🪷 星願池塘波光粼粼，心情好放鬆～');
       });
 
       const trophyHotspotEl = document.getElementById('trophyStandHotspot');
       if (trophyHotspotEl) {
         trophyHotspotEl.addEventListener('click', (e) => {
+          if (isEditLayoutMode) return;
           e.stopPropagation();
+          if (visitingPeer) {
+            const likes = (visitingPeer.ranchPreview && Number(visitingPeer.ranchPreview.likesCount)) || 0;
+            spawnFx(41.5, 36, '🏆', 5);
+            showToast(`🏆 【${visitingPeer.nickname}】嘅牧場目前已獲得 ${likes} 個讚好！`);
+            return;
+          }
           renderMissions();
           missionsModal.classList.add('open');
           spawnFx(41.5, 36, '🏆', 5);
@@ -3267,6 +4941,7 @@
       });
 
       function openWardrobe() {
+        exitEditLayoutMode(true);
         wardrobeTab = state.avatarMode === 'hero' ? 'hero' : 'summoner';
         renderWardrobe();
         wardrobeModal.classList.add('open');
@@ -3301,13 +4976,14 @@
           tab.classList.toggle('active', tab.dataset.mtab === monsterTab);
         });
 
+        const maxMon = getMaxMonsters(state);
         const activeSet = new Set(Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : []);
         const activeNames = MONSTER_CATALOG.filter(m => activeSet.has(m.id) && (!allowedMonsterIds || allowedMonsterIds.has(m.id))).map(m => m.name);
         const infoEl = document.getElementById('monsterRosterInfo');
         if (infoEl) {
           infoEl.innerHTML = `
-            <span>放養中：<strong>${activeNames.length} / 3</strong>${activeNames.length ? '（' + activeNames.join(' · ') + '）' : '（尚未選擇怪獸）'}</span>
-            <span style="font-size:11px; color:#7A5430;">點擊派出或收回 · 最多同時 3 隻於草地散步</span>
+            <span>放養中：<strong>${activeNames.length} / ${maxMon}</strong>${activeNames.length ? '（' + activeNames.join(' · ') + '）' : '（尚未選擇怪獸）'}</span>
+            <span style="font-size:11px; color:#7A5430;">點擊派出或收回 · 最多同時 ${maxMon} 隻於草地散步${maxMon < 4 ? '（牧場建設可擴至4隻）' : ''}</span>
           `;
         }
 
@@ -3350,8 +5026,8 @@
               syncToParent();
               return;
             }
-            if (next.length >= 3) {
-              showToast(`🐾 牧場最多同時放養 3 隻怪獸！請先收回其中 1 隻再派出【${m.name}】`);
+            if (next.length >= maxMon) {
+              showToast(`🐾 牧場最多同時放養 ${maxMon} 隻怪獸！請先收回其中 1 隻再派出【${m.name}】`);
               return;
             }
             next.push(m.id);
@@ -3377,6 +5053,7 @@
 
       document.getElementById('btnMonsters').addEventListener('click', (e) => {
         e.stopPropagation();
+        exitEditLayoutMode(true);
         renderMonsterRoster();
         monstersModal.classList.add('open');
       });
@@ -3692,6 +5369,7 @@
 
       document.getElementById('btnMathDew').addEventListener('click', (e) => {
         e.stopPropagation();
+        exitEditLayoutMode(true);
         ensureToday(state);
         if (state.daily.dewUsed >= MAX_DAILY_DEW) {
           showToast('✨ 今日 3 次數理甘露已用完，聽日再嚟施展魔法啦！');
@@ -3934,6 +5612,7 @@
 
       document.getElementById('btnMissions').addEventListener('click', (e) => {
         e.stopPropagation();
+        exitEditLayoutMode(true);
         renderMissions();
         missionsModal.classList.add('open');
       });
@@ -3942,12 +5621,232 @@
       });
 
       /* =====================================================================
-         8B. 班級廣場：拜訪同學牧場（每日幫淋水 +15 金幣）& 全班合作目標看板
+         8A.5. Phase A：牧場建設商店（外觀、草地自由擺設6件、天氣氛圍、設施升級）
+         ===================================================================== */
+      const buildModal = document.getElementById('buildModal');
+      let buildTab = 'appear';
+
+      function openBuildModal(initialTab) {
+        if (visitingPeer) {
+          showToast('請先返回自己牧場先可以裝修同升級喔！');
+          return;
+        }
+        if (initialTab) buildTab = initialTab;
+        renderBuildShop();
+        buildModal.classList.add('open');
+      }
+
+      function renderBuildShop() {
+        ensureToday(state);
+        if (!state.decor || typeof state.decor !== 'object') state.decor = defaultDecor();
+        state.decor.placed = normalizeLocalPlaced(state.decor);
+        const placedList = state.decor.placed;
+        document.querySelectorAll('#buildTabs .modal-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.btab === buildTab);
+        });
+        const propsBar = document.getElementById('buildPropsBar');
+        const propsStatus = document.getElementById('buildPropsStatus');
+        if (propsBar) propsBar.hidden = (buildTab !== 'props');
+        if (propsStatus) {
+          propsStatus.textContent = `草地上已擺放 ${placedList.length} / ${MAX_PLACED_PROPS} 件擺設（可自由拖曳擺放）`;
+        }
+        const grid = document.getElementById('buildGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (buildTab === 'upgrade') {
+          UPGRADE_DEFS.forEach(u => {
+            const curLv = Math.max(1, Math.floor(Number(state.upgrades && state.upgrades[u.key]) || 1));
+            const isUnlocked = curLv >= u.targetLv;
+            const needsPrev = u.targetLv === 3 && curLv < 2;
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'build-card' + (isUnlocked ? ' selected' : ' locked');
+            const tagHtml = isUnlocked
+              ? '<span class="build-card__tag is-active">✓ 已升級生效</span>'
+              : needsPrev
+                ? `<span class="build-card__tag is-price">🔒 需先升 Lv.2 · 💰 ${u.price}</span>`
+                : `<span class="build-card__tag is-price">💰 ${u.price} 金幣升級</span>`;
+            card.innerHTML = `
+              <div class="build-card__thumb">${u.emoji}</div>
+              <strong>${u.name}</strong>
+              <small>${u.desc}</small>
+              ${tagHtml}
+            `;
+            card.addEventListener('click', () => {
+              if (isUnlocked) {
+                showToast('⚡ 呢項設施已經升級好，效果一直生效中！');
+                return;
+              }
+              if (needsPrev) {
+                showToast('請先升級 Lv.2 設施，再解鎖 Lv.3 喔！');
+                return;
+              }
+              if (state.coins < u.price) {
+                showToast(`金幣唔夠！需要 ${u.price} 金幣（依家得 ${state.coins} 金幣）`);
+                return;
+              }
+              state.coins -= u.price;
+              state.upgrades[u.key] = u.targetLv;
+              if (u.key === 'fenceLv') {
+                rebuildPastureMonsters();
+                renderMonsterRoster();
+              }
+              renderStageAppearance();
+              renderPlots();
+              updateHud();
+              saveState();
+              syncToParent({ coins: -u.price });
+              renderBuildShop();
+              spawnFx(50, 52, '⚡', 7);
+              showToast(`⚡ 升級成功！【${u.name}】已立即生效（-${u.price} 金幣）`);
+            });
+            grid.appendChild(card);
+          });
+          return;
+        }
+
+        const unlockedSet = new Set(Array.isArray(state.decor && state.decor.unlocked) ? state.decor.unlocked : []);
+        const items = BUILD_CATALOG.filter(c => c.tab === buildTab);
+        items.forEach(item => {
+          const isProp = item.tab === 'props';
+          const isPlaced = isProp && placedList.some(p => p && p.id === item.key);
+          const equipped = isProp ? isPlaced : (state.decor && state.decor[item.slot]) === item.key;
+          const owned = item.price === 0 || unlockedSet.has(item.token);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'build-card' + (equipped ? ' selected' : owned ? '' : ' locked');
+          const thumbHtml = item.img
+            ? `<img src="${item.img}" alt="${escapeHtmlLocal(item.name)}" draggable="false" />`
+            : `<span>${item.emoji || '✨'}</span>`;
+          const tagHtml = equipped
+            ? (isProp
+                ? '<span class="build-card__tag is-active">✓ 已擺出 · 點擊收起</span>'
+                : '<span class="build-card__tag is-active">✓ 使用中</span>')
+            : owned
+              ? (isProp
+                  ? '<span class="build-card__tag is-owned">已擁有 · 點擊擺到草地</span>'
+                  : '<span class="build-card__tag is-owned">已擁有 · 點擊套用</span>')
+              : `<span class="build-card__tag is-price">💰 ${item.price} 金幣解鎖</span>`;
+          card.innerHTML = `
+            <div class="build-card__thumb">${thumbHtml}</div>
+            <strong>${item.name}</strong>
+            <small>${item.desc}</small>
+            ${tagHtml}
+          `;
+          card.addEventListener('click', () => {
+            if (isProp) {
+              if (isPlaced) {
+                removePlacedProp(item.key);
+                renderBuildShop();
+                return;
+              }
+              if (!owned) {
+                if (state.coins < item.price) {
+                  showToast(`金幣唔夠！需要 ${item.price} 金幣（依家得 ${state.coins} 金幣）`);
+                  return;
+                }
+                state.coins -= item.price;
+                if (!Array.isArray(state.decor.unlocked)) state.decor.unlocked = [];
+                if (!state.decor.unlocked.includes(item.token)) state.decor.unlocked.push(item.token);
+                if (state.decor.placed.length < MAX_PLACED_PROPS) {
+                  const pos = pickFreeGrassSpot(item.key);
+                  state.decor.placed.push({ id: item.key, x: pos.x, y: pos.y });
+                  syncLegacySlotsFromPlaced(state.decor);
+                  selectedPropId = item.key;
+                  spawnFx(pos.x, pos.y - 3, '🎉', 6);
+                  showToast(`🏗️ 成功購買並擺上【${item.name}】（-${item.price} 金幣）！`);
+                } else {
+                  syncLegacySlotsFromPlaced(state.decor);
+                  showToast(`🏗️ 成功購買【${item.name}】（草地已滿 ${MAX_PLACED_PROPS} 件，可先收起舊擺設再擺出）`);
+                }
+                renderStageAppearance();
+                updateHud();
+                saveState();
+                syncToParent({ coins: -item.price });
+                renderBuildShop();
+                return;
+              }
+              if (state.decor.placed.length >= MAX_PLACED_PROPS) {
+                showToast(`草地最多同時擺放 ${MAX_PLACED_PROPS} 件擺設，請先收起其中一件再擺出喔！`);
+                return;
+              }
+              const pos = pickFreeGrassSpot(item.key);
+              state.decor.placed.push({ id: item.key, x: pos.x, y: pos.y });
+              syncLegacySlotsFromPlaced(state.decor);
+              selectedPropId = item.key;
+              renderStageAppearance();
+              updateHud();
+              saveState();
+              syncToParent();
+              renderBuildShop();
+              spawnFx(pos.x, pos.y - 3, '✨', 6);
+              showToast(`🌿 已把【${item.name}】擺放到草地！按「進入自由擺位」可微調位置`);
+              return;
+            }
+
+            if (equipped) {
+              showToast(`✨ 已經套用緊【${item.name}】啦！`);
+              return;
+            }
+            if (!owned) {
+              if (state.coins < item.price) {
+                showToast(`金幣唔夠！需要 ${item.price} 金幣（依家得 ${state.coins} 金幣）`);
+                return;
+              }
+              state.coins -= item.price;
+              if (!Array.isArray(state.decor.unlocked)) state.decor.unlocked = [];
+              if (!state.decor.unlocked.includes(item.token)) state.decor.unlocked.push(item.token);
+            }
+            state.decor[item.slot] = item.key;
+            renderStageAppearance();
+            updateHud();
+            saveState();
+            syncToParent({ coins: owned ? 0 : -item.price });
+            renderBuildShop();
+            spawnFx(45, 50, owned ? '✨' : '🎉', 6);
+            showToast(owned
+              ? `🏡 已切換至【${item.name}】！`
+              : `🏗️ 成功購買並換上【${item.name}】（-${item.price} 金幣）！`
+            );
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('#buildTabs .modal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          buildTab = tab.dataset.btab || 'appear';
+          renderBuildShop();
+        });
+      });
+      document.getElementById('btnBuildShop').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBuildModal('appear');
+      });
+      const btnOpenEditFromBuild = document.getElementById('btnOpenEditFromBuild');
+      if (btnOpenEditFromBuild) {
+        btnOpenEditFromBuild.addEventListener('click', () => {
+          buildModal.classList.remove('open');
+          enterEditLayoutMode(selectedPropId);
+        });
+      }
+      document.getElementById('btnCloseBuild').addEventListener('click', () => {
+        buildModal.classList.remove('open');
+      });
+      buildModal.addEventListener('click', (e) => {
+        if (e.target === buildModal) buildModal.classList.remove('open');
+      });
+
+      /* =====================================================================
+         8B. 班級廣場、真・實景拜訪同學牧場、牧場小信箱（預設貼紙零欺凌）
          ===================================================================== */
       const friendsModal = document.getElementById('friendsModal');
+      const mailboxModal = document.getElementById('mailboxModal');
       let plazaTab = 'visit';
       let visitingPeerNick = '';
       const MAX_DAILY_FRIEND_WATER = 3;
+      const MAX_DAILY_FRIEND_PICK = 3;
       const COOP_REWARD_TIERS = [
         { goal: 10, title: '🌱 班級嫩芽里程碑', coins: 30, exp: 0, text: '+30 金幣' },
         { goal: 25, title: '🌿 班級豐收里程碑', coins: 50, exp: 1, text: '+50 金幣 · +1 EXP包' },
@@ -3966,7 +5865,69 @@
         return { src: getOutfitVariant(oid, gender).img, label: oObj.name };
       }
 
-      function waterFriendFarm(peer) {
+      function sendVisitInteractToParent(targetNickname, kind, stickerId = '') {
+        if (!isEmbedded || isDemoMode || !targetNickname) return;
+        try {
+          window.parent.postMessage({
+            type: 'ranch:visitInteract',
+            targetNickname,
+            kind,
+            stickerId
+          }, '*');
+        } catch {}
+      }
+
+      function enterVisitRanch(peer) {
+        if (!peer || !peer.nickname) return;
+        exitEditLayoutMode(true);
+        friendsModal.classList.remove('open');
+        mailboxModal.classList.remove('open');
+        buildModal.classList.remove('open');
+        wardrobeModal.classList.remove('open');
+        monstersModal.classList.remove('open');
+        missionsModal.classList.remove('open');
+        closeAllDockMenus();
+
+        visitingPeer = peer;
+        visitingPeerNick = peer.nickname;
+        player.x = 46.5;
+        player.y = 63.0;
+        player.tx = null;
+        player.ty = null;
+        player.pending = null;
+        player.walking = false;
+        player.flipped = false;
+
+        renderStageAppearance();
+        rebuildPastureMonsters();
+        renderPlots();
+        syncPlayerDom();
+        updateHud();
+        spawnFx(46, 56, '✨', 6);
+        showToast(`🏡 來到【${peer.nickname}】嘅牧場！可以幫淋水、採🎁分享果、摸神獸同送貼紙！`);
+      }
+
+      function exitVisitRanch() {
+        if (!visitingPeer) return;
+        visitingPeer = null;
+        visitingPeerNick = '';
+        closeAllDockMenus();
+        player.x = 47.5;
+        player.y = 63.5;
+        player.tx = null;
+        player.ty = null;
+        player.pending = null;
+        player.walking = false;
+
+        renderStageAppearance();
+        rebuildPastureMonsters();
+        renderPlots();
+        syncPlayerDom();
+        updateHud();
+        showToast('🏠 已返回你自己嘅星靈牧場！');
+      }
+
+      function waterFriendFarm(peer, opts = {}) {
         ensureToday(state);
         if (!peer || !peer.nickname) return;
         const list = state.daily.wateredFriends;
@@ -3981,12 +5942,182 @@
         list.push(peer.nickname);
         state.coins += 15;
         state.coopWeek.waters = (state.coopWeek.waters || 0) + 1;
+        if (!peer.ranchPreview) peer.ranchPreview = {};
+        peer.ranchPreview.likesCount = Math.max(0, Math.floor(Number(peer.ranchPreview.likesCount) || 0)) + 1;
+        if (Array.isArray(peer.ranchPreview.plots)) {
+          peer.ranchPreview.plots.forEach(pl => {
+            if (pl && pl.c) pl.w = 1;
+          });
+        }
+        sendVisitInteractToParent(peer.nickname, 'water', 'watered');
         updateHud();
         saveState();
         syncToParent({ coins: 15 });
-        spawnFx(50, 50, '💧', 5);
-        showToast(`💧 幫【${peer.nickname}】嘅菜園淋水成功！獲得 +15 金幣，全班合作進度 +1！`);
-        renderFriendsModal();
+        if (visitingPeer && visitingPeer.nickname === peer.nickname) {
+          renderPlots();
+        }
+        spawnFx(65, 44, '💧', 6);
+        showToast(`💧 幫【${peer.nickname}】嘅菜園淋水成功！獲得 +15 金幣、同學人氣 +1，全班合作進度 +1！`);
+        if (!opts.keepModalClosed && friendsModal.classList.contains('open')) {
+          renderFriendsModal();
+        }
+      }
+
+      function pickFriendShareFruit(peer) {
+        ensureToday(state);
+        if (!peer || !peer.nickname) return;
+        const picked = state.daily.pickedFriends;
+        if (picked.includes(peer.nickname)) {
+          showToast(`🍎 今日已經採過【${peer.nickname}】嘅分享果啦～`);
+          return;
+        }
+        if (picked.length >= MAX_DAILY_FRIEND_PICK) {
+          showToast(`🍎 今日拜訪採分享果已達上限（${MAX_DAILY_FRIEND_PICK} 次），聽日再繼續！`);
+          return;
+        }
+        const rp = peer.ranchPreview || {};
+        const hasReady = Array.isArray(rp.plots) && rp.plots.some(pl => pl && pl.c && (pl.r || Number(pl.p) >= 100));
+        if (!hasReady) {
+          showToast(`🌱 【${peer.nickname}】暫時未有成熟可分享嘅作物～`);
+          return;
+        }
+        picked.push(peer.nickname);
+        state.coins += 15;
+        if (!peer.ranchPreview) peer.ranchPreview = {};
+        peer.ranchPreview.likesCount = Math.max(0, Math.floor(Number(peer.ranchPreview.likesCount) || 0)) + 1;
+        sendVisitInteractToParent(peer.nickname, 'pick', 'harvest');
+        updateHud();
+        saveState();
+        syncToParent({ coins: 15 });
+        spawnFx(67, 43, '🎁', 6);
+        showToast(`🍎 採咗【${peer.nickname}】嘅「🎁 分享果」（零扣減同學作物！），獲得 +15 金幣、同學人氣 +1！`);
+      }
+
+      function sendFriendSticker(peer, stickerId) {
+        ensureToday(state);
+        if (!peer || !peer.nickname) return;
+        const sObj = STICKER_DEFS.find(s => s.id === stickerId);
+        if (!sObj) return;
+        const liked = state.daily.likedFriends;
+        if (liked.includes(peer.nickname)) {
+          showToast(`💌 今日已經寄過讚好貼紙畀【${peer.nickname}】啦！`);
+          return;
+        }
+        liked.push(peer.nickname);
+        if (!peer.ranchPreview) peer.ranchPreview = {};
+        peer.ranchPreview.likesCount = Math.max(0, Math.floor(Number(peer.ranchPreview.likesCount) || 0)) + 1;
+        sendVisitInteractToParent(peer.nickname, 'sticker', sObj.id);
+        updateHud();
+        saveState();
+        syncToParent();
+        spawnFx(36, 52, sObj.emoji, 6);
+        showToast(`💌 已送上【${sObj.label}】到【${peer.nickname}】嘅牧場小信箱！同學人氣 +1`);
+      }
+
+      function renderVisitStickers() {
+        const wrap = document.getElementById('visitStickerList');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        STICKER_DEFS.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'parchment-btn';
+          btn.textContent = s.label;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDockMenus();
+            if (visitingPeer) sendFriendSticker(visitingPeer, s.id);
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function formatGbTime(ts) {
+        const n = Number(ts) || 0;
+        if (!n) return '剛剛';
+        const d = toHktDateObj(new Date(n));
+        const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const min = String(d.getUTCMinutes()).padStart(2, '0');
+        return `${mm}/${dd} ${hh}:${min}`;
+      }
+
+      function renderMailboxModal() {
+        ensureToday(state);
+        const body = document.getElementById('mailboxModalBody');
+        if (!body) return;
+        const gb = Array.isArray(state.guestbook) ? state.guestbook : [];
+        const peers = getActivePeers();
+
+        if (!gb.length) {
+          body.innerHTML = `
+            <div class="gb-summary">
+              <span>❤️ 目前牧場累積人氣：<strong>${state.likesCount}</strong></span>
+              <span style="font-size:12px;color:#7A5430;">收到同學來訪或貼紙會出現喺呢度</span>
+            </div>
+            <div style="padding:18px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;line-height:1.6;">
+              📬 暫時仲未收到同學留言～<br />
+              去「🤝 班級廣場」拜訪同學牧場並幫手淋水、送貼紙，好快就會收到大家嘅回訪留言！
+            </div>
+          `;
+          return;
+        }
+
+        const listHtml = gb.map((entry, idx) => {
+          const sObj = STICKER_DEFS.find(s => s.id === entry.stickerId);
+          let descText = sObj ? sObj.label : '👍 好靚嘅牧場！';
+          if (entry.kind === 'water') descText = '💧 幫你嘅菜園淋咗水，留低鼓勵貼紙！';
+          if (entry.kind === 'pick') descText = '🍎 採咗你嘅分享果實，並送返讚好給你！';
+          const canVisitBack = peers.some(p => p && p.nickname && p.nickname.toLowerCase() === String(entry.from || '').toLowerCase());
+          return `
+            <div class="gb-item">
+              <div class="gb-item__text">
+                <strong>${escapeHtmlLocal(entry.from)}${entry.className ? ` <span style="font-size:11px;color:#8E5C2A;font-weight:600;">(${escapeHtmlLocal(entry.className)})</span>` : ''}</strong>
+                <span>${escapeHtmlLocal(descText)}</span>
+                <small>🕒 ${formatGbTime(entry.at)} · ❤️ 人氣 +1</small>
+              </div>
+              <button type="button" class="visit-green-btn" data-return-idx="${idx}" style="min-height:36px;font-size:12px;padding:6px 11px;">
+                ${canVisitBack ? '🏡 回訪牧場' : '🤝 查看同學'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div class="gb-summary">
+            <span>❤️ 牧場累積人氣：<strong>${state.likesCount}</strong></span>
+            <span style="font-size:12px;color:#7A5430;">最近 ${gb.length} 條鄰居互動</span>
+          </div>
+          <div class="gb-list">${listHtml}</div>
+        `;
+
+        body.querySelectorAll('[data-return-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const entry = gb[Number(btn.dataset.returnIdx)];
+            if (!entry) return;
+            const match = peers.find(p => p && p.nickname && p.nickname.toLowerCase() === String(entry.from || '').toLowerCase());
+            if (match) {
+              enterVisitRanch(match);
+            } else {
+              mailboxModal.classList.remove('open');
+              renderFriendsModal();
+              friendsModal.classList.add('open');
+              showToast(`喺班級廣場搵唔到【${entry.from}】，可以先探訪其他同班夥伴！`);
+            }
+          });
+        });
+      }
+
+      function openMailboxModal() {
+        exitEditLayoutMode(true);
+        ensureToday(state);
+        state.lastReadGuestbookAt = Date.now();
+        updateHud();
+        saveState();
+        syncToParent();
+        renderMailboxModal();
+        mailboxModal.classList.add('open');
       }
 
       function renderFriendsModal() {
@@ -4055,60 +6186,44 @@
           return;
         }
 
+        const peers = getActivePeers();
         const watered = state.daily.wateredFriends || [];
         const remainWater = Math.max(0, MAX_DAILY_FRIEND_WATER - watered.length);
-        let previewHtml = '';
-        if (visitingPeerNick) {
-          const peer = classPeers.find(p => p && p.nickname === visitingPeerNick);
-          if (peer) {
-            const rp = peer.ranchPreview || {};
-            const av = getPeerAvatarSrc(rp);
-            const monImgs = (Array.isArray(rp.activeMonsterIds) ? rp.activeMonsterIds : ['fire'])
-              .slice(0, 3)
-              .map(id => MONSTER_CATALOG.find(m => m.id === id))
-              .filter(Boolean)
-              .map(m => `<img class="${m.extraClass === 'monster-thunder' ? 'monster-thunder-img' : ''}" src="${m.idleImg}" alt="${escapeHtmlLocal(m.name)}" title="${escapeHtmlLocal(m.name)}" />`)
-              .join('');
-            previewHtml = `
-              <div class="friend-preview-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <strong style="font-size:13px;color:#2E4A1E;">🏡 正在參觀：${escapeHtmlLocal(peer.nickname)} 嘅牧場（${escapeHtmlLocal(av.label)}）</strong>
-                  <button type="button" class="parchment-btn" id="btnClosePeerPreview" style="min-height:28px;font-size:11px;padding:3px 9px;">收起</button>
-                </div>
-                <div class="friend-preview-stage">
-                  <img src="${av.src}" alt="${escapeHtmlLocal(peer.nickname)}" />
-                  ${monImgs}
-                </div>
-              </div>
-            `;
-          }
-        }
 
-        if (!classPeers.length) {
+        if (!peers.length) {
           body.innerHTML = `
             <div style="padding:18px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;line-height:1.6;">
               🌱 暫時未有同班同學牧場資料～<br />
-              只要登入正式帳戶並填好<strong>班別</strong>（例如 4A / 5B），就可以見到同班同學，每日免費幫最多 3 位同學淋水（每次獲 +15 金幣）兼齊齊衝全班週目標！
+              只要登入正式帳戶並填好<strong>班別</strong>（例如 4A / 5B），就可以行入同學牧場幫淋水（每次獲 +15 金幣）、採「🎁 分享果」同送讚貼紙！
             </div>
           `;
           return;
         }
 
-        const cardsHtml = classPeers.map((peer, idx) => {
-          const av = getPeerAvatarSrc(peer.ranchPreview);
+        const cardsHtml = peers.map((peer, idx) => {
+          const rp = peer.ranchPreview || {};
+          const av = getPeerAvatarSrc(rp);
           const already = watered.includes(peer.nickname);
-          const mons = ((peer.ranchPreview && peer.ranchPreview.activeMonsterIds) || []).length;
+          const mons = (Array.isArray(rp.activeMonsterIds) ? rp.activeMonsterIds : []).length;
+          const shareReadyCount = Array.isArray(rp.plots) ? rp.plots.filter(pl => pl && pl.c && (pl.r || Number(pl.p) >= 100)).length : 0;
+          const likes = Math.max(0, Math.floor(Number(rp.likesCount) || 0));
           return `
             <div class="friend-card">
               <div class="friend-card__info">
                 <img class="friend-card__avatar" src="${av.src}" alt="${escapeHtmlLocal(peer.nickname)}" />
                 <div>
-                  <div class="friend-card__name">${escapeHtmlLocal(peer.nickname)} <span style="font-size:11px;color:#8E5C2A;font-weight:600;">${escapeHtmlLocal(peer.className || '')}</span></div>
-                  <div class="friend-card__sub">${escapeHtmlLocal(av.label)} · 放養中 ${mons} 隻精靈</div>
+                  <div class="friend-card__name">
+                    ${escapeHtmlLocal(peer.nickname)}
+                    <span style="font-size:11px;color:#8E5C2A;font-weight:600;">${escapeHtmlLocal(peer.className || '')}</span>
+                    <span style="font-size:11px;color:#BE123C;font-weight:700;margin-left:4px;">❤️ ${likes}</span>
+                  </div>
+                  <div class="friend-card__sub">
+                    ${escapeHtmlLocal(av.label)} · ${mons} 隻精靈${shareReadyCount > 0 ? ` · 🎁 ${shareReadyCount} 分享果可採` : ''}
+                  </div>
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="parchment-btn" data-visit-idx="${idx}" style="min-height:36px;">👀 參觀</button>
+                <button type="button" class="visit-green-btn" data-visit-idx="${idx}" style="min-height:36px;">🏡 拜訪牧場</button>
                 <button type="button" class="wood-btn" data-water-idx="${idx}" style="min-height:36px;" ${already || remainWater <= 0 ? 'disabled' : ''}>
                   ${already ? '✓ 已淋水' : '💧 幫淋水 (+15金)'}
                 </button>
@@ -4119,31 +6234,21 @@
 
         body.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6E4427;flex-wrap:wrap;">
-            <span>🤝 同班夥伴牧場（${classPeers.length} 位）</span>
-            <span>💧 今日仲可以幫同學淋水：<strong>${remainWater} / ${MAX_DAILY_FRIEND_WATER}</strong> 次</span>
+            <span>🤝 同班夥伴牧場（${peers.length} 位 · 點「拜訪牧場」實景散步）</span>
+            <span>💧 今日幫同學淋水：<strong>${remainWater} / ${MAX_DAILY_FRIEND_WATER}</strong> 次</span>
           </div>
-          ${previewHtml}
           <div class="friends-list">${cardsHtml}</div>
         `;
 
-        const closePrev = document.getElementById('btnClosePeerPreview');
-        if (closePrev) {
-          closePrev.addEventListener('click', () => {
-            visitingPeerNick = '';
-            renderFriendsModal();
-          });
-        }
         body.querySelectorAll('[data-visit-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const p = classPeers[Number(btn.dataset.visitIdx)];
-            if (!p) return;
-            visitingPeerNick = p.nickname;
-            renderFriendsModal();
+            const p = peers[Number(btn.dataset.visitIdx)];
+            if (p) enterVisitRanch(p);
           });
         });
         body.querySelectorAll('[data-water-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const p = classPeers[Number(btn.dataset.waterIdx)];
+            const p = peers[Number(btn.dataset.waterIdx)];
             if (p) waterFriendFarm(p);
           });
         });
@@ -4160,6 +6265,7 @@
       if (btnClassPlaza) {
         btnClassPlaza.addEventListener('click', (e) => {
           e.stopPropagation();
+          exitEditLayoutMode(true);
           renderFriendsModal();
           friendsModal.classList.add('open');
         });
@@ -4170,9 +6276,30 @@
           friendsModal.classList.remove('open');
         });
       }
+      if (friendsModal) {
+        friendsModal.addEventListener('click', (e) => {
+          if (e.target === friendsModal) friendsModal.classList.remove('open');
+        });
+      }
+
+      document.getElementById('btnMailbox').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMailboxModal();
+      });
+      document.getElementById('mailboxHotspot').addEventListener('click', (e) => {
+        if (isEditLayoutMode) return;
+        e.stopPropagation();
+        walkTo(42, 59, () => openMailboxModal());
+      });
+      document.getElementById('btnCloseMailbox').addEventListener('click', () => {
+        mailboxModal.classList.remove('open');
+      });
+      mailboxModal.addEventListener('click', (e) => {
+        if (e.target === mailboxModal) mailboxModal.classList.remove('open');
+      });
 
       /* =====================================================================
-         9. 工具列與試玩控制
+         9. 工具列、拜訪快捷鍵與試玩控制
          ===================================================================== */
       function closeAllDockMenus(exceptDock) {
         document.querySelectorAll('.dock-group').forEach(g => {
@@ -4241,11 +6368,81 @@
 
       document.querySelectorAll('.seed-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.selectedTool = btn.dataset.tool;
+          const tool = btn.dataset.tool;
+          if (tool === 'water' && state.upgrades && Number(state.upgrades.waterLv) >= 2 && !visitingPeer) {
+            waterAllPlots();
+            return;
+          }
+          state.selectedTool = tool;
           updateHud();
           saveState();
         });
       });
+
+      document.getElementById('btnExitVisitTop').addEventListener('click', exitVisitRanch);
+      document.getElementById('btnExitVisitDock').addEventListener('click', exitVisitRanch);
+
+      const btnEditLayout = document.getElementById('btnEditLayout');
+      if (btnEditLayout) {
+        btnEditLayout.addEventListener('click', (e) => {
+          e.stopPropagation();
+          enterEditLayoutMode();
+        });
+      }
+      const btnEditDoneTop = document.getElementById('btnEditDoneTop');
+      if (btnEditDoneTop) btnEditDoneTop.addEventListener('click', () => exitEditLayoutMode(false));
+      const btnEditDone = document.getElementById('btnEditDone');
+      if (btnEditDone) btnEditDone.addEventListener('click', () => exitEditLayoutMode(false));
+      const btnEditAddProp = document.getElementById('btnEditAddProp');
+      if (btnEditAddProp) {
+        btnEditAddProp.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openBuildModal('props');
+        });
+      }
+      const btnEditRemoveSelected = document.getElementById('btnEditRemoveSelected');
+      if (btnEditRemoveSelected) {
+        btnEditRemoveSelected.addEventListener('click', () => {
+          if (selectedPropId) removePlacedProp(selectedPropId);
+        });
+      }
+      const btnEditResetPos = document.getElementById('btnEditResetPos');
+      if (btnEditResetPos) {
+        btnEditResetPos.addEventListener('click', () => resetPlacedPositions());
+      }
+
+      document.getElementById('btnVisitWater').addEventListener('click', () => {
+        if (visitingPeer) waterFriendFarm(visitingPeer, { keepModalClosed: true });
+      });
+      document.getElementById('btnVisitPick').addEventListener('click', () => {
+        if (visitingPeer) pickFriendShareFruit(visitingPeer);
+      });
+      document.getElementById('btnVisitNextPeer').addEventListener('click', () => {
+        const peers = getActivePeers();
+        if (!peers.length) return;
+        if (peers.length === 1) {
+          showToast('目前只有 1 位同學開放牧場參觀～');
+          return;
+        }
+        const curIdx = visitingPeer
+          ? peers.findIndex(p => p && p.nickname === visitingPeer.nickname)
+          : -1;
+        const nextPeer = peers[(curIdx + 1) % peers.length];
+        if (nextPeer) enterVisitRanch(nextPeer);
+      });
+
+      const btnTestCoins = document.getElementById('btnTestCoins');
+      if (btnTestCoins) {
+        btnTestCoins.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.coins += 3000;
+          updateHud();
+          saveState();
+          syncToParent({ coins: 3000 });
+          spawnFx(player.x, player.y - 4, '💰', 6);
+          showToast('💰 試玩測試：已加 +3000 金幣，快去「牧場建設」試買外觀同升級！');
+        });
+      }
 
       document.getElementById('btnFastForward').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -4260,15 +6457,31 @@
       });
 
       document.getElementById('btnResetDemo').addEventListener('click', () => {
-        localStorage.removeItem(SAVE_KEY);
+        try { localStorage.removeItem(SAVE_KEY); } catch {}
+        visitingPeer = null;
+        visitingPeerNick = '';
+        isEditLayoutMode = false;
+        selectedPropId = '';
+        isDraggingProp = false;
         state = defaultState();
+        if (!isEmbedded || isDemoMode) {
+          state.likesCount = 12;
+          state.guestbook = defaultDemoGuestbook();
+          classPeers = cloneDemoPeers();
+        }
         if (allowedMonsterIds) {
-          state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id));
+          state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id)).slice(0, getMaxMonsters(state));
           if (!state.activeMonsterIds.length) {
-            state.activeMonsterIds = MONSTER_CATALOG.filter(m => allowedMonsterIds.has(m.id)).slice(0, 3).map(m => m.id);
+            state.activeMonsterIds = MONSTER_CATALOG.filter(m => allowedMonsterIds.has(m.id)).slice(0, getMaxMonsters(state)).map(m => m.id);
           }
         }
+        player.x = 47.5;
+        player.y = 63.5;
+        player.tx = null;
+        player.ty = null;
+        player.walking = false;
         player.lastSrc = '';
+        renderStageAppearance();
         syncPlayerDom();
         rebuildPastureMonsters();
         updateHud();
@@ -4277,11 +6490,14 @@
       });
 
       // 啟動
+      renderVisitStickers();
       createPlayerDom();
+      renderStageAppearance();
       rebuildPastureMonsters();
       renderPlots();
       updateHud();
       setInterval(renderPlots, 30000);
+      setInterval(() => { if (!isDraggingProp) renderStageAppearance(); }, 60000);
       requestAnimationFrame(tick);
     })();
   </script>

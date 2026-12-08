@@ -8677,7 +8677,11 @@
                         heroId: 'hero_elden',
                         outfitId: 0,
                         gender: 'm',
-                        activeMonsterIds: ['fire', 'water', 'grass']
+                        activeMonsterIds: ['fire', 'water', 'grass'],
+                        decor: { house: 'classic', pond: 'lotus', slotLeft: 'none', slotTop: 'none', slotBottom: 'none', weather: 'sunny', placed: [] },
+                        upgrades: { waterLv: 1, soilLv: 1, fenceLv: 1 },
+                        likesCount: 0,
+                        plots: []
                     }
                 };
                 mergedByNick[nk] = cleanPeer;
@@ -8715,7 +8719,7 @@
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.type !== 'ranch:ready' && msg.type !== 'ranch:sync' && msg.type !== 'ranch:close' && msg.type !== 'ranch:reload') return;
+                if (msg.type !== 'ranch:ready' && msg.type !== 'ranch:sync' && msg.type !== 'ranch:close' && msg.type !== 'ranch:reload' && msg.type !== 'ranch:visitInteract') return;
                 const rf = document.getElementById('ranch-frame');
                 if (rf && rf.contentWindow && ev.source && ev.source !== rf.contentWindow) return;
                 if (msg.type === 'ranch:ready') {
@@ -8728,6 +8732,55 @@
                 }
                 if (msg.type === 'ranch:close') {
                     switchView('home');
+                    return;
+                }
+                if (msg.type === 'ranch:visitInteract') {
+                    if (!currentUser || !window.RanchBridge || isClassroomDemoMode) return;
+                    const targetNick = String(msg.targetNickname || '').trim();
+                    const kind = String(msg.kind || '').trim();
+                    const stickerId = String(msg.stickerId || '').trim();
+                    if (!targetNick || targetNick.toLowerCase() === String(currentUser.nickname || '').trim().toLowerCase()) return;
+                    if (kind !== 'water' && kind !== 'pick' && kind !== 'sticker') return;
+                    if (stickerId && window.RanchBridge.STICKER_IDS.indexOf(stickerId) === -1) return;
+                    try {
+                        const db = getUsersDatabase();
+                        const targetLower = targetNick.toLowerCase();
+                        Object.keys(db).some(function (k) {
+                            const p = db[k];
+                            if (!p || !p.nickname || p.isAdmin === true) return false;
+                            if (String(p.nickname).trim().toLowerCase() !== targetLower) return false;
+                            const rs = window.RanchBridge.compactRanchState(p.ranchState || {}) || {};
+                            const nextLikes = Math.max(0, Math.floor(Number(rs.likesCount) || 0)) + 1;
+                            const gb = Array.isArray(rs.guestbook) ? rs.guestbook.slice() : [];
+                            gb.unshift({
+                                from: String(currentUser.nickname || '同學'),
+                                className: String(currentUser.className || ''),
+                                kind: kind,
+                                stickerId: stickerId,
+                                at: Date.now()
+                            });
+                            if (kind === 'water' && Array.isArray(rs.plots)) {
+                                rs.plots = rs.plots.map(function (pl) {
+                                    return pl && pl.c ? Object.assign({}, pl, { w: 1 }) : pl;
+                                });
+                            }
+                            rs.likesCount = nextLikes;
+                            rs.guestbook = window.RanchBridge.normalizeGuestbook(gb);
+                            p.ranchState = rs;
+                            saveUsersDatabase(db);
+                            return true;
+                        });
+                    } catch (eDb) {}
+                    if (typeof callBridge === 'function' && SHEET_REPORT_URL) {
+                        Promise.resolve(callBridge({
+                            action: 'ranchVisitInteract',
+                            fromNickname: String(currentUser.nickname || ''),
+                            fromClassName: String(currentUser.className || ''),
+                            targetNickname: targetNick,
+                            kind: kind,
+                            stickerId: stickerId
+                        })).catch(function () {});
+                    }
                     return;
                 }
                 if (msg.type === 'ranch:sync') {

@@ -37,7 +37,7 @@ assert(
   'ranch/ contains ONLY index.html and assets/ (no standalone/wave2/md files)'
 );
 const assetFiles = fs.readdirSync(assetsDir).filter(function (f) { return f.endsWith('.webp'); });
-assert(assetFiles.length === 110, 'ranch/assets/ contains exactly 110 .webp sprites (got ' + assetFiles.length + ')');
+assert(assetFiles.length === 126, 'ranch/assets/ contains exactly 126 .webp sprites (got ' + assetFiles.length + ')');
 
 function dirBytes(dir) {
   let sum = 0;
@@ -88,6 +88,18 @@ assert(!/gradeBoards|staffLeaderboard/.test(gsSrc), 'sheets-bridge-Code.gs stays
   'id="btnClassPlaza"',
   'id="trophyStandHotspot"',
   'id="uiDemoBadge"',
+  'id="buildModal"',
+  'id="mailboxModal"',
+  'id="decorLayer"',
+  'id="weatherLayer"',
+  'id="visitDockGroup"',
+  'BUILD_CATALOG',
+  'UPGRADE_DEFS',
+  'STICKER_DEFS',
+  'enterVisitRanch',
+  'pickFriendShareFruit',
+  'sendFriendSticker',
+  'waterAllPlots',
   'CNY_EVENT',
   'isHktWeekend',
   'tryAwardCatchupSeasonalStamp',
@@ -171,8 +183,14 @@ const merged = RB.mergeRanchStates(
     unlockedOutfits: [0, 1],
     xmasStamps: ['2026-12-01'],
     cnyStamps: ['2027-01-01'],
+    activeMonsterIds: ['fire', 'water', 'grass', 'thunder'],
     monsterStats: { thunder: { affection: 3, lastBonusDay: '2026-12-07' } },
-    daily: { day: RB.getHktDateStr(), dewUsed: 1, waterCount: 4, petCount: 2, claimed: { water: true }, wateredFriends: ['小明'], catchupUsed: false },
+    decor: { house: 'sakura', pond: 'fountain', unlocked: ['house:sakura', 'pond:fountain'] },
+    upgrades: { waterLv: 2, soilLv: 1, fenceLv: 2 },
+    likesCount: 5,
+    lastReadGuestbookAt: 1000,
+    guestbook: [{ from: '小雅', className: '4A', kind: 'sticker', stickerId: 'pretty', at: 1800 }],
+    daily: { day: RB.getHktDateStr(), dewUsed: 1, waterCount: 4, petCount: 2, claimed: { water: true }, wateredFriends: ['小明'], pickedFriends: ['小雅'], likedFriends: [], visitPetCount: 1, catchupUsed: false },
     coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 2, dews: 1, waters: 1, claimedTiers: [10] },
     plots: [{ c: 'wheat', t: 1000, w: 1 }],
     updatedAt: 2000
@@ -182,7 +200,12 @@ const merged = RB.mergeRanchStates(
     xmasStamps: ['2026-12-02'],
     cnyStamps: ['2027-01-02'],
     monsterStats: { thunder: { affection: 5, lastBonusDay: '2026-12-05' } },
-    daily: { day: RB.getHktDateStr(), dewUsed: 2, waterCount: 1, petCount: 3, claimed: { pet: true }, wateredFriends: ['小花'], catchupUsed: true },
+    decor: { house: 'classic', slotTop: 'windmill', unlocked: ['slotTop:windmill'] },
+    upgrades: { waterLv: 3, soilLv: 2, fenceLv: 1 },
+    likesCount: 9,
+    lastReadGuestbookAt: 1500,
+    guestbook: [{ from: '阿豪', className: '4A', kind: 'water', stickerId: 'watered', at: 1900 }],
+    daily: { day: RB.getHktDateStr(), dewUsed: 2, waterCount: 1, petCount: 3, claimed: { pet: true }, wateredFriends: ['小花'], pickedFriends: ['阿豪'], likedFriends: ['詩詩'], visitPetCount: 3, catchupUsed: true },
     coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 5, dews: 0, waters: 3, claimedTiers: [] },
     plots: [{ c: 'berry', t: 999, w: 0 }],
     updatedAt: 1500
@@ -193,8 +216,21 @@ assert(merged.unlockedOutfits.includes(1) && merged.unlockedOutfits.includes(4),
 assert(merged.xmasStamps.length === 2 && merged.cnyStamps.length === 2, 'mergeRanchStates unions seasonal stamps');
 assert(merged.monsterStats.thunder.affection === 5, 'mergeRanchStates takes max monster affection');
 assert(merged.daily.dewUsed === 2 && merged.daily.waterCount === 4 && merged.daily.claimed.water && merged.daily.claimed.pet && merged.daily.catchupUsed === true && merged.daily.wateredFriends.length === 2, 'mergeRanchStates unions daily progress & wateredFriends');
+assert(merged.daily.pickedFriends.length === 2 && merged.daily.likedFriends.length === 1 && merged.daily.visitPetCount === 3, 'mergeRanchStates unions visit daily progress');
 assert(merged.coopWeek.harvests === 5 && merged.coopWeek.waters === 3 && merged.coopWeek.claimedTiers.includes(10), 'mergeRanchStates maxes coopWeek & unions tiers');
 assert(merged.plots[0].c === 'wheat', 'mergeRanchStates keeps newer plots');
+assert(merged.decor.unlocked.includes('house:sakura') && merged.decor.unlocked.includes('slotTop:windmill'), 'mergeRanchStates unions unlocked decor');
+assert(merged.upgrades.waterLv === 3 && merged.upgrades.soilLv === 2 && merged.upgrades.fenceLv === 2, 'mergeRanchStates takes max upgrades');
+assert(merged.activeMonsterIds.length === 4, 'mergeRanchStates preserves 4 active monsters when fenceLv === 2');
+assert(merged.likesCount === 9 && merged.lastReadGuestbookAt === 1500 && merged.guestbook.length === 2, 'mergeRanchStates merges likesCount, lastReadGuestbookAt, and guestbook');
+
+const normBadDecor = RB.normalizeDecor({ house: 'evil_xss', pond: 'hack', slotLeft: 'none', weather: 'meteor', unlocked: ['bad:token', 'weather:meteor'] });
+assert(normBadDecor.house === 'classic' && normBadDecor.pond === 'lotus' && normBadDecor.weather === 'meteor' && !normBadDecor.unlocked.includes('bad:token'), 'normalizeDecor allowlists slots and tokens');
+const normGb = RB.normalizeGuestbook([
+  ...Array.from({ length: 15 }, (_, idx) => ({ from: 'P' + idx, kind: 'sticker', stickerId: 'bad_sticker', at: 1000 + idx })),
+  { from: '', kind: 'sticker', stickerId: 'pretty', at: 5000 }
+]);
+assert(normGb.length === 12 && normGb[0].stickerId === 'pretty' && normGb[0].at === 1014, 'normalizeGuestbook sanitizes stickers, ignores blank sender, and caps at 12');
 
 // applyRanchSyncToUser 防刷夾限測試
 const syncUser = { gold: 100, expPacks: 2, hpPotions: 1 };
@@ -206,6 +242,18 @@ const syncRes = RB.applyRanchSyncToUser(syncUser, {
 });
 assert(syncRes.deltaCoins === 1000 && syncUser.gold === 1100, 'applyRanchSyncToUser clamps gold delta to server-safe ceiling');
 assert(syncRes.deltaExp === 20 && syncRes.deltaPot === 10, 'applyRanchSyncToUser clamps exp & pot deltas');
+
+const builtPreview = RB.buildRanchPreview({
+  nickname: '測試員',
+  ranchState: {
+    decor: { house: 'palace', pond: 'koi', slotLeft: 'swing', slotTop: 'windmill', slotBottom: 'statue', weather: 'sakura' },
+    upgrades: { waterLv: 3, soilLv: 2, fenceLv: 2 },
+    likesCount: 7,
+    activeMonsterIds: ['fire', 'water', 'grass', 'thunder'],
+    plots: [{ c: 'wheat', t: Date.now() - 10 * 3600 * 1000, w: 1 }]
+  }
+});
+assert(builtPreview.decor.house === 'palace' && builtPreview.upgrades.fenceLv === 2 && builtPreview.likesCount === 7 && builtPreview.plots.length === 1 && builtPreview.plots[0].w === 1, 'buildRanchPreview exposes Phase A+B fields');
 
 // aggregateClassCoop 班級合作統計
 const coopSum = RB.aggregateClassCoop(
@@ -223,11 +271,21 @@ const wkNow = RB.getHktWeekKey();
 const fakeAccRows = [
   ['帳戶鍵', '密碼雜湊', '顯示名', '存檔JSON', '最後更新', '加金幣', '加EXP包', '班別', '班號', '加怪獸', '已結算賽季'],
   ['user_mr to', 'SECRET_HASH', 'mr to', JSON.stringify({ nickname: 'mr to', className: '4A', isAdmin: true, ranchState: { coopWeek: { weekKey: wkNow, harvests: 99 } } }), '2026-12-07', 0, 0, '4A', 1, '', ''],
-  ['user_p1', 'HASH1', '阿寶', JSON.stringify({ nickname: '阿寶', school: '測試小學', className: '4A', rankScore: 900, ranchState: { avatarMode: 'summoner', outfitId: 2, gender: 'f', activeMonsterIds: ['thunder', 'sh_qinglong'], coopWeek: { weekKey: wkNow, harvests: 4, dews: 2, waters: 1 } } }), '2026-12-07', 0, 0, '4A', 2, '', ''],
+  ['user_p1', 'HASH1', '阿寶', JSON.stringify({ nickname: '阿寶', school: '測試小學', className: '4A', rankScore: 900, ranchState: { avatarMode: 'summoner', outfitId: 2, gender: 'f', activeMonsterIds: ['thunder', 'sh_qinglong'], decor: { house: 'sakura', pond: 'ducks', weather: 'sakura' }, upgrades: { waterLv: 2, soilLv: 2, fenceLv: 1 }, plots: [{ c: 'wheat', t: Date.now() - 25 * 3600 * 1000, w: 0 }], coopWeek: { weekKey: wkNow, harvests: 4, dews: 2, waters: 1 } } }), '2026-12-07', 0, 0, '4A', 2, '', ''],
   ['user_p2', 'HASH2', '其他班', JSON.stringify({ nickname: '其他班', school: '測試小學', className: '5B', rankScore: 800 }), '2026-12-07', 0, 0, '5B', 3, '', '']
 ];
+let lockAcquireCount = 0;
+let lockReleaseCount = 0;
 const gsCtx = {
   console, Date, Math, JSON, Number, String, Boolean, Array, Object,
+  LockService: {
+    getScriptLock: function () {
+      return {
+        tryLock: function () { lockAcquireCount += 1; return true; },
+        releaseLock: function () { lockReleaseCount += 1; }
+      };
+    }
+  },
   Utilities: { formatDate: function () { return RB.getHktDateStr(); }, DigestAlgorithm: {}, Charset: {} },
   ContentService: {
     MimeType: { JSON: 'application/json' },
@@ -238,7 +296,17 @@ const gsCtx = {
       return {
         getSheetByName: function () {
           return {
-            getRange: function () { return { getValues: function () { return [fakeAccRows[0]]; }, setValues: function () {} }; },
+            getRange: function (r, c) {
+              return {
+                getValues: function () { return [fakeAccRows[0]]; },
+                setValues: function () {},
+                setValue: function (v) {
+                  if (typeof r === 'number' && typeof c === 'number' && r >= 1 && r <= fakeAccRows.length) {
+                    fakeAccRows[r - 1][c - 1] = v;
+                  }
+                }
+              };
+            },
             getFrozenRows: function () { return 1; },
             getDataRange: function () { return { getValues: function () { return fakeAccRows; } }; }
           };
@@ -251,13 +319,46 @@ const gsCtx = {
 vm.createContext(gsCtx);
 vm.runInContext(gsSrc, gsCtx, { filename: 'sheets-bridge-Code.gs' });
 const doGetOut = JSON.parse(gsCtx.doGet()._text);
-assert(Array.isArray(doGetOut.features) && doGetOut.features.includes('ranch-social'), 'sheets-bridge doGet exposes ranch-social');
+assert(Array.isArray(doGetOut.features) && doGetOut.features.includes('ranch-social') && doGetOut.features.includes('ranch-decor-visit'), 'sheets-bridge doGet exposes ranch-social and ranch-decor-visit');
 
 const boardRes = JSON.parse(gsCtx.doPost({ postData: { contents: JSON.stringify({ action: 'ranchClassBoard', className: '4a' }) } })._text);
 assert(boardRes.ok === true && boardRes.action === 'ranchClassBoard' && boardRes.className === '4A', 'ranchClassBoard filters normalized class 4A');
 assert(boardRes.classmates.length === 1 && boardRes.classmates[0].nickname === '阿寶', 'ranchClassBoard excludes admins and other classes');
 assert(!('password' in boardRes.classmates[0]) && !('key' in boardRes.classmates[0]), 'ranchClassBoard exposes only public preview without credentials');
-assert(boardRes.classCoop.totalActions === 9 && boardRes.classmates[0].ranchPreview.outfitId === 2, 'ranchClassBoard aggregates coopWeek and preserves ranchPreview');
+assert(boardRes.classCoop.totalActions === 9 && boardRes.classmates[0].ranchPreview.outfitId === 2 && boardRes.classmates[0].ranchPreview.decor.house === 'sakura', 'ranchClassBoard aggregates coopWeek and preserves decor/upgrades preview');
+
+// Phase B ranchVisitInteract 後端測試
+const selfVisitRes = JSON.parse(gsCtx.doPost({ postData: { contents: JSON.stringify({ action: 'ranchVisitInteract', fromNickname: '阿寶', targetNickname: '阿寶', kind: 'sticker', stickerId: 'pretty' }) } })._text);
+assert(selfVisitRes.ok === false && selfVisitRes.error === 'self_visit_ignored', 'ranchVisitInteract rejects self visit');
+
+const badStickerRes = JSON.parse(gsCtx.doPost({ postData: { contents: JSON.stringify({ action: 'ranchVisitInteract', fromNickname: '小明', targetNickname: '阿寶', kind: 'sticker', stickerId: 'free_text_hack' }) } })._text);
+assert(badStickerRes.ok === false && badStickerRes.error === 'invalid_sticker', 'ranchVisitInteract rejects non-whitelisted stickerId');
+
+const waterVisitRes = JSON.parse(gsCtx.doPost({ postData: { contents: JSON.stringify({ action: 'ranchVisitInteract', fromNickname: '小明', fromClassName: '4A', targetNickname: '阿寶', kind: 'water', stickerId: 'watered' }) } })._text);
+assert(waterVisitRes.ok === true && waterVisitRes.likesCount === 1 && lockAcquireCount >= 1 && lockReleaseCount === lockAcquireCount, 'ranchVisitInteract water uses LockService & increments likes');
+const p1AfterWater = JSON.parse(fakeAccRows[2][3]);
+assert(p1AfterWater.ranchState.plots[0].w === 1 && p1AfterWater.ranchState.guestbook.length === 1, 'ranchVisitInteract water updates target plot w=1 & prepends guestbook');
+
+const dupWaterRes = JSON.parse(gsCtx.doPost({ postData: { contents: JSON.stringify({ action: 'ranchVisitInteract', fromNickname: '小明', fromClassName: '4A', targetNickname: '阿寶', kind: 'water', stickerId: 'watered' }) } })._text);
+assert(dupWaterRes.ok === true && dupWaterRes.duplicateToday === true && dupWaterRes.likesCount === 1, 'ranchVisitInteract deduplicates repeated same-day action');
+
+const pickVisitRes = JSON.parse(gsCtx.doPost({ postData: { contents: JSON.stringify({ action: 'ranchVisitInteract', fromNickname: '小明', fromClassName: '4A', targetNickname: '阿寶', kind: 'pick', stickerId: 'harvest' }) } })._text);
+assert(pickVisitRes.ok === true && pickVisitRes.likesCount === 2, 'ranchVisitInteract pick records guestbook & likes');
+const p1AfterPick = JSON.parse(fakeAccRows[2][3]);
+assert(p1AfterPick.ranchState.plots[0].c === 'wheat' && p1AfterPick.ranchState.guestbook.length === 2, 'ranchVisitInteract pick leaves host crop intact (zero-bullying)');
+
+const reconciledHost = gsCtx.reconcileSavedProfileDetailed_(p1AfterPick, {
+  nickname: '阿寶',
+  gold: 500,
+  expPacks: 2,
+  ranchState: {
+    likesCount: 0,
+    lastReadGuestbookAt: 0,
+    guestbook: [],
+    plots: [{ c: 'wheat', t: p1AfterPick.ranchState.plots[0].t, w: 0 }]
+  }
+}, new Date());
+assert(reconciledHost.profile.ranchState.likesCount === 2 && reconciledHost.profile.ranchState.guestbook.length === 2 && reconciledHost.profile.ranchState.plots[0].w === 1, 'reconcileSavedProfileDetailed_ preserves visitor guestbook, likesCount, and watered plots');
 
 // 5. index.html VM 對接＋沙盒隔離＋跨裝置合併測試
 function makeEl(id) {
@@ -434,11 +535,22 @@ domCtx.dispatchWindowMessage({
 assert(domCtx.__t.getUser().gold === 560 && domCtx.__t.getUser().expPacks === 4, 'ranch:sync credits gold & expPacks to student');
 assert(domCtx.__t.getUser().ranchState.unlockedOutfits.includes(2) && usersDbWrites >= 1, 'ranch:sync saves student ranchState to local users DB');
 
+// 正常帳號 ranch:visitInteract 更新同班同學本地人氣與小信箱
+usersDbWrites = 0;
+domCtx.dispatchWindowMessage({
+  type: 'ranch:visitInteract',
+  targetNickname: '同班小明',
+  kind: 'sticker',
+  stickerId: 'pretty'
+});
+const peerAfterVisit = JSON.parse(storage['math_monster_users']).user_peer;
+assert(usersDbWrites >= 1 && peerAfterVisit.ranchState.likesCount === 1 && peerAfterVisit.ranchState.guestbook[0].stickerId === 'pretty', 'ranch:visitInteract updates local same-class peer likes & guestbook');
+
 // ranch:close 回到大廳並卸載 iframe
 domCtx.dispatchWindowMessage({ type: 'ranch:close' });
 assert(rf.src === 'about:blank' && !rf.getAttribute('data-loaded'), 'ranch:close returns home and unloads ranch iframe');
 
-// 課堂示範模式隔離測試：ranch:sync 絕不可污染 localStorage 或發寫入請求
+// 課堂示範模式隔離測試：ranch:sync 與 ranch:visitInteract 絕不可污染 localStorage 或發寫入請求
 const teacherUser = {
   nickname: 'mr to',
   school: '中央管理處',
@@ -463,11 +575,17 @@ domCtx.dispatchWindowMessage({
   deltaExp: 5,
   ranchState: { outfitId: 7, unlockedOutfits: [0, 7] }
 });
-assert(usersDbWrites === 0, 'demo mode ranch:sync writes ZERO times to localStorage math_monster_users');
-assert(fetchRequests.length === syncFetchStart, 'demo mode ranch:sync sends ZERO POST calls');
+domCtx.dispatchWindowMessage({
+  type: 'ranch:visitInteract',
+  targetNickname: '同班小明',
+  kind: 'sticker',
+  stickerId: 'pretty'
+});
+assert(usersDbWrites === 0, 'demo mode ranch:sync + ranch:visitInteract write ZERO times to localStorage math_monster_users');
+assert(fetchRequests.length === syncFetchStart, 'demo mode ranch:sync + ranch:visitInteract send ZERO POST calls');
 assert(
-  fetchRequests.every(function (r) { const act = r && r.action ? r.action : 'report'; return act !== 'save' && act !== 'report'; }),
-  'demo mode never issues save or report POST writes'
+  fetchRequests.every(function (r) { const act = r && r.action ? r.action : 'report'; return act !== 'save' && act !== 'report' && act !== 'ranchVisitInteract'; }),
+  'demo mode never issues save, report, or ranchVisitInteract POST writes'
 );
 
 domCtx.exitClassroomDemoMode();
@@ -481,4 +599,80 @@ const mergedProf = domCtx.__t.mergeProfiles(
 );
 assert(mergedProf.ranchState && mergedProf.ranchState.unlockedOutfits.includes(2) && mergedProf.ranchState.unlockedOutfits.includes(4), 'mergeProgressProfiles merges ranchState across devices');
 
-console.log('\nALL STEP 3 INTEGRATION CHECKS PASSED!');
+// Phase A+ 自由佈置模式：靜態檢查、RanchBridge normalizePlacedProps 與 Apps Script VM 驗證
+(() => {
+  const fsAPlus = require('fs');
+  const pathAPlus = require('path');
+  const vmAPlus = require('vm');
+  const ranchHtmlSrc = fsAPlus.readFileSync(pathAPlus.join(__dirname, '..', 'ranch', 'index.html'), 'utf8');
+  ['btnEditLayout', 'editDockGroup', 'editZonesLayer', 'enterEditLayoutMode', 'snapToSafeGrass', 'movePlacedProp'].forEach(tok => {
+    assert(ranchHtmlSrc.includes(tok), `ranch/index.html contains Free-Placement token "${tok}"`);
+  });
+
+  const rbBox = { window: {} };
+  rbBox.global = rbBox;
+  rbBox.self = rbBox;
+  vmAPlus.runInNewContext(fsAPlus.readFileSync(pathAPlus.join(__dirname, '..', 'ranch-bridge.js'), 'utf8'), rbBox, { filename: 'ranch-bridge.js' });
+  const RBFree = rbBox.RanchBridge || rbBox.window.RanchBridge;
+  assert(RBFree && typeof RBFree.normalizePlacedProps === 'function', 'RanchBridge exports normalizePlacedProps');
+
+  // 1) Clamp coords [9,91]x[21,87], dedup, and cap at 6
+  const clampedPlaced = RBFree.normalizePlacedProps([
+    { id: 'scarecrow', x: -12, y: 999 },
+    { id: 'scarecrow', x: 50, y: 50 },
+    { id: 'invalid_prop', x: 20, y: 40 },
+    { id: 'lantern', x: 14.56, y: 58.14 },
+    { id: 'swing', x: 16.5, y: 62.5 },
+    { id: 'windmill', x: 55.8, y: 24.5 },
+    { id: 'tent', x: 64.5, y: 24.5 },
+    { id: 'observatory', x: 74.5, y: 24.5 },
+    { id: 'picnic', x: 54.5, y: 77.2 }
+  ]);
+  assert(clampedPlaced.length === 6, 'normalizePlacedProps caps unique valid placed props at 6');
+  assert(clampedPlaced[0].id === 'scarecrow' && clampedPlaced[0].x === 9 && clampedPlaced[0].y === 87, 'normalizePlacedProps clamps x to [9,91] and y to [21,87]');
+  assert(clampedPlaced[1].id === 'lantern' && clampedPlaced[1].x === 14.6 && clampedPlaced[1].y === 58.1, 'normalizePlacedProps deduplicates and rounds to 1 decimal place');
+
+  // 2) Intentional [] stays [], while undefined migrates legacy slots
+  assert(RBFree.normalizePlacedProps([], { slotLeft: 'scarecrow', slotTop: 'windmill', slotBottom: 'none' }).length === 0, 'normalizePlacedProps preserves intentional empty []');
+  const migratedPlaced = RBFree.normalizePlacedProps(undefined, { slotLeft: 'scarecrow', slotTop: 'windmill', slotBottom: 'picnic' });
+  assert(migratedPlaced.length === 3 && migratedPlaced[0].id === 'scarecrow' && migratedPlaced[1].id === 'windmill' && migratedPlaced[2].id === 'picnic', 'normalizePlacedProps auto-migrates legacy slotLeft/slotTop/slotBottom when rawPlaced is undefined');
+
+  // 3) mergeRanchStates & buildRanchPreview preserve decor.placed
+  const mergedRanch = RBFree.mergeRanchStates(
+    { decor: { house: 'sakura', placed: [{ id: 'scarecrow', x: 45.2, y: 24.4 }], unlocked: ['house:sakura'] }, updatedAt: 5000 },
+    { decor: { house: 'classic', placed: [{ id: 'windmill', x: 55.8, y: 24.5 }], unlocked: ['house:palace'] }, updatedAt: 2000 }
+  );
+  assert(mergedRanch.decor && Array.isArray(mergedRanch.decor.placed) && mergedRanch.decor.placed.length === 1 && mergedRanch.decor.placed[0].id === 'scarecrow', 'mergeRanchStates preserves newer winner decor.placed');
+  const previewOut = RBFree.buildRanchPreview({
+    nickname: '測試員',
+    ranchState: { decor: { house: 'sakura', placed: [{ id: 'swing', x: 16.5, y: 62.5 }, { id: 'tent', x: 64.5, y: 24.5 }] } }
+  });
+  assert(previewOut.decor && Array.isArray(previewOut.decor.placed) && previewOut.decor.placed.length === 2 && previewOut.decor.placed[1].id === 'tent', 'buildRanchPreview carries normalized decor.placed');
+
+  // 4) sheets-bridge-Code.gs VM test for publicRanchPreviewFromProfile_
+  const gsBox = { console };
+  vmAPlus.runInNewContext(fsAPlus.readFileSync(pathAPlus.join(__dirname, '..', 'sheets-bridge-Code.gs'), 'utf8'), gsBox, { filename: 'sheets-bridge-Code.gs' });
+  assert(typeof gsBox.publicRanchPreviewFromProfile_ === 'function', 'sheets-bridge-Code.gs defines publicRanchPreviewFromProfile_');
+  const gsPrev = gsBox.publicRanchPreviewFromProfile_({
+    nickname: '測試同學',
+    ranchState: {
+      decor: {
+        house: 'starlight',
+        placed: [
+          { id: 'doghouse', x: 120, y: 5 },
+          { id: 'bad_prop', x: 50, y: 50 },
+          { id: 'statue', x: 75.24, y: 76.16 }
+        ]
+      }
+    }
+  });
+  assert(
+    gsPrev && gsPrev.decor && Array.isArray(gsPrev.decor.placed) &&
+    gsPrev.decor.placed.length === 2 &&
+    gsPrev.decor.placed[0].id === 'doghouse' && gsPrev.decor.placed[0].x === 91 && gsPrev.decor.placed[0].y === 21 &&
+    gsPrev.decor.placed[1].id === 'statue' && gsPrev.decor.placed[1].x === 75.2 && gsPrev.decor.placed[1].y === 76.2,
+    'sheets-bridge-Code.gs publicRanchPreviewFromProfile_ outputs sanitized decor.placed'
+  );
+})();
+
+console.log('\nALL STEP 3 + PHASE A+B + FREE-PLACEMENT CHECKS PASSED!');
