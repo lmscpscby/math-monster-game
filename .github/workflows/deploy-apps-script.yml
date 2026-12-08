@@ -76,13 +76,66 @@ jobs:
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
         run: |
-          node -e "
-            const fs = require('fs');
-            const path = require('path');
-            const parsed = JSON.parse(process.env.CLASPRC_JSON);
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const raw = String(process.env.CLASPRC_JSON || '').trim();
+          function parseClasprc(input) {
+            const tries = [];
+            tries.push(() => JSON.parse(input));
+            tries.push(() => {
+              const noNl = input.replace(/[\r\n]+/g, '');
+              return JSON.parse(noNl);
+            });
+            tries.push(() => {
+              const clean = input.replace(/\s+/g, '');
+              const decoded = Buffer.from(clean, 'base64').toString('utf8').trim();
+              if (!decoded.startsWith('{')) throw new Error('base64 did not decode to JSON');
+              return JSON.parse(decoded);
+            });
+            tries.push(() => {
+              const normalized = input
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/[\r\n]+/g, '');
+              const start = normalized.indexOf('{');
+              const end = normalized.lastIndexOf('}');
+              if (start === -1 || end <= start) throw new Error('missing outer braces');
+              return JSON.parse(normalized.slice(start, end + 1));
+            });
+            let lastErr = null;
+            for (const fn of tries) {
+              try {
+                const obj = fn();
+                if (obj && typeof obj === 'object' && !Array.isArray(obj)) return obj;
+              } catch (err) {
+                lastErr = err;
+              }
+            }
+            throw lastErr || new Error('invalid clasprc payload');
+          }
+
+          try {
+            const parsed = parseClasprc(raw);
+            if (!(parsed.tokens && typeof parsed.tokens === 'object') && !(parsed.token && typeof parsed.token === 'object')) {
+              throw new Error('parsed JSON missing tokens/token field');
+            }
             const target = path.join(process.env.HOME, '.clasprc.json');
             fs.writeFileSync(target, JSON.stringify(parsed, null, 2), { mode: 0o600 });
-          "
+            console.log('Successfully wrote ~/.clasprc.json (top keys:', Object.keys(parsed).join(',') + ')');
+          } catch (err) {
+            console.error('CLASPRC_JSON parse error:', err.message);
+            console.error('Safe diagnostics:', {
+              length: raw.length,
+              lineCount: raw ? raw.split(/\r?\n/).length : 0,
+              startsWithBrace: raw.startsWith('{'),
+              endsWithBrace: raw.endsWith('}')
+            });
+            console.error('Tip: generate an unbroken single-line Base64 string via: base64 -w0 ~/.clasprc.json; echo ""');
+            process.exit(1);
+          }
+          EOF
 
       - name: Stage and push sheets-bridge-Code.gs
         if: steps.cfg.outputs.configured == 'true'

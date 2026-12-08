@@ -38,6 +38,8 @@ assert(wf.includes('workflow_dispatch:'), 'workflow supports manual workflow_dis
 assert(wf.includes('/tmp/gas-stage'), 'workflow stages under /tmp/gas-stage');
 assert(wf.includes('clasp pull'), 'workflow preserves remote manifest via clasp pull');
 assert(wf.includes('--deploymentId'), 'workflow redeploys existing deploymentId in-place');
+assert(wf.includes("'base64'"), 'workflow accepts Base64-encoded CLASPRC_JSON');
+assert(wf.includes('parsed.tokens') && wf.includes('parsed.token'), 'workflow validates tokens/token structure in CLASPRC_JSON');
 assert(wf.includes('rm -f "${HOME:-/root}/.clasprc.json"'), 'workflow cleans up ~/.clasprc.json in always() step');
 
 // 確保 run: 區塊無任何 ${{ secrets.* }} 直接插值
