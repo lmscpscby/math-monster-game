@@ -125,7 +125,7 @@ assert(html.includes('function onAuthTabKey'), 'tab trap exists');
 assert(!/e\.key === 'Escape'|e\.key === "Escape"|key === 'Esc'/.test(html), 'Escape does not dismiss the gate');
 assert(html.includes("hit.setAttribute('tabindex', '-1')"), 'inactive carousel buttons lose tabindex');
 assert(html.includes('tabindex="-1" onclick="switchView(\'ranked\')"') || html.includes('tabindex="-1" onclick="switchView(\'ranked\')"'), 'inactive ranked slide starts at tabindex -1');
-assert((html.match(/class="lobby-carousel__hit" tabindex="-1"/g) || []).length === 2, 'two inactive slide buttons start untabbable');
+assert((html.match(/class="lobby-carousel__hit" tabindex="-1"/g) || []).length === 3, 'three inactive slide buttons start untabbable');
 
 const hoverSelectors = [
   '.glass-card:hover',
