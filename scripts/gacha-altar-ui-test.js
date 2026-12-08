@@ -36,6 +36,7 @@ const SERIES_ART = {
   'assets/bg/ui-lobby-carousel-s2-1920.jpg': '41e323e0',
   'assets/bg/ui-lobby-carousel-ssr-poster.jpg': 'ccbbaa85',
   'assets/bg/ui-lobby-carousel-ssr-1920.mp4': 'b92dd7ba',
+  'assets/bg/ui-lobby-carousel-ranch-1920.jpg': '545c2738',
   'assets/bg/promo-star-trail-1920.png': '4e4c82ab'
 };
 
@@ -95,10 +96,10 @@ const carouselStart = html.indexOf('id="lobby-carousel"');
 const carouselEnd = html.indexOf('class="island-hub"');
 assert(carouselStart >= 0 && carouselEnd > carouselStart, 'lobby carousel markers');
 const carousel = html.slice(carouselStart, carouselEnd);
-assert((carousel.match(/data-lobby-slide="/g) || []).length === 3, 'carousel has exactly 3 slides');
-assert((carousel.match(/data-lobby-dot="/g) || []).length === 3, 'carousel has exactly 3 dots');
-assert(carousel.includes('data-lobby-slide="2"') && carousel.includes('data-lobby-dot="2"'), 'carousel ends on third slide and dot');
-assert(!carousel.includes('data-lobby-slide="3"') && !carousel.includes('data-lobby-dot="3"'), 'fourth slide and dot are removed');
+assert((carousel.match(/data-lobby-slide="/g) || []).length === 4, 'carousel has exactly 4 slides');
+assert((carousel.match(/data-lobby-dot="/g) || []).length === 4, 'carousel has exactly 4 dots');
+assert(carousel.includes('data-lobby-slide="3"') && carousel.includes('data-lobby-dot="3"'), 'carousel ends on fourth slide and dot');
+assert(!carousel.includes('data-lobby-slide="4"') && !carousel.includes('data-lobby-dot="4"'), 'no fifth slide or dot exists');
 assert(!carousel.includes('ui-lobby-carousel-shanhai-1920.jpg') && !carousel.includes('ui-lobby-carousel-star-trail-1920.jpg'), 'shan-hai and star-trail slides are taken down from lobby carousel');
 assert(carousel.includes('ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd'), 'brand slide keeps the ranked enter plate');
 assert(!carousel.includes('ui-lobby-carousel-shanhai-1920.png') && !carousel.includes('ui-lobby-carousel-star-trail-1920.png') && !carousel.includes('ui-lobby-carousel-ranked-enter-1920.png') && !carousel.includes('ui-lobby-carousel-s2-1920.png'), 'carousel no longer references uncompressed png plates');
@@ -117,6 +118,7 @@ function carouselSlide(id) {
 const ssrSlide = carouselSlide('0');
 const s2Slide = carouselSlide('1');
 const brandSlide = carouselSlide('2');
+const ranchSlide = carouselSlide('3');
 assert(ssrSlide.includes('ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba') && ssrSlide.includes('ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85'), 'slide 0 hosts the 8-SSR promo video and poster');
 assert(ssrSlide.includes('data-ssr-motion="lobby"') && ssrSlide.includes('preload="none"') && ssrSlide.includes('muted') && ssrSlide.includes('playsinline') && ssrSlide.includes('loop'), 'SSR promo video is lazy, muted, inline, looped');
 assert(ssrSlide.includes("switchView('gacha')") && ssrSlide.includes('>神獸抽蛋<') && ssrSlide.includes('lobby-hero-cta'), 'SSR slide CTA opens 神獸抽蛋');
@@ -129,6 +131,10 @@ assert(brandSlide.includes('>訓練場<') && brandSlide.includes("enterTraining(
 assert(!brandSlide.includes('enterAdventure') && !brandSlide.includes('開始冒險') && !brandSlide.includes('冒險塔') && !brandSlide.includes('冒險'), 'brand slide does not promise the adventure tower');
 assert(!brandSlide.includes('<h2') && !brandSlide.includes('lobby-carousel__title'), 'brand slide does not overlay a giant title');
 assert(brandSlide.includes('lobby-carousel__scrim') && s2Slide.includes('lobby-carousel__scrim'), 'static image slides keep the scrim');
+assert(ranchSlide.includes('ui-lobby-carousel-ranch-1920.jpg?v=545c2738') && !ranchSlide.includes('<video'), 'ranch slide uses the static ranch poster image');
+assert(ranchSlide.includes("switchView('ranch')") && ranchSlide.includes('🏡 前往牧場') && ranchSlide.includes('lobby-hero-cta'), 'ranch slide CTA opens ranch');
+assert(ranchSlide.includes('🌱 新區域開放・小小休憩區'), 'ranch slide kicker matches approved copy');
+assert(ranchSlide.includes('lobby-carousel__scrim') && !ranchSlide.includes('<h2') && !ranchSlide.includes('lobby-carousel__title'), 'ranch slide keeps scrim and avoids overlay heading');
 assert(html.includes('rgba(12, 8, 4, 0.48) 100%'), 'brand plate uses a lighter 0.48 scrim');
 assert(html.includes('.lobby-carousel__slide--plate .lobby-carousel__kicker'), 'plate kicker has its own type rule');
 assert(html.includes('font-size: 0.8rem') && html.includes('letter-spacing: 0.14em') && html.includes('color: #ffe9a8'), 'plate kicker stays gold, 0.8rem, 0.14em');
@@ -138,7 +144,7 @@ assert(html.includes('left: 3.5%') && html.includes('gap: 0.4rem'), 'plate copy 
 assert(!/\.lobby-carousel__slide--plate \.lobby-carousel__scrim[^{]*\{[^}]*display:\s*none/.test(html), 'plate scrim is not force-hidden');
 assert(html.includes('.lobby-carousel__slide--plate .lobby-carousel__copy h2'), 'plate h2 hide selector remains');
 assert(!/\.lobby-carousel__slide--plate \.lobby-carousel__copy\s*\{[^}]*display:\s*none/.test(html), 'plate copy block is not force-hidden');
-assert(carousel.includes('data-lobby-dot="0"') && carousel.includes('data-lobby-dot="1"') && carousel.includes('data-lobby-dot="2"'), 'carousel dots cover the three slides');
+assert(carousel.includes('data-lobby-dot="0"') && carousel.includes('data-lobby-dot="1"') && carousel.includes('data-lobby-dot="2"') && carousel.includes('data-lobby-dot="3"'), 'carousel dots cover the four slides');
 assert(html.includes('island-hotspot--arena') && html.includes("switchView('ranked')"), 'ranked stays reachable from the island map');
 assert(!view.includes('ui-parchment'), 'gacha view leaves the parchment frame');
 
