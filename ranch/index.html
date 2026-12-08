@@ -41,7 +41,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 14px;
+      padding: 5px 12px;
       background: linear-gradient(180deg, #6E4427 0%, #4E2F1A 100%);
       border-bottom: 3px solid #D4A84B;
       box-shadow: 0 3px 10px rgba(48, 26, 10, 0.35);
@@ -133,18 +133,20 @@
       flex: 1;
       min-height: 0;
       width: 100%;
+      container-type: size;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 8px;
+      padding: 4px 8px;
     }
 
     .ranch-stage {
       position: relative;
       z-index: 1;
       isolation: isolate;
-      width: min(100%, calc((100vh - 140px) * 16 / 9));
+      width: min(100%, calc((100vh - 118px) * 16 / 9));
+      width: min(100cqw, calc(100cqh * 16 / 9));
       aspect-ratio: 16 / 9;
       border-radius: 14px;
       border: 4px solid #6E4427;
@@ -500,20 +502,21 @@
       cursor: pointer;
     }
 
-    /* ── 底部工具列 ── */
+    /* ── 底部工具列（含往上彈出小分項） ── */
     .bottom-dock {
       position: relative;
-      z-index: 40;
+      z-index: 60;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px));
       background: linear-gradient(180deg, #EFE0BE 0%, #E2CBA0 100%);
       border-top: 3px solid #9B6E34;
       box-shadow: 0 -3px 10px rgba(62, 39, 22, 0.16);
       flex-shrink: 0;
-      overflow-x: auto;
+      overflow: visible;
     }
 
     .tool-group {
@@ -521,6 +524,155 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    .bottom-dock > .seed-btn,
+    .bottom-dock > .magic-btn {
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .dock-group {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .dock-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid #9B6E34;
+      background: linear-gradient(180deg, #FFF8E6 0%, #F2DEC0 100%);
+      color: #4A2B13;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(78, 47, 26, 0.25);
+      transition: transform 0.12s ease, filter 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .dock-trigger img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .dock-trigger.active,
+    .dock-group.is-open .dock-trigger {
+      background: linear-gradient(180deg, #FFE8A3 0%, #F3C45B 100%);
+      border-color: #7D4E1D;
+      box-shadow: 0 2px 0 rgba(78, 47, 26, 0.3), 0 0 0 2px rgba(212, 168, 75, 0.45);
+    }
+
+    .dock-caret {
+      font-size: 10px;
+      opacity: 0.72;
+      margin-left: 1px;
+      transition: transform 0.15s ease;
+    }
+
+    .dock-group.is-open .dock-caret {
+      transform: rotate(180deg);
+    }
+
+    .dock-badge-dot {
+      display: none;
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #E11D48;
+      border: 2px solid #FFF8E6;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .dock-badge-dot.show {
+      display: block;
+    }
+
+    .dock-popover {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 215px;
+      max-width: min(290px, calc(100vw - 24px));
+      padding: 8px;
+      border-radius: 12px;
+      border: 3px solid #6E4427;
+      background: linear-gradient(180deg, #FFF9EB 0%, #F3E2BD 100%);
+      box-shadow: 0 -6px 24px rgba(48, 26, 10, 0.32), 0 0 0 2px #D4A84B;
+      z-index: 80;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dock-group--left .dock-popover {
+      left: 0;
+      transform: none;
+    }
+
+    .dock-group--right .dock-popover {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .dock-popover::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -12px;
+      height: 12px;
+    }
+
+    .dock-group.is-open .dock-popover {
+      display: flex;
+    }
+
+    .dock-popover .seed-btn,
+    .dock-popover .wood-btn,
+    .dock-popover .magic-btn,
+    .dock-popover .parchment-btn,
+    .dock-popover .preview-tag {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    .dock-popover .seed-btn {
+      padding: 6px 10px;
+    }
+
+    .dock-popover .seed-btn > div {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .dock-popover-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7A5230;
+      padding: 2px 4px 4px;
+      border-bottom: 1px dashed rgba(110, 68, 39, 0.25);
     }
 
     .seed-btn {
@@ -1375,6 +1527,7 @@
       .magic-btn:hover,
       .parchment-btn:hover,
       .seed-btn:hover,
+      .dock-trigger:hover,
       .preview-tag:hover,
       .outfit-card:hover,
       .choice-btn:hover,
@@ -1384,6 +1537,16 @@
       .math-tool-btn:hover,
       .trophy-stand-hotspot:hover {
         filter: brightness(1.06);
+      }
+      .dock-group:hover .dock-popover {
+        display: flex;
+      }
+      .dock-group:hover .dock-trigger {
+        background: linear-gradient(180deg, #FFE8A3 0%, #F3C45B 100%);
+        border-color: #7D4E1D;
+      }
+      .dock-group:hover .dock-caret {
+        transform: rotate(180deg);
       }
       .plot-slot:hover .soil-ring {
         border-color: rgba(255, 245, 200, 0.75);
@@ -1396,7 +1559,9 @@
       .magic-btn,
       .parchment-btn,
       .modal-tab,
-      .mission-btn {
+      .mission-btn,
+      .dock-trigger,
+      .dock-popover button {
         min-height: 44px;
       }
     }
@@ -1433,23 +1598,6 @@
         <div id="plotsLayer"></div>
         <div id="entitiesLayer"></div>
 
-        <div class="hint-pill">
-          <strong>牧場日常：</strong><br />
-          • 種植作物第二日收成（澆水 ×1.25）<br />
-          • 每日可用<strong>數理甘露</strong>答 3 題催熟（含讀題＋詳解）<br />
-          • 去<strong>班級廣場</strong>拜訪同學幫淋水＋衝全班目標
-        </div>
-
-        <div class="top-float-right">
-          <button class="magic-btn" id="btnMathDew" type="button">✨ 數理甘露 (3/3)</button>
-          <button class="wood-btn" id="btnWardrobe" type="button">🏠 農舍更衣室</button>
-          <button class="wood-btn" id="btnMonsters" type="button">🐾 牧場怪獸 (3/3)</button>
-          <button class="parchment-btn" id="btnMissions" type="button">📜 今日委託 (0/3)</button>
-          <button class="parchment-btn" id="btnClassPlaza" type="button">🤝 班級廣場</button>
-          <button class="parchment-btn" id="btnToggleDpad" type="button">🎮 方向鍵：關</button>
-          <button class="preview-tag" id="btnFastForward" type="button">⏩ 試玩快轉 +6小時</button>
-        </div>
-
         <div class="dpad-wrap" id="dpadWrap">
           <div></div>
           <button class="dpad-btn" data-dir="N" type="button">▲</button>
@@ -1467,28 +1615,89 @@
     </main>
 
     <footer class="bottom-dock">
-      <div class="tool-group">
-        <button class="seed-btn active" data-tool="wheat" type="button">
-          <img src="./assets/crop_wheat.webp" alt="" />
-          <div>黃金麥<small>18h · +60金</small></div>
+      <div class="dock-group dock-group--left" data-dock="seeds">
+        <button class="dock-trigger active" id="dockSeedTrigger" data-dock-toggle="seeds" type="button" aria-expanded="false">
+          <img id="dockSeedIcon" src="./assets/crop_wheat.webp" alt="" />
+          <span id="dockSeedLabel">種子 · 黃金麥</span>
+          <span class="dock-caret">▲</span>
         </button>
-        <button class="seed-btn" data-tool="berry" type="button">
-          <img src="./assets/crop_berry.webp" alt="" />
-          <div>經驗果<small>20h · +3EXP</small></div>
-        </button>
-        <button class="seed-btn" data-tool="herb" type="button">
-          <img src="./assets/crop_herb.webp" alt="" />
-          <div>回血草<small>24h · +1藥水</small></div>
-        </button>
-        <button class="seed-btn" data-tool="water" type="button">
-          <span style="font-size:20px;">💧</span>
-          <div>澆水壺<small>成長加速 ×1.25</small></div>
-        </button>
+        <div class="dock-popover" role="menu" aria-label="播種工具">
+          <div class="dock-popover-hint">先選種子，再點空泥格播種</div>
+          <button class="seed-btn active" data-tool="wheat" type="button">
+            <img src="./assets/crop_wheat.webp" alt="" />
+            <div>黃金麥<small>18h · +60金</small></div>
+          </button>
+          <button class="seed-btn" data-tool="berry" type="button">
+            <img src="./assets/crop_berry.webp" alt="" />
+            <div>經驗果<small>20h · +3EXP</small></div>
+          </button>
+          <button class="seed-btn" data-tool="herb" type="button">
+            <img src="./assets/crop_herb.webp" alt="" />
+            <div>回血草<small>24h · +1藥水</small></div>
+          </button>
+        </div>
       </div>
-      <div class="tool-group">
-        <button class="parchment-btn" id="btnResetDemo" type="button">↺ 重設示範</button>
+
+      <button class="seed-btn" data-tool="water" type="button">
+        <span style="font-size:18px; line-height:1;">💧</span>
+        <div>澆水壺<small>×1.25</small></div>
+      </button>
+
+      <button class="magic-btn" id="btnMathDew" type="button">✨ 數理甘露 (3/3)</button>
+
+      <div class="dock-group" data-dock="manage">
+        <button class="dock-trigger" id="dockManageTrigger" data-dock-toggle="manage" type="button" aria-expanded="false">
+          <span>🏡 牧場管理</span>
+          <span class="dock-caret">▲</span>
+        </button>
+        <div class="dock-popover" role="menu" aria-label="牧場管理">
+          <button class="wood-btn" id="btnWardrobe" type="button">🏠 農舍更衣室</button>
+          <button class="wood-btn" id="btnMonsters" type="button">🐾 牧場怪獸 (3/3)</button>
+        </div>
+      </div>
+
+      <div class="dock-group" data-dock="activity">
+        <button class="dock-trigger" id="dockActivityTrigger" data-dock-toggle="activity" type="button" aria-expanded="false">
+          <span>📜 委託與廣場</span>
+          <span class="dock-caret">▲</span>
+          <span class="dock-badge-dot" id="dockActivityDot"></span>
+        </button>
+        <div class="dock-popover" role="menu" aria-label="委託與班級廣場">
+          <button class="parchment-btn" id="btnMissions" type="button">📜 今日委託 (0/3)</button>
+          <button class="parchment-btn" id="btnClassPlaza" type="button">🤝 班級廣場</button>
+        </div>
+      </div>
+
+      <div class="dock-group dock-group--right" data-dock="more">
+        <button class="dock-trigger" id="dockMoreTrigger" data-dock-toggle="more" type="button" aria-expanded="false">
+          <span>⚙️ 更多</span>
+          <span class="dock-caret">▲</span>
+        </button>
+        <div class="dock-popover" role="menu" aria-label="更多功能">
+          <button class="parchment-btn" id="btnToggleDpad" type="button">🎮 方向鍵：關</button>
+          <button class="parchment-btn" id="btnRanchHelp" type="button">📖 牧場指南</button>
+          <button class="parchment-btn" id="btnReloadRanch" type="button">↻ 重新載入牧場</button>
+          <button class="preview-tag" id="btnFastForward" type="button">⏩ 試玩快轉 +6小時</button>
+          <button class="parchment-btn" id="btnResetDemo" type="button">↺ 重設示範</button>
+        </div>
       </div>
     </footer>
+  </div>
+
+  <!-- 0. 牧場日常指南 Modal -->
+  <div class="modal-backdrop" id="ranchHelpModal" role="dialog" aria-modal="true" aria-labelledby="ranchHelpTitle">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h2 id="ranchHelpTitle">📖 牧場日常指南</h2>
+        <button class="parchment-btn" id="btnCloseRanchHelp" type="button" style="min-height:30px;">知道</button>
+      </div>
+      <div style="padding:14px 16px; color:#4A2B13; font-size:13.5px; line-height:1.7;">
+        <p style="margin:0 0 8px;"><strong>🌾 種植與收成：</strong>在下方「種子」分項揀作物後點空泥格播種，第二日即可收成；使用「澆水壺」可令生長速度 <strong>×1.25</strong>！</p>
+        <p style="margin:0 0 8px;"><strong>✨ 數理甘露：</strong>每日可答 3 題數理問題全場催熟 <strong>+6 小時</strong>（附語音讀題＋詳解），完成再獎金幣與 EXP 包！</p>
+        <p style="margin:0 0 8px;"><strong>🏡 牧場與互動：</strong>點擊或指住下方分項即可彈出小選單，打開<strong>農舍更衣室</strong>、調整<strong>牧場怪獸</strong>、接取<strong>今日委託</strong>或前往<strong>班級廣場</strong>幫同學淋水！</p>
+        <p style="margin:0; color:#7A5230; font-size:12px;">💡 直接點擊草原空地或打開「方向鍵」即可自由走動。</p>
+      </div>
+    </div>
   </div>
 
   <!-- 1. 農舍更衣室 Modal（小召喚師換裝 + 星軌英雄切換） -->
@@ -2396,6 +2605,18 @@
         document.querySelectorAll('.seed-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tool === state.selectedTool);
         });
+        const SEED_META = {
+          wheat: { icon: './assets/crop_wheat.webp', label: '種子 · 黃金麥' },
+          berry: { icon: './assets/crop_berry.webp', label: '種子 · 經驗果' },
+          herb: { icon: './assets/crop_herb.webp', label: '種子 · 回血草' }
+        };
+        const activeSeed = SEED_META[state.selectedTool];
+        const dockSeedTrigger = document.getElementById('dockSeedTrigger');
+        const dockSeedIcon = document.getElementById('dockSeedIcon');
+        const dockSeedLabel = document.getElementById('dockSeedLabel');
+        if (dockSeedTrigger) dockSeedTrigger.classList.toggle('active', Boolean(activeSeed));
+        if (dockSeedIcon && activeSeed) dockSeedIcon.src = activeSeed.icon;
+        if (dockSeedLabel) dockSeedLabel.textContent = activeSeed ? activeSeed.label : '種子';
 
         const dewLeft = Math.max(0, MAX_DAILY_DEW - state.daily.dewUsed);
         document.getElementById('btnMathDew').textContent = `✨ 數理甘露 (${dewLeft}/${MAX_DAILY_DEW})`;
@@ -2421,6 +2642,10 @@
           plazaBtn.textContent = hasCoopClaim ? '🤝 班級廣場 (有獎勵!)' : '🤝 班級廣場';
           plazaBtn.classList.toggle('active', hasCoopClaim);
         }
+        const dockActivityDot = document.getElementById('dockActivityDot');
+        const dockActivityTrigger = document.getElementById('dockActivityTrigger');
+        if (dockActivityDot) dockActivityDot.classList.toggle('show', hasClaimable || hasCoopClaim);
+        if (dockActivityTrigger) dockActivityTrigger.classList.toggle('active', hasClaimable || hasCoopClaim);
         renderTrophyStand();
       }
 
@@ -3949,6 +4174,71 @@
       /* =====================================================================
          9. 工具列與試玩控制
          ===================================================================== */
+      function closeAllDockMenus(exceptDock) {
+        document.querySelectorAll('.dock-group').forEach(g => {
+          const keep = Boolean(exceptDock && g === exceptDock);
+          if (!keep) g.classList.remove('is-open');
+          const trig = g.querySelector('.dock-trigger');
+          if (trig) trig.setAttribute('aria-expanded', keep ? 'true' : 'false');
+        });
+      }
+
+      document.querySelectorAll('.dock-trigger[data-dock-toggle]').forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const group = trigger.closest('.dock-group');
+          if (!group) return;
+          const willOpen = !group.classList.contains('is-open');
+          closeAllDockMenus(willOpen ? group : null);
+          if (willOpen) {
+            group.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      document.querySelectorAll('.dock-popover button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeAllDockMenus();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.dock-group')) {
+          closeAllDockMenus();
+        }
+      });
+
+      const ranchHelpModal = document.getElementById('ranchHelpModal');
+      const btnRanchHelp = document.getElementById('btnRanchHelp');
+      const btnCloseRanchHelp = document.getElementById('btnCloseRanchHelp');
+      if (btnRanchHelp && ranchHelpModal) {
+        btnRanchHelp.addEventListener('click', () => {
+          ranchHelpModal.classList.add('open');
+        });
+      }
+      if (btnCloseRanchHelp && ranchHelpModal) {
+        btnCloseRanchHelp.addEventListener('click', () => {
+          ranchHelpModal.classList.remove('open');
+        });
+      }
+      if (ranchHelpModal) {
+        ranchHelpModal.addEventListener('click', (e) => {
+          if (e.target === ranchHelpModal) ranchHelpModal.classList.remove('open');
+        });
+      }
+
+      const btnReloadRanch = document.getElementById('btnReloadRanch');
+      if (btnReloadRanch) {
+        btnReloadRanch.addEventListener('click', () => {
+          if (window.parent && window.parent !== window) {
+            try { window.parent.postMessage({ type: 'ranch:reload' }, '*'); } catch {}
+          } else {
+            window.location.reload();
+          }
+        });
+      }
+
       document.querySelectorAll('.seed-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedTool = btn.dataset.tool;
