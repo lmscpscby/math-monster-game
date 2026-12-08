@@ -116,9 +116,9 @@ function carouselSlide(id) {
   return carousel.slice(start, next === -1 ? carousel.length : next);
 }
 const ssrSlide = carouselSlide('0');
-const s2Slide = carouselSlide('1');
-const brandSlide = carouselSlide('2');
-const ranchSlide = carouselSlide('3');
+const ranchSlide = carouselSlide('1');
+const s2Slide = carouselSlide('2');
+const brandSlide = carouselSlide('3');
 assert(ssrSlide.includes('ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba') && ssrSlide.includes('ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85'), 'slide 0 hosts the 8-SSR promo video and poster');
 assert(ssrSlide.includes('data-ssr-motion="lobby"') && ssrSlide.includes('preload="none"') && ssrSlide.includes('muted') && ssrSlide.includes('playsinline') && ssrSlide.includes('loop'), 'SSR promo video is lazy, muted, inline, looped');
 assert(ssrSlide.includes("switchView('gacha')") && ssrSlide.includes('>神獸抽蛋<') && ssrSlide.includes('lobby-hero-cta'), 'SSR slide CTA opens 神獸抽蛋');

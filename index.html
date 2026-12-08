@@ -461,7 +461,19 @@
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="1" aria-hidden="true">
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="1" aria-hidden="true">
+                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranch')" aria-label="小小休憩區：星靈像素牧場，現正開放，前往牧場">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranch-1920.jpg?v=545c2738" alt="小小休憩區：星靈像素牧場（現正開放）" loading="lazy" fetchpriority="low">
+                            <span class="lobby-carousel__scrim"></span>
+                            <span class="lobby-carousel__copy">
+                                <span class="lobby-carousel__kicker">🌱 新區域開放・小小休憩區</span>
+                            </span>
+                            <span class="lobby-carousel__plate-cta">
+                                <span class="lobby-hero-cta"><span>🏡 前往牧場</span></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="2" aria-hidden="true">
                         <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，聖光龍王・奧瑞利安">
                             <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s2-1920.jpg?v=41e323e0" alt="S2賽季限定：聖光龍王・奧瑞利安" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
@@ -470,7 +482,7 @@
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="2" aria-hidden="true">
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="3" aria-hidden="true">
                         <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="enterTraining()" aria-label="訓練場，分單元挑戰">
                             <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd" alt="無限召喚：數理之王" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
@@ -483,26 +495,14 @@
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="3" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranch')" aria-label="小小休憩區：星靈像素牧場，現正開放，前往牧場">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranch-1920.jpg?v=545c2738" alt="小小休憩區：星靈像素牧場（現正開放）" loading="lazy" fetchpriority="low">
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__copy">
-                                <span class="lobby-carousel__kicker">🌱 新區域開放・小小休憩區</span>
-                            </span>
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><span>🏡 前往牧場</span></span>
-                            </span>
-                        </button>
-                    </div>
                 </div>
                 <div class="lobby-carousel__nav">
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-prev" aria-label="上一張宣傳">上一張</button>
                     <div class="lobby-carousel__dots" role="tablist" aria-label="選擇宣傳">
                         <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="SSR卡強勢加入「數理之王」" data-lobby-dot="0"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S2賽季限定：聖光龍王・奧瑞利安" data-lobby-dot="1"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="無限召喚：數理之王" data-lobby-dot="2"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="3"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="1"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S2賽季限定：聖光龍王・奧瑞利安" data-lobby-dot="2"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="無限召喚：數理之王" data-lobby-dot="3"></button>
                     </div>
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-next" aria-label="下一張宣傳">下一張</button>
                 </div>
