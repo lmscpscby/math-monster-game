@@ -1,0 +1,179 @@
+name: Deploy Apps Script Bridge
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - sheets-bridge-Code.gs
+      - .github/workflows/deploy-apps-script.yml
+  workflow_dispatch:
+    inputs:
+      description:
+        description: Optional deployment note
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-apps-script
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Apps Script secrets configuration
+        id: cfg
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          APPS_SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ -z "${CLASPRC_JSON:-}" ] || [ -z "${APPS_SCRIPT_ID:-}" ]; then
+            {
+              echo "### Google Apps Script Auto-Deploy Setup Required"
+              echo "Missing \`APPS_SCRIPT_ID\` and/or \`CLASPRC_JSON\` in GitHub Repository Secrets."
+              echo "Once added, future pushes to \`sheets-bridge-Code.gs\` or manual \`workflow_dispatch\` runs will auto-deploy in-place."
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ "${EVENT_NAME:-}" = "workflow_dispatch" ]; then
+              echo "::error::Missing APPS_SCRIPT_ID or CLASPRC_JSON secret."
+              exit 1
+            fi
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.cfg.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.cfg.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Apps Script syntax and tests
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          node -e "const fs=require('fs'),vm=require('vm'); new vm.Script(fs.readFileSync('sheets-bridge-Code.gs','utf8'),{filename:'sheets-bridge-Code.gs'});"
+          node scripts/staff-grade-boards-test.js
+          node scripts/step3-ranch-integration-test.js
+          node scripts/apps-script-deploy-workflow-test.js
+
+      - name: Install @google/clasp v3
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          npm install -g @google/clasp@3
+          clasp --version
+
+      - name: Write clasp credentials safely
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const parsed = JSON.parse(process.env.CLASPRC_JSON);
+            const target = path.join(process.env.HOME, '.clasprc.json');
+            fs.writeFileSync(target, JSON.stringify(parsed, null, 2), { mode: 0o600 });
+          "
+
+      - name: Stage and push sheets-bridge-Code.gs
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          APPS_SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
+        run: |
+          rm -rf /tmp/gas-stage
+          mkdir -p /tmp/gas-stage
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync('/tmp/gas-stage/.clasp.json', JSON.stringify({ scriptId: process.env.APPS_SCRIPT_ID.trim() }, null, 2));
+          "
+          (cd /tmp/gas-stage && clasp pull) || true
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const stageDir = '/tmp/gas-stage';
+            const sourceCode = fs.readFileSync('sheets-bridge-Code.gs', 'utf8');
+            const entries = fs.readdirSync(stageDir).filter(f => /\.(js|gs)$/i.test(f));
+            let targetFile = entries.find(f => {
+              const txt = fs.readFileSync(path.join(stageDir, f), 'utf8');
+              return /function\s+doGet\s*\(/.test(txt) || /function\s+doPost\s*\(/.test(txt);
+            });
+            if (!targetFile && entries.length === 1) targetFile = entries[0];
+            if (!targetFile) targetFile = 'Code.js';
+            fs.writeFileSync(path.join(stageDir, targetFile), sourceCode, 'utf8');
+            console.log('Staged sheets-bridge-Code.gs into:', targetFile);
+            const manifestPath = path.join(stageDir, 'appsscript.json');
+            if (!fs.existsSync(manifestPath)) {
+              fs.writeFileSync(manifestPath, JSON.stringify({
+                timeZone: 'Asia/Hong_Kong',
+                dependencies: {},
+                exceptionLogging: 'STACKDRIVER',
+                runtimeVersion: 'V8',
+                webapp: {
+                  executeAs: 'USER_DEPLOYING',
+                  access: 'ANYONE_ANONYMOUS'
+                }
+              }, null, 2));
+            }
+          "
+          (cd /tmp/gas-stage && clasp push --force)
+
+      - name: Redeploy existing Web App Deployment ID in-place
+        id: deploy_step
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          APPS_SCRIPT_DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_DEPLOYMENT_ID }}
+          INPUT_DESC: ${{ github.event.inputs.description }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          DEPLOY_ID="${APPS_SCRIPT_DEPLOYMENT_ID:-}"
+          if [ -z "$DEPLOY_ID" ]; then
+            DEPLOY_ID=$(node -e "
+              const fs = require('fs');
+              const html = fs.readFileSync('index.html', 'utf8');
+              const m = html.match(/https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]+)\/exec/);
+              if (!m) process.exit(1);
+              process.stdout.write(m[1]);
+            ")
+          fi
+          DESC="${INPUT_DESC:-Auto-deploy commit ${COMMIT_SHA:0:7}}"
+          echo "Deploying to deploymentId=$DEPLOY_ID desc=$DESC"
+          (cd /tmp/gas-stage && (clasp deploy --deploymentId "$DEPLOY_ID" --description "$DESC" || clasp create-deployment --deploymentId "$DEPLOY_ID" --description "$DESC"))
+          echo "deploy_id=$DEPLOY_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test live Web App endpoint
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          DEPLOY_ID: ${{ steps.deploy_step.outputs.deploy_id }}
+        run: |
+          sleep 3
+          EXEC_URL="https://script.google.com/macros/s/${DEPLOY_ID}/exec"
+          BODY=$(curl -fsSL "$EXEC_URL")
+          echo "$BODY" | node -e "
+            const fs = require('fs');
+            const raw = fs.readFileSync(0, 'utf8');
+            const data = JSON.parse(raw);
+            if (data.ok !== true) {
+              console.error('Smoke test failed:', raw);
+              process.exit(1);
+            }
+            console.log('Smoke test OK:', { service: data.service, serverDateHK: data.serverDateHK, features: data.features });
+            const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+            if (summaryPath) {
+              fs.appendFileSync(summaryPath, '### Live Smoke Test Passed\n- Server HK Date: \`' + (data.serverDateHK || '') + '\`\n- Features: \`' + JSON.stringify(data.features || []) + '\`\n');
+            }
+          "
+
+      - name: Clean up temporary credentials and staging files
+        if: always()
+        run: |
+          rm -f "${HOME:-/root}/.clasprc.json"
+          rm -rf /tmp/gas-stage
