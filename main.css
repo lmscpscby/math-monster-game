@@ -1650,7 +1650,7 @@ body.lobby-open > footer {
 .island-hotspot--gacha { --x: 87.5%; --y: 32.5%; --delay: 0.15s; --bob-dur: 2.6s; } /* 神獸抽蛋 */
 .island-hotspot--cloudrealm { --x: 75%; --y: 8.5%; --delay: 0.9s; --bob-dur: 3.1s; } /* 雲霄決鬥場 */
 .island-hotspot--spring { --x: 20%; --y: 89%; --delay: 0.2s; --bob-dur: 2.7s; } /* 星靈覺醒泉 */
-.island-hotspot--recreation { --x: 66%; --y: 41.5%; --delay: 1.05s; --bob-dur: 2.9s; } /* 小小休憩區（未開放） */
+.island-hotspot--recreation { --x: 66%; --y: 41.5%; --delay: 1.05s; --bob-dur: 2.9s; } /* 小小休憩區 */
 .island-hotspot--darkforest { --x: 27.5%; --y: 27.5%; --delay: 0.5s; --bob-dur: 2.4s; } /* 幽暗密林（未開放） */
 .island-hotspot--sunkencity { --x: 54.5%; --y: 91.5%; --delay: 1.25s; --bob-dur: 2.7s; } /* 沉沒古城（未開放） */
 .island-hotspot--desert { --x: 10.5%; --y: 17.5%; --delay: 0.4s; --bob-dur: 2.6s; } /* 黃金荒漠 */
@@ -1718,7 +1718,7 @@ body.lobby-open > footer {
 /* Blank 178×52 scroll. Open type is 67/160 of the plate (~21.8px on the 1296 map).
    Noto's em box sits low, so lift about 8% of the font-size.
    px comes first so older iPad Safari, which drops cqh, still gets a readable
-   size near the portrait plate (~12px / ~7px / ~7px). Supporting browsers use cqh. */
+   size near the portrait plate (~12px / ~8px). Supporting browsers use cqh. */
 .island-hotspot__plate-label {
     position: absolute;
     left: 50%;
@@ -1742,10 +1742,6 @@ body.lobby-open > footer {
 .island-hotspot--locked .island-hotspot__plate-label {
     font-size: 8px;
     font-size: calc(100cqh * 41 / 160);
-}
-.island-hotspot--recreation .island-hotspot__plate-label {
-    font-size: 7px;
-    font-size: calc(100cqh * 37 / 160);
 }
 .island-hotspot__bob img {
     width: 100%;

@@ -112,10 +112,9 @@ function fontSizes(selector) {
 }
 const openPlate = fontSizes('.island-hotspot__plate-label {');
 const lockedPlate = fontSizes('.island-hotspot--locked .island-hotspot__plate-label {');
-const recreationPlate = fontSizes('.island-hotspot--recreation .island-hotspot__plate-label {');
 assert(openPlate[0] === '12px' && openPlate[1] === 'calc(100cqh * 67 / 160)', 'open plate px fallback then 67/160 cqh (' + openPlate.join(' | ') + ')');
 assert(lockedPlate[0] === '8px' && lockedPlate[1] === 'calc(100cqh * 41 / 160)', 'locked plate px fallback then 41/160 cqh (' + lockedPlate.join(' | ') + ')');
-assert(recreationPlate[0] === '7px' && recreationPlate[1] === 'calc(100cqh * 37 / 160)', 'recreation plate px fallback then 37/160 cqh (' + recreationPlate.join(' | ') + ')');
+assert(!css.includes('.island-hotspot--recreation .island-hotspot__plate-label'), 'unlocked recreation plate uses open plate size');
 assert(css.includes('height: calc(100% * 52 / 830)'), 'plaque height recipe stays');
 assert(css.includes('--x: 45%'), 'island hotspot coordinates stay');
 
@@ -532,7 +531,7 @@ async function runBrowser(port) {
     }
     nearPlate(portrait.open.fs, portrait.open.h, 67 / 160, 12, 'portrait open plate');
     nearPlate(portrait.locked.fs, portrait.locked.h, 41 / 160, 8, 'portrait locked plate');
-    nearPlate(portrait.recreation.fs, portrait.recreation.h, 37 / 160, 7, 'portrait recreation plate');
+    nearPlate(portrait.recreation.fs, portrait.recreation.h, 67 / 160, 12, 'portrait recreation plate');
 
     await pageClient.send('Emulation.setDeviceMetricsOverride', {
       width: 1280,
@@ -554,8 +553,8 @@ async function runBrowser(port) {
     })()`);
     nearPlate(desktopPlate.open.fs, desktopPlate.open.h, 67 / 160, 12, 'desktop open plate');
     nearPlate(desktopPlate.locked.fs, desktopPlate.locked.h, 41 / 160, 8, 'desktop locked plate');
-    nearPlate(desktopPlate.recreation.fs, desktopPlate.recreation.h, 37 / 160, 7, 'desktop recreation plate');
-    assert(desktopPlate.open.text === '訓練場' && desktopPlate.locked.text === '幽暗密林（未開放）' && desktopPlate.recreation.text === '小小休憩區（未開放）', 'plate copy stays');
+    nearPlate(desktopPlate.recreation.fs, desktopPlate.recreation.h, 67 / 160, 12, 'desktop recreation plate');
+    assert(desktopPlate.open.text === '訓練場' && desktopPlate.locked.text === '幽暗密林（未開放）' && desktopPlate.recreation.text === '小小休憩區', 'plate copy stays');
     console.log('plates', JSON.stringify({ portrait: portrait.open, desktop: desktopPlate.open }));
 
     await pageClient.send('Emulation.setDeviceMetricsOverride', {

@@ -329,7 +329,7 @@ assert(labelCss.indexOf('letter-spacing: 0;') !== -1, 'plate label tracking');
 assert(labelCss.indexOf('pointer-events: none') !== -1, 'plate label ignores hits');
 assert(labelCss.indexOf('calc(100cqh * 67 / 160)') !== -1, 'open plate label size');
 assert(labelCss.indexOf('calc(100cqh * 41 / 160)') !== -1, 'locked plate label size');
-assert(labelCss.indexOf('calc(100cqh * 37 / 160)') !== -1, 'recreation plate label size');
+assert(labelCss.indexOf('.island-hotspot--recreation') === -1 && labelCss.indexOf('calc(100cqh * 37 / 160)') === -1, 'unlocked recreation plate inherits open plate label size');
 assert(html.includes('aspect-ratio: 1296 / 830'), 'island stage matches the 1296×830 map');
 assert(html.includes('width: min(100%, calc(72vh * 1296 / 830))'), 'island stage width uses the map ratio');
 assert(html.includes('height: calc(100% * 52 / 830)'), 'plaque height is 52/830 of the stage');
