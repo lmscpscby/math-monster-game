@@ -38,7 +38,7 @@ const SERIES_ART = {
   'assets/bg/ui-lobby-carousel-ssr-1920.mp4': 'b92dd7ba',
   'assets/bg/ui-lobby-carousel-ranch-1920.jpg': '545c2738',
   'assets/monsters/season_zhaoyun.jpg': '99e03f4f',
-  'assets/bg/promo-star-trail-1920.png': '4e4c82ab'
+  'assets/bg/promo-star-trail-1920.webp': '29381d42'
 };
 
 function assertArt(map) {
@@ -184,15 +184,15 @@ assert(
 
 const STAR_CARD_SHA = {};
 const STAR_CARD_FILES = {
-  st_elden: 'assets/monsters/star-trail/ui-star-card-elden.png',
-  st_elijah: 'assets/monsters/star-trail/ui-star-card-elijah.png',
-  st_fey: 'assets/monsters/star-trail/ui-star-card-fey.png',
-  st_lucia: 'assets/monsters/star-trail/ui-star-card-lucia.png',
-  st_malakor: 'assets/monsters/star-trail/ui-star-card-malakor.png',
-  st_noah: 'assets/monsters/star-trail/ui-star-card-noah.png',
-  st_selina: 'assets/monsters/star-trail/ui-star-card-selina.png',
-  st_serafina: 'assets/monsters/star-trail/ui-star-card-serafina.png',
-  st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.png'
+  st_elden: 'assets/monsters/star-trail/ui-star-card-elden.webp',
+  st_elijah: 'assets/monsters/star-trail/ui-star-card-elijah.webp',
+  st_fey: 'assets/monsters/star-trail/ui-star-card-fey.webp',
+  st_lucia: 'assets/monsters/star-trail/ui-star-card-lucia.webp',
+  st_malakor: 'assets/monsters/star-trail/ui-star-card-malakor.webp',
+  st_noah: 'assets/monsters/star-trail/ui-star-card-noah.webp',
+  st_selina: 'assets/monsters/star-trail/ui-star-card-selina.webp',
+  st_serafina: 'assets/monsters/star-trail/ui-star-card-serafina.webp',
+  st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.webp'
 };
 Object.keys(STAR_CARD_FILES).forEach(function (key) {
   const file = STAR_CARD_FILES[key];
@@ -412,12 +412,24 @@ assert(fs.existsSync(path.join(root, '.nojekyll')), '.nojekyll is present so Pag
 });
 
 const NEW_SHAN = {
-  sh9: { name: '應龍', element: 'water', file: 'assets/monsters/classic/ui-shan-yinglong.png' },
-  sh10: { name: '朱厭', element: 'fight', file: 'assets/monsters/classic/ui-shan-zhuyan.png' },
-  sh11: { name: '畢方', element: 'fire', file: 'assets/monsters/classic/ui-shan-bifang.png' },
-  sh12: { name: '白澤', element: 'holy', file: 'assets/monsters/classic/ui-shan-baize.png' },
-  sh13: { name: '夔牛', element: 'thunder', file: 'assets/monsters/classic/ui-shan-kui.png' }
+  sh9: { name: '應龍', element: 'water', file: 'assets/monsters/classic/ui-shan-yinglong.webp' },
+  sh10: { name: '朱厭', element: 'fight', file: 'assets/monsters/classic/ui-shan-zhuyan.webp' },
+  sh11: { name: '畢方', element: 'fire', file: 'assets/monsters/classic/ui-shan-bifang.webp' },
+  sh12: { name: '白澤', element: 'holy', file: 'assets/monsters/classic/ui-shan-baize.webp' },
+  sh13: { name: '夔牛', element: 'thunder', file: 'assets/monsters/classic/ui-shan-kui.webp' }
 };
+function imageDims(bytes) {
+  if (bytes.slice(0, 4).toString('ascii') === 'RIFF' && bytes.slice(8, 12).toString('ascii') === 'WEBP') {
+    const chunk = bytes.slice(12, 16).toString('ascii');
+    if (chunk === 'VP8X') return { w: 1 + bytes.readUIntLE(24, 3), h: 1 + bytes.readUIntLE(27, 3) };
+    if (chunk === 'VP8 ') return { w: bytes.readUInt16LE(26) & 0x3fff, h: bytes.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') {
+      const bits = bytes.readUInt32LE(21);
+      return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+    }
+  }
+  return { w: bytes.readUInt32BE(16), h: bytes.readUInt32BE(20) };
+}
 Object.keys(NEW_SHAN).forEach(function (id) {
   const spec = NEW_SHAN[id];
   const beast = api.shanhai.find(function (b) { return b.id === id; });
@@ -430,7 +442,8 @@ Object.keys(NEW_SHAN).forEach(function (id) {
   const bytes = fs.readFileSync(path.join(root, spec.file));
   const sha = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 8);
   assert(api.images[id] === spec.file + '?v=' + sha, id + ' image map cache-bust');
-  assert(bytes.readUInt32BE(16) === 1024 && bytes.readUInt32BE(20) === 1024, id + ' card is 1024×1024');
+  const dims = imageDims(bytes);
+  assert(dims.w === 1024 && dims.h === 1024, id + ' card is 1024×1024');
   const runtime = api.runtime(id, 1);
   assert(runtime && runtime.isMythic === true && runtime.name === spec.name && runtime.element === spec.element && runtime.imgKey === id, id + ' battle lookup');
 });
@@ -528,7 +541,7 @@ STAR_IDS.forEach(function (id) {
   if (id === 'st_elden') return;
   assert(!allHtml.includes(NAMES[id]), 'collection hides unowned ' + NAMES[id]);
 });
-assert(allHtml.includes('ui-star-card-elden.png?v=' + STAR_CARD_SHA.st_elden), 'collection renders the cache-busted full scene');
+assert(allHtml.includes('ui-star-card-elden.webp?v=' + STAR_CARD_SHA.st_elden), 'collection renders the cache-busted full scene');
 assert(allHtml.includes('monster-art-frame'), 'collection art sits in a clipping frame');
 ['應龍', '朱厭', '畢方', '白澤', '夔牛', '青龍'].forEach(function (name) {
   assert(!allHtml.includes(name), 'unowned shan hai ' + name + ' stays out of 全部');

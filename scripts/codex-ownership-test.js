@@ -346,7 +346,7 @@ assertVisible(allOwned, '全部', '聖光麒麟', 'season_kirin');
 assert(allOwned.indexOf('夔牛') !== -1 && allOwned.split('夔牛').join('').indexOf('夔') === -1 && allOwned.indexOf('薕') === -1, 'owned sh13 renders as 夔牛');
 assert(allOwned.indexOf('青龍EX') === -1 && allOwned.indexOf('荒野賢者：希爾瓦斯') === -1 && allOwned.indexOf('聖穹樞機：卡莉斯塔') === -1, 'student codex hides unowned SSR names');
 assert(allOwned.indexOf('sh15-qinglong-ex.mp4') === -1 && allOwned.indexOf('st-silvas.mp4') === -1, 'student codex does not embed unowned SSR clips');
-assert(allOwned.indexOf('ui-shan-kui.png') !== -1, 'sh13 keeps the kui asset filename');
+assert(allOwned.indexOf('ui-shan-kui.webp') !== -1, 'sh13 keeps the kui asset filename');
 assertHidden(
   allOwned,
   '全部',

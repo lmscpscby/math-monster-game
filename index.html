@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>無限召喚：數理之王</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -29,6 +29,15 @@
         #view-monsters.hidden,
         #view-pvp.hidden,
         #view-ranch.hidden,
+        #view-grade-boards.hidden,
+        #view-gacha.hidden,
+        #view-adventure.hidden,
+        #view-training.hidden,
+        #view-battle.hidden,
+        #view-temple.hidden,
+        #view-temple-star.hidden,
+        #view-temple-shanhai.hidden,
+        #view-desert.hidden,
         #auth-modal-overlay.hidden,
         #login-mode-nickname.hidden,
         #login-mode-school.hidden,
@@ -37,6 +46,13 @@
         #header-avatar-img.hidden,
         #header-avatar-fallback.hidden,
         #adventure-result-modal.hidden,
+        #ranked-result-modal.hidden,
+        #training-result-modal.hidden,
+        #monster-evo-modal.hidden,
+        #monster-upgrade-confirm-modal.hidden,
+        #wrong-note-modal.hidden,
+        #achievements-modal.hidden,
+        #gacha-vfx-overlay.hidden,
         #card-zoom-modal.hidden,
         #element-chart-modal.hidden,
         #avatar-picker-modal.hidden,
@@ -64,14 +80,11 @@
 <body class="lobby-open min-h-screen flex flex-col justify-between relative text-slate-100">
 
     <!-- 背景音樂 HTML5 Audio 標籤 -->
-    <audio id="bgm-audio" loop preload="metadata">
+    <audio id="bgm-audio" loop preload="none">
         <source src="背景音樂_輕量.mp3" type="audio/mpeg">
-        <source src="背景音樂.mp3" type="audio/mpeg">
-        <source src="背景音樂.wav" type="audio/wav">
-        <source src="背景音樂.m4a" type="audio/mp4">
     </audio>
     <!-- 戰鬥專用 BGM（進戰鬥時切換；靜音掣同時控制；來源 OpenGameArt Boss Battle，已壓縮） -->
-    <audio id="battle-bgm-audio" loop preload="metadata">
+    <audio id="battle-bgm-audio" loop preload="none">
         <source src="背景音樂_戰鬥.mp3" type="audio/mpeg">
     </audio>
 
@@ -1191,8 +1204,8 @@
                     <div class="neon-sprite-enemy neon-sprite-col">
                         <div id="enemy-avatar-frame" class="neon-avatar-frame neon-avatar-boss relative aspect-square flex items-center justify-center overflow-visible">
                             <div class="battle-entrance-fx" aria-hidden="true">
-                                <img class="entrance-glow" src="assets/vfx/entrance_glow_cyan_512.png" alt="" draggable="false">
-                                <img class="entrance-ring" src="assets/vfx/entrance_ring_cyan_512.png" alt="" draggable="false">
+                                <img class="entrance-glow" src="assets/vfx/entrance_glow_cyan_512.png" alt="" draggable="false" loading="lazy" decoding="async">
+                                <img class="entrance-ring" src="assets/vfx/entrance_ring_cyan_512.png" alt="" draggable="false" loading="lazy" decoding="async">
                             </div>
                             <div class="battle-foot-glow absolute bottom-1 left-1/2 -translate-x-1/2 w-[70%] h-3 rounded-full"></div>
                             <div id="enemy-skill-popup" class="absolute top-0 left-0 right-0 text-center pointer-events-none z-20 hidden">
@@ -1208,8 +1221,8 @@
                     <div class="neon-sprite-player neon-sprite-col">
                         <div id="player-avatar-frame" class="neon-avatar-frame neon-avatar-player relative aspect-square flex items-center justify-center overflow-visible">
                             <div class="battle-entrance-fx" aria-hidden="true">
-                                <img class="entrance-glow" src="assets/vfx/entrance_glow_cyan_512.png" alt="" draggable="false">
-                                <img class="entrance-ring" src="assets/vfx/entrance_ring_cyan_512.png" alt="" draggable="false">
+                                <img class="entrance-glow" src="assets/vfx/entrance_glow_cyan_512.png" alt="" draggable="false" loading="lazy" decoding="async">
+                                <img class="entrance-ring" src="assets/vfx/entrance_ring_cyan_512.png" alt="" draggable="false" loading="lazy" decoding="async">
                             </div>
                             <div class="battle-foot-glow absolute bottom-1 left-1/2 -translate-x-1/2 w-[70%] h-3 rounded-full"></div>
                             <div id="player-skill-popup" class="absolute top-0 left-0 right-0 text-center pointer-events-none z-20 hidden">
@@ -1395,13 +1408,13 @@
             </header>
             <div class="temple-books">
                 <button type="button" class="temple-book" onclick="switchView('temple-star')" aria-label="翻閱星軌命途：符文紀元">
-                    <img class="temple-book__art" src="assets/bg/ui-temple-book-star-trail.png?v=fb52de86" alt="星軌命途" loading="lazy">
+                    <img class="temple-book__art" src="assets/bg/ui-temple-book-star-trail.webp?v=91cfc913" alt="星軌命途" loading="lazy">
                     <span class="temple-book__title">星軌命途</span>
                     <span class="temple-book__sub">符文紀元</span>
                     <span class="temple-book__note">10 位英雄編年</span>
                 </button>
                 <button type="button" class="temple-book" onclick="switchView('temple-shanhai')" aria-label="翻閱山海經：神魔異獸">
-                    <img class="temple-book__art" src="assets/bg/ui-temple-book-shanhai.png?v=d1a91445" alt="山海經" loading="lazy">
+                    <img class="temple-book__art" src="assets/bg/ui-temple-book-shanhai.webp?v=94f417c0" alt="山海經" loading="lazy">
                     <span class="temple-book__title">山海經</span>
                     <span class="temple-book__sub">神魔異獸</span>
                     <span class="temple-book__note">11 則神獸編年</span>
@@ -1450,7 +1463,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-elijah.jpg?v=ae37d4f2" alt="念力主宰：伊利亞">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-elijah.jpg?v=ae37d4f2" alt="念力主宰：伊利亞">
           </div>
           <div class="hero-titles">
             <h2>伊利亞（Elijah）</h2>
@@ -1512,7 +1525,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-selina.jpg?v=d9e9fa29" alt="星穹魔導士：席琳娜">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-selina.jpg?v=d9e9fa29" alt="星穹魔導士：席琳娜">
           </div>
           <div class="hero-titles">
             <h2>席琳娜（Selina）</h2>
@@ -1574,7 +1587,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-serafina.jpg?v=8a43702b" alt="紅蓮熾舞姬：賽拉菲娜">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-serafina.jpg?v=8a43702b" alt="紅蓮熾舞姬：賽拉菲娜">
           </div>
           <div class="hero-titles">
             <h2>賽拉菲娜（Serafina）</h2>
@@ -1640,7 +1653,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-malakor.jpg?v=20eddef1" alt="冥界死靈師：馬爾科斯">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-malakor.jpg?v=20eddef1" alt="冥界死靈師：馬爾科斯">
           </div>
           <div class="hero-titles">
             <h2>馬爾科斯（Malakor）</h2>
@@ -1702,7 +1715,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-elden.jpg?v=68505143" alt="聖堂勇士：艾爾德">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-elden.jpg?v=68505143" alt="聖堂勇士：艾爾德">
           </div>
           <div class="hero-titles">
             <h2>艾爾德（Elden）</h2>
@@ -1764,7 +1777,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-warwick.jpg?v=bf26d636" alt="熔岩狂戰士：沃里克">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-warwick.jpg?v=bf26d636" alt="熔岩狂戰士：沃里克">
           </div>
           <div class="hero-titles">
             <h2>沃里克（Warwick）</h2>
@@ -1826,7 +1839,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-fey.jpg?v=539f081a" alt="翡翠巡林客：菲雅">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-fey.jpg?v=539f081a" alt="翡翠巡林客：菲雅">
           </div>
           <div class="hero-titles">
             <h2>菲雅（Fey）</h2>
@@ -1888,7 +1901,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-lucia.jpg?v=806a8e89" alt="聖泉祈求者：露西亞">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-lucia.jpg?v=806a8e89" alt="聖泉祈求者：露西亞">
           </div>
           <div class="hero-titles">
             <h2>露西亞（Lucia）</h2>
@@ -1950,7 +1963,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-noah.jpg?v=ff2bf61e" alt="符文機工士：諾亞">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-noah.jpg?v=ff2bf61e" alt="符文機工士：諾亞">
           </div>
           <div class="hero-titles">
             <h2>諾亞（Noah）</h2>
@@ -2012,7 +2025,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/bg/ui-temple-portrait-thorin.jpg?v=a53eb0a0" alt="雷霆召喚者：索倫">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/bg/ui-temple-portrait-thorin.jpg?v=a53eb0a0" alt="雷霆召喚者：索倫">
           </div>
           <div class="hero-titles">
             <h2>索倫（Thorin）</h2>
@@ -2107,7 +2120,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/青龍.jpg" alt="青龍">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/青龍.jpg" alt="青龍">
           </div>
           <div class="hero-titles">
             <h2>青龍</h2>
@@ -2169,7 +2182,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/帝江.jpg" alt="帝江">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/帝江.jpg" alt="帝江">
           </div>
           <div class="hero-titles">
             <h2>帝江</h2>
@@ -2231,7 +2244,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/image_2.jpg" alt="燭龍">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/image_2.jpg" alt="燭龍">
           </div>
           <div class="hero-titles">
             <h2>燭龍</h2>
@@ -2293,7 +2306,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/image_3.jpg" alt="饕餮">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/image_3.jpg" alt="饕餮">
           </div>
           <div class="hero-titles">
             <h2>饕餮</h2>
@@ -2355,7 +2368,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/九尾狐.jpg" alt="九尾狐">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/九尾狐.jpg" alt="九尾狐">
           </div>
           <div class="hero-titles">
             <h2>九尾狐</h2>
@@ -2417,7 +2430,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/image_5.jpg" alt="窮奇">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/image_5.jpg" alt="窮奇">
           </div>
           <div class="hero-titles">
             <h2>窮奇</h2>
@@ -2479,7 +2492,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/ui-shan-yinglong.png?v=925c313f" alt="應龍">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/ui-shan-yinglong.webp?v=942e1a6d" alt="應龍">
           </div>
           <div class="hero-titles">
             <h2>應龍</h2>
@@ -2541,7 +2554,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/ui-shan-zhuyan.png?v=8fcda412" alt="朱厭">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/ui-shan-zhuyan.webp?v=5574142e" alt="朱厭">
           </div>
           <div class="hero-titles">
             <h2>朱厭</h2>
@@ -2603,7 +2616,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/ui-shan-bifang.png?v=0f2921a0" alt="畢方">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/ui-shan-bifang.webp?v=a559d986" alt="畢方">
           </div>
           <div class="hero-titles">
             <h2>畢方</h2>
@@ -2665,7 +2678,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/ui-shan-baize.png?v=11c78fbb" alt="白澤">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/ui-shan-baize.webp?v=fd92660d" alt="白澤">
           </div>
           <div class="hero-titles">
             <h2>白澤</h2>
@@ -2727,7 +2740,7 @@
 
         <div class="hero-header-grid">
           <div class="portrait-box">
-            <img class="portrait-img" loading="lazy" src="assets/monsters/classic/ui-shan-kui.png?v=2d370d44" alt="夔牛">
+            <img class="portrait-img" loading="lazy" decoding="async" src="assets/monsters/classic/ui-shan-kui.webp?v=b30336ea" alt="夔牛">
           </div>
           <div class="hero-titles">
             <h2>夔牛</h2>
@@ -5152,6 +5165,8 @@
             }, 700);
         }
 
+        let authSessionGen = 0;
+
         function cloudSaveCurrentUserNow() {
             if (isClassroomDemoMode) return;
             if (!SHEET_REPORT_URL || !currentUser || !activePassword || !activeUserKey) return;
@@ -5162,8 +5177,12 @@
             }
             cloudSaveInFlight = true;
             cloudSavePending = false;
+            const saveKey = activeUserKey;
+            const savePwd = activePassword;
+            const saveUserSnapshot = profileForCloud(currentUser);
 
-            function fallbackNoCorsSave(profileObj) {
+            function fallbackNoCorsSave(profileSnapshot, key, pwd) {
+                if (!key || !pwd || !profileSnapshot) return;
                 try {
                     fetch(SHEET_REPORT_URL, {
                         method: 'POST',
@@ -5171,28 +5190,31 @@
                         headers: { 'Content-Type': 'text/plain' },
                         body: JSON.stringify({
                             action: 'save',
-                            key: activeUserKey,
-                            password: activePassword,
-                            profile: profileForCloud(profileObj)
+                            key: key,
+                            password: pwd,
+                            profile: profileSnapshot
                         })
                     }).catch(function () {});
                 } catch (e) {}
             }
 
-            function postSave(profileObj) {
+            function postSave(profileSnapshot, key, pwd) {
                 return callBridge({
                     action: 'save',
-                    key: activeUserKey,
-                    password: activePassword,
-                    profile: profileForCloud(profileObj)
+                    key: key,
+                    password: pwd,
+                    profile: profileSnapshot
                 }).then(function (res) {
+                    if (!currentUser || activeUserKey !== key) return;
                     if (res && res.ok && res.profile) {
                         // 只合併老師發放等回傳；mergeProgressProfiles 防舊雲端蓋新本機
                         mergeCloudProfileIntoCurrentUser(res.profile, res);
                     } else if (res && res.error === 'not_found') {
                         handleCloudAccountGone('帳戶已於雲端重置／刪除，請重新註冊。');
                     } else if (res && res.error === 'busy') {
-                        setTimeout(function () { cloudSaveCurrentUserNow(); }, 1500);
+                        setTimeout(function () {
+                            if (currentUser && activeUserKey === key) cloudSaveCurrentUserNow();
+                        }, 1500);
                     }
                 });
             }
@@ -5200,14 +5222,14 @@
             // 直接 save，唔先 login。舊版 login 零發放都會刷新 updatedAt，
             // 令舊金幣看起來較新，再經 merge 蓋掉勝利獎勵。
             // login→merge 只留喺真正登入／還原 session。
-            postSave(currentUser).catch(function () {
-                fallbackNoCorsSave(currentUser);
+            postSave(saveUserSnapshot, saveKey, savePwd).catch(function () {
+                fallbackNoCorsSave(saveUserSnapshot, saveKey, savePwd);
             }).finally(function () {
                 cloudSaveInFlight = false;
                 if (cloudSavePending) {
                     cloudSavePending = false;
                     // 立即再傳最新本機（含勝利獎勵）；唔經 debounce 以免再被丟棄
-                    cloudSaveCurrentUserNow();
+                    if (currentUser && activeUserKey) cloudSaveCurrentUserNow();
                 }
             });
         }
@@ -5260,11 +5282,11 @@
             sh4: 'assets/monsters/classic/image_3.jpg',
             sh5: 'assets/monsters/classic/九尾狐.jpg',
             sh6: 'assets/monsters/classic/image_5.jpg',
-            sh9: 'assets/monsters/classic/ui-shan-yinglong.png?v=925c313f',
-            sh10: 'assets/monsters/classic/ui-shan-zhuyan.png?v=8fcda412',
-            sh11: 'assets/monsters/classic/ui-shan-bifang.png?v=0f2921a0',
-            sh12: 'assets/monsters/classic/ui-shan-baize.png?v=11c78fbb',
-            sh13: 'assets/monsters/classic/ui-shan-kui.png?v=2d370d44',
+            sh9: 'assets/monsters/classic/ui-shan-yinglong.webp?v=942e1a6d',
+            sh10: 'assets/monsters/classic/ui-shan-zhuyan.webp?v=5574142e',
+            sh11: 'assets/monsters/classic/ui-shan-bifang.webp?v=a559d986',
+            sh12: 'assets/monsters/classic/ui-shan-baize.webp?v=fd92660d',
+            sh13: 'assets/monsters/classic/ui-shan-kui.webp?v=b30336ea',
             boss_turtle: 'assets/monsters/classic/龜.jpg',
             boss_dragon: 'assets/monsters/classic/冰龍.jpg',
             boss_pig: 'assets/monsters/classic/豬.jpg',
@@ -5284,39 +5306,39 @@
             grass_sprout: 'assets/monsters/classic/萌芽獸.png',
             grass_bud: 'assets/monsters/classic/花蕾獸.png',
             grass_flower_dragon: 'assets/monsters/classic/花龍獸.png',
-            grass_tree_dragon: 'assets/monsters/classic/樹木龍獸.png',
+            grass_tree_dragon: 'assets/monsters/classic/樹木龍獸.webp',
             thunder_dragon_baby: 'assets/monsters/classic/雷電幼龍.jpeg',
             thunder_fox: 'assets/monsters/classic/迅雷電狐.jpeg',
             thunder_beast: 'assets/monsters/classic/轟雷巨獸.jpeg',
             thunder_god_horse: 'assets/monsters/classic/雷神·雷煌馬.jpeg',
             // 新系列：格鬥／岩石／念力／聖光（獨立屬性資料夾；四系各 4 階）
             fight_rookie: 'assets/monsters/fight/fight_rookie.png',
-            fight_kicker: 'assets/monsters/fight/fight_kicker.png',
-            fight_grappler: 'assets/monsters/fight/fight_grappler.png',
-            fight_aura_master: 'assets/monsters/fight/fight_aura_master.png',
-            boss_obsidian: 'assets/monsters/rock/boss_obsidian.png',
-            rock_pebble: 'assets/monsters/rock/rock_pebble.png',
-            rock_guard: 'assets/monsters/rock/rock_guard.png',
-            rock_obsidian: 'assets/monsters/rock/rock_obsidian.png',
-            rock_titan: 'assets/monsters/rock/rock_titan.png',
-            psy_chick: 'assets/monsters/psy/psy_chick.png',
-            psy_falcon: 'assets/monsters/psy/psy_falcon.png',
-            psy_eagle: 'assets/monsters/psy/psy_eagle.png',
-            psy_envoy: 'assets/monsters/psy/psy_envoy.png',
+            fight_kicker: 'assets/monsters/fight/fight_kicker.webp',
+            fight_grappler: 'assets/monsters/fight/fight_grappler.webp',
+            fight_aura_master: 'assets/monsters/fight/fight_aura_master.webp',
+            boss_obsidian: 'assets/monsters/rock/boss_obsidian.webp',
+            rock_pebble: 'assets/monsters/rock/rock_pebble.webp',
+            rock_guard: 'assets/monsters/rock/rock_guard.webp',
+            rock_obsidian: 'assets/monsters/rock/rock_obsidian.webp',
+            rock_titan: 'assets/monsters/rock/rock_titan.webp',
+            psy_chick: 'assets/monsters/psy/psy_chick.webp',
+            psy_falcon: 'assets/monsters/psy/psy_falcon.webp',
+            psy_eagle: 'assets/monsters/psy/psy_eagle.webp',
+            psy_envoy: 'assets/monsters/psy/psy_envoy.webp',
             holy_chick: 'assets/monsters/holy/holy_chick.png',
             holy_hunter: 'assets/monsters/holy/holy_hunter.png',
             holy_beast: 'assets/monsters/holy/holy_beast.png',
-            holy_envoy: 'assets/monsters/holy/holy_envoy.png',
+            holy_envoy: 'assets/monsters/holy/holy_envoy.webp',
             // 星軌命途：符文紀元（全幅場景，?v= 檔案 SHA-256 前 8 碼）
-            st_elden: 'assets/monsters/star-trail/ui-star-card-elden.png?v=bd04bdbb',
-            st_elijah: 'assets/monsters/star-trail/ui-star-card-elijah.png?v=3d7ccf6f',
-            st_fey: 'assets/monsters/star-trail/ui-star-card-fey.png?v=f102d6f2',
-            st_lucia: 'assets/monsters/star-trail/ui-star-card-lucia.png?v=b683406d',
-            st_malakor: 'assets/monsters/star-trail/ui-star-card-malakor.png?v=3b5be333',
-            st_noah: 'assets/monsters/star-trail/ui-star-card-noah.png?v=8842c566',
-            st_selina: 'assets/monsters/star-trail/ui-star-card-selina.png?v=595041e7',
-            st_serafina: 'assets/monsters/star-trail/ui-star-card-serafina.png?v=5c052125',
-            st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.png?v=20e69c07',
+            st_elden: 'assets/monsters/star-trail/ui-star-card-elden.webp?v=460834e5',
+            st_elijah: 'assets/monsters/star-trail/ui-star-card-elijah.webp?v=39ace25a',
+            st_fey: 'assets/monsters/star-trail/ui-star-card-fey.webp?v=26660d21',
+            st_lucia: 'assets/monsters/star-trail/ui-star-card-lucia.webp?v=08a48424',
+            st_malakor: 'assets/monsters/star-trail/ui-star-card-malakor.webp?v=976d53a7',
+            st_noah: 'assets/monsters/star-trail/ui-star-card-noah.webp?v=e00a2bf8',
+            st_selina: 'assets/monsters/star-trail/ui-star-card-selina.webp?v=dbbb9e8b',
+            st_serafina: 'assets/monsters/star-trail/ui-star-card-serafina.webp?v=82a1bf3b',
+            st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.webp?v=2c87d9b9',
             // 賽季限定只存 id；立繪唔使用 dataURL。
             season_kirin: 'assets/monsters/season_kirin.jpg',
             season_aurelion: 'assets/monsters/season_aurelion.jpg?v=14a637b1',
@@ -5789,7 +5811,7 @@
         ];
 
         // 星軌命途：符文紀元。能力值同山海經核心同一檔。學生圖鑑「星軌命途」分頁只列出已擁有。
-        // 主視覺備用 assets/bg/promo-star-trail-1920.png?v=4e4c82ab（唔係走馬燈、唔係抽卡橫幅）。
+        // 主視覺備用 assets/bg/promo-star-trail-1920.webp?v=29381d42（唔係走馬燈、唔係抽卡橫幅）。
         // 沃里克只收喺知識聖殿編年，唔入呢個抽卡池、圖鑑解鎖、戰鬥名單。
         const STAR_TRAIL_BEASTS = [
             { id: 'st_elden', name: '艾爾德', element: 'holy', title: '聖堂勇士：艾爾德', color: '#fde047', hp: 270, atk: 102, def: 108, spd: 70, skillText: '聖堂聖盾衝鋒！', imgKey: 'st_elden', desc: '聖堂先鋒肩負符文聖盾，以聖輝衝鋒壓住星軌裂隙。' },
@@ -6195,7 +6217,7 @@
                 if (document.exitFullscreen) {
                     document.exitFullscreen().then(() => {
                         icon.className = "fa-solid fa-expand";
-                    });
+                    }).catch(() => {});
                 }
             }
         }
@@ -6393,10 +6415,10 @@
         const BATTLE_STAGE_PARCHMENT_VERSION = '600b35cd';
         const BATTLE_STAGE_BACKGROUNDS = [
             'assets/bg/ui-battle-stage-bg-1920.jpg',
-            'assets/bg/ui-battle-stage-bg-forest-1920.png',
-            'assets/bg/ui-battle-stage-bg-beach-1920.png',
-            'assets/bg/ui-battle-stage-bg-volcano-1920.png',
-            'assets/bg/ui-battle-stage-bg-arena-1920.png'
+            'assets/bg/ui-battle-stage-bg-forest-1920.webp',
+            'assets/bg/ui-battle-stage-bg-beach-1920.webp',
+            'assets/bg/ui-battle-stage-bg-volcano-1920.webp',
+            'assets/bg/ui-battle-stage-bg-arena-1920.webp'
         ];
 
         /* RANKED_ATTRIBUTE_STAGE_BG_START
@@ -6413,9 +6435,9 @@
         };
         const RANKED_ATTRIBUTE_STAGE_BG = {
             water:   { path: 'assets/bg/ui-battle-stage-bg-water-1920.jpg',   v: 'b1e1a36f' },
-            fire:    { path: 'assets/bg/ui-battle-stage-bg-fire-1920.png',    v: '9b29a09d' },
-            grass:   { path: 'assets/bg/ui-battle-stage-bg-grass-1920.png',   v: '47f4f3a3' },
-            thunder: { path: 'assets/bg/ui-battle-stage-bg-thunder-1920.png', v: '0024070f' }
+            fire:    { path: 'assets/bg/ui-battle-stage-bg-fire-1920.webp',    v: '7d1d43d7' },
+            grass:   { path: 'assets/bg/ui-battle-stage-bg-grass-1920.webp',   v: '28eda4ce' },
+            thunder: { path: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp', v: '7240c449' }
         };
         const RANKED_ELEMENT_ALIASES = {
             water: 'water',
@@ -7588,6 +7610,7 @@
         }
 
         function loginUserSuccess(userObj, passwordOpt) {
+            authSessionGen += 1;
             currentUser = userObj;
 
             if (isBuiltInAdmin(currentUser.nickname, activeUserKey || ('user_' + (currentUser.nickname || '')))) {
@@ -7654,6 +7677,8 @@
         }
 
         function logout() {
+            authSessionGen += 1;
+            try { cleanupActiveBattleTimers(); } catch (e) {}
             exitClassroomDemoMode(true);
             currentUser = null;
             activePassword = null;
@@ -8485,8 +8510,6 @@
         }
 
         window.onload = function() {
-            var coverImg = document.getElementById('main-cover-img');
-            if (coverImg) coverImg.src = BEAST_IMAGES['cover'];
             try { initLobbyCarousel(); } catch (e) {}
             try { startSeasonCountdown(); } catch (e) {}
             try { renderHeaderAvatar(); } catch (e) {}
@@ -8501,8 +8524,10 @@
                 const savedPwd = db[sessionKey].password || null;
                 if (savedPwd) activePassword = savedPwd;
                 const localSessionUser = db[sessionKey];
+                const autoLoginGen = authSessionGen;
 
                 function restoreLocalSession() {
+                    if (authSessionGen !== autoLoginGen) return;
                     loginUserSuccess(localSessionUser, savedPwd || undefined);
                 }
 
@@ -8513,6 +8538,7 @@
                         key: sessionKey,
                         password: savedPwd
                     }).then(function (res) {
+                        if (authSessionGen !== autoLoginGen || activeUserKey !== sessionKey) return;
                         if (res && res.ok && res.profile) {
                             const cloudRaw = Object.assign({}, res.profile);
                             const g = res.grantedGold ? Number(res.grantedGold) : 0;
@@ -8562,6 +8588,7 @@
                         // 其他回傳：暫用本機
                         restoreLocalSession();
                     }).catch(function () {
+                        if (authSessionGen !== autoLoginGen || activeUserKey !== sessionKey) return;
                         // 網絡失敗：暫用本機離線（save 若 not_found 會再清）
                         restoreLocalSession();
                     });
@@ -8863,9 +8890,12 @@
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || msg.type !== 'mmg_rpg_shard_gain' || !currentUser) return;
+                if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin && ev.origin !== location.origin) return;
+                const desertFrame = document.getElementById('rpg-desert-frame');
+                if (desertFrame && (!desertFrame.contentWindow || ev.source !== desertFrame.contentWindow)) return;
                 const mainKey = RPG_SHARD_TO_MAIN[msg.shardType];
                 if (!mainKey) return;
-                const amount = Math.max(1, Math.floor(Number(msg.amount) || 1));
+                const amount = Math.min(5, Math.max(1, Math.floor(Number(msg.amount) || 1)));
                 ensureUserSsrShards(currentUser);
                 currentUser.ssrShards[mainKey] = Math.max(0, Math.floor(Number(currentUser.ssrShards[mainKey]) || 0)) + amount;
                 currentUser.updatedAt = Date.now();
@@ -8947,12 +8977,12 @@
                 });
                 ranchFrame.contentWindow.postMessage(payload, '*');
                 ranchInitSentForFrame = true;
-                fetchRanchClassPeersAsync(ranchFrame);
+                if (!isClassroomDemoMode) fetchRanchClassPeersAsync(ranchFrame);
             } catch (e) {}
         }
 
         async function fetchRanchClassPeersAsync(ranchFrame) {
-            if (!SHEET_REPORT_URL || !currentUser || !window.RanchBridge || !ranchFrame) return;
+            if (isClassroomDemoMode || !SHEET_REPORT_URL || !currentUser || !window.RanchBridge || !ranchFrame) return;
             const selfNick = String(currentUser.nickname || '').trim().toLowerCase();
             const targetClass = typeof normalizeClassName === 'function'
                 ? normalizeClassName(currentUser.className || currentUser.class || '')
@@ -9054,7 +9084,10 @@
                 if (!msg || typeof msg !== 'object') return;
                 if (msg.type !== 'ranch:ready' && msg.type !== 'ranch:sync' && msg.type !== 'ranch:close' && msg.type !== 'ranch:reload' && msg.type !== 'ranch:visitInteract') return;
                 const rf = document.getElementById('ranch-frame');
-                if (rf && rf.contentWindow && ev.source && ev.source !== rf.contentWindow) return;
+                if (!rf || !rf.contentWindow) return;
+                if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
+                const isBrowserMsg = (typeof ev.origin === 'string') || (typeof MessageEvent !== 'undefined' && ev instanceof MessageEvent);
+                if (isBrowserMsg ? (ev.source !== rf.contentWindow) : (ev.source && ev.source !== rf.contentWindow)) return;
                 if (msg.type === 'ranch:ready') {
                     sendRanchInitToFrame(rf);
                     return;
@@ -9146,6 +9179,10 @@
             const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'class-progress', 'desert', 'ranch'];
             const enteringTemple = viewName === 'temple' || viewName === 'temple-star' || viewName === 'temple-shanhai';
             const templeWasOpen = document.body.classList.contains('temple-open');
+            const battleWasOpen = document.body.classList.contains('battle-open');
+            if (battleWasOpen && viewName !== 'battle') {
+                try { cleanupActiveBattleTimers(); } catch (e) {}
+            }
             views.forEach(v => {
                 const el = document.getElementById(`view-${v}`);
                 if (el) el.classList.add('hidden');
@@ -10122,9 +10159,9 @@
                     const monLv = Math.min(40, om.level || 1);
                     const rt = getMonsterRuntimeData(monId, monLv);
                     const artHtml = (rt.id === 'season_aurelion')
-                        ? `<img class="monster-art monster-art--cover w-full h-full" src="${AURELION_MOTION_POSTER}" alt="${rt.name}">`
+                        ? `<img class="monster-art monster-art--cover w-full h-full" src="${AURELION_MOTION_POSTER}" alt="${rt.name}" loading="lazy" decoding="async">`
                         : (typeof SSR_MOTION !== 'undefined' && SSR_MOTION[rt.id])
-                            ? `<img class="monster-art monster-art--cover w-full h-full" src="${SSR_MOTION[rt.id].poster}" alt="${rt.name}">`
+                            ? `<img class="monster-art monster-art--cover w-full h-full" src="${SSR_MOTION[rt.id].poster}" alt="${rt.name}" loading="lazy" decoding="async">`
                             : renderMonsterElement(rt.imgKey, rt.name, { lazy: true });
                     slotsHtml.push(`
                         <div class="deck-slot deck-slot--filled">
@@ -11952,6 +11989,16 @@
         var wrongNoteDrillQueue = [];
         var wrongNoteDrillIndex = 0;
         var wrongNoteDrillSolved = 0;
+        var wrongNoteDrillLocked = false;
+        var wrongNoteDrillTimer = null;
+
+        function clearWrongNoteDrillTimer() {
+            if (wrongNoteDrillTimer) {
+                clearTimeout(wrongNoteDrillTimer);
+                wrongNoteDrillTimer = null;
+            }
+            wrongNoteDrillLocked = false;
+        }
 
         function refreshWrongNoteButton() {
             var btn = document.getElementById('btn-training-wrong-note');
@@ -11970,12 +12017,14 @@
         }
 
         function closeWrongNoteModal() {
+            clearWrongNoteDrillTimer();
             var modal = document.getElementById('wrong-note-modal');
             if (modal) modal.classList.add('hidden');
             refreshWrongNoteButton();
         }
 
         function renderWrongNoteList() {
+            clearWrongNoteDrillTimer();
             var body = document.getElementById('wrong-note-body');
             var footer = document.getElementById('wrong-note-footer');
             var sub = document.getElementById('wrong-note-subtitle');
@@ -12012,6 +12061,7 @@
         }
 
         function startWrongNoteDrill() {
+            clearWrongNoteDrillTimer();
             if (!window.WrongNote) return;
             var nick = currentUser && currentUser.nickname;
             var list = window.WrongNote.loadNotebook(nick);
@@ -12023,6 +12073,7 @@
         }
 
         function renderWrongNoteDrillQuestion() {
+            wrongNoteDrillLocked = false;
             var body = document.getElementById('wrong-note-body');
             var footer = document.getElementById('wrong-note-footer');
             var sub = document.getElementById('wrong-note-subtitle');
@@ -12089,10 +12140,20 @@
         }
 
         function submitWrongNoteDrillAnswer(rawAns) {
+            if (wrongNoteDrillLocked) return;
             var item = wrongNoteDrillQueue[wrongNoteDrillIndex];
             if (!item || !window.WrongNote) return;
             var ans = String(rawAns == null ? '' : rawAns).trim();
             if (!ans) return;
+            wrongNoteDrillLocked = true;
+            var optsWrap = document.getElementById('wn-drill-opts');
+            if (optsWrap) {
+                optsWrap.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+            }
+            var goBtn = document.getElementById('wn-drill-go');
+            if (goBtn) goBtn.disabled = true;
+            var inp = document.getElementById('wn-drill-input');
+            if (inp) inp.disabled = true;
             var ok = (typeof adventureAnswersMatch === 'function' && (!item.options || !item.options.length))
                 ? adventureAnswersMatch(ans, item.correctAnswer)
                 : (ans === String(item.correctAnswer).trim());
@@ -12118,7 +12179,9 @@
                     fb.innerHTML = '<span class="text-rose-700">💡 再記一下！正確答案係：' + window.WrongNote.escHtml(item.correctAnswer) + '（保留喺錯題本）</span>' + stepLine;
                 }
             }
-            setTimeout(function () {
+            if (wrongNoteDrillTimer) clearTimeout(wrongNoteDrillTimer);
+            wrongNoteDrillTimer = setTimeout(function () {
+                wrongNoteDrillTimer = null;
                 wrongNoteDrillIndex += 1;
                 renderWrongNoteDrillQuestion();
             }, ok ? 750 : (hasSteps ? 2200 : 1400));
@@ -13683,7 +13746,7 @@
                             <div class="flex items-center justify-center gap-1 mt-1">
                                 <button type="button" onclick="moveSelectedTeamSlot(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="deck-slot__btn" aria-label="前移">←</button>
                                 <button type="button" onclick="moveSelectedTeamSlot(${i}, 1)" ${i >= selectedBattleTeam.length - 1 ? 'disabled' : ''} class="deck-slot__btn" aria-label="後移">→</button>
-                                <button type="button" onclick="removeFromTeam(${i})" class="min-h-[32px] inline-flex items-center justify-center text-[11px] font-bold text-rose-200 px-2.5 rounded bg-rose-950/75 touch-manipulation">移除</button>
+                                <button type="button" onclick="removeFromTeam(${i})" class="min-h-[44px] inline-flex items-center justify-center text-[11px] font-bold text-rose-200 px-2.5 rounded bg-rose-950/75 touch-manipulation">移除</button>
                             </div>
                         `;
                     }
@@ -15014,7 +15077,9 @@
                         updateBattleUI();
                         const optionsGrid = document.getElementById('quiz-options-grid');
                         if (optionsGrid) optionsGrid.innerHTML = '';
-                        setTimeout(() => {
+                        clearTimeout(pendingNextQuestionTimer);
+                        pendingNextQuestionTimer = setTimeout(() => {
+                            pendingNextQuestionTimer = null;
                             handleVictory();
                         }, 500);
                         return;
@@ -15106,6 +15171,7 @@
         }
 
         function handleVictory() {
+            if (!currentUser) return;
             if (isClimbMode && adventureTowerId) {
                 settleAdventureBattle();
                 return;
@@ -15458,9 +15524,30 @@
             setTimeout(() => el.classList.add('hidden'), 1200);
         }
 
+        function cleanupActiveBattleTimers() {
+            if (typeof bossTimer !== 'undefined' && bossTimer) {
+                clearInterval(bossTimer);
+                bossTimer = null;
+            }
+            if (typeof adventureClock !== 'undefined' && adventureClock) {
+                clearInterval(adventureClock);
+                adventureClock = null;
+            }
+            if (typeof pendingNextQuestionTimer !== 'undefined' && pendingNextQuestionTimer) {
+                clearTimeout(pendingNextQuestionTimer);
+                pendingNextQuestionTimer = null;
+            }
+            if (typeof battleSettled !== 'undefined') battleSettled = true;
+            try { clearBattleTransientUi(); } catch (e) {}
+            try {
+                if (window.StudyTools && typeof window.StudyTools.stopSpeech === 'function') {
+                    window.StudyTools.stopSpeech();
+                }
+            } catch (e) {}
+        }
+
         function exitBattle() {
-            clearInterval(bossTimer);
-            clearBattleTransientUi();
+            cleanupActiveBattleTimers();
             const stayTower = isClimbMode && adventureTowerId;
             restoreBattleTimerChrome();
             const modal = document.getElementById('adventure-result-modal');

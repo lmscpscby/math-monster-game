@@ -16,16 +16,16 @@ const EXPECTED = {
     sha256: 'b1e1a36f61a51b55a3400cf396f9a6950bf0cd67ad54cfe072612db1ca16124b'
   },
   fire: {
-    file: 'assets/bg/ui-battle-stage-bg-fire-1920.png',
-    sha256: '9b29a09d26afa91cf89e951a43e61e0a1ad3bd2c7cfa6e0049fbe190daa14c45'
+    file: 'assets/bg/ui-battle-stage-bg-fire-1920.webp',
+    sha256: '7d1d43d75ee790bb7d2bb970b2f4915cc8ff7b051fac416018f29a2c361954c4'
   },
   grass: {
-    file: 'assets/bg/ui-battle-stage-bg-grass-1920.png',
-    sha256: '47f4f3a3258cb92ae8bb111a2650c3231082fe945a2c52618fcd8e7b4f794f9c'
+    file: 'assets/bg/ui-battle-stage-bg-grass-1920.webp',
+    sha256: '28eda4ce3b016806e9631bad91574535c1776f93653a706e0787629204ece4ac'
   },
   thunder: {
-    file: 'assets/bg/ui-battle-stage-bg-thunder-1920.png',
-    sha256: '0024070fbc70b0cbe4334b748dbb4a41c4bb7651dd76bd0c73a8b41fff368f7c'
+    file: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp',
+    sha256: '7240c4497431ddc17af4666f92efe2c6d0e765664e30cec8e737f791f28889fb'
   }
 };
 
@@ -64,10 +64,10 @@ assert(html.includes('poster="' + parchmentUrl + '"'), '#battle-bg-video poster 
 assert(html.includes("const BATTLE_STAGE_PARCHMENT_VERSION = '" + parchmentSha.slice(0, 8) + "'"), 'parchment cache key matches sha256');
 assert(html.includes("const BATTLE_STAGE_BG_VERSION = '20261110'"), 'thematic plates keep the shared cache key');
 assert(!html.includes('ui-battle-stage-bg-1920.png'), 'parchment png is no longer referenced');
-assert(pool.includes('ui-battle-stage-bg-forest-1920.png'), 'random pool keeps forest');
-assert(pool.includes('ui-battle-stage-bg-beach-1920.png'), 'random pool keeps beach');
-assert(pool.includes('ui-battle-stage-bg-volcano-1920.png'), 'random pool keeps volcano');
-assert(pool.includes('ui-battle-stage-bg-arena-1920.png'), 'random pool keeps arena');
+assert(pool.includes('ui-battle-stage-bg-forest-1920.webp'), 'random pool keeps forest');
+assert(pool.includes('ui-battle-stage-bg-beach-1920.webp'), 'random pool keeps beach');
+assert(pool.includes('ui-battle-stage-bg-volcano-1920.webp'), 'random pool keeps volcano');
+assert(pool.includes('ui-battle-stage-bg-arena-1920.webp'), 'random pool keeps arena');
 
 const markerA = 'const RANKED_STAGE_ELEMENT = {';
 const markerB = '/* RANKED_ATTRIBUTE_STAGE_BG_END */';
