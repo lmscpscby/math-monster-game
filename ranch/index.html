@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>小小休憩區：星靈像素牧場（Phase 2）</title>
+  <title>小小休憩區：星靈像素牧場（v4.0 合一版）</title>
   <style>
     * {
       box-sizing: border-box;
@@ -178,13 +178,6 @@
     }
     .hotspot:focus { outline: none; }
 
-    .house-hotspot {
-      left: 14%;
-      top: 12%;
-      width: 26%;
-      height: 44%;
-    }
-
     .house-label {
       position: absolute;
       left: 52%;
@@ -202,19 +195,11 @@
       pointer-events: none;
     }
 
-    .pond-hotspot {
-      left: 6%;
-      top: 70%;
-      width: 31%;
-      height: 26%;
-      border-radius: 50%;
-    }
-
     .mailbox-hotspot {
-      left: 40.5%;
-      top: 57.5%;
-      width: 6.4%;
-      height: 11.5%;
+      left: 27.8%;
+      top: 49.5%;
+      width: 5.2%;
+      height: 9.5%;
       transform: translate(-50%, -50%);
       z-index: 260;
       display: flex;
@@ -268,14 +253,14 @@
       object-fit: contain;
       filter: drop-shadow(0 3px 3px rgba(26, 14, 6, 0.35));
     }
-    .decor-house { left: 29.2%; top: 38.2%; width: 14.2%; height: 22%; z-index: 145; }
-    .decor-house--sakura { left: 30.8%; top: 43.2%; width: 17.5%; height: 27%; }
-    .decor-pond { left: 21.8%; top: 82.0%; width: 15.2%; height: 18%; z-index: 115; }
+    .decor-house { left: 18.8%; top: 36.6%; width: 14.5%; height: 22.5%; z-index: 145; }
+    .decor-house--sakura { left: 19.2%; top: 37.0%; width: 16.0%; height: 24.5%; }
+    .decor-pond { left: 17.5%; top: 74.5%; width: 16.0%; height: 19.0%; z-index: 115; }
     .decor-pond--koi, .decor-pond--ducks { animation: pondBob 3.6s ease-in-out infinite; }
     .decor-prop { width: 9.4%; height: 15.2%; }
-    .decor-slot-left { left: 15.8%; top: 61.8%; width: 9.2%; height: 15.5%; z-index: 210; }
-    .decor-slot-top { left: 55.8%; top: 24.8%; width: 9.4%; height: 15.8%; z-index: 110; }
-    .decor-slot-bottom { left: 54.5%; top: 77.2%; width: 9.4%; height: 14.8%; z-index: 265; }
+    .decor-slot-left { left: 12.5%; top: 55.5%; width: 9.2%; height: 15.5%; z-index: 210; }
+    .decor-slot-top { left: 66.0%; top: 55.5%; width: 9.4%; height: 15.8%; z-index: 110; }
+    .decor-slot-bottom { left: 58.5%; top: 78.5%; width: 9.4%; height: 14.8%; z-index: 265; }
 
     .decor-prop.is-editable {
       pointer-events: auto;
@@ -456,11 +441,11 @@
       100% { opacity: 0; }
     }
 
-    /* ── 菜園 16 格等角土格（對齊 bg.webp 實測中心點） ── */
+    /* ── 菜園 16 格等角土格（對齊 Option B bg.webp 實測中心點） ── */
     .plot-slot {
       position: absolute;
-      width: 5.8%;
-      height: 7.4%;
+      width: 5.2%;
+      height: 6.6%;
       transform: translate(-50%, -50%);
       background: transparent;
       border: none;
@@ -598,8 +583,10 @@
       cursor: pointer;
     }
     .monster-entity.monster-grass { height: 9.6%; }
+    .monster-entity.monster-water { height: 6.8%; }
     .monster-entity.monster-shanhai { height: 13.0%; }
-    .monster-entity .sprite-wrap {
+    .monster-entity .sprite-wrap,
+    .npc-hero-entity .sprite-wrap {
       height: 100%;
       display: flex;
       align-items: flex-end;
@@ -607,6 +594,168 @@
       animation: idleFloat 2.2s ease-in-out infinite;
     }
     .monster-entity.hopping .sprite-wrap { animation: happyHop 0.55s cubic-bezier(0.25, 0.85, 0.4, 1); }
+
+    .npc-hero-entity {
+      height: 15.0%;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .ranch-stage[data-scene="house"] .player-entity { height: 22.0%; }
+    .ranch-stage[data-scene="cafe"] .player-entity { height: 19.5%; }
+    .ranch-stage[data-scene="cafe"] .npc-hero-entity { height: 17.5%; }
+    .ranch-stage[data-scene="cafe"] .npc-hero-entity.is-sitting { height: 14.2%; }
+    .npc-hero-entity.is-sitting .entity-shadow { display: none; }
+    .npc-hero-entity.is-sitting .sprite-wrap { animation: sitSip 3.2s ease-in-out infinite; }
+
+    .ranch-stage[data-scene="training"] .player-entity { height: 15.5%; }
+    .ranch-stage[data-scene="training"] .monster-entity { height: 12.0%; }
+    .ranch-stage[data-scene="training"] .monster-entity.monster-grass { height: 10.6%; }
+    .ranch-stage[data-scene="training"] .monster-entity.monster-water { height: 8.2%; }
+    .ranch-stage[data-scene="training"] .monster-entity.monster-shanhai { height: 14.5%; }
+
+    .activity-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 103%;
+      transform: translateX(-50%);
+      background: rgba(58, 34, 16, 0.9);
+      color: #FFE48A;
+      border: 1px solid #D4A84B;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .is-training.train-spar .sprite-wrap   { animation: trainSpar 1.15s ease-in-out infinite; }
+    .is-training.train-dummy .sprite-wrap  { animation: trainStrike 0.95s ease-in-out infinite; }
+    .is-training.train-bag .sprite-wrap    { animation: trainPunch 0.85s ease-in-out infinite; }
+    .is-training.train-target .sprite-wrap { animation: trainAim 1.6s ease-in-out infinite; }
+    .is-training.train-hurdle .sprite-wrap { animation: trainHurdle 1.05s cubic-bezier(0.35, 0.85, 0.45, 1) infinite; }
+    .is-training.train-weapon .sprite-wrap { animation: trainWeapon 1.1s ease-in-out infinite; }
+
+    @keyframes sitSip {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    @keyframes trainSpar {
+      0%, 100% { transform: translate(0, 0); }
+      45% { transform: translate(5px, -4px) scale(1.03); }
+      65% { transform: translate(-2px, 0); }
+    }
+    @keyframes trainStrike {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      40% { transform: translate(-5px, -3px) rotate(-4deg); }
+      75% { transform: translate(2px, 0) rotate(2deg); }
+    }
+    @keyframes trainPunch {
+      0%, 100% { transform: translateX(0); }
+      35% { transform: translate(-6px, -2px); }
+      65% { transform: translate(2px, 0); }
+    }
+    @keyframes trainAim {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.02); }
+      72% { transform: translate(-2px, -3px); }
+    }
+    @keyframes trainHurdle {
+      0%, 100% { transform: translateY(0); }
+      45% { transform: translateY(-10px) scale(1.03); }
+    }
+    @keyframes trainWeapon {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      40% { transform: translateY(-3px) rotate(4deg); }
+      80% { transform: translateY(0) rotate(-3deg); }
+    }
+
+    /* ── 四大分區熱點、傳送陣、轉場遮罩 & 快捷導航 ── */
+    .indoor-hotspot,
+    .portal-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 160;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .indoor-hotspot .house-label,
+    .portal-hotspot .house-label {
+      position: relative;
+      left: auto;
+      bottom: 0;
+      transform: none;
+      opacity: 0.94;
+    }
+    .portal-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 34px;
+      height: 20px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2.5px solid #FFE48A;
+      background: rgba(254, 240, 138, 0.28);
+      box-shadow: 0 0 12px rgba(254, 240, 138, 0.75);
+      pointer-events: none;
+      animation: portalPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes portalPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.72; }
+      50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    }
+    #sceneFade {
+      position: absolute;
+      inset: 0;
+      background: #1B1008;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1200;
+      transition: opacity 0.21s ease;
+    }
+    #sceneFade.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .scene-nav-bar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 1120;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(62, 36, 18, 0.86);
+      border: 2px solid #D4A84B;
+      box-shadow: 0 4px 12px rgba(24, 12, 4, 0.35);
+      backdrop-filter: blur(4px);
+    }
+    .scene-nav-bar[hidden] { display: none !important; }
+    .scene-nav-btn {
+      border: 1.5px solid rgba(212, 168, 75, 0.45);
+      background: rgba(250, 242, 223, 0.14);
+      color: #FDF3DC;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .scene-nav-btn.active {
+      background: linear-gradient(180deg, #FFE48F 0%, #E7A127 100%);
+      color: #3D2204;
+      border-color: #FFF4D4;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
 
     .speech-bubble {
       position: absolute;
@@ -625,6 +774,10 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .ranch-stage[data-scene="cafe"] .speech-bubble,
+    .ranch-stage[data-scene="training"] .speech-bubble {
+      bottom: 124%;
     }
     .speech-bubble.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
 
@@ -736,7 +889,7 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      z-index: 30;
+      z-index: 1110;
       background: rgba(246, 231, 200, 0.92);
       border: 2px solid #B58742;
       border-radius: 10px;
@@ -752,7 +905,7 @@
       position: absolute;
       left: 12px;
       bottom: 12px;
-      z-index: 32;
+      z-index: 1125;
       display: none;
       grid-template-columns: repeat(3, 42px);
       grid-template-rows: repeat(3, 42px);
@@ -975,7 +1128,7 @@
       left: 50%;
       bottom: 14px;
       transform: translateX(-50%) translateY(14px);
-      z-index: 45;
+      z-index: 1300;
       background: rgba(62, 36, 18, 0.95);
       color: #FDF3DC;
       border: 2px solid #D4A84B;
@@ -1576,8 +1729,8 @@
     }
 
     .trophy-stand-hotspot {
-      left: 41.5%;
-      top: 38%;
+      left: 32.5%;
+      top: 21%;
       transform: translate(-50%, -50%);
       padding: 4px 8px;
       border-radius: 12px;
@@ -1585,7 +1738,7 @@
       border: 2px solid #D4A84B;
       color: #FDF3DC;
       box-shadow: 0 3px 10px rgba(34, 18, 8, 0.35);
-      z-index: 155;
+      z-index: 260;
       min-height: 30px;
     }
     .trophy-stand-badges {
@@ -1813,9 +1966,11 @@
       gap: 8px;
       min-width: 0;
     }
+    [hidden],
     .visit-brand-group[hidden],
     .brand-group[hidden],
     .dock-mode-wrap[hidden],
+    .dock-mode-wrap > [hidden],
     .build-props-bar[hidden] {
       display: none !important;
     }
@@ -1825,9 +1980,20 @@
     .dock-mode-wrap > .seed-btn,
     .dock-mode-wrap > .magic-btn,
     .dock-mode-wrap > .visit-green-btn,
-    .dock-mode-wrap > .edit-amber-btn {
+    .dock-mode-wrap > .edit-amber-btn,
+    .dock-mode-wrap > .wood-btn,
+    .dock-mode-wrap > .parchment-btn,
+    .dock-mode-wrap > .res-pill {
       margin: 0;
       flex-shrink: 0;
+    }
+    #uiSubCafeStatus {
+      background: rgba(62, 36, 18, 0.85);
+      color: #FFE8A3;
+      border: 1.5px solid #D4A84B;
+      font-size: 12px;
+      padding: 5px 10px;
+      white-space: nowrap;
     }
     .edit-amber-btn {
       display: inline-flex;
@@ -2072,7 +2238,10 @@
       .mission-btn.claimable:hover,
       .math-tool-btn:hover,
       .trophy-stand-hotspot:hover,
-      .mailbox-hotspot:hover {
+      .mailbox-hotspot:hover,
+      .scene-nav-btn:hover,
+      .indoor-hotspot:hover,
+      .portal-hotspot:hover {
         filter: brightness(1.06);
       }
       .dock-group:hover .dock-popover {
@@ -2114,7 +2283,7 @@
       <div class="brand-group" id="topHomeBrand">
         <button class="back-lobby-btn" id="btnBackLobby" type="button">← 返回大廳</button>
         <span class="brand-badge">小小休憩區</span>
-        <span class="brand-title">星靈像素牧場</span>
+        <span class="brand-title" id="uiSceneTitle">🌱 小小休憩區 · 星靈像素牧場</span>
       </div>
       <div class="visit-brand-group" id="topVisitBrand" hidden>
         <button class="visit-back-btn" id="btnExitVisitTop" type="button">← 返回自己牧場</button>
@@ -2137,13 +2306,10 @@
     </header>
 
     <main class="viewport">
-      <div class="ranch-stage" id="stage">
+      <div class="ranch-stage" id="stage" data-scene="hub">
         <img class="map-bg" id="mapBg" src="./assets/bg.webp" alt="星靈像素牧場" draggable="false" />
         <div class="decor-layer" id="decorLayer"></div>
 
-        <button class="hotspot house-hotspot" id="houseHotspot" type="button" aria-label="進入星靈農舍更衣室">
-          <span class="house-label">🏠 農舍更衣室</span>
-        </button>
         <button class="hotspot mailbox-hotspot" id="mailboxHotspot" type="button" aria-label="牧場小信箱">
           <img id="mailboxIconImg" src="./assets/decor_mailbox.webp" alt="牧場信箱" draggable="false" />
           <span class="mailbox-dot" id="mailboxBadgeDot"></span>
@@ -2151,16 +2317,26 @@
         <button class="hotspot trophy-stand-hotspot" id="trophyStandHotspot" type="button" aria-label="牧場榮譽與節慶擺設">
           <span class="trophy-stand-badges" id="trophyStandBadges">🌱 牧場小樹</span>
         </button>
-        <button class="hotspot pond-hotspot" id="pondHotspot" type="button" aria-label="星願池塘"></button>
 
+        <div id="sceneHotspotsLayer"></div>
         <div id="plotsLayer"></div>
         <div id="entitiesLayer"></div>
         <div class="edit-zones-layer" id="editZonesLayer" aria-hidden="true">
-          <div class="edit-forbidden-zone" style="left:18%;top:18%;width:23%;height:37%;"><span>農舍區</span></div>
-          <div class="edit-forbidden-zone" style="left:53%;top:30%;width:29%;height:26%;"><span>農田區</span></div>
-          <div class="edit-forbidden-zone" style="left:8%;top:69%;width:29%;height:23%;"><span>池塘區</span></div>
+          <div class="edit-forbidden-zone" style="left:9%;top:21%;width:22%;height:31%;"><span>小屋區</span></div>
+          <div class="edit-forbidden-zone" style="left:36%;top:16%;width:23%;height:34%;"><span>書屋區</span></div>
+          <div class="edit-forbidden-zone" style="left:61%;top:12%;width:31%;height:34%;"><span>訓練場區</span></div>
+          <div class="edit-forbidden-zone" style="left:25%;top:52%;width:27%;height:24%;"><span>農田區</span></div>
+          <div class="edit-forbidden-zone" style="left:6%;top:59%;width:25%;height:31%;"><span>池塘區</span></div>
         </div>
         <div class="weather-layer" id="weatherLayer"></div>
+        <div id="sceneFade"></div>
+
+        <div class="scene-nav-bar" id="sceneNavBar" role="navigation" aria-label="牧場四大分區切換">
+          <button class="scene-nav-btn active" data-nav="hub" type="button">🌿 主牧場</button>
+          <button class="scene-nav-btn" data-nav="house" type="button">🏠 小屋</button>
+          <button class="scene-nav-btn" data-nav="cafe" type="button">☕ 書屋</button>
+          <button class="scene-nav-btn" data-nav="training" type="button">⚔️ 訓練場</button>
+        </div>
 
         <div class="dpad-wrap" id="dpadWrap">
           <div></div>
@@ -2218,7 +2394,7 @@
           <div class="dock-popover" role="menu" aria-label="牧場管理">
             <button class="wood-btn" id="btnBuildShop" type="button">🏗️ 牧場建設 (300-2500金)</button>
             <button class="wood-btn" id="btnEditLayout" type="button">📐 自由佈置擺設</button>
-            <button class="wood-btn" id="btnWardrobe" type="button">🏠 農舍更衣室</button>
+            <button class="wood-btn" id="btnWardrobe" type="button">🏠 主角小屋衣櫃</button>
             <button class="wood-btn" id="btnMonsters" type="button">🐾 牧場怪獸 (3/3)</button>
           </div>
         </div>
@@ -2274,6 +2450,16 @@
         <button class="parchment-btn" id="btnEditResetPos" type="button">↺ 重置擺位</button>
         <button class="edit-amber-btn" id="btnEditDone" type="button">✓ 完成擺設</button>
       </div>
+      <div class="dock-mode-wrap" id="subSceneDockGroup" hidden>
+        <button class="wood-btn" id="btnSubWardrobe" type="button" hidden>🧥 打開衣櫃換裝</button>
+        <button class="parchment-btn" id="btnSubMissions" type="button" hidden>📜 今日委託 (0/3)</button>
+        <button class="wood-btn" id="btnSubCafeShuffle" type="button" hidden>🔄 換一輪互動情景</button>
+        <span class="res-pill" id="uiSubCafeStatus" hidden></span>
+        <button class="wood-btn" id="btnSubTrainRoster" type="button" hidden>🏋️ 訓練陣容 (怪3/3·英3/3)</button>
+        <button class="magic-btn" id="btnSubTrainClaim" type="button" hidden>⏳ 訓練經驗累積中 (0%)</button>
+        <button class="edit-amber-btn" id="btnSubTrainMath" type="button" hidden>⚔️ 數理特訓 (2/2)</button>
+        <button class="parchment-btn" id="btnSubReturnHub" type="button">🏡 返回主牧場</button>
+      </div>
     </footer>
   </div>
 
@@ -2325,16 +2511,12 @@
     </div>
   </div>
 
-  <!-- 1. 農舍更衣室 Modal（小召喚師換裝 + 星軌英雄切換） -->
+  <!-- 1. 主角小屋衣櫃 Modal（僅限男女小召喚師 8 套服飾） -->
   <div class="modal-backdrop" id="wardrobeModal" role="dialog" aria-modal="true" aria-labelledby="wardrobeTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="wardrobeTitle">🏠 星靈農舍 · 召喚師更衣室</h2>
+        <h2 id="wardrobeTitle">🏠 主角小屋 · 召喚師衣櫃（8套）</h2>
         <button class="parchment-btn" id="btnCloseWardrobe" type="button" style="min-height:30px;">完成</button>
-      </div>
-      <div class="modal-tabs" id="wardrobeCatTabs">
-        <button class="modal-tab active" data-wtab="summoner" type="button">🧑‍🎓 小召喚師（8套）</button>
-        <button class="modal-tab" data-wtab="hero" type="button">✨ 星軌英雄（6位）</button>
       </div>
       <div class="gender-bar" id="genderBar">
         <div class="gender-tabs" id="genderTabs">
@@ -2356,10 +2538,26 @@
       </div>
       <div class="modal-tabs" id="monsterCatTabs">
         <button class="modal-tab active" data-mtab="starter" type="button">🌱 起始夥伴（4）</button>
-        <button class="modal-tab" data-mtab="shanhai" type="button">🐉 山海經神獸（10）</button>
+        <button class="modal-tab" data-mtab="shanhai" type="button">🐉 山海經神獸（14）</button>
       </div>
       <div class="roster-bar" id="monsterRosterInfo"></div>
       <div class="wardrobe-grid" id="monsterGrid"></div>
+    </div>
+  </div>
+
+  <!-- 1C. 訓練場獨立陣容 Modal（3 隻怪獸 + 3 位星軌英雄） -->
+  <div class="modal-backdrop" id="trainingRosterModal" role="dialog" aria-modal="true" aria-labelledby="trainingRosterTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="trainingRosterTitle">🏋️ 訓練場陣容管理（最多 3 怪獸 + 3 星軌英雄）</h2>
+        <button class="parchment-btn" id="btnCloseTrainingRoster" type="button" style="min-height:30px;">完成</button>
+      </div>
+      <div class="modal-tabs" id="trainingRosterCatTabs">
+        <button class="modal-tab active" data-trtab="monster" type="button">🐾 訓練怪獸 (3/3)</button>
+        <button class="modal-tab" data-trtab="hero" type="button">✨ 訓練星軌英雄 (3/3)</button>
+      </div>
+      <div class="roster-bar" id="trainingRosterInfo"></div>
+      <div class="wardrobe-grid" id="trainingRosterGrid"></div>
     </div>
   </div>
 
@@ -2450,6 +2648,9 @@
          ===================================================================== */
       const ASSET_PATHS = window.__INLINED_ASSETS__ || {
         bg: './assets/bg.webp',
+        bg_house: './assets/bg_house.webp',
+        bg_cafe: './assets/bg_cafe.webp',
+        bg_training: './assets/bg_training.webp',
         monster_fire: './assets/monster_fire.webp',
         monster_fire_w1: './assets/monster_fire_w1.webp',
         monster_fire_w2: './assets/monster_fire_w2.webp',
@@ -2510,21 +2711,51 @@
         hero_caesar: './assets/hero_caesar.webp',
         hero_caesar_w1: './assets/hero_caesar_w1.webp',
         hero_caesar_w2: './assets/hero_caesar_w2.webp',
+        hero_caesar_sit: './assets/hero_caesar_sit.webp',
         hero_elden: './assets/hero_elden.webp',
         hero_elden_w1: './assets/hero_elden_w1.webp',
         hero_elden_w2: './assets/hero_elden_w2.webp',
+        hero_elden_sit: './assets/hero_elden_sit.webp',
         hero_elijah: './assets/hero_elijah.webp',
         hero_elijah_w1: './assets/hero_elijah_w1.webp',
         hero_elijah_w2: './assets/hero_elijah_w2.webp',
+        hero_elijah_sit: './assets/hero_elijah_sit.webp',
         hero_fey: './assets/hero_fey.webp',
         hero_fey_w1: './assets/hero_fey_w1.webp',
         hero_fey_w2: './assets/hero_fey_w2.webp',
+        hero_fey_sit: './assets/hero_fey_sit.webp',
         hero_lucia: './assets/hero_lucia.webp',
         hero_lucia_w1: './assets/hero_lucia_w1.webp',
         hero_lucia_w2: './assets/hero_lucia_w2.webp',
+        hero_lucia_sit: './assets/hero_lucia_sit.webp',
         hero_malakor: './assets/hero_malakor.webp',
         hero_malakor_w1: './assets/hero_malakor_w1.webp',
         hero_malakor_w2: './assets/hero_malakor_w2.webp',
+        hero_malakor_sit: './assets/hero_malakor_sit.webp',
+        hero_noctis: './assets/hero_noctis.webp',
+        hero_noctis_w1: './assets/hero_noctis_w1.webp',
+        hero_noctis_w2: './assets/hero_noctis_w2.webp',
+        hero_noctis_sit: './assets/hero_noctis_sit.webp',
+        hero_thorin: './assets/hero_thorin.webp',
+        hero_thorin_w1: './assets/hero_thorin_w1.webp',
+        hero_thorin_w2: './assets/hero_thorin_w2.webp',
+        hero_thorin_sit: './assets/hero_thorin_sit.webp',
+        hero_serafina: './assets/hero_serafina.webp',
+        hero_serafina_w1: './assets/hero_serafina_w1.webp',
+        hero_serafina_w2: './assets/hero_serafina_w2.webp',
+        hero_serafina_sit: './assets/hero_serafina_sit.webp',
+        hero_selina: './assets/hero_selina.webp',
+        hero_selina_w1: './assets/hero_selina_w1.webp',
+        hero_selina_w2: './assets/hero_selina_w2.webp',
+        hero_selina_sit: './assets/hero_selina_sit.webp',
+        hero_noah: './assets/hero_noah.webp',
+        hero_noah_w1: './assets/hero_noah_w1.webp',
+        hero_noah_w2: './assets/hero_noah_w2.webp',
+        hero_noah_sit: './assets/hero_noah_sit.webp',
+        hero_sylvas: './assets/hero_sylvas.webp',
+        hero_sylvas_w1: './assets/hero_sylvas_w1.webp',
+        hero_sylvas_w2: './assets/hero_sylvas_w2.webp',
+        hero_sylvas_sit: './assets/hero_sylvas_sit.webp',
         sh_qinglong: './assets/sh_qinglong.webp',
         sh_qinglong_w1: './assets/sh_qinglong_w1.webp',
         sh_qinglong_w2: './assets/sh_qinglong_w2.webp',
@@ -2555,6 +2786,18 @@
         sh_taotie: './assets/sh_taotie.webp',
         sh_taotie_w1: './assets/sh_taotie_w1.webp',
         sh_taotie_w2: './assets/sh_taotie_w2.webp',
+        sh_zhuque: './assets/sh_zhuque.webp',
+        sh_zhuque_w1: './assets/sh_zhuque_w1.webp',
+        sh_zhuque_w2: './assets/sh_zhuque_w2.webp',
+        sh_xuanwu: './assets/sh_xuanwu.webp',
+        sh_xuanwu_w1: './assets/sh_xuanwu_w1.webp',
+        sh_xuanwu_w2: './assets/sh_xuanwu_w2.webp',
+        sh_qilin: './assets/sh_qilin.webp',
+        sh_qilin_w1: './assets/sh_qilin_w1.webp',
+        sh_qilin_w2: './assets/sh_qilin_w2.webp',
+        sh_baihu: './assets/sh_baihu.webp',
+        sh_baihu_w1: './assets/sh_baihu_w1.webp',
+        sh_baihu_w2: './assets/sh_baihu_w2.webp',
         crop_sprout: './assets/crop_sprout.webp',
         crop_wheat: './assets/crop_wheat.webp',
         crop_berry: './assets/crop_berry.webp',
@@ -2582,6 +2825,8 @@
         document.querySelector('[data-tool="wheat"] img').src = ASSET_PATHS.crop_wheat;
         document.querySelector('[data-tool="berry"] img').src = ASSET_PATHS.crop_berry;
         document.querySelector('[data-tool="herb"] img').src = ASSET_PATHS.crop_herb;
+        const dIcon = document.getElementById('dockSeedIcon');
+        if (dIcon) dIcon.src = ASSET_PATHS.crop_wheat;
         const uImg = document.getElementById('unlockOutfitImg');
         if (uImg) uImg.src = ASSET_PATHS.summoner_santa_f;
         const mImg = document.getElementById('mailboxIconImg');
@@ -2590,25 +2835,25 @@
 
       const MAX_PLACED_PROPS = 6;
       const PROP_META = {
-        scarecrow:   { id: 'scarecrow',   slot: 'slotLeft',   key: 'scarecrow',   name: '🌾 笑容稻草人',     shortName: '稻草人',     price: 300,  img: ASSET_PATHS.decor_prop_scarecrow,   defaultPos: { x: 15.8, y: 61.8 } },
-        lantern:     { id: 'lantern',     slot: 'slotLeft',   key: 'lantern',     name: '🏮 暖光草坪燈柱',   shortName: '暖光燈柱',   price: 600,  img: ASSET_PATHS.decor_prop_lantern,     defaultPos: { x: 14.5, y: 58.0 } },
-        swing:       { id: 'swing',       slot: 'slotLeft',   key: 'swing',       name: '🌺 花藤木鞦韆',     shortName: '花藤鞦韆',   price: 1200, img: ASSET_PATHS.decor_prop_swing,       defaultPos: { x: 16.5, y: 62.5 } },
-        windmill:    { id: 'windmill',    slot: 'slotTop',    key: 'windmill',    name: '🌬️ 荷蘭小風車',     shortName: '小風車',     price: 900,  img: ASSET_PATHS.decor_prop_windmill,    defaultPos: { x: 55.8, y: 24.5 } },
-        tent:        { id: 'tent',        slot: 'slotTop',    key: 'tent',        name: '🏕️ 精靈露營帳篷',   shortName: '露營帳篷',   price: 1400, img: ASSET_PATHS.decor_prop_tent,        defaultPos: { x: 64.5, y: 24.5 } },
-        observatory: { id: 'observatory', slot: 'slotTop',    key: 'observatory', name: '🔭 觀星天文小亭',   shortName: '天文小亭',   price: 2200, img: ASSET_PATHS.decor_prop_observatory, defaultPos: { x: 74.5, y: 24.5 } },
-        picnic:      { id: 'picnic',      slot: 'slotBottom', key: 'picnic',      name: '🧺 紅格仔野餐墊',   shortName: '野餐墊',     price: 450,  img: ASSET_PATHS.decor_prop_picnic,      defaultPos: { x: 51.5, y: 76.5 } },
-        doghouse:    { id: 'doghouse',    slot: 'slotBottom', key: 'doghouse',    name: '🐶 柴犬看門小屋',   shortName: '柴犬小屋',   price: 1100, img: ASSET_PATHS.decor_prop_doghouse,    defaultPos: { x: 46.5, y: 81.5 } },
-        statue:      { id: 'statue',      slot: 'slotBottom', key: 'statue',      name: '🦉 黃金智慧貓頭鷹像', shortName: '智慧金像', price: 2500, img: ASSET_PATHS.decor_prop_statue,      defaultPos: { x: 52.0, y: 65.5 } }
+        scarecrow:   { id: 'scarecrow',   slot: 'slotLeft',   key: 'scarecrow',   name: '🌾 笑容稻草人',     shortName: '稻草人',     price: 300,  img: ASSET_PATHS.decor_prop_scarecrow,   defaultPos: { x: 61.5, y: 74.5 } },
+        lantern:     { id: 'lantern',     slot: 'slotLeft',   key: 'lantern',     name: '🏮 暖光草坪燈柱',   shortName: '暖光燈柱',   price: 600,  img: ASSET_PATHS.decor_prop_lantern,     defaultPos: { x: 33.5, y: 42.0 } },
+        swing:       { id: 'swing',       slot: 'slotLeft',   key: 'swing',       name: '🌺 花藤木鞦韆',     shortName: '花藤鞦韆',   price: 1200, img: ASSET_PATHS.decor_prop_swing,       defaultPos: { x: 33.5, y: 48.0 } },
+        windmill:    { id: 'windmill',    slot: 'slotTop',    key: 'windmill',    name: '🌬️ 荷蘭小風車',     shortName: '小風車',     price: 900,  img: ASSET_PATHS.decor_prop_windmill,    defaultPos: { x: 66.0, y: 55.5 } },
+        tent:        { id: 'tent',        slot: 'slotTop',    key: 'tent',        name: '🏕️ 精靈露營帳篷',   shortName: '露營帳篷',   price: 1400, img: ASSET_PATHS.decor_prop_tent,        defaultPos: { x: 86.5, y: 64.0 } },
+        observatory: { id: 'observatory', slot: 'slotTop',    key: 'observatory', name: '🔭 觀星天文小亭',   shortName: '天文小亭',   price: 2200, img: ASSET_PATHS.decor_prop_observatory, defaultPos: { x: 86.5, y: 52.0 } },
+        picnic:      { id: 'picnic',      slot: 'slotBottom', key: 'picnic',      name: '🧺 紅格仔野餐墊',   shortName: '野餐墊',     price: 450,  img: ASSET_PATHS.decor_prop_picnic,      defaultPos: { x: 58.5, y: 78.5 } },
+        doghouse:    { id: 'doghouse',    slot: 'slotBottom', key: 'doghouse',    name: '🐶 柴犬看門小屋',   shortName: '柴犬小屋',   price: 1100, img: ASSET_PATHS.decor_prop_doghouse,    defaultPos: { x: 56.5, y: 68.5 } },
+        statue:      { id: 'statue',      slot: 'slotBottom', key: 'statue',      name: '🦉 黃金智慧貓頭鷹像', shortName: '智慧金像', price: 2500, img: ASSET_PATHS.decor_prop_statue,      defaultPos: { x: 56.0, y: 58.0 } }
       };
       const SAFE_PRESET_SPOTS = [
-        { x: 15.8, y: 61.8 },
-        { x: 55.8, y: 24.5 },
-        { x: 51.5, y: 76.5 },
-        { x: 74.5, y: 24.5 },
-        { x: 52.0, y: 65.5 },
-        { x: 45.5, y: 24.8 },
-        { x: 13.5, y: 39.0 },
-        { x: 43.0, y: 78.5 }
+        { x: 33.5, y: 42.0 },
+        { x: 56.0, y: 58.0 },
+        { x: 56.5, y: 68.5 },
+        { x: 58.5, y: 78.5 },
+        { x: 65.5, y: 82.5 },
+        { x: 66.0, y: 55.5 },
+        { x: 61.5, y: 74.5 },
+        { x: 86.5, y: 64.0 }
       ];
 
       const BUILD_CATALOG = [
@@ -2665,14 +2910,14 @@
             avatarMode: 'summoner',
             outfitId: 2,
             gender: 'f',
-            activeMonsterIds: ['grass', 'sh_jiuwei', 'sh_baize'],
+            activeMonsterIds: ['grass', 'sh_qilin', 'sh_baize'],
             decor: {
               house: 'sakura', pond: 'ducks', slotLeft: 'swing', slotTop: 'tent', slotBottom: 'picnic', weather: 'sakura',
               placed: [
-                { id: 'swing', x: 16.5, y: 62.5 },
-                { id: 'tent', x: 58.0, y: 24.5 },
-                { id: 'picnic', x: 51.5, y: 76.5 },
-                { id: 'scarecrow', x: 13.5, y: 39.0 }
+                { id: 'swing', x: 33.5, y: 48.0 },
+                { id: 'tent', x: 86.5, y: 64.0 },
+                { id: 'picnic', x: 58.5, y: 78.5 },
+                { id: 'scarecrow', x: 61.5, y: 74.5 }
               ]
             },
             upgrades: { waterLv: 2, soilLv: 2, fenceLv: 1 },
@@ -2691,18 +2936,17 @@
           className: '4A',
           rankScore: 1680,
           ranchPreview: {
-            avatarMode: 'hero',
-            heroId: 'hero_elden',
+            avatarMode: 'summoner',
             outfitId: 6,
             gender: 'm',
-            activeMonsterIds: ['thunder', 'sh_yinglong', 'sh_qinglong', 'fire'],
+            activeMonsterIds: ['thunder', 'sh_zhuque', 'sh_qinglong', 'sh_baihu'],
             decor: {
               house: 'starlight', pond: 'fountain', slotLeft: 'lantern', slotTop: 'observatory', slotBottom: 'statue', weather: 'meteor',
               placed: [
-                { id: 'lantern', x: 15.8, y: 61.8 },
-                { id: 'observatory', x: 72.0, y: 24.5 },
-                { id: 'statue', x: 52.0, y: 75.5 },
-                { id: 'windmill', x: 54.0, y: 24.5 }
+                { id: 'lantern', x: 33.5, y: 42.0 },
+                { id: 'observatory', x: 86.5, y: 52.0 },
+                { id: 'statue', x: 56.0, y: 58.0 },
+                { id: 'windmill', x: 66.0, y: 55.5 }
               ]
             },
             upgrades: { waterLv: 3, soilLv: 3, fenceLv: 2 },
@@ -2723,13 +2967,13 @@
             avatarMode: 'summoner',
             outfitId: 7,
             gender: 'f',
-            activeMonsterIds: ['water', 'sh_dijiang', 'sh_zhulong'],
+            activeMonsterIds: ['water', 'sh_xuanwu', 'sh_dijiang'],
             decor: {
               house: 'palace', pond: 'koi', slotLeft: 'scarecrow', slotTop: 'windmill', slotBottom: 'doghouse', weather: 'auto_daynight',
               placed: [
-                { id: 'scarecrow', x: 15.8, y: 61.8 },
-                { id: 'windmill', x: 55.8, y: 24.5 },
-                { id: 'doghouse', x: 49.5, y: 76.5 }
+                { id: 'scarecrow', x: 61.5, y: 74.5 },
+                { id: 'windmill', x: 66.0, y: 55.5 },
+                { id: 'doghouse', x: 56.5, y: 68.5 }
               ]
             },
             upgrades: { waterLv: 2, soilLv: 1, fenceLv: 1 },
@@ -2779,6 +3023,12 @@
 
       const SAVE_KEY = 'starlight_ranch_phase2_v1';
       const MAX_DAILY_DEW = 3;
+      const MAX_DAILY_TRAIN = 2;
+      const MAX_DAILY_CAFE_CHATS = 3;
+      const MAX_DAILY_TRAIN_EXP = 6;
+      const MAX_TRAIN_MONSTERS = 3;
+      const MAX_TRAIN_HEROES = 3;
+      const MAX_CAFE_HEROES = 6;
       const XMAS_EVENT = {
         id: 'xmas',
         outfitId: 4,
@@ -2883,17 +3133,83 @@
         }
       ];
 
-      // 星軌英雄 Q 版（僅作牧場更衣室主角外觀切換；凱薩爾嚴格僅作牧場外觀，不列入抽卡SSR池）
+      // 星軌英雄 Q 版（分流駐守星軌咖啡書屋與訓練場；凱薩爾嚴格僅作牧場訪客，不列入主站抽卡SSR池）
       const HEROES = [
-        { id: 'hero_caesar',  name: '白金帝皇・凱薩爾',   desc: '牧場特別外觀 · 皇冠與黃金權杖', img: ASSET_PATHS.hero_caesar,  frames: [ASSET_PATHS.hero_caesar_w1, ASSET_PATHS.hero_caesar_w2] },
-        { id: 'hero_elden',   name: '聖堂勇士・艾爾德',   desc: '不屈聖盾與晨曦光劍',           img: ASSET_PATHS.hero_elden,   frames: [ASSET_PATHS.hero_elden, ASSET_PATHS.hero_elden_w1] },
-        { id: 'hero_elijah',  name: '念力主宰・伊利亞',   desc: '懸浮紫晶念力刃',               img: ASSET_PATHS.hero_elijah,  frames: [ASSET_PATHS.hero_elijah, ASSET_PATHS.hero_elijah_w1, ASSET_PATHS.hero_elijah, ASSET_PATHS.hero_elijah_w2] },
-        { id: 'hero_fey',     name: '翡翠巡林客・菲雅',   desc: '森林精靈與翡翠長弓',           img: ASSET_PATHS.hero_fey,     frames: [ASSET_PATHS.hero_fey, ASSET_PATHS.hero_fey_w1, ASSET_PATHS.hero_fey, ASSET_PATHS.hero_fey_w2] },
-        { id: 'hero_lucia',   name: '聖泉祈求者・露西亞', desc: '治癒聖杯與晨曦白袍',           img: ASSET_PATHS.hero_lucia,   frames: [ASSET_PATHS.hero_lucia, ASSET_PATHS.hero_lucia_w1, ASSET_PATHS.hero_lucia, ASSET_PATHS.hero_lucia_w2] },
-        { id: 'hero_malakor', name: '冥界死靈師・馬爾科斯', desc: '幽焰骷髏法杖與夜袍',         img: ASSET_PATHS.hero_malakor, frames: [ASSET_PATHS.hero_malakor, ASSET_PATHS.hero_malakor_w1, ASSET_PATHS.hero_malakor, ASSET_PATHS.hero_malakor_w2] }
+        {
+          id: 'hero_caesar', name: '白金帝皇・凱薩爾', desc: '限定牧場書屋訪客 · 非SSR召喚池角色',
+          img: ASSET_PATHS.hero_caesar, sitImg: ASSET_PATHS.hero_caesar_sit,
+          frames: [ASSET_PATHS.hero_caesar, ASSET_PATHS.hero_caesar_w1, ASSET_PATHS.hero_caesar, ASSET_PATHS.hero_caesar_w2],
+          lines: ['星軌咖啡嘅紅茶果然配得上朕嘅品味。', '書屋入面本計算聖典，今日都幫到你嗎？', '凱薩爾只會喺牧場書屋靜候有緣嘅小召喚師♪']
+        },
+        {
+          id: 'hero_elden', name: '聖堂勇士・艾爾德', desc: '不屈聖盾 · 前排守護騎士',
+          img: ASSET_PATHS.hero_elden, sitImg: ASSET_PATHS.hero_elden_sit,
+          frames: [ASSET_PATHS.hero_elden, ASSET_PATHS.hero_elden_w1, ASSET_PATHS.hero_elden, ASSET_PATHS.hero_elden_w2],
+          lines: ['舉盾向前！書屋嘅安寧交畀我守護。', '數學題同戰鬥一樣，穩住節奏就會贏！', '凱薩爾陛下飲茶嗰陣難得放鬆落嚟呢。']
+        },
+        {
+          id: 'hero_elijah', name: '念力主宰・伊利亞', desc: '紫晶念力 · 神秘星靈術士',
+          img: ASSET_PATHS.hero_elijah, sitImg: ASSET_PATHS.hero_elijah_sit,
+          frames: [ASSET_PATHS.hero_elijah, ASSET_PATHS.hero_elijah_w1, ASSET_PATHS.hero_elijah, ASSET_PATHS.hero_elijah_w2],
+          lines: ['念力感應到你今日思緒特別清晰♪', '唔使伸手，書頁自己會飛到我手邊。', '用念力攪拌珍珠奶茶…算係小休吧。']
+        },
+        {
+          id: 'hero_fey', name: '翡翠巡林客・菲雅', desc: '森林精靈 · 翡翠長弓射手',
+          img: ASSET_PATHS.hero_fey, sitImg: ASSET_PATHS.hero_fey_sit,
+          frames: [ASSET_PATHS.hero_fey, ASSET_PATHS.hero_fey_w1, ASSET_PATHS.hero_fey, ASSET_PATHS.hero_fey_w2],
+          lines: ['窗外神獸們奔跑嘅風聲好治療♪', '希爾瓦斯大哥泡嘅花果茶好清香。', '專心瞄準算式答案，一箭命中紅心！']
+        },
+        {
+          id: 'hero_lucia', name: '聖泉祈求者・露西亞', desc: '治癒聖杯 · 晨曦白袍祭司',
+          img: ASSET_PATHS.hero_lucia, sitImg: ASSET_PATHS.hero_lucia_sit,
+          frames: [ASSET_PATHS.hero_lucia, ASSET_PATHS.hero_lucia_w1, ASSET_PATHS.hero_lucia, ASSET_PATHS.hero_lucia_w2],
+          lines: ['願聖泉嘅微光帶畀你滿滿靈感♪', '飲杯暖牛奶休息下先繼續解題啦～', '牧場嘅回血草香氣同聖泉好似呀。']
+        },
+        {
+          id: 'hero_malakor', name: '冥界死靈師・馬爾科斯', desc: '幽焰法杖 · 冥界禁書學者',
+          img: ASSET_PATHS.hero_malakor, sitImg: ASSET_PATHS.hero_malakor_sit,
+          frames: [ASSET_PATHS.hero_malakor, ASSET_PATHS.hero_malakor_w1, ASSET_PATHS.hero_malakor, ASSET_PATHS.hero_malakor_w2],
+          lines: ['書屋頂層本古籍…借我抄幾行公式？', '諾克提斯把暗影刀收好先好入嚟飲茶喎。', '幽焰燭光用來夜讀其實意外地光猛♪']
+        },
+        {
+          id: 'hero_noctis', name: '永夜幻刃・諾克提斯', desc: '暗影雙刃 · 疾風星夜刺客',
+          img: ASSET_PATHS.hero_noctis, sitImg: ASSET_PATHS.hero_noctis_sit,
+          frames: [ASSET_PATHS.hero_noctis, ASSET_PATHS.hero_noctis_w1, ASSET_PATHS.hero_noctis, ASSET_PATHS.hero_noctis_w2],
+          lines: ['從黑暗中行出嚟，原來書屋燈光幾柔和。', '思考速度要比我雙刃出鞘仲快一拍！', '馬爾科斯又喺角落研究古卷啦？']
+        },
+        {
+          id: 'hero_thorin', name: '烈焰戰斧・索倫', desc: '戰鎚戰士 · 豪邁熱血鐵匠',
+          img: ASSET_PATHS.hero_thorin, sitImg: ASSET_PATHS.hero_thorin_sit,
+          frames: [ASSET_PATHS.hero_thorin, ASSET_PATHS.hero_thorin_w1, ASSET_PATHS.hero_thorin, ASSET_PATHS.hero_thorin_w2],
+          lines: ['哈哈！書屋啲鬆餅配黑咖啡最夠氣勢！', '訓練場邊度啲木樁，等我得閒去劈兩斧！', '艾爾德塊盾有咩花痕隨時搵我修補！']
+        },
+        {
+          id: 'hero_serafina', name: '星穹魔女・賽拉菲娜', desc: '星辰魔典 · 元素奧術導師',
+          img: ASSET_PATHS.hero_serafina, sitImg: ASSET_PATHS.hero_serafina_sit,
+          frames: [ASSET_PATHS.hero_serafina, ASSET_PATHS.hero_serafina_w1, ASSET_PATHS.hero_serafina, ASSET_PATHS.hero_serafina_w2],
+          lines: ['幾何同奧術其實都源自同一套星穹規律♪', '借你筆記睇睇？錯咗少少地方可以一齊改。', '呢杯藍莓星塵特飲真係靚到唔捨得飲～']
+        },
+        {
+          id: 'hero_selina', name: '暗影遊俠・席琳娜', desc: '銀月刺客 · 秘境情報追蹤者',
+          img: ASSET_PATHS.hero_selina, sitImg: ASSET_PATHS.hero_selina_sit,
+          frames: [ASSET_PATHS.hero_selina, ASSET_PATHS.hero_selina_w1, ASSET_PATHS.hero_selina, ASSET_PATHS.hero_selina_w2],
+          lines: ['噓～邊個話書屋只係飲茶？我睇緊牧場地圖！', '你嘅步法越嚟越穩啦，繼續保持～', '甜品櫃最後一塊朱古力撻我先訂落囉♪']
+        },
+        {
+          id: 'hero_noah', name: '晨星旅人・諾亞', desc: '星盤書生 · 星靈典籍編修',
+          img: ASSET_PATHS.hero_noah, sitImg: ASSET_PATHS.hero_noah_sit,
+          frames: [ASSET_PATHS.hero_noah, ASSET_PATHS.hero_noah_w1, ASSET_PATHS.hero_noah, ASSET_PATHS.hero_noah_w2],
+          lines: ['我整理緊牧場山海圖鑑，差幾頁就寫完！', '菲雅今日採返嚟啲草藥茶好提神♪', '每解決一條難題，星圖就亮一粒星～']
+        },
+        {
+          id: 'hero_sylvas', name: '碧林聖使・希爾瓦斯', desc: '森之賢者 · 翡翠法杖守林人',
+          img: ASSET_PATHS.hero_sylvas, sitImg: ASSET_PATHS.hero_sylvas_sit,
+          frames: [ASSET_PATHS.hero_sylvas, ASSET_PATHS.hero_sylvas_w1, ASSET_PATHS.hero_sylvas, ASSET_PATHS.hero_sylvas_w2],
+          lines: ['翡翠法杖感應到菜園啲嫩葉長勢好好♪', '諾亞，呢本植物百科幫我遞過嚟～', '靜下心呼吸綠茶幽香，答案自然浮現。']
+        }
       ];
 
-      // 全部 14 種牧場怪獸（4 起始夥伴 + 10 山海經神獸）
+      // 全部 18 種牧場怪獸（4 起始夥伴 + 14 山海經神獸）
       const MONSTER_CATALOG = [
         {
           id: 'fire', cat: 'starter', name: '烈焰小龍', desc: '火系起始精靈 · 活力滿滿', extraClass: '',
@@ -2901,7 +3217,7 @@
           lines: ['嗚咪～好暖呀！', '噗噗～開心♪', '尾巴火苗更旺了！']
         },
         {
-          id: 'water', cat: 'starter', name: '浪花小龜', desc: '水系起始精靈 · 溫柔乖巧', extraClass: '',
+          id: 'water', cat: 'starter', name: '浪花小龜', desc: '水系起始精靈 · 溫柔乖巧', extraClass: 'monster-water',
           idleImg: ASSET_PATHS.monster_water, walkFrames: [ASSET_PATHS.monster_water_w1, ASSET_PATHS.monster_water_w2],
           lines: ['咕嚕咕嚕～♪', '好舒服呀～', '送你一粒水泡泡！']
         },
@@ -2964,6 +3280,26 @@
           id: 'sh_taotie', cat: 'shanhai', name: '饕餮', desc: '青銅古紋 · 貪吃神獸', extraClass: 'monster-shanhai',
           idleImg: ASSET_PATHS.sh_taotie, walkFrames: [ASSET_PATHS.sh_taotie_w1, ASSET_PATHS.sh_taotie_w2],
           lines: ['啲黃金麥好似好香口喎…', '我會忍住唔偷食，乖乖等你收成♪', '喀嚓～好想食點心！']
+        },
+        {
+          id: 'sh_zhuque', cat: 'shanhai', name: '朱雀', desc: '南方神鳥 · 熾羽浴火', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_zhuque, walkFrames: [ASSET_PATHS.sh_zhuque_w1, ASSET_PATHS.sh_zhuque_w2],
+          lines: ['唳～金色炎羽幫你照亮前方！', '南方宿曜守護住整片星靈牧場♪', '去訓練場熱身未？我好期待！']
+        },
+        {
+          id: 'sh_xuanwu', cat: 'shanhai', name: '玄武', desc: '北方聖獸 · 龜蛇鎮海', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_xuanwu, walkFrames: [ASSET_PATHS.sh_xuanwu_w1, ASSET_PATHS.sh_xuanwu_w2],
+          lines: ['沉穩如山，任何數理難關都考唔倒我哋～', '小龜同靈蛇都好鍾意牧場池塘水氣♪', '唔急，一步步算實一定答啱！']
+        },
+        {
+          id: 'sh_qilin', cat: 'shanhai', name: '聖光麒麟', desc: '仁瑞靈獸 · 祥雲踏月', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_qilin, walkFrames: [ASSET_PATHS.sh_qilin_w1, ASSET_PATHS.sh_qilin_w2],
+          lines: ['麒麟踏祥瑞而至，祝你今日答題全對♪', '金麟閃耀，同青龍佢哋一齊巡邏中～', '多謝主人每日都咁用心照顧！']
+        },
+        {
+          id: 'sh_baihu', cat: 'shanhai', name: '白虎', desc: '西方戰靈 · 雪毛金紋', extraClass: 'monster-shanhai',
+          idleImg: ASSET_PATHS.sh_baihu, walkFrames: [ASSET_PATHS.sh_baihu_w1, ASSET_PATHS.sh_baihu_w2],
+          lines: ['嗷嗚～毛茸茸好想你摸下個頭！', '四聖獸聚齊牧場，士氣直衝 100%♪', '去競技訓練場比試兩招點睇？']
         }
       ];
 
@@ -2973,23 +3309,103 @@
       }
 
       const PLOT_COORDS = [
-        { id: 0,  x: 67.86, y: 34.54 },
-        { id: 1,  x: 64.25, y: 37.22 },
-        { id: 2,  x: 71.02, y: 37.36 },
-        { id: 3,  x: 61.19, y: 40.67 },
-        { id: 4,  x: 67.63, y: 40.17 },
-        { id: 5,  x: 74.36, y: 40.33 },
-        { id: 6,  x: 57.80, y: 43.20 },
-        { id: 7,  x: 64.30, y: 43.47 },
-        { id: 8,  x: 71.05, y: 43.52 },
-        { id: 9,  x: 77.42, y: 43.23 },
-        { id: 10, x: 60.93, y: 46.20 },
-        { id: 11, x: 67.67, y: 46.49 },
-        { id: 12, x: 73.99, y: 46.14 },
-        { id: 13, x: 64.41, y: 49.42 },
-        { id: 14, x: 70.51, y: 49.36 },
-        { id: 15, x: 67.25, y: 52.06 }
+        { id: 0,  x: 38.45, y: 55.90 },
+        { id: 1,  x: 41.75, y: 58.57 },
+        { id: 2,  x: 45.05, y: 61.23 },
+        { id: 3,  x: 48.35, y: 63.90 },
+        { id: 4,  x: 35.28, y: 58.60 },
+        { id: 5,  x: 38.58, y: 61.29 },
+        { id: 6,  x: 41.88, y: 63.98 },
+        { id: 7,  x: 45.18, y: 66.67 },
+        { id: 8,  x: 32.12, y: 61.30 },
+        { id: 9,  x: 35.42, y: 64.01 },
+        { id: 10, x: 38.72, y: 66.72 },
+        { id: 11, x: 42.02, y: 69.43 },
+        { id: 12, x: 28.95, y: 64.00 },
+        { id: 13, x: 32.25, y: 66.73 },
+        { id: 14, x: 35.55, y: 69.47 },
+        { id: 15, x: 38.85, y: 72.20 }
       ];
+
+      let currentScene = 'hub';
+      let portalCooldownUntil = 0;
+
+      const SCENE_CONFIG = {
+        hub: {
+          bgKey: 'bg',
+          title: '🌱 小小休憩區 · 星靈像素牧場',
+          hint: '<strong>牧場日常：</strong><br />• 行近建築門口或點擊<strong>小屋／書屋／訓練場</strong>無縫切換場景<br />• 每日可用<strong>數理甘露</strong>答 3 題催熟、牧場放養 3 隻神獸（升Lv.2圍欄可放 4 隻）',
+          dockHint: '',
+          showPlots: true,
+          monsterZone: 'pasture',
+          walkBounds: { minX: 16, maxX: 88, minY: 42, maxY: 88 },
+          defaultSpawn: { x: 46.0, y: 54.0 },
+          portals: [
+            { id: 'to_house',    x: 22.5, y: 47.0, r: 4.0, targetScene: 'house',    targetSpawn: { x: 39.0, y: 74.0 }, label: '進入主角小屋' },
+            { id: 'to_cafe',     x: 51.5, y: 45.5, r: 4.0, targetScene: 'cafe',     targetSpawn: { x: 43.0, y: 69.0 }, label: '進入星軌書屋' },
+            { id: 'to_training', x: 65.0, y: 41.5, r: 4.0, targetScene: 'training', targetSpawn: { x: 54.0, y: 73.5 }, label: '進入訓練場' }
+          ],
+          hotspots: [
+            { id: 'hs_house',    x: 18.5, y: 34.5, w: 16, h: 28, walkX: 22.5, walkY: 47.0, badge: '🏠 進入小屋', type: 'portal', targetScene: 'house' },
+            { id: 'hs_cafe',     x: 45.5, y: 31.5, w: 18, h: 30, walkX: 51.5, walkY: 45.5, badge: '☕ 星軌書屋', type: 'portal', targetScene: 'cafe' },
+            { id: 'hs_training', x: 75.0, y: 27.5, w: 26, h: 28, walkX: 65.0, walkY: 41.5, badge: '⚔️ 訓練場', type: 'portal', targetScene: 'training' },
+            { id: 'hs_pond',     x: 17.5, y: 75.5, w: 24, h: 22, walkX: 28.0, walkY: 73.0, badge: '💧 許願池畔', type: 'toast', msg: '💧 清澈池水映照星辰微光，旁邊的神獸們精神百倍♪' }
+          ]
+        },
+        house: {
+          bgKey: 'bg_house',
+          title: '🏠 主角小屋 · 私人休憩室',
+          hint: '<strong>主角小屋：</strong><br />• 點擊左側<strong>衣櫃</strong>為男／女小召喚師更換 8 套星靈服飾<br />• 點擊<strong>書桌</strong>查看今日委託，行向下方玄關門口可返回主牧場',
+          dockHint: '🏠 主角專屬休息小屋 · 只有男女小召喚師可在此更換 8 套衣櫃服飾',
+          showPlots: false,
+          monsterZone: null,
+          walkBounds: { minX: 18, maxX: 78, minY: 50, maxY: 87 },
+          defaultSpawn: { x: 39.0, y: 74.0 },
+          portals: [
+            { id: 'house_exit', x: 34.5, y: 85.5, r: 5.5, targetScene: 'hub', targetSpawn: { x: 27.5, y: 53.5 }, label: '返回主牧場' }
+          ],
+          hotspots: [
+            { id: 'hs_closet', x: 16.5, y: 47.5, w: 15, h: 31, walkX: 26.0, walkY: 62.0, badge: '🧥 魔法衣櫃', type: 'action', action: 'wardrobe' },
+            { id: 'hs_desk',   x: 58.5, y: 35.5, w: 17, h: 26, walkX: 54.0, walkY: 52.0, badge: '📜 委託書桌', type: 'action', action: 'missions' },
+            { id: 'hs_bed',    x: 76.5, y: 58.0, w: 21, h: 24, walkX: 62.0, walkY: 66.0, badge: '🛏️ 暖眠小床', type: 'toast', msg: '🛏️ 軟綿綿的羽絨被！小休片刻精神恢復 100%～' }
+          ]
+        },
+        cafe: {
+          bgKey: 'bg_cafe',
+          title: '☕ 星軌咖啡書屋 · 英雄聯誼廳',
+          hint: '<strong>星軌咖啡書屋：</strong><br />• 每次入屋均隨機安排已擁有星軌英雄圍坐飲咖啡談天或閱覽典籍<br />• 點擊英雄傾偈，每日頭 <strong>3 位</strong>互動各獎 <strong>+5 金幣</strong>並加深羈絆',
+          dockHint: '☕ 星軌咖啡書屋 · 隨機展現英雄飲茶談天互動（凱薩爾僅作牧場書屋訪客，非SSR）',
+          showPlots: false,
+          monsterZone: null,
+          walkBounds: { minX: 20, maxX: 80, minY: 51, maxY: 82 },
+          defaultSpawn: { x: 43.0, y: 69.0 },
+          portals: [
+            { id: 'cafe_exit', x: 34.5, y: 79.5, r: 5.5, targetScene: 'hub', targetSpawn: { x: 54.0, y: 53.0 }, label: '返回主牧場' }
+          ],
+          hotspots: [
+            { id: 'hs_bookshelf', x: 30.0, y: 35.0, w: 34, h: 30, walkX: 34.0, walkY: 54.0, badge: '📚 換一輪話題', type: 'action', action: 'shuffleCafe' },
+            { id: 'hs_counter',   x: 68.5, y: 42.5, w: 23, h: 24, walkX: 60.0, walkY: 58.0, badge: '☕ 星塵吧台', type: 'toast', msg: '☕ 特調「星軌伯爵奶茶」香氣撲鼻，英雄們每次入屋都會隨機聚會♪' }
+          ]
+        },
+        training: {
+          bgKey: 'bg_training',
+          title: '⚔️ 牧場訓練場 · 神獸與英雄特訓營',
+          hint: '<strong>神獸訓練場：</strong><br />• 獨立駐守最多 <strong>3 隻怪獸 + 3 位星軌英雄</strong>，隨機對戰、打木樁、打沙包、打靶<br />• 隨時間自動累積經驗，可領取 EXP 包，每日還可進行 2 次數理特訓',
+          dockHint: '⚔️ 神獸訓練場 · 獨立 3怪獸+3英雄編隊隨時間變強並累積經驗',
+          showPlots: false,
+          monsterZone: 'ring',
+          walkBounds: { minX: 16, maxX: 86, minY: 40, maxY: 85 },
+          defaultSpawn: { x: 54.0, y: 73.5 },
+          portals: [
+            { id: 'train_exit', x: 68.5, y: 82.5, r: 6.0, targetScene: 'hub', targetSpawn: { x: 65.5, y: 49.5 }, label: '返回主牧場' }
+          ],
+          hotspots: [
+            { id: 'hs_ring',    x: 50.0, y: 52.0, w: 32, h: 24, walkX: 50.0, walkY: 62.0, badge: '⚔️ 數理對戰圈', type: 'action', action: 'trainMath' },
+            { id: 'hs_dummies', x: 22.0, y: 29.5, w: 18, h: 16, walkX: 28.0, walkY: 49.0, badge: '🪵 練習木樁', type: 'toast', msg: '🪵 夥伴們隨時間累積訓練經驗，點下方「領取訓練經驗」即可換取 EXP 包！' },
+            { id: 'hs_targets', x: 80.5, y: 40.0, w: 14, h: 18, walkX: 73.0, walkY: 48.0, badge: '🎯 元素標靶', type: 'toast', msg: '🎯 每次進入訓練場都會隨機分配對戰、打木樁、打沙包同射擊練習♪' }
+          ]
+        }
+      };
 
       const MISSION_DEFS = [
         { id: 'water', title: '細心照料：幫作物澆水 1 次', target: 1, rewardCoins: 20, rewardExp: 0, rewardText: '+20 金幣' },
@@ -3001,6 +3417,9 @@
         return {
           day: getHktDateStr(),
           dewUsed: 0,
+          trainUsed: 0,
+          cafeChats: 0,
+          trainClaimedExp: 0,
           waterCount: 0,
           petCount: 0,
           claimed: {},
@@ -3009,6 +3428,17 @@
           likedFriends: [],
           visitPetCount: 0,
           catchupUsed: false
+        };
+      }
+
+      function defaultTraining() {
+        return {
+          monsterIds: ['sh_qinglong', 'sh_zhuque', 'sh_qilin'],
+          heroIds: ['hero_elden', 'hero_fey', 'hero_noctis'],
+          memberExp: {},
+          pendingExpPacks: 0,
+          expProgress: 0,
+          lastTickAt: Date.now()
         };
       }
 
@@ -3026,14 +3456,16 @@
       }
 
       const EDIT_FORBIDDEN_ZONES = [
-        { x1: 18, y1: 18, x2: 41, y2: 55, label: '農舍區' },
-        { x1: 53, y1: 30, x2: 82, y2: 56, label: '農田區' },
-        { x1: 8,  y1: 69, x2: 37, y2: 92, label: '池塘區' }
+        { x1: 9,  y1: 21, x2: 31, y2: 52, label: '小屋區' },
+        { x1: 36, y1: 16, x2: 59, y2: 50, label: '書屋區' },
+        { x1: 61, y1: 12, x2: 92, y2: 46, label: '訓練場區' },
+        { x1: 25, y1: 52, x2: 52, y2: 76, label: '農田區' },
+        { x1: 6,  y1: 59, x2: 31, y2: 90, label: '池塘區' }
       ];
 
       function clampGrassCoord(rawX, rawY) {
-        const x = Math.round(Math.max(9, Math.min(91, Number(rawX) || 50)) * 10) / 10;
-        const y = Math.round(Math.max(21, Math.min(87, Number(rawY) || 60)) * 10) / 10;
+        const x = Math.round(Math.max(9, Math.min(91, Number(rawX) || 56)) * 10) / 10;
+        const y = Math.round(Math.max(21, Math.min(87, Number(rawY) || 58)) * 10) / 10;
         return { x, y };
       }
 
@@ -3068,7 +3500,7 @@
             best = cand;
           }
         });
-        if (!best) best = { x: 45.5, y: 24.8 };
+        if (!best) best = { x: 56.0, y: 58.0 };
         return { x: best.x, y: best.y, snapped: true };
       }
 
@@ -3133,7 +3565,7 @@
           const tooClose = existing.some(p => Math.hypot(p.x - cand.x, p.y - cand.y) < 8);
           if (!tooClose) return { x: cand.x, y: cand.y };
         }
-        let best = snapToSafeGrass(pool[0] ? pool[0].x : 45.5, pool[0] ? pool[0].y : 24.8);
+        let best = snapToSafeGrass(pool[0] ? pool[0].x : 56.0, pool[0] ? pool[0].y : 58.0);
         let bestMinD = -1;
         pool.forEach(pt => {
           const cand = snapToSafeGrass(pt.x, pt.y);
@@ -3240,6 +3672,8 @@
           cnyStamps: [],
           activeMonsterIds: ['fire', 'water', 'grass'],
           monsterStats: {},
+          heroStats: {},
+          training: defaultTraining(),
           decor: defaultDecor(),
           upgrades: defaultUpgrades(),
           likesCount: 0,
@@ -3263,6 +3697,9 @@
           if (!Array.isArray(st.daily.likedFriends)) st.daily.likedFriends = [];
           st.daily.visitPetCount = Math.max(0, Math.floor(Number(st.daily.visitPetCount) || 0));
           st.daily.catchupUsed = Boolean(st.daily.catchupUsed);
+          st.daily.trainUsed = Math.max(0, Math.floor(Number(st.daily.trainUsed) || 0));
+          st.daily.cafeChats = Math.max(0, Math.floor(Number(st.daily.cafeChats) || 0));
+          st.daily.trainClaimedExp = Math.max(0, Math.floor(Number(st.daily.trainClaimedExp) || 0));
         }
         const wk = getHktWeekKey();
         if (!st.coopWeek || st.coopWeek.weekKey !== wk) {
@@ -3277,6 +3714,22 @@
         if (!Array.isArray(st.cnyStamps)) st.cnyStamps = [];
         if (!Array.isArray(st.activeMonsterIds)) st.activeMonsterIds = ['fire', 'water', 'grass'];
         if (!st.monsterStats || typeof st.monsterStats !== 'object') st.monsterStats = {};
+        if (!st.heroStats || typeof st.heroStats !== 'object') st.heroStats = {};
+        const defTr = defaultTraining();
+        if (!st.training || typeof st.training !== 'object') {
+          st.training = defTr;
+        } else {
+          st.training.monsterIds = Array.isArray(st.training.monsterIds)
+            ? [...new Set(st.training.monsterIds.filter(id => MONSTER_CATALOG.some(m => m.id === id)))].slice(0, MAX_TRAIN_MONSTERS)
+            : [...defTr.monsterIds];
+          st.training.heroIds = Array.isArray(st.training.heroIds)
+            ? [...new Set(st.training.heroIds.filter(id => HEROES.some(h => h.id === id)))].slice(0, MAX_TRAIN_HEROES)
+            : [...defTr.heroIds];
+          if (!st.training.memberExp || typeof st.training.memberExp !== 'object') st.training.memberExp = {};
+          st.training.pendingExpPacks = Math.max(0, Math.min(MAX_DAILY_TRAIN_EXP, Math.floor(Number(st.training.pendingExpPacks) || 0)));
+          st.training.expProgress = Math.max(0, Math.min(0.9999, Number(st.training.expProgress) || 0));
+          st.training.lastTickAt = Math.max(0, Math.floor(Number(st.training.lastTickAt) || Date.now()));
+        }
         if (!st.decor || typeof st.decor !== 'object') st.decor = defaultDecor();
         if (!Array.isArray(st.decor.unlocked)) st.decor.unlocked = defaultDecor().unlocked;
         st.decor.placed = normalizeLocalPlaced(st.decor);
@@ -3288,7 +3741,8 @@
         st.likesCount = Math.max(0, Math.floor(Number(st.likesCount) || 0));
         if (!Array.isArray(st.guestbook)) st.guestbook = [];
         st.lastReadGuestbookAt = Math.max(0, Math.floor(Number(st.lastReadGuestbookAt) || 0));
-        if (st.avatarMode !== 'hero' && st.avatarMode !== 'summoner') st.avatarMode = 'summoner';
+        // 主角僅限男女小召喚師；星軌英雄已分流駐守書屋與訓練場
+        st.avatarMode = 'summoner';
         if (!st.heroId) st.heroId = 'hero_elden';
         return st;
       }
@@ -3316,6 +3770,16 @@
               }
             });
           }
+          const heroStats = (parsed.heroStats && typeof parsed.heroStats === 'object') ? { ...parsed.heroStats } : {};
+          const rawTr = (parsed.training && typeof parsed.training === 'object') ? parsed.training : {};
+          const defTr = defaultTraining();
+          const mergedTraining = {
+            ...defTr,
+            ...rawTr,
+            monsterIds: Array.isArray(rawTr.monsterIds) ? rawTr.monsterIds.slice(0, MAX_TRAIN_MONSTERS) : defTr.monsterIds,
+            heroIds: Array.isArray(rawTr.heroIds) ? rawTr.heroIds.slice(0, MAX_TRAIN_HEROES) : defTr.heroIds,
+            memberExp: (rawTr.memberExp && typeof rawTr.memberExp === 'object') ? { ...rawTr.memberExp } : {}
+          };
           const mergedUpgrades = { ...defaultUpgrades(), ...(parsed.upgrades && typeof parsed.upgrades === 'object' ? parsed.upgrades : {}) };
           const maxMon = (Number(mergedUpgrades.fenceLv) || 1) >= 2 ? 4 : 3;
           const rawDecor = (parsed.decor && typeof parsed.decor === 'object') ? parsed.decor : {};
@@ -3324,11 +3788,14 @@
           return ensureToday({
             ...base,
             ...parsed,
+            avatarMode: 'summoner',
             unlockedOutfits: Array.isArray(parsed.unlockedOutfits) && parsed.unlockedOutfits.length ? parsed.unlockedOutfits : [0],
             xmasStamps: Array.isArray(parsed.xmasStamps) ? parsed.xmasStamps : [],
             cnyStamps: Array.isArray(parsed.cnyStamps) ? parsed.cnyStamps : [],
             activeMonsterIds: Array.isArray(parsed.activeMonsterIds) ? parsed.activeMonsterIds.slice(0, maxMon) : base.activeMonsterIds,
             monsterStats: stats,
+            heroStats,
+            training: mergedTraining,
             decor: mergedDecor,
             upgrades: mergedUpgrades,
             guestbook: Array.isArray(parsed.guestbook) ? parsed.guestbook : [],
@@ -3347,7 +3814,7 @@
       }
 
       /* =====================================================================
-         2. 主站 iframe postMessage 橋接層（Phase 3 正式對接版）
+         2. 主站 iframe postMessage 橋接層（v4.0 合一版）
          ===================================================================== */
       let externalQuestionPool = null; // 若主站傳入 WORD_QUESTION_BANK，嚴格 skip 有 image 及黑名單題
       let allowedMonsterIds = null;    // 嚴格遵守「學生只見已擁有怪獸，未擁有完全隱藏」政策
@@ -3411,7 +3878,7 @@
       if (isEmbedded) {
         document.getElementById('btnBackLobby').classList.add('embedded');
         applyAdminControls();
-        window.parent.postMessage({ type: 'ranch:ready', version: '3.1' }, '*');
+        window.parent.postMessage({ type: 'ranch:ready', version: '4.0' }, '*');
       }
 
       document.getElementById('btnBackLobby').addEventListener('click', () => {
@@ -3433,7 +3900,7 @@
           deltaPot: delta.pot || 0,
           ranchState: {
             gender: state.gender,
-            avatarMode: state.avatarMode,
+            avatarMode: 'summoner',
             heroId: state.heroId,
             outfitId: state.outfitId,
             unlockedOutfits: state.unlockedOutfits,
@@ -3441,6 +3908,8 @@
             cnyStamps: state.cnyStamps,
             activeMonsterIds: state.activeMonsterIds,
             monsterStats: state.monsterStats,
+            heroStats: state.heroStats,
+            training: state.training,
             decor: state.decor,
             upgrades: state.upgrades,
             likesCount: state.likesCount,
@@ -3482,7 +3951,7 @@
           if (msg.savedRanchState && typeof msg.savedRanchState === 'object') {
             const s = msg.savedRanchState;
             if (s.gender === 'm' || s.gender === 'f') state.gender = s.gender;
-            if (s.avatarMode === 'hero' || s.avatarMode === 'summoner') state.avatarMode = s.avatarMode;
+            state.avatarMode = 'summoner';
             if (typeof s.heroId === 'string' && HEROES.some(h => h.id === s.heroId)) state.heroId = s.heroId;
             if (typeof s.outfitId === 'number') state.outfitId = s.outfitId;
             if (Array.isArray(s.unlockedOutfits) && s.unlockedOutfits.length) state.unlockedOutfits = s.unlockedOutfits;
@@ -3502,6 +3971,17 @@
             if (typeof s.lastReadGuestbookAt === 'number') state.lastReadGuestbookAt = Math.max(0, Math.floor(s.lastReadGuestbookAt));
             if (Array.isArray(s.activeMonsterIds)) state.activeMonsterIds = s.activeMonsterIds.slice(0, getMaxMonsters(state));
             if (s.monsterStats && typeof s.monsterStats === 'object') state.monsterStats = s.monsterStats;
+            if (s.heroStats && typeof s.heroStats === 'object') state.heroStats = { ...s.heroStats };
+            if (s.training && typeof s.training === 'object') {
+              const defTr = defaultTraining();
+              state.training = {
+                ...defTr,
+                ...s.training,
+                monsterIds: Array.isArray(s.training.monsterIds) ? s.training.monsterIds.slice(0, MAX_TRAIN_MONSTERS) : defTr.monsterIds,
+                heroIds: Array.isArray(s.training.heroIds) ? s.training.heroIds.slice(0, MAX_TRAIN_HEROES) : defTr.heroIds,
+                memberExp: (s.training.memberExp && typeof s.training.memberExp === 'object') ? { ...s.training.memberExp } : {}
+              };
+            }
             if (Array.isArray(s.plots) && s.plots.length === 16) {
               state.plots = expandPlots(s.plots);
             }
@@ -3520,22 +4000,9 @@
           if (typeof msg.exp === 'number') state.exp = msg.exp;
           if (typeof msg.pot === 'number') state.pot = msg.pot;
           if (typeof msg.grade === 'number' && msg.grade >= 1 && msg.grade <= 6) state.grade = msg.grade;
-          if (Array.isArray(msg.ownedHeroIds)) {
-            allowedHeroIds = new Set(msg.ownedHeroIds);
-            if (state.avatarMode === 'hero' && !allowedHeroIds.has(state.heroId)) {
-              state.avatarMode = 'summoner';
-            }
-          }
-          if (Array.isArray(msg.ownedMonsterIds)) {
-            allowedMonsterIds = new Set(msg.ownedMonsterIds);
-            state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id)).slice(0, getMaxMonsters(state));
-            if (state.activeMonsterIds.length === 0) {
-              state.activeMonsterIds = MONSTER_CATALOG
-                .filter(m => allowedMonsterIds.has(m.id))
-                .slice(0, getMaxMonsters(state))
-                .map(m => m.id);
-            }
-          }
+          allowedHeroIds = Array.isArray(msg.ownedHeroIds) ? new Set(msg.ownedHeroIds) : null;
+          allowedMonsterIds = Array.isArray(msg.ownedMonsterIds) ? new Set(msg.ownedMonsterIds) : null;
+          sanitizeAllowedPools();
           if (Array.isArray(msg.questionPool)) {
             // 硬規則：戰鬥／牧場抽題一律 skip 所有帶 image 嘅題目
             externalQuestionPool = msg.questionPool.filter(q =>
@@ -3556,12 +4023,10 @@
             dews: Number(state.coopWeek && state.coopWeek.dews) || 0,
             waters: Number(state.coopWeek && state.coopWeek.waters) || 0
           };
-          renderStageAppearance();
-          rebuildPastureMonsters();
+          tickTrainingIdleExp(Date.now(), false);
           player.lastSrc = '';
-          syncPlayerDom();
+          enterScene('hub', SCENE_CONFIG.hub.defaultSpawn, true);
           renderPlots();
-          updateHud();
           return;
         }
         if (msg.type === 'ranch:classUpdate') {
@@ -3660,7 +4125,10 @@
           showToast('請先返回自己牧場先可以自由佈置喔！');
           return;
         }
-        ['buildModal', 'wardrobeModal', 'monstersModal', 'missionsModal', 'friendsModal', 'mailboxModal', 'ranchHelpModal'].forEach(mid => {
+        if (currentScene !== 'hub' && typeof enterScene === 'function') {
+          enterScene('hub', SCENE_CONFIG.hub.defaultSpawn, true);
+        }
+        ['buildModal', 'wardrobeModal', 'monstersModal', 'trainingRosterModal', 'missionsModal', 'friendsModal', 'mailboxModal', 'ranchHelpModal'].forEach(mid => {
           const m = document.getElementById(mid);
           if (m) m.classList.remove('open');
         });
@@ -3983,19 +4451,24 @@
         const activeDecor = (visitingPeer && visitingPeer.ranchPreview && visitingPeer.ranchPreview.decor)
           ? visitingPeer.ranchPreview.decor
           : (state.decor || defaultDecor());
-        renderDecorLayer(activeDecor);
-        renderWeatherLayer(activeDecor.weather || 'sunny');
-        const hideExtra = Boolean(visitingPeer || isEditLayoutMode);
+        const decorLayerEl = document.getElementById('decorLayer');
+        if (currentScene === 'hub') {
+          if (decorLayerEl) decorLayerEl.style.display = '';
+          renderDecorLayer(activeDecor);
+        } else if (decorLayerEl) {
+          decorLayerEl.style.display = 'none';
+          decorLayerEl.innerHTML = '';
+        }
+        const weatherKey = (currentScene === 'hub' || currentScene === 'training')
+          ? (activeDecor.weather || 'sunny')
+          : 'sunny';
+        renderWeatherLayer(weatherKey);
+        const hideExtra = Boolean(visitingPeer || isEditLayoutMode || currentScene !== 'hub');
         const mailHotspot = document.getElementById('mailboxHotspot');
         if (mailHotspot) mailHotspot.style.display = hideExtra ? 'none' : '';
         const trophySpot = document.getElementById('trophyStandHotspot');
         if (trophySpot) trophySpot.style.display = hideExtra ? 'none' : '';
-        const houseLabel = document.querySelector('#houseHotspot .house-label');
-        if (houseLabel) {
-          houseLabel.textContent = visitingPeer
-            ? `🏠 ${visitingPeer.nickname} 農舍`
-            : '🏠 農舍更衣室';
-        }
+        if (typeof renderSceneHotspots === 'function') renderSceneHotspots();
       }
 
       function waterAllPlots() {
@@ -4027,6 +4500,7 @@
         ensureToday(state);
         const isVisiting = Boolean(visitingPeer);
         const isEditing = !isVisiting && isEditLayoutMode;
+        const effectiveScene = isVisiting ? 'hub' : currentScene;
         document.getElementById('uiCoins').textContent = state.coins;
         document.getElementById('uiExp').textContent = state.exp;
         document.getElementById('uiPot').textContent = state.pot;
@@ -4038,7 +4512,18 @@
           topBar.classList.toggle('is-editing-layout', isEditing);
         }
         const stageElRef = document.getElementById('stage');
-        if (stageElRef) stageElRef.classList.toggle('is-editing-layout', isEditing);
+        if (stageElRef) {
+          stageElRef.classList.toggle('is-editing-layout', isEditing);
+          stageElRef.dataset.scene = effectiveScene;
+        }
+        const plotsLayerEl = document.getElementById('plotsLayer');
+        if (plotsLayerEl) plotsLayerEl.style.display = effectiveScene === 'hub' ? '' : 'none';
+
+        const sceneTitleEl = document.getElementById('uiSceneTitle');
+        if (sceneTitleEl) {
+          const cfg = SCENE_CONFIG[effectiveScene] || SCENE_CONFIG.hub;
+          sceneTitleEl.textContent = cfg.title || '🌱 小小休憩區：星靈像素牧場';
+        }
 
         const topHomeBrand = document.getElementById('topHomeBrand');
         if (topHomeBrand) topHomeBrand.hidden = isVisiting || isEditing;
@@ -4048,11 +4533,72 @@
         if (topEditBrand) topEditBrand.hidden = !isEditing;
 
         const homeDockGroup = document.getElementById('homeDockGroup');
-        if (homeDockGroup) homeDockGroup.hidden = isVisiting || isEditing;
+        if (homeDockGroup) homeDockGroup.hidden = isVisiting || isEditing || effectiveScene !== 'hub';
         const visitDockGroup = document.getElementById('visitDockGroup');
         if (visitDockGroup) visitDockGroup.hidden = !isVisiting;
         const editDockGroup = document.getElementById('editDockGroup');
         if (editDockGroup) editDockGroup.hidden = !isEditing;
+        const subSceneDockGroup = document.getElementById('subSceneDockGroup');
+        if (subSceneDockGroup) subSceneDockGroup.hidden = isVisiting || isEditing || effectiveScene === 'hub';
+
+        const sceneNavBar = document.getElementById('sceneNavBar');
+        if (sceneNavBar) {
+          sceneNavBar.hidden = isVisiting || isEditing;
+          sceneNavBar.querySelectorAll('.scene-nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.nav === effectiveScene);
+          });
+        }
+
+        if (!isVisiting && !isEditing && effectiveScene !== 'hub') {
+          const sWardrobe = document.getElementById('btnSubWardrobe');
+          if (sWardrobe) sWardrobe.hidden = effectiveScene !== 'house';
+          const sCafeShuffle = document.getElementById('btnSubCafeShuffle');
+          if (sCafeShuffle) sCafeShuffle.hidden = effectiveScene !== 'cafe';
+          const sCafeStatus = document.getElementById('uiSubCafeStatus');
+          if (sCafeStatus) {
+            sCafeStatus.hidden = effectiveScene !== 'cafe';
+            if (effectiveScene === 'cafe') {
+              const chatLeft = Math.max(0, MAX_DAILY_CAFE_CHATS - (state.daily.cafeChats || 0));
+              sCafeStatus.textContent = `☕ 在場 ${cafeHeroEntities.length}/${MAX_CAFE_HEROES} 位（每次隨機）· 今日傾計獎 ${chatLeft}/${MAX_DAILY_CAFE_CHATS}`;
+            }
+          }
+          const sTrainRoster = document.getElementById('btnSubTrainRoster');
+          if (sTrainRoster) {
+            sTrainRoster.hidden = effectiveScene !== 'training';
+            if (effectiveScene === 'training') {
+              sTrainRoster.textContent = `🏋️ 訓練陣容 (怪${getActiveTrainingMonsterIds().length}/${MAX_TRAIN_MONSTERS}·英${getActiveTrainingHeroIds().length}/${MAX_TRAIN_HEROES})`;
+            }
+          }
+          const sTrainClaim = document.getElementById('btnSubTrainClaim');
+          if (sTrainClaim) {
+            sTrainClaim.hidden = effectiveScene !== 'training';
+            if (effectiveScene === 'training') {
+              const tr = state.training || defaultTraining();
+              const remainCap = Math.max(0, MAX_DAILY_TRAIN_EXP - (state.daily.trainClaimedExp || 0));
+              const avail = Math.min(remainCap, Math.floor(Number(tr.pendingExpPacks) || 0));
+              const pct = Math.min(99, Math.floor((Number(tr.expProgress) || 0) * 100));
+              if (remainCap <= 0) {
+                sTrainClaim.textContent = `✨ 今日訓練EXP已滿 (${MAX_DAILY_TRAIN_EXP}/${MAX_DAILY_TRAIN_EXP})`;
+                sTrainClaim.classList.remove('active');
+              } else if (avail > 0) {
+                sTrainClaim.textContent = `✨ 領取訓練經驗 (+${avail} EXP包)`;
+                sTrainClaim.classList.add('active');
+              } else {
+                sTrainClaim.textContent = `⏳ 訓練經驗累積中 (${pct}%)`;
+                sTrainClaim.classList.remove('active');
+              }
+            }
+          }
+          const sTrainMath = document.getElementById('btnSubTrainMath');
+          if (sTrainMath) {
+            sTrainMath.hidden = effectiveScene !== 'training';
+            if (effectiveScene === 'training') {
+              const trainLeft = Math.max(0, MAX_DAILY_TRAIN - (state.daily.trainUsed || 0));
+              sTrainMath.textContent = `⚔️ 數理特訓 (${trainLeft}/${MAX_DAILY_TRAIN})`;
+              sTrainMath.disabled = trainLeft <= 0;
+            }
+          }
+        }
 
         if (isEditing) {
           const placedList = Array.isArray(state.decor && state.decor.placed) ? state.decor.placed : [];
@@ -4129,8 +4675,9 @@
         const dewLeft = Math.max(0, MAX_DAILY_DEW - state.daily.dewUsed);
         document.getElementById('btnMathDew').textContent = `✨ 數理甘露 (${dewLeft}/${MAX_DAILY_DEW})`;
         const maxMon = getMaxMonsters(state);
+        const activePastureCount = isVisiting ? state.activeMonsterIds.length : getActivePastureMonsterIds().length;
         const monBtn = document.getElementById('btnMonsters');
-        if (monBtn) monBtn.textContent = `🐾 牧場怪獸 (${isVisiting ? state.activeMonsterIds.length : monsterEntities.length}/${maxMon})`;
+        if (monBtn) monBtn.textContent = `🐾 牧場怪獸 (${activePastureCount}/${maxMon})`;
         const mTitle = document.getElementById('monstersTitle');
         if (mTitle) mTitle.textContent = `🐾 牧場放養名單（最多同時放養 ${maxMon} 隻）`;
 
@@ -4144,6 +4691,12 @@
         const mBtn = document.getElementById('btnMissions');
         mBtn.textContent = hasClaimable ? `📜 今日委託 (可領獎!)` : `📜 今日委託 (${completed}/${MISSION_DEFS.length})`;
         mBtn.classList.toggle('active', hasClaimable);
+        const sMissions = document.getElementById('btnSubMissions');
+        if (sMissions) {
+          sMissions.hidden = effectiveScene === 'training';
+          sMissions.textContent = hasClaimable ? `📜 今日委託 (可領獎!)` : `📜 今日委託 (${completed}/${MISSION_DEFS.length})`;
+          sMissions.classList.toggle('active', hasClaimable);
+        }
 
         const coop = getEffectiveClassCoop();
         const claimed = new Set(Array.isArray(state.coopWeek && state.coopWeek.claimedTiers) ? state.coopWeek.claimedTiers : []);
@@ -4158,13 +4711,13 @@
         const gb = Array.isArray(state.guestbook) ? state.guestbook : [];
         const unreadMail = gb.filter(g => g && Number(g.at) > lastRead).length;
         const mailDot = document.getElementById('mailboxBadgeDot');
-        if (mailDot) mailDot.classList.toggle('show', !isVisiting && !isEditing && unreadMail > 0);
+        if (mailDot) mailDot.classList.toggle('show', !isVisiting && !isEditing && effectiveScene === 'hub' && unreadMail > 0);
         const mailBtn = document.getElementById('btnMailbox');
         if (mailBtn) mailBtn.textContent = unreadMail > 0 ? `📬 牧場信箱 (${unreadMail}新!)` : `📬 牧場信箱 (${gb.length})`;
         const mailSpot = document.getElementById('mailboxHotspot');
-        if (mailSpot) mailSpot.style.display = (isVisiting || isEditing) ? 'none' : '';
+        if (mailSpot) mailSpot.style.display = (isVisiting || isEditing || effectiveScene !== 'hub') ? 'none' : '';
         const trophySpot = document.getElementById('trophyStandHotspot');
-        if (trophySpot) trophySpot.style.display = (isVisiting || isEditing) ? 'none' : '';
+        if (trophySpot) trophySpot.style.display = (isVisiting || isEditing || effectiveScene !== 'hub') ? 'none' : '';
 
         const dockActivityDot = document.getElementById('dockActivityDot');
         const dockActivityTrigger = document.getElementById('dockActivityTrigger');
@@ -4385,12 +4938,13 @@
       }
 
       /* =====================================================================
-         5. 主角與御三家 DOM 實體（多幀行走動態）
+         5. 四大分區路由、主角（男女小召喚師）、怪獸（牧場/訓練場）& 星軌書屋互動
          ===================================================================== */
       const entitiesLayer = document.getElementById('entitiesLayer');
 
       const player = {
-        x: 47.5, y: 63.5,
+        x: SCENE_CONFIG.hub.defaultSpawn.x,
+        y: SCENE_CONFIG.hub.defaultSpawn.y,
         tx: null, ty: null,
         flipped: false,
         walking: false,
@@ -4402,12 +4956,6 @@
       };
 
       function getActivePlayerVisual() {
-        if (state.avatarMode === 'hero') {
-          const hero = HEROES.find(h => h.id === state.heroId);
-          if (hero && (!allowedHeroIds || allowedHeroIds.has(hero.id))) {
-            return { img: hero.img, frames: hero.frames, alt: hero.name };
-          }
-        }
         const v = getOutfitVariant(state.outfitId, state.gender);
         return { img: v.img, frames: v.frames, alt: state.gender === 'f' ? '女召喚師' : '男召喚師' };
       }
@@ -4442,25 +4990,173 @@
       }
 
       const PASTURE_SPOTS = [
-        { x: 69.5, y: 71.0, flipped: false, wait: 1.5 },
-        { x: 76.5, y: 77.5, flipped: true,  wait: 2.3 },
-        { x: 84.0, y: 74.0, flipped: false, wait: 1.0 },
-        { x: 75.5, y: 67.5, flipped: false, wait: 1.9 }
+        { x: 65.0, y: 71.5, flipped: false, wait: 1.3 },
+        { x: 74.5, y: 69.5, flipped: true,  wait: 2.0 },
+        { x: 82.0, y: 75.5, flipped: true,  wait: 1.2 },
+        { x: 70.0, y: 79.5, flipped: false, wait: 1.8 }
       ];
 
+      const CAFE_SEATS = {
+        leftA:  { id: 'leftA',  table: 'left',  x: 18.8, y: 67.2, flipped: false, sitting: true },
+        leftB:  { id: 'leftB',  table: 'left',  x: 26.2, y: 69.2, flipped: true,  sitting: true },
+        rightA: { id: 'rightA', table: 'right', x: 75.5, y: 63.8, flipped: false, sitting: true },
+        rightB: { id: 'rightB', table: 'right', x: 83.4, y: 60.2, flipped: true,  sitting: true }
+      };
+
+      const CAFE_STAND_SPOTS = [
+        { x: 38.5, y: 53.5, flipped: true,  mode: 'read',    badge: '📖 閱讀書卷', walkX: 39.5, walkY: 57.5 },
+        { x: 43.0, y: 54.5, flipped: false, mode: 'read',    badge: '🌐 星象研究', walkX: 43.5, walkY: 58.5 },
+        { x: 62.0, y: 58.0, flipped: false, mode: 'counter', badge: '☕ 點飲特調', walkX: 57.5, walkY: 60.5 },
+        { x: 46.5, y: 66.5, flipped: false, mode: 'stroll',  badge: '🚶 書屋漫步' },
+        { x: 56.5, y: 71.5, flipped: true,  mode: 'stroll',  badge: '🚶 書屋漫步' }
+      ];
+
+      const CAFE_LORE_PAIRS = [
+        ['hero_caesar', 'hero_elden',   ['凱薩爾：呢杯伯爵茶泡得唔錯♪', '艾爾德：難得見陛下除下重盾放假～']],
+        ['hero_caesar', 'hero_noctis',  ['諾克提斯：窗外無異動，可安心品茶。', '凱薩爾：今日唔講政務，飲多杯咖啡啦。']],
+        ['hero_fey',    'hero_sylvas',  ['菲雅：希爾瓦斯老木頭，花果茶好香呀！', '希爾瓦斯：哈哈，少飲冰水對把聲同拉弓都好♪']],
+        ['hero_sylvas', 'hero_noah',    ['諾亞：前輩借我研究一下你角上塊晶石！', '希爾瓦斯：收好啲齒輪油漬先好埋嚟呀喂～']],
+        ['hero_malakor','hero_noctis',  ['馬爾科斯：呢本古籍啲算式幾有深度…', '諾克提斯：暗夜咖啡配古卷剛剛好。']],
+        ['hero_serafina','hero_thorin', ['索倫：再嚟兩客鬆餅！打完木樁超肚餓！', '賽拉菲娜：睇住呀，唔好整跌熱咖啡落件披風♪']],
+        ['hero_lucia',  'hero_elden',   ['露西亞：飲杯暖牛奶休息下再繼續練習啦～', '艾爾德：多謝聖女，感覺體力即刻回滿！']],
+        ['hero_selina', 'hero_elijah',  ['席琳娜：我用星盤計好今日最旺答題運勢囉♪', '伊利亞：念力茶壺已斟滿，慢慢飲～']]
+      ];
+
+      const TRAINING_STATIONS = {
+        sparPair: [
+          { x: 44.0, y: 49.0, flipped: false, mode: 'spar',   badge: '⚔️ 對戰切磋' },
+          { x: 56.0, y: 49.0, flipped: true,  mode: 'spar',   badge: '⚔️ 對戰切磋' }
+        ],
+        solo: [
+          { x: 21.5, y: 45.5, flipped: true,  mode: 'dummy',  badge: '🪵 猛擊木樁' },
+          { x: 27.5, y: 40.5, flipped: true,  mode: 'dummy',  badge: '🪵 猛擊木樁' },
+          { x: 30.5, y: 61.5, flipped: true,  mode: 'bag',    badge: '🥊 拳擊沙包' },
+          { x: 68.5, y: 42.5, flipped: false, mode: 'target', targetX: 77.8, targetY: 37.5, badge: '🎯 精準打靶' },
+          { x: 73.5, y: 47.5, flipped: false, mode: 'target', targetX: 84.2, targetY: 43.0, badge: '🎯 精準打靶' },
+          { x: 41.5, y: 28.0, flipped: false, mode: 'hurdle', badge: '💨 敏捷跨欄' },
+          { x: 56.5, y: 27.5, flipped: true,  mode: 'weapon', badge: '🛡️ 兵器演練' },
+          { x: 33.5, y: 36.0, flipped: true,  mode: 'dummy',  badge: '🪵 猛擊木樁' }
+        ]
+      };
+
       let monsterEntities = [];
+      let cafeHeroEntities = [];
       let hostNpcEl = null;
 
-      function rebuildPastureMonsters() {
-        const prevMap = new Map(monsterEntities.map(m => [m.id, m]));
-        monsterEntities.forEach(m => {
-          if (m.el && m.el.parentNode) m.el.remove();
-        });
+      function getActivePastureMonsterIds() {
+        return (Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : [])
+          .filter(id => MONSTER_CATALOG.some(m => m.id === id) && (!allowedMonsterIds || allowedMonsterIds.has(id)))
+          .slice(0, getMaxMonsters(state));
+      }
+
+      function getActiveTrainingMonsterIds() {
+        const tr = state.training || defaultTraining();
+        return (Array.isArray(tr.monsterIds) ? tr.monsterIds : [])
+          .filter(id => MONSTER_CATALOG.some(m => m.id === id) && (!allowedMonsterIds || allowedMonsterIds.has(id)))
+          .slice(0, MAX_TRAIN_MONSTERS);
+      }
+
+      function getActiveTrainingHeroIds() {
+        const tr = state.training || defaultTraining();
+        return (Array.isArray(tr.heroIds) ? tr.heroIds : [])
+          .filter(id => HEROES.some(h => h.id === id) && (!allowedHeroIds || allowedHeroIds.has(id)))
+          .slice(0, MAX_TRAIN_HEROES);
+      }
+
+      function sanitizeAllowedPools() {
+        const maxMon = getMaxMonsters(state);
+        if (allowedMonsterIds) {
+          state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id)).slice(0, maxMon);
+          if (!state.activeMonsterIds.length) {
+            state.activeMonsterIds = MONSTER_CATALOG.filter(m => allowedMonsterIds.has(m.id)).slice(0, maxMon).map(m => m.id);
+          }
+          state.training.monsterIds = state.training.monsterIds.filter(id => allowedMonsterIds.has(id)).slice(0, MAX_TRAIN_MONSTERS);
+          if (!state.training.monsterIds.length) {
+            const avail = MONSTER_CATALOG.filter(m => allowedMonsterIds.has(m.id)).map(m => m.id);
+            state.training.monsterIds = avail.slice(-MAX_TRAIN_MONSTERS);
+          }
+        }
+        if (allowedHeroIds) {
+          state.training.heroIds = state.training.heroIds.filter(id => allowedHeroIds.has(id)).slice(0, MAX_TRAIN_HEROES);
+          if (!state.training.heroIds.length) {
+            state.training.heroIds = HEROES.filter(h => allowedHeroIds.has(h.id)).slice(0, MAX_TRAIN_HEROES).map(h => h.id);
+          }
+        }
+      }
+
+      function clearMonsterEntities() {
+        monsterEntities.forEach(m => { if (m.el && m.el.parentNode) m.el.remove(); });
         monsterEntities = [];
         if (hostNpcEl && hostNpcEl.parentNode) {
           hostNpcEl.remove();
           hostNpcEl = null;
         }
+      }
+
+      function clearHeroEntities() {
+        cafeHeroEntities.forEach(h => { if (h.el && h.el.parentNode) h.el.remove(); });
+        cafeHeroEntities = [];
+      }
+
+      function tickTrainingIdleExp(nowMs = Date.now(), forceSave = false) {
+        ensureToday(state);
+        const tr = state.training;
+        if (!tr) return;
+        const last = Math.max(0, Number(tr.lastTickAt) || nowMs);
+        const elapsedMs = Math.max(0, Math.min(24 * 3600 * 1000, nowMs - last));
+        if (elapsedMs < 15000 && !forceSave) return;
+
+        const hours = elapsedMs / 3600000;
+        const tMons = getActiveTrainingMonsterIds();
+        const tHeroes = getActiveTrainingHeroIds();
+        const totalTrainees = tMons.length + tHeroes.length;
+        if (totalTrainees > 0 && hours > 0) {
+          if (!tr.memberExp || typeof tr.memberExp !== 'object') tr.memberExp = {};
+          [...tMons, ...tHeroes].forEach(id => {
+            tr.memberExp[id] = Math.round(((Number(tr.memberExp[id]) || 0) + hours * 10) * 10) / 10;
+          });
+          const ratePerHour = 0.25 + 0.08 * totalTrainees;
+          const totalProg = (Number(tr.expProgress) || 0) + hours * ratePerHour;
+          const packs = Math.floor(totalProg);
+          const nextPending = Math.min(MAX_DAILY_TRAIN_EXP, (Number(tr.pendingExpPacks) || 0) + packs);
+          tr.pendingExpPacks = nextPending;
+          tr.expProgress = nextPending >= MAX_DAILY_TRAIN_EXP ? 0 : Math.max(0, totalProg - packs);
+        }
+        tr.lastTickAt = nowMs;
+        if (forceSave) saveState();
+      }
+
+      function claimTrainingExp() {
+        ensureToday(state);
+        tickTrainingIdleExp(Date.now(), false);
+        const tr = state.training;
+        const remainCap = Math.max(0, MAX_DAILY_TRAIN_EXP - (state.daily.trainClaimedExp || 0));
+        if (remainCap <= 0) {
+          showToast(`✨ 今日已領滿訓練場 ${MAX_DAILY_TRAIN_EXP} 個經驗包，聽日再繼續特訓收穫啦！`);
+          return;
+        }
+        const avail = Math.min(remainCap, Math.floor(Number(tr.pendingExpPacks) || 0));
+        if (avail <= 0) {
+          const pct = Math.min(99, Math.floor((Number(tr.expProgress) || 0) * 100));
+          showToast(`⏳ 訓練經驗包累積中（${pct}%），請安排更多夥伴訓練或稍後再領！`);
+          return;
+        }
+        tr.pendingExpPacks = Math.max(0, (Number(tr.pendingExpPacks) || 0) - avail);
+        state.daily.trainClaimedExp = (state.daily.trainClaimedExp || 0) + avail;
+        state.exp += avail;
+
+        monsterEntities.forEach(m => spawnFx(m.x, m.y - 5, '✨', 3));
+        cafeHeroEntities.forEach(h => spawnFx(h.x, h.y - 5, '✨', 3));
+        updateHud();
+        saveState();
+        syncToParent({ exp: avail });
+        showToast(`📗 成功領取訓練場時間累積獎勵 +${avail} EXP包！（今日已領 ${state.daily.trainClaimedExp}/${MAX_DAILY_TRAIN_EXP}）`);
+      }
+
+      function rebuildPastureMonsters() {
+        const prevMap = new Map(monsterEntities.map(m => [m.id, m]));
+        clearMonsterEntities();
+        if (currentScene !== 'hub') return;
 
         let desiredIds = [];
         if (visitingPeer) {
@@ -4468,9 +5164,9 @@
           const av = getPeerAvatarSrc(rp);
           const npc = document.createElement('div');
           npc.className = 'entity host-entity';
-          npc.style.left = '35.5%';
-          npc.style.top = '56.5%';
-          npc.style.zIndex = 568;
+          npc.style.left = '28.5%';
+          npc.style.top = '52.0%';
+          npc.style.zIndex = 522;
           npc.innerHTML = `<div class="host-name-tag">${escapeHtmlLocal(visitingPeer.nickname)}</div><div class="entity-shadow"></div><img src="${av.src}" alt="${escapeHtmlLocal(visitingPeer.nickname)}" draggable="false" />`;
           entitiesLayer.appendChild(npc);
           hostNpcEl = npc;
@@ -4480,20 +5176,14 @@
             .filter(id => MONSTER_CATALOG.some(c => c.id === id))
             .slice(0, peerMax);
         } else {
-          const eligibleSet = new Set(
-            MONSTER_CATALOG
-              .filter(cfg => !allowedMonsterIds || allowedMonsterIds.has(cfg.id))
-              .map(cfg => cfg.id)
-          );
-          desiredIds = (Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : [])
-            .filter(id => eligibleSet.has(id))
-            .slice(0, getMaxMonsters(state));
+          desiredIds = getActivePastureMonsterIds();
         }
 
         desiredIds.forEach((id, idx) => {
           const cfg = MONSTER_CATALOG.find(c => c.id === id);
           if (!cfg) return;
           const prev = prevMap.get(id);
+          const keepPos = prev && !prev.trainMode;
           const spot = PASTURE_SPOTS[idx % PASTURE_SPOTS.length];
           const m = {
             id: cfg.id,
@@ -4501,13 +5191,14 @@
             idleImg: cfg.idleImg,
             walkFrames: cfg.walkFrames,
             extraClass: cfg.extraClass || '',
-            x: prev ? prev.x : spot.x,
-            y: prev ? prev.y : spot.y,
-            tx: prev ? prev.tx : spot.x,
-            ty: prev ? prev.ty : spot.y,
-            wait: prev ? prev.wait : spot.wait,
-            flipped: prev ? prev.flipped : spot.flipped,
+            x: keepPos ? prev.x : spot.x,
+            y: keepPos ? prev.y : spot.y,
+            tx: keepPos ? prev.tx : spot.x,
+            ty: keepPos ? prev.ty : spot.y,
+            wait: keepPos ? prev.wait : spot.wait,
+            flipped: keepPos ? prev.flipped : spot.flipped,
             moving: false,
+            trainMode: '',
             animTimer: 0,
             animIdx: 0,
             lastSrc: '',
@@ -4525,7 +5216,8 @@
           el.addEventListener('click', (e) => {
             if (isEditLayoutMode) return;
             e.stopPropagation();
-            walkTo(Math.max(54, m.x - 6), Math.min(82, m.y), () => petMonster(m));
+            const b = SCENE_CONFIG.hub.walkBounds;
+            walkTo(Math.max(b.minX, m.x - 5.5), Math.min(b.maxY, m.y), () => petMonster(m));
           });
           m.el = el;
           m.imgEl = el.querySelector('img');
@@ -4537,15 +5229,370 @@
         });
       }
 
+      function shuffleArr(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+        }
+        return copy;
+      }
+
+      let activeCafePairChats = [];
+      function buildCafeActivities() {
+        clearHeroEntities();
+        activeCafePairChats = [];
+        if (currentScene !== 'cafe') return;
+
+        const eligible = HEROES.filter(h => !allowedHeroIds || allowedHeroIds.has(h.id));
+        if (!eligible.length) return;
+        const eligibleIds = new Set(eligible.map(h => h.id));
+
+        // 盡可能抽出至少一對宿命拍檔一齊飲咖啡談天
+        const validPairs = shuffleArr(CAFE_LORE_PAIRS.filter(([a, b]) => eligibleIds.has(a) && eligibleIds.has(b)));
+        const chosenSet = new Set();
+        const pairA = validPairs[0] || null;
+        const pairB = validPairs.find(([a, b]) => pairA && a !== pairA[0] && a !== pairA[1] && b !== pairA[0] && b !== pairA[1]) || null;
+        if (pairA) { chosenSet.add(pairA[0]); chosenSet.add(pairA[1]); }
+        if (pairB && chosenSet.size + 2 <= MAX_CAFE_HEROES) { chosenSet.add(pairB[0]); chosenSet.add(pairB[1]); }
+
+        shuffleArr(eligible).forEach(h => {
+          if (chosenSet.size < MAX_CAFE_HEROES) chosenSet.add(h.id);
+        });
+        const chosenIds = [...chosenSet].slice(0, MAX_CAFE_HEROES);
+
+        // 配置左桌、右桌坐姿（兩人對坐傾偈／單人悠閒飲茶）及書架／吧台／散步站姿
+        const seatAssignments = new Map();
+        const usedIds = new Set();
+        const reservePairAt = (pair, s1, s2) => {
+          if (!pair || usedIds.has(pair[0]) || usedIds.has(pair[1])) return false;
+          seatAssignments.set(pair[0], { ...s1, badge: '☕ 談天品茶' });
+          seatAssignments.set(pair[1], { ...s2, badge: '☕ 談天品茶' });
+          usedIds.add(pair[0]);
+          usedIds.add(pair[1]);
+          activeCafePairChats.push({ idA: pair[0], idB: pair[1], lines: pair[2] });
+          return true;
+        };
+
+        const flipTables = Math.random() < 0.5;
+        if (pairA) {
+          if (flipTables) reservePairAt(pairA, CAFE_SEATS.rightA, CAFE_SEATS.rightB);
+          else reservePairAt(pairA, CAFE_SEATS.leftA, CAFE_SEATS.leftB);
+        }
+        if (pairB && Math.random() < 0.72) {
+          if (flipTables) reservePairAt(pairB, CAFE_SEATS.leftA, CAFE_SEATS.leftB);
+          else reservePairAt(pairB, CAFE_SEATS.rightA, CAFE_SEATS.rightB);
+        }
+
+        // 若未湊成對或仍有空椅，再安排 1~2 位單人坐低嘆咖啡
+        const freeChairs = Object.values(CAFE_SEATS).filter(s => ![...seatAssignments.values()].some(a => a.id === s.id));
+        const standPool = shuffleArr(CAFE_STAND_SPOTS);
+        const remaining = chosenIds.filter(id => !usedIds.has(id));
+
+        remaining.forEach((id, i) => {
+          if (freeChairs.length && (seatAssignments.size < 2 || (i === 0 && Math.random() < 0.6))) {
+            const seat = freeChairs.shift();
+            seatAssignments.set(id, { ...seat, badge: '☕ 嘆杯咖啡' });
+          } else {
+            const st = standPool.shift() || CAFE_STAND_SPOTS[CAFE_STAND_SPOTS.length - 1];
+            seatAssignments.set(id, { ...st, sitting: false });
+          }
+        });
+
+        chosenIds.forEach(id => {
+          const cfg = HEROES.find(c => c.id === id);
+          if (!cfg) return;
+          const slot = seatAssignments.get(id) || { x: 48, y: 65, flipped: false, sitting: false, mode: 'stroll', badge: '🚶 漫步' };
+          const h = {
+            id: cfg.id,
+            name: cfg.name,
+            idleImg: slot.sitting && cfg.sitImg ? cfg.sitImg : cfg.img,
+            walkFrames: cfg.frames,
+            lines: cfg.lines || ['歡迎來到星軌咖啡書屋♪'],
+            sitting: Boolean(slot.sitting),
+            mode: slot.sitting ? 'sit' : (slot.mode || 'stroll'),
+            badge: slot.badge || '',
+            x: slot.x,
+            y: slot.y,
+            tx: slot.x,
+            ty: slot.y,
+            wait: 1.5 + Math.random() * 2.5,
+            flipped: Boolean(slot.flipped),
+            moving: false,
+            animTimer: 0,
+            animIdx: 0,
+            lastSrc: '',
+            el: null,
+            imgEl: null,
+            bubbleEl: null
+          };
+          const el = document.createElement('div');
+          el.className = 'entity npc-hero-entity' + (h.sitting ? ' is-sitting' : '');
+          el.innerHTML = `
+            <div class="speech-bubble"></div>
+            ${h.badge ? `<div class="activity-pill">${h.badge}</div>` : ''}
+            <div class="entity-shadow"></div>
+            <div class="sprite-wrap"><img src="${h.idleImg}" alt="${cfg.name}" draggable="false" /></div>
+          `;
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const b = SCENE_CONFIG.cafe.walkBounds;
+            const targetX = slot.walkX != null ? slot.walkX : (h.x > 50 ? Math.max(b.minX, h.x - 6.0) : Math.min(b.maxX, h.x + 6.0));
+            const targetY = slot.walkY != null ? slot.walkY : Math.min(b.maxY, h.y + 2.5);
+            walkTo(targetX, targetY, () => chatWithHero(h));
+          });
+          h.el = el;
+          h.imgEl = el.querySelector('img');
+          h.lastSrc = h.idleImg;
+          h.bubbleEl = el.querySelector('.speech-bubble');
+          entitiesLayer.appendChild(el);
+          syncCafeHeroDom(h);
+          cafeHeroEntities.push(h);
+        });
+      }
+
+      function rebuildTrainingEntities() {
+        clearMonsterEntities();
+        clearHeroEntities();
+        if (currentScene !== 'training') return;
+
+        const tMonIds = getActiveTrainingMonsterIds();
+        const tHeroIds = getActiveTrainingHeroIds();
+        const members = shuffleArr([
+          ...tMonIds.map(id => ({ kind: 'monster', id })),
+          ...tHeroIds.map(id => ({ kind: 'hero', id }))
+        ]);
+        if (!members.length) return;
+
+        const assignedSlots = [];
+        // 若至少有 2 位訓練成員，優先抽選 2 位進入中央對戰圈互相切磋
+        if (members.length >= 2) {
+          assignedSlots.push({ member: members.shift(), slot: TRAINING_STATIONS.sparPair[0] });
+          assignedSlots.push({ member: members.shift(), slot: TRAINING_STATIONS.sparPair[1] });
+        }
+        const soloPool = shuffleArr(TRAINING_STATIONS.solo);
+        members.forEach((mb, idx) => {
+          const slot = soloPool[idx % soloPool.length];
+          assignedSlots.push({ member: mb, slot });
+        });
+
+        assignedSlots.forEach(({ member, slot }) => {
+          if (member.kind === 'monster') {
+            const cfg = MONSTER_CATALOG.find(c => c.id === member.id);
+            if (!cfg) return;
+            const mxp = Math.floor(Number((state.training && state.training.memberExp && state.training.memberExp[cfg.id]) || 0));
+            const m = {
+              id: cfg.id,
+              name: cfg.name,
+              idleImg: cfg.idleImg,
+              walkFrames: cfg.walkFrames,
+              extraClass: cfg.extraClass || '',
+              x: slot.x,
+              y: slot.y,
+              tx: slot.x,
+              ty: slot.y,
+              wait: 99,
+              flipped: Boolean(slot.flipped),
+              moving: false,
+              trainMode: slot.mode,
+              targetX: slot.targetX || null,
+              targetY: slot.targetY || null,
+              animTimer: Math.random() * 0.3,
+              animIdx: 0,
+              lastSrc: '',
+              el: null,
+              imgEl: null,
+              bubbleEl: null
+            };
+            const el = document.createElement('div');
+            el.className = `entity monster-entity monster-${cfg.id}${cfg.extraClass ? ' ' + cfg.extraClass : ''} is-training train-${slot.mode}`;
+            el.innerHTML = `
+              <div class="speech-bubble"></div>
+              <div class="activity-pill">${slot.badge} · 經驗 ${mxp}</div>
+              <div class="entity-shadow"></div>
+              <div class="sprite-wrap"><img src="${m.idleImg}" alt="${cfg.name}" draggable="false" /></div>
+            `;
+            el.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const b = SCENE_CONFIG.training.walkBounds;
+              walkTo(
+                Math.max(b.minX, Math.min(b.maxX, m.x + (m.x > 50 ? -5.5 : 5.5))),
+                Math.max(b.minY, Math.min(b.maxY, m.y + 3)),
+                () => petMonster(m)
+              );
+            });
+            m.el = el;
+            m.imgEl = el.querySelector('img');
+            m.lastSrc = m.idleImg;
+            m.bubbleEl = el.querySelector('.speech-bubble');
+            entitiesLayer.appendChild(el);
+            syncMonsterDom(m);
+            monsterEntities.push(m);
+          } else {
+            const cfg = HEROES.find(c => c.id === member.id);
+            if (!cfg) return;
+            const hxp = Math.floor(Number((state.training && state.training.memberExp && state.training.memberExp[cfg.id]) || 0));
+            const h = {
+              id: cfg.id,
+              name: cfg.name,
+              idleImg: cfg.img,
+              walkFrames: cfg.frames,
+              lines: cfg.lines || ['一齊專心特訓提升戰力！'],
+              sitting: false,
+              mode: 'train',
+              trainMode: slot.mode,
+              targetX: slot.targetX || null,
+              targetY: slot.targetY || null,
+              x: slot.x,
+              y: slot.y,
+              tx: slot.x,
+              ty: slot.y,
+              wait: 99,
+              flipped: Boolean(slot.flipped),
+              moving: false,
+              animTimer: Math.random() * 0.3,
+              animIdx: 0,
+              lastSrc: '',
+              el: null,
+              imgEl: null,
+              bubbleEl: null
+            };
+            const el = document.createElement('div');
+            el.className = `entity npc-hero-entity is-training train-${slot.mode}`;
+            el.innerHTML = `
+              <div class="speech-bubble"></div>
+              <div class="activity-pill">${slot.badge} · 經驗 ${hxp}</div>
+              <div class="entity-shadow"></div>
+              <div class="sprite-wrap"><img src="${h.idleImg}" alt="${cfg.name}" draggable="false" /></div>
+            `;
+            el.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const b = SCENE_CONFIG.training.walkBounds;
+              walkTo(
+                Math.max(b.minX, Math.min(b.maxX, h.x + (h.x > 50 ? -5.5 : 5.5))),
+                Math.max(b.minY, Math.min(b.maxY, h.y + 3)),
+                () => chatWithHero(h)
+              );
+            });
+            h.el = el;
+            h.imgEl = el.querySelector('img');
+            h.lastSrc = h.idleImg;
+            h.bubbleEl = el.querySelector('.speech-bubble');
+            entitiesLayer.appendChild(el);
+            syncCafeHeroDom(h);
+            cafeHeroEntities.push(h);
+          }
+        });
+      }
+
+      function rebuildSceneEntities() {
+        if (currentScene === 'hub') {
+          clearHeroEntities();
+          rebuildPastureMonsters();
+        } else if (currentScene === 'cafe') {
+          clearMonsterEntities();
+          buildCafeActivities();
+        } else if (currentScene === 'training') {
+          rebuildTrainingEntities();
+        } else {
+          clearMonsterEntities();
+          clearHeroEntities();
+        }
+      }
+
+      function tickAmbientSceneChatter() {
+        if (document.querySelector('.modal-backdrop.open')) return;
+        if (currentScene === 'cafe' && activeCafePairChats.length) {
+          const pick = activeCafePairChats[Math.floor(Math.random() * activeCafePairChats.length)];
+          const showOnFirst = Math.random() < 0.5;
+          const targetId = showOnFirst ? pick.idA : pick.idB;
+          const line = showOnFirst ? pick.lines[0] : pick.lines[1];
+          const ent = cafeHeroEntities.find(h => h.id === targetId);
+          if (ent && ent.bubbleEl) {
+            ent.bubbleEl.textContent = line;
+            ent.bubbleEl.classList.add('show');
+            clearTimeout(ent._bTimer);
+            ent._bTimer = setTimeout(() => ent.bubbleEl.classList.remove('show'), 2800);
+            spawnFx(ent.x, ent.y - 7, '☕', 1);
+          }
+        } else if (currentScene === 'training') {
+          const allTrainees = [...monsterEntities, ...cafeHeroEntities];
+          if (!allTrainees.length) return;
+          const sparCount = allTrainees.filter(t => t.trainMode === 'spar').length;
+          if (sparCount >= 2) spawnFx(50.0, 45.0, '⚔️', 2);
+          const pick = allTrainees[Math.floor(Math.random() * allTrainees.length)];
+          if (pick.trainMode === 'target' && pick.targetX) {
+            spawnFx(pick.targetX, pick.targetY, '🎯', 2);
+          } else if (pick.trainMode === 'dummy' || pick.trainMode === 'bag') {
+            spawnFx(pick.x - 3.5, pick.y - 4.5, '💥', 2);
+          } else if (pick.trainMode === 'hurdle' || pick.trainMode === 'weapon') {
+            spawnFx(pick.x, pick.y - 5, '💦', 2);
+          }
+        }
+      }
+
       function syncMonsterDom(m) {
         m.el.style.left = m.x + '%';
         m.el.style.top = m.y + '%';
         m.el.style.zIndex = Math.round(m.y * 10);
         m.el.classList.toggle('flipped', m.flipped);
-        const nextSrc = m.moving ? m.walkFrames[m.animIdx % m.walkFrames.length] : m.idleImg;
+        const animateWalk = m.moving || Boolean(m.trainMode);
+        const nextSrc = animateWalk ? m.walkFrames[m.animIdx % m.walkFrames.length] : m.idleImg;
         if (m.lastSrc !== nextSrc) {
           m.imgEl.src = nextSrc;
           m.lastSrc = nextSrc;
+        }
+      }
+
+      function syncCafeHeroDom(h) {
+        h.el.style.left = h.x + '%';
+        h.el.style.top = h.y + '%';
+        h.el.style.zIndex = h.sitting ? Math.round(h.y * 10) + 2 : Math.round(h.y * 10);
+        h.el.classList.toggle('flipped', h.flipped);
+        let nextSrc = h.idleImg;
+        if (!h.sitting && (h.moving || h.mode === 'train')) {
+          nextSrc = h.walkFrames[h.animIdx % h.walkFrames.length];
+        }
+        if (h.lastSrc !== nextSrc) {
+          h.imgEl.src = nextSrc;
+          h.lastSrc = nextSrc;
+        }
+      }
+
+      function chatWithHero(h) {
+        ensureToday(state);
+        h.el.classList.remove('hopping');
+        void h.el.offsetWidth;
+        h.el.classList.add('hopping');
+
+        const arr = (h.lines && h.lines.length) ? h.lines : ['今日過得點呀？一齊加油！'];
+        h.bubbleEl.textContent = arr[Math.floor(Math.random() * arr.length)];
+        h.bubbleEl.classList.add('show');
+        clearTimeout(h._bTimer);
+        h._bTimer = setTimeout(() => h.bubbleEl.classList.remove('show'), 2600);
+
+        if (!state.heroStats || typeof state.heroStats !== 'object') state.heroStats = {};
+        if (!state.heroStats[h.id]) state.heroStats[h.id] = { bond: 1, lastChatDay: '' };
+        const hStat = state.heroStats[h.id];
+        const today = getHktDateStr();
+
+        if (hStat.lastChatDay !== today && state.daily.cafeChats < MAX_DAILY_CAFE_CHATS) {
+          hStat.lastChatDay = today;
+          hStat.bond += 1;
+          state.daily.cafeChats += 1;
+          state.coins += 5;
+          spawnFx(h.x, h.y - 6, currentScene === 'training' ? '⚔️' : '☕', 4);
+          spawnFx(h.x, h.y - 8, '✨', 3);
+          showToast(`💬 同【${h.name}】打招呼互動 +5 金幣！（羈絆 Lv.${hStat.bond} · 今日獎勵 ${state.daily.cafeChats}/${MAX_DAILY_CAFE_CHATS}）`);
+          updateHud();
+          saveState();
+          syncToParent({ coins: 5 });
+        } else {
+          hStat.bond += (hStat.lastChatDay !== today ? 1 : 0);
+          if (hStat.lastChatDay !== today) hStat.lastChatDay = today;
+          spawnFx(h.x, h.y - 6, '❤️', 3);
+          showToast(`💬 【${h.name}】對你點頭鼓勵！（羈絆 Lv.${hStat.bond}）`);
+          saveState();
         }
       }
 
@@ -4602,9 +5649,137 @@
         }
       }
 
+      function renderSceneHotspots() {
+        const layer = document.getElementById('sceneHotspotsLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        if (isEditLayoutMode && currentScene === 'hub') return;
+        const cfg = SCENE_CONFIG[currentScene] || SCENE_CONFIG.hub;
+
+        (cfg.hotspots || []).forEach(hs => {
+          const el = document.createElement('div');
+          el.className = 'indoor-hotspot';
+          el.dataset.hotspotId = hs.id;
+          el.style.left = hs.x + '%';
+          el.style.top = hs.y + '%';
+          el.style.width = hs.w + '%';
+          el.style.height = hs.h + '%';
+          let badgeText = hs.badge;
+          if (visitingPeer && hs.id === 'hs_house') {
+            badgeText = `🏠 ${visitingPeer.nickname} 小屋`;
+          }
+          el.innerHTML = `<span class="house-label">${badgeText}</span>`;
+          el.addEventListener('click', (e) => {
+            if (isEditLayoutMode) return;
+            e.stopPropagation();
+            if (visitingPeer) {
+              walkTo(hs.walkX, hs.walkY, () => {
+                if (hs.id === 'hs_house') {
+                  showToast(`🏡 呢度係【${visitingPeer.nickname}】嘅主角小屋，用下方貼紙可以打氣讚好喔～`);
+                } else if (hs.id === 'hs_pond') {
+                  spawnFx(17.5, 75.5, '✨', 5);
+                  showToast(`🪷 【${visitingPeer.nickname}】嘅星願池塘波光粼粼～`);
+                } else {
+                  showToast(`🏡 正在參觀【${visitingPeer.nickname}】嘅牧場，先返回自己牧場再進入室內區喔～`);
+                }
+              });
+              return;
+            }
+            walkTo(hs.walkX, hs.walkY, () => {
+              if (hs.type === 'portal') {
+                enterScene(hs.targetScene);
+              } else if (hs.type === 'action') {
+                if (hs.action === 'wardrobe') openWardrobe();
+                else if (hs.action === 'missions') { renderMissions(); missionsModal.classList.add('open'); }
+                else if (hs.action === 'trainMath') openTrainingQuiz();
+                else if (hs.action === 'shuffleCafe') {
+                  buildCafeActivities();
+                  spawnFx(45, 58, '☕', 4);
+                  showToast('📚 翻開星靈典籍！咖啡廳英雄們又展開新一段聯誼話題～');
+                }
+              } else if (hs.type === 'toast') {
+                spawnFx(hs.x, hs.y, '✨', 5);
+                showToast(hs.msg);
+              }
+            });
+          });
+          layer.appendChild(el);
+        });
+
+        if (visitingPeer) return;
+
+        (cfg.portals || []).forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'portal-hotspot';
+          el.dataset.portalId = p.id;
+          el.style.left = p.x + '%';
+          el.style.top = p.y + '%';
+          el.style.width = '7%';
+          el.style.height = '9%';
+          el.title = p.label;
+          el.innerHTML = `<div class="portal-ring"></div>${currentScene === 'hub' ? '' : `<span class="house-label">🚪 ${p.label}</span>`}`;
+          el.addEventListener('click', (e) => {
+            if (isEditLayoutMode) return;
+            e.stopPropagation();
+            walkTo(p.x, p.y, () => enterScene(p.targetScene, p.targetSpawn));
+          });
+          layer.appendChild(el);
+        });
+      }
+
+      let isTransitioning = false;
+      function enterScene(targetScene, spawnOverride = null, instant = false) {
+        const nextCfg = SCENE_CONFIG[targetScene];
+        if (!nextCfg || isTransitioning) return;
+        if (visitingPeer && targetScene !== 'hub') {
+          showToast('請先返回自己牧場再切換其他場景喔！');
+          return;
+        }
+        if (isEditLayoutMode && targetScene !== 'hub') {
+          exitEditLayoutMode(true);
+        }
+
+        const applyScene = () => {
+          tickTrainingIdleExp(Date.now(), false);
+          currentScene = targetScene;
+          portalCooldownUntil = performance.now() + 1400;
+          const mapBgEl = document.getElementById('mapBg');
+          if (mapBgEl) mapBgEl.src = ASSET_PATHS[nextCfg.bgKey] || ASSET_PATHS.bg;
+          player.tx = null;
+          player.ty = null;
+          player.pending = null;
+          player.walking = false;
+          const sp = spawnOverride || nextCfg.defaultSpawn;
+          player.x = sp.x;
+          player.y = sp.y;
+          renderStageAppearance();
+          renderSceneHotspots();
+          rebuildSceneEntities();
+          syncPlayerDom();
+          updateHud();
+        };
+
+        if (instant) {
+          applyScene();
+          return;
+        }
+
+        const fadeEl = document.getElementById('sceneFade');
+        isTransitioning = true;
+        if (fadeEl) fadeEl.classList.add('active');
+        setTimeout(() => {
+          applyScene();
+          setTimeout(() => {
+            if (fadeEl) fadeEl.classList.remove('active');
+            isTransitioning = false;
+          }, 90);
+        }, 210);
+      }
+
       function walkTo(tx, ty, onArrive = null) {
-        player.tx = Math.max(32, Math.min(86, tx));
-        player.ty = Math.max(36, Math.min(88, ty));
+        const b = (SCENE_CONFIG[currentScene] || SCENE_CONFIG.hub).walkBounds;
+        player.tx = Math.max(b.minX, Math.min(b.maxX, tx));
+        player.ty = Math.max(b.minY, Math.min(b.maxY, ty));
         player.pending = onArrive;
       }
 
@@ -4623,7 +5798,7 @@
           }
           return;
         }
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button') || e.target.closest('.portal-hotspot') || e.target.closest('.indoor-hotspot')) return;
         const rect = stageEl.getBoundingClientRect();
         const xPct = ((e.clientX - rect.left) / rect.width) * 100;
         const yPct = ((e.clientY - rect.top) / rect.height) * 100;
@@ -4636,25 +5811,6 @@
         walkTo(xPct, yPct, null);
       });
 
-      document.getElementById('houseHotspot').addEventListener('click', (e) => {
-        if (isEditLayoutMode) return;
-        e.stopPropagation();
-        if (visitingPeer) {
-          walkTo(37, 56, () => showToast(`🏡 呢度係【${visitingPeer.nickname}】嘅星靈農舍，用下方貼紙可以打氣讚好喔～`));
-          return;
-        }
-        walkTo(37, 56, () => openWardrobe());
-      });
-
-      document.getElementById('pondHotspot').addEventListener('click', (e) => {
-        if (isEditLayoutMode) return;
-        e.stopPropagation();
-        spawnFx(20, 82, '✨', 5);
-        showToast(visitingPeer
-          ? `🪷 【${visitingPeer.nickname}】嘅星願池塘波光粼粼～`
-          : '🪷 星願池塘波光粼粼，心情好放鬆～');
-      });
-
       const trophyHotspotEl = document.getElementById('trophyStandHotspot');
       if (trophyHotspotEl) {
         trophyHotspotEl.addEventListener('click', (e) => {
@@ -4662,13 +5818,13 @@
           e.stopPropagation();
           if (visitingPeer) {
             const likes = (visitingPeer.ranchPreview && Number(visitingPeer.ranchPreview.likesCount)) || 0;
-            spawnFx(41.5, 36, '🏆', 5);
+            spawnFx(32.5, 21, '🏆', 5);
             showToast(`🏆 【${visitingPeer.nickname}】嘅牧場目前已獲得 ${likes} 個讚好！`);
             return;
           }
           renderMissions();
           missionsModal.classList.add('open');
-          spawnFx(41.5, 36, '🏆', 5);
+          spawnFx(32.5, 21, '🏆', 5);
         });
       }
 
@@ -4706,19 +5862,24 @@
         const dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
 
+        const cfgScene = SCENE_CONFIG[currentScene] || SCENE_CONFIG.hub;
+        const bounds = cfgScene.walkBounds;
+
         let dx = 0, dy = 0;
-        if (keys['ArrowUp'] || keys['KeyW'] || dpadDir === 'N') dy -= 1;
-        if (keys['ArrowDown'] || keys['KeyS'] || dpadDir === 'S') dy += 1;
-        if (keys['ArrowLeft'] || keys['KeyA'] || dpadDir === 'W') dx -= 1;
-        if (keys['ArrowRight'] || keys['KeyD'] || dpadDir === 'E') dx += 1;
+        if (!isTransitioning && !isEditLayoutMode && !document.querySelector('.modal-backdrop.open')) {
+          if (keys['ArrowUp'] || keys['KeyW'] || dpadDir === 'N') dy -= 1;
+          if (keys['ArrowDown'] || keys['KeyS'] || dpadDir === 'S') dy += 1;
+          if (keys['ArrowLeft'] || keys['KeyA'] || dpadDir === 'W') dx -= 1;
+          if (keys['ArrowRight'] || keys['KeyD'] || dpadDir === 'E') dx += 1;
+        }
 
         if (dx !== 0 || dy !== 0) {
           player.tx = null;
           player.ty = null;
           player.pending = null;
           const len = Math.hypot(dx, dy);
-          player.x = Math.max(32, Math.min(86, player.x + (dx / len) * 18 * dt));
-          player.y = Math.max(36, Math.min(88, player.y + (dy / len) * 16 * dt));
+          player.x = Math.max(bounds.minX, Math.min(bounds.maxX, player.x + (dx / len) * 18 * dt));
+          player.y = Math.max(bounds.minY, Math.min(bounds.maxY, player.y + (dy / len) * 16 * dt));
           if (dx < 0) player.flipped = true;
           if (dx > 0) player.flipped = false;
           player.walking = true;
@@ -4761,8 +5922,25 @@
         }
         syncPlayerDom();
 
+        // 主動行近門口圓點即觸發轉場（加冷卻防來回彈跳，拜訪／編輯模式鎖定主牧場）
+        if (player.walking && !isTransitioning && !visitingPeer && !isEditLayoutMode && now > portalCooldownUntil) {
+          const hitPortal = (cfgScene.portals || []).find(p => Math.hypot(player.x - p.x, player.y - p.y) < p.r);
+          if (hitPortal) {
+            enterScene(hitPortal.targetScene, hitPortal.targetSpawn);
+          }
+        }
+
         monsterEntities.forEach(m => {
           if (m.el && m.el.style.display === 'none') return;
+          if (currentScene === 'training' && m.trainMode) {
+            m.animTimer += dt;
+            if (m.animTimer >= 0.24) {
+              m.animTimer = 0;
+              m.animIdx = (m.animIdx + 1) % m.walkFrames.length;
+            }
+            syncMonsterDom(m);
+            return;
+          }
           const mx = m.tx - m.x;
           const my = m.ty - m.y;
           const dist = Math.hypot(mx, my);
@@ -4770,8 +5948,8 @@
             m.moving = false;
             m.wait -= dt;
             if (m.wait <= 0) {
-              m.tx = 66 + Math.random() * 19;
-              m.ty = 67 + Math.random() * 13;
+              m.tx = 61 + Math.random() * 23;
+              m.ty = 67 + Math.random() * 14;
               m.wait = 1.6 + Math.random() * 2.6;
             }
           } else {
@@ -4789,31 +5967,59 @@
           syncMonsterDom(m);
         });
 
+        cafeHeroEntities.forEach(h => {
+          if (h.sitting) return;
+          if (h.mode === 'train') {
+            h.animTimer += dt;
+            if (h.animTimer >= 0.24) {
+              h.animTimer = 0;
+              h.animIdx = (h.animIdx + 1) % h.walkFrames.length;
+            }
+            syncCafeHeroDom(h);
+            return;
+          }
+          if (h.mode !== 'stroll') return;
+          const hx = h.tx - h.x;
+          const hy = h.ty - h.y;
+          const dist = Math.hypot(hx, hy);
+          if (dist < 0.5) {
+            h.moving = false;
+            h.wait -= dt;
+            if (h.wait <= 0) {
+              h.tx = 35 + Math.random() * 31;
+              h.ty = 59 + Math.random() * 18;
+              h.wait = 2.0 + Math.random() * 3.0;
+            }
+          } else {
+            h.moving = true;
+            const spd = 3.2 * dt;
+            h.x += (hx / dist) * spd;
+            h.y += (hy / dist) * spd;
+            h.flipped = hx < 0;
+            h.animTimer += dt;
+            if (h.animTimer >= 0.22) {
+              h.animTimer = 0;
+              h.animIdx = (h.animIdx + 1) % h.walkFrames.length;
+            }
+          }
+          syncCafeHeroDom(h);
+        });
+
         requestAnimationFrame(tick);
       }
 
       /* =====================================================================
-         6. 農舍更衣室（男女角色切換 + 金幣解鎖系統）
+         6. 主角小屋衣櫃（男女小召喚師8套）、牧場怪獸名單（3/4隻）& 獨立訓練場名單（3怪+3英）
          ===================================================================== */
       const wardrobeModal = document.getElementById('wardrobeModal');
       const monstersModal = document.getElementById('monstersModal');
-      let wardrobeTab = 'summoner';
+      const trainingRosterModal = document.getElementById('trainingRosterModal');
       let monsterTab = 'starter';
+      let trainingRosterTab = 'monster';
 
       function renderWardrobe() {
-        const visibleHeroes = HEROES.filter(h => !allowedHeroIds || allowedHeroIds.has(h.id));
-        const heroTabBtn = document.querySelector('#wardrobeCatTabs [data-wtab="hero"]');
-        if (heroTabBtn) {
-          heroTabBtn.style.display = visibleHeroes.length ? '' : 'none';
-          heroTabBtn.textContent = `✨ 星軌英雄（${visibleHeroes.length}位）`;
-        }
-        if (wardrobeTab === 'hero' && !visibleHeroes.length) wardrobeTab = 'summoner';
-
-        document.querySelectorAll('#wardrobeCatTabs .modal-tab').forEach(tab => {
-          tab.classList.toggle('active', tab.dataset.wtab === wardrobeTab);
-        });
         const genderBar = document.getElementById('genderBar');
-        if (genderBar) genderBar.style.display = wardrobeTab === 'summoner' ? '' : 'none';
+        if (genderBar) genderBar.style.display = '';
 
         document.querySelectorAll('#genderTabs .gender-tab').forEach(tab => {
           tab.classList.toggle('active', tab.dataset.gender === (state.gender === 'f' ? 'f' : 'm'));
@@ -4822,43 +6028,12 @@
         const grid = document.getElementById('wardrobeGrid');
         grid.innerHTML = '';
 
-        if (wardrobeTab === 'hero') {
-          visibleHeroes.forEach(h => {
-            const active = state.avatarMode === 'hero' && state.heroId === h.id;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'outfit-card' + (active ? ' selected' : '');
-            const tagHtml = active
-              ? '<span class="outfit-tag tag-active">使用中</span>'
-              : '<span class="outfit-tag tag-owned">已擁有 · 點擊切換</span>';
-            btn.innerHTML = `
-              <img src="${h.img}" alt="${h.name}" draggable="false" />
-              <strong>${h.name}</strong>
-              <span>${h.desc}</span>
-              ${tagHtml}
-            `;
-            btn.addEventListener('click', () => {
-              state.avatarMode = 'hero';
-              state.heroId = h.id;
-              player.lastSrc = '';
-              syncPlayerDom();
-              saveState();
-              renderWardrobe();
-              spawnFx(player.x, player.y - 4, '✨', 7);
-              showToast(`✨ 已切換為星軌英雄【${h.name}】！`);
-              syncToParent();
-            });
-            grid.appendChild(btn);
-          });
-          return;
-        }
-
         OUTFITS.forEach(o => {
           const owned = state.unlockedOutfits.includes(o.id);
           // 過咗 12 月 31 日仍未解鎖嘅限定服飾自動隱藏；已解鎖嘅永久保留
           if (o.eventOnly && !owned && !isXmasEventActive()) return;
 
-          const active = state.avatarMode === 'summoner' && state.outfitId === o.id;
+          const active = state.outfitId === o.id;
           const variant = getOutfitVariant(o.id, state.gender);
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -4920,13 +6095,6 @@
         });
       }
 
-      document.querySelectorAll('#wardrobeCatTabs .modal-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          wardrobeTab = tab.dataset.wtab === 'hero' ? 'hero' : 'summoner';
-          renderWardrobe();
-        });
-      });
-
       document.querySelectorAll('#genderTabs .gender-tab').forEach(tab => {
         tab.addEventListener('click', () => {
           state.avatarMode = 'summoner';
@@ -4942,7 +6110,6 @@
 
       function openWardrobe() {
         exitEditLayoutMode(true);
-        wardrobeTab = state.avatarMode === 'hero' ? 'hero' : 'summoner';
         renderWardrobe();
         wardrobeModal.classList.add('open');
       }
@@ -4977,13 +6144,14 @@
         });
 
         const maxMon = getMaxMonsters(state);
-        const activeSet = new Set(Array.isArray(state.activeMonsterIds) ? state.activeMonsterIds : []);
+        const activeIds = getActivePastureMonsterIds();
+        const activeSet = new Set(activeIds);
         const activeNames = MONSTER_CATALOG.filter(m => activeSet.has(m.id) && (!allowedMonsterIds || allowedMonsterIds.has(m.id))).map(m => m.name);
         const infoEl = document.getElementById('monsterRosterInfo');
         if (infoEl) {
           infoEl.innerHTML = `
-            <span>放養中：<strong>${activeNames.length} / ${maxMon}</strong>${activeNames.length ? '（' + activeNames.join(' · ') + '）' : '（尚未選擇怪獸）'}</span>
-            <span style="font-size:11px; color:#7A5430;">點擊派出或收回 · 最多同時 ${maxMon} 隻於草地散步${maxMon < 4 ? '（牧場建設可擴至4隻）' : ''}</span>
+            <span>主牧場放養中：<strong>${activeNames.length} / ${maxMon}</strong>${activeNames.length ? '（' + activeNames.join(' · ') + '）' : '（尚未選擇怪獸）'}</span>
+            <span style="font-size:11px; color:#7A5430;">點擊派出或收回 · 最多同時 ${maxMon} 隻於主牧場散步${maxMon < 4 ? '（牧場建設Lv.2可擴至4隻）' : ''}</span>
           `;
         }
 
@@ -5010,7 +6178,7 @@
             ${tagHtml}
           `;
           btn.addEventListener('click', () => {
-            let next = Array.isArray(state.activeMonsterIds) ? [...state.activeMonsterIds] : [];
+            let next = getActivePastureMonsterIds();
             if (next.includes(m.id)) {
               if (next.length <= 1) {
                 showToast('🐾 牧場至少要保留 1 隻怪獸散步呀～');
@@ -5027,7 +6195,7 @@
               return;
             }
             if (next.length >= maxMon) {
-              showToast(`🐾 牧場最多同時放養 ${maxMon} 隻怪獸！請先收回其中 1 隻再派出【${m.name}】`);
+              showToast(`🐾 主牧場最多同時放養 ${maxMon} 隻怪獸！請先收回其中 1 隻再派出【${m.name}】`);
               return;
             }
             next.push(m.id);
@@ -5037,7 +6205,7 @@
             saveState();
             renderMonsterRoster();
             spawnFx(75, 74, '✨', 6);
-            showToast(`🐾 【${m.name}】已來到牧場散步啦！`);
+            showToast(`🐾 【${m.name}】已來到主牧場草地散步啦！`);
             syncToParent();
           });
           grid.appendChild(btn);
@@ -5061,10 +6229,136 @@
         monstersModal.classList.remove('open');
       });
 
+      function renderTrainingRoster() {
+        ensureToday(state);
+        tickTrainingIdleExp(Date.now(), false);
+        const eligibleMons = MONSTER_CATALOG.filter(m => !allowedMonsterIds || allowedMonsterIds.has(m.id));
+        const eligibleHeroes = HEROES.filter(h => !allowedHeroIds || allowedHeroIds.has(h.id));
+        const tMonIds = getActiveTrainingMonsterIds();
+        const tHeroIds = getActiveTrainingHeroIds();
+
+        const monTabBtn = document.querySelector('#trainingRosterCatTabs [data-trtab="monster"]');
+        const heroTabBtn = document.querySelector('#trainingRosterCatTabs [data-trtab="hero"]');
+        if (monTabBtn) monTabBtn.textContent = `🐾 訓練怪獸 (${tMonIds.length}/${MAX_TRAIN_MONSTERS})`;
+        if (heroTabBtn) heroTabBtn.textContent = `✨ 訓練星軌英雄 (${tHeroIds.length}/${MAX_TRAIN_HEROES})`;
+        document.querySelectorAll('#trainingRosterCatTabs .modal-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.trtab === trainingRosterTab);
+        });
+
+        const infoEl = document.getElementById('trainingRosterInfo');
+        if (infoEl) {
+          const monNames = tMonIds.map(id => (MONSTER_CATALOG.find(m => m.id === id) || {}).name || id);
+          const heroNames = tHeroIds.map(id => (HEROES.find(h => h.id === id) || {}).name || id);
+          infoEl.innerHTML = `
+            <span>獨立訓練中：怪獸 <strong>${tMonIds.length}/${MAX_TRAIN_MONSTERS}</strong> · 英雄 <strong>${tHeroIds.length}/${MAX_TRAIN_HEROES}</strong></span>
+            <span style="font-size:11px; color:#7A5430;">與主牧場分開計算！隨時間每小時 +10 訓練經驗並產出可領取 EXP 包（${[...monNames, ...heroNames].join(' · ') || '尚未安排'}）</span>
+          `;
+        }
+
+        const grid = document.getElementById('trainingRosterGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (trainingRosterTab === 'monster') {
+          if (!eligibleMons.length) {
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#7A5430; font-size:13px;">暫時未擁有可訓練的怪獸～</div>';
+            return;
+          }
+          const activeSet = new Set(tMonIds);
+          eligibleMons.forEach(m => {
+            const isActive = activeSet.has(m.id);
+            const stat = (state.monsterStats && state.monsterStats[m.id]) || { affection: 1 };
+            const mxp = Math.floor(Number((state.training && state.training.memberExp && state.training.memberExp[m.id]) || 0));
+            const trLv = 1 + Math.floor(mxp / 30);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'outfit-card' + (isActive ? ' selected' : '');
+            btn.innerHTML = `
+              <img class="${m.extraClass === 'monster-thunder' ? 'monster-thunder-img' : ''}" src="${m.idleImg}" alt="${m.name}" draggable="false" />
+              <strong>${m.name}</strong>
+              <span>訓練 Lv.${trLv} (${mxp} exp) · 親密 Lv.${stat.affection || 1}</span>
+              ${isActive ? '<span class="outfit-tag tag-active">訓練中 · 點擊暫休</span>' : '<span class="outfit-tag tag-owned">點擊派出訓練場</span>'}
+            `;
+            btn.addEventListener('click', () => {
+              tickTrainingIdleExp(Date.now(), true);
+              let next = getActiveTrainingMonsterIds();
+              if (next.includes(m.id)) {
+                state.training.monsterIds = next.filter(id => id !== m.id);
+                showToast(`📦 已讓【${m.name}】結束本次訓練暫作休息！`);
+              } else {
+                if (next.length >= MAX_TRAIN_MONSTERS) {
+                  showToast(`⚔️ 訓練場最多同時安排 ${MAX_TRAIN_MONSTERS} 隻怪獸！請先讓其中 1 隻休息`);
+                  return;
+                }
+                next.push(m.id);
+                state.training.monsterIds = next;
+                showToast(`⚔️ 【${m.name}】已進入訓練場努力鍛鍊！`);
+              }
+              rebuildSceneEntities();
+              updateHud();
+              saveState();
+              renderTrainingRoster();
+              syncToParent();
+            });
+            grid.appendChild(btn);
+          });
+          return;
+        }
+
+        if (!eligibleHeroes.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#7A5430; font-size:13px;">暫時未擁有可安排訓練的星軌英雄～</div>';
+          return;
+        }
+        const activeHeroSet = new Set(tHeroIds);
+        eligibleHeroes.forEach(h => {
+          const isActive = activeHeroSet.has(h.id);
+          const stat = (state.heroStats && state.heroStats[h.id]) || { bond: 1 };
+          const hxp = Math.floor(Number((state.training && state.training.memberExp && state.training.memberExp[h.id]) || 0));
+          const trLv = 1 + Math.floor(hxp / 30);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'outfit-card' + (isActive ? ' selected' : '');
+          btn.innerHTML = `
+            <img src="${h.img}" alt="${h.name}" draggable="false" />
+            <strong>${h.name}</strong>
+            <span>訓練 Lv.${trLv} (${hxp} exp) · 羈絆 Lv.${stat.bond || 1}</span>
+            ${isActive ? '<span class="outfit-tag tag-active">訓練中 · 點擊離隊</span>' : '<span class="outfit-tag tag-owned">點擊安排特訓</span>'}
+          `;
+          btn.addEventListener('click', () => {
+            tickTrainingIdleExp(Date.now(), true);
+            let next = getActiveTrainingHeroIds();
+            if (next.includes(h.id)) {
+              state.training.heroIds = next.filter(id => id !== h.id);
+              showToast(`☕ 【${h.name}】先回咖啡書屋飲茶休息～`);
+            } else {
+              if (next.length >= MAX_TRAIN_HEROES) {
+                showToast(`⚔️ 訓練場最多同時安排 ${MAX_TRAIN_HEROES} 位星軌英雄！請先替換其中 1 位`);
+                return;
+              }
+              next.push(h.id);
+              state.training.heroIds = next;
+              showToast(`⚔️ 【${h.name}】已進入訓練場開始實戰演練！`);
+            }
+            rebuildSceneEntities();
+            updateHud();
+            saveState();
+            renderTrainingRoster();
+            syncToParent();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function openTrainingRoster() {
+        renderTrainingRoster();
+        trainingRosterModal.classList.add('open');
+      }
+
       /* =====================================================================
          7. 數理甘露：小一至小六純文字題庫生成器（或優先抽主站無圖題庫）
          ===================================================================== */
       const mathModal = document.getElementById('mathModal');
+      let quizMode = 'dew';
       let quizStep = 0;
       let quizLocked = false;
       let currentQ = null;
@@ -5319,7 +6613,7 @@
           btn.classList.add('correct');
           quizStep += 1;
           if (quizStep >= 3) {
-            setTimeout(() => completeMathDew(), 420);
+            setTimeout(() => (quizMode === 'train' ? completeTrainingQuiz() : completeMathDew()), 420);
           } else {
             setTimeout(() => loadNextQuestion(), 420);
           }
@@ -5367,6 +6661,58 @@
         }
       }
 
+      function completeTrainingQuiz() {
+        ensureToday(state);
+        resetMathSpeakUi();
+        mathModal.classList.remove('open');
+        state.daily.trainUsed = (state.daily.trainUsed || 0) + 1;
+        state.coins += 25;
+        state.exp += 2;
+
+        const tMons = getActiveTrainingMonsterIds();
+        const tHeroes = getActiveTrainingHeroIds();
+        if (!state.monsterStats || typeof state.monsterStats !== 'object') state.monsterStats = {};
+        tMons.forEach(id => {
+          if (!state.monsterStats[id]) state.monsterStats[id] = { affection: 1, lastBonusDay: '' };
+          state.monsterStats[id].affection += 1;
+          state.training.memberExp[id] = (state.training.memberExp[id] || 0) + 15;
+        });
+        if (!state.heroStats || typeof state.heroStats !== 'object') state.heroStats = {};
+        tHeroes.forEach(id => {
+          if (!state.heroStats[id]) state.heroStats[id] = { bond: 1, lastChatDay: '' };
+          state.heroStats[id].bond += 1;
+          state.training.memberExp[id] = (state.training.memberExp[id] || 0) + 15;
+        });
+
+        monsterEntities.forEach(m => {
+          spawnFx(m.x, m.y - 4, '⚔️', 3);
+          spawnFx(m.x, m.y - 6, '✨', 3);
+        });
+        cafeHeroEntities.forEach(h => {
+          spawnFx(h.x, h.y - 4, '⚔️', 3);
+        });
+
+        updateHud();
+        saveState();
+        syncToParent({ coins: 25, exp: 2 });
+        showToast(`⚔️ 神獸數理特訓大成功！獲得 +25 金幣、+2 EXP包，在場 ${tMons.length + tHeroes.length} 位夥伴訓練經驗與親密／羈絆提升！`);
+      }
+
+      function openTrainingQuiz() {
+        ensureToday(state);
+        if ((state.daily.trainUsed || 0) >= MAX_DAILY_TRAIN) {
+          showToast(`⚔️ 今日 ${MAX_DAILY_TRAIN} 次數理特訓已用完，聽日再嚟特訓啦！`);
+          return;
+        }
+        quizMode = 'train';
+        document.getElementById('mathTitle').textContent = '⚔️ 訓練場數理特訓 · 答對 3 題全隊特訓強化';
+        document.getElementById('uiQuizNote').textContent = `每日最多特訓 ${MAX_DAILY_TRAIN} 次（香港時間 00:00 重置），完成獎 +25 金幣、+2 EXP包 及駐訓夥伴經驗／親密度提升`;
+        quizStep = 0;
+        renderGradeTabs();
+        loadNextQuestion();
+        mathModal.classList.add('open');
+      }
+
       document.getElementById('btnMathDew').addEventListener('click', (e) => {
         e.stopPropagation();
         exitEditLayoutMode(true);
@@ -5375,6 +6721,9 @@
           showToast('✨ 今日 3 次數理甘露已用完，聽日再嚟施展魔法啦！');
           return;
         }
+        quizMode = 'dew';
+        document.getElementById('mathTitle').textContent = '✨ 數理甘露魔法 · 答對 3 題全場催熟 +6 小時';
+        document.getElementById('uiQuizNote').textContent = `每日最多施展 ${MAX_DAILY_DEW} 次（香港時間 00:00 重置），完成另獎 +15 金幣、+1 EXP包`;
         quizStep = 0;
         renderGradeTabs();
         loadNextQuestion();
@@ -5880,18 +7229,19 @@
       function enterVisitRanch(peer) {
         if (!peer || !peer.nickname) return;
         exitEditLayoutMode(true);
-        friendsModal.classList.remove('open');
-        mailboxModal.classList.remove('open');
-        buildModal.classList.remove('open');
-        wardrobeModal.classList.remove('open');
-        monstersModal.classList.remove('open');
-        missionsModal.classList.remove('open');
+        if (currentScene !== 'hub') {
+          enterScene('hub', SCENE_CONFIG.hub.defaultSpawn, true);
+        }
+        ['buildModal', 'wardrobeModal', 'monstersModal', 'trainingRosterModal', 'missionsModal', 'friendsModal', 'mailboxModal', 'ranchHelpModal'].forEach(mid => {
+          const m = document.getElementById(mid);
+          if (m) m.classList.remove('open');
+        });
         closeAllDockMenus();
 
         visitingPeer = peer;
         visitingPeerNick = peer.nickname;
-        player.x = 46.5;
-        player.y = 63.0;
+        player.x = 46.0;
+        player.y = 54.0;
         player.tx = null;
         player.ty = null;
         player.pending = null;
@@ -5899,11 +7249,12 @@
         player.flipped = false;
 
         renderStageAppearance();
-        rebuildPastureMonsters();
+        renderSceneHotspots();
+        rebuildSceneEntities();
         renderPlots();
         syncPlayerDom();
         updateHud();
-        spawnFx(46, 56, '✨', 6);
+        spawnFx(46, 54, '✨', 6);
         showToast(`🏡 來到【${peer.nickname}】嘅牧場！可以幫淋水、採🎁分享果、摸神獸同送貼紙！`);
       }
 
@@ -5912,15 +7263,16 @@
         visitingPeer = null;
         visitingPeerNick = '';
         closeAllDockMenus();
-        player.x = 47.5;
-        player.y = 63.5;
+        player.x = SCENE_CONFIG.hub.defaultSpawn.x;
+        player.y = SCENE_CONFIG.hub.defaultSpawn.y;
         player.tx = null;
         player.ty = null;
         player.pending = null;
         player.walking = false;
 
         renderStageAppearance();
-        rebuildPastureMonsters();
+        renderSceneHotspots();
+        rebuildSceneEntities();
         renderPlots();
         syncPlayerDom();
         updateHud();
@@ -6451,10 +7803,66 @@
         state.plots.forEach(p => {
           if (p.crop) { p.plantedAt -= shift; cnt++; }
         });
+        if (state.training && typeof state.training.lastTickAt === 'number') {
+          state.training.lastTickAt -= shift;
+          tickTrainingIdleExp(Date.now(), true);
+        }
         saveState();
         renderPlots();
-        showToast(cnt > 0 ? '⏩ 預覽快轉 +6 小時完成！' : '菜園暫時未種作物，先點空土格播種～');
+        updateHud();
+        showToast(cnt > 0
+          ? '⏩ 預覽快轉 +6 小時完成！（作物已推進＋訓練場累積經驗已更新）'
+          : '⏩ 預覽快轉 +6 小時完成！訓練場經驗已累積，可去訓練場領取 EXP 包～'
+        );
       });
+
+      function returnToHubScene() {
+        const curCfg = SCENE_CONFIG[currentScene];
+        const exitP = curCfg && Array.isArray(curCfg.portals) ? curCfg.portals[0] : null;
+        enterScene('hub', exitP ? exitP.targetSpawn : SCENE_CONFIG.hub.defaultSpawn);
+      }
+
+      document.querySelectorAll('#sceneNavBar .scene-nav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (visitingPeer || isEditLayoutMode) return;
+          const nav = btn.dataset.nav;
+          if (!nav || nav === currentScene) return;
+          if (nav === 'hub') returnToHubScene();
+          else enterScene(nav);
+        });
+      });
+
+      const subReturnBtn = document.getElementById('btnSubReturnHub');
+      if (subReturnBtn) subReturnBtn.addEventListener('click', (e) => { e.stopPropagation(); returnToHubScene(); });
+      const subWardrobeBtn = document.getElementById('btnSubWardrobe');
+      if (subWardrobeBtn) subWardrobeBtn.addEventListener('click', (e) => { e.stopPropagation(); openWardrobe(); });
+      const subMissionsBtn = document.getElementById('btnSubMissions');
+      if (subMissionsBtn) subMissionsBtn.addEventListener('click', (e) => { e.stopPropagation(); renderMissions(); missionsModal.classList.add('open'); });
+      const subCafeShuffleBtn = document.getElementById('btnSubCafeShuffle');
+      if (subCafeShuffleBtn) {
+        subCafeShuffleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (currentScene !== 'cafe') return;
+          buildCafeActivities();
+          spawnFx(50, 62, '☕', 5);
+          showToast('☕ 星軌英雄們重新換了座位與聯誼話題！');
+        });
+      }
+      const subTrainRosterBtn = document.getElementById('btnSubTrainRoster');
+      if (subTrainRosterBtn) subTrainRosterBtn.addEventListener('click', (e) => { e.stopPropagation(); openTrainingRoster(); });
+      const btnCloseTrainingRoster = document.getElementById('btnCloseTrainingRoster');
+      if (btnCloseTrainingRoster) btnCloseTrainingRoster.addEventListener('click', () => { trainingRosterModal.classList.remove('open'); });
+      document.querySelectorAll('#trainingRosterCatTabs .modal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          trainingRosterTab = tab.dataset.trtab === 'hero' ? 'hero' : 'monster';
+          renderTrainingRoster();
+        });
+      });
+      const subTrainClaimBtn = document.getElementById('btnSubTrainClaim');
+      if (subTrainClaimBtn) subTrainClaimBtn.addEventListener('click', (e) => { e.stopPropagation(); claimTrainingExp(); });
+      const subTrainMathBtn = document.getElementById('btnSubTrainMath');
+      if (subTrainMathBtn) subTrainMathBtn.addEventListener('click', (e) => { e.stopPropagation(); openTrainingQuiz(); });
 
       document.getElementById('btnResetDemo').addEventListener('click', () => {
         try { localStorage.removeItem(SAVE_KEY); } catch {}
@@ -6469,35 +7877,30 @@
           state.guestbook = defaultDemoGuestbook();
           classPeers = cloneDemoPeers();
         }
-        if (allowedMonsterIds) {
-          state.activeMonsterIds = state.activeMonsterIds.filter(id => allowedMonsterIds.has(id)).slice(0, getMaxMonsters(state));
-          if (!state.activeMonsterIds.length) {
-            state.activeMonsterIds = MONSTER_CATALOG.filter(m => allowedMonsterIds.has(m.id)).slice(0, getMaxMonsters(state)).map(m => m.id);
-          }
-        }
-        player.x = 47.5;
-        player.y = 63.5;
-        player.tx = null;
-        player.ty = null;
-        player.walking = false;
+        sanitizeAllowedPools();
         player.lastSrc = '';
-        renderStageAppearance();
-        syncPlayerDom();
-        rebuildPastureMonsters();
-        updateHud();
+        enterScene('hub', SCENE_CONFIG.hub.defaultSpawn, true);
         renderPlots();
         showToast('↺ 已重設回初始示範狀態！');
       });
 
-      // 啟動
+      // 啟動（Phase A+B + Wave 4 方案 B 四大分區合一版）
       renderVisitStickers();
       createPlayerDom();
-      renderStageAppearance();
-      rebuildPastureMonsters();
+      tickTrainingIdleExp(Date.now(), false);
+      enterScene('hub', SCENE_CONFIG.hub.defaultSpawn, true);
       renderPlots();
-      updateHud();
-      setInterval(renderPlots, 30000);
-      setInterval(() => { if (!isDraggingProp) renderStageAppearance(); }, 60000);
+      setInterval(() => {
+        tickTrainingIdleExp(Date.now(), false);
+        renderPlots();
+        if (currentScene === 'training') updateHud();
+      }, 20000);
+      setInterval(() => {
+        if (!isDraggingProp && (currentScene === 'hub' || currentScene === 'training')) {
+          renderStageAppearance();
+        }
+      }, 60000);
+      setInterval(tickAmbientSceneChatter, 4500);
       requestAnimationFrame(tick);
     })();
   </script>

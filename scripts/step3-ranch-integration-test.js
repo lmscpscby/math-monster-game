@@ -27,7 +27,7 @@ function assert(cond, msg) {
   console.log('ok:', msg);
 }
 
-// 1. 生產目錄與資源衛生檢查（< 2.5MB，無未清除示範檔／設計稿）
+// 1. 生產目錄與資源衛生檢查（< 3.2MB，無未清除示範檔／設計稿）
 const ranchDir = path.join(root, 'ranch');
 const assetsDir = path.join(ranchDir, 'assets');
 assert(fs.existsSync(path.join(ranchDir, 'index.html')), 'ranch/index.html exists');
@@ -37,7 +37,7 @@ assert(
   'ranch/ contains ONLY index.html and assets/ (no standalone/wave2/md files)'
 );
 const assetFiles = fs.readdirSync(assetsDir).filter(function (f) { return f.endsWith('.webp'); });
-assert(assetFiles.length === 126, 'ranch/assets/ contains exactly 126 .webp sprites (got ' + assetFiles.length + ')');
+assert(assetFiles.length === 171, 'ranch/assets/ contains exactly 171 .webp sprites (got ' + assetFiles.length + ')');
 
 function dirBytes(dir) {
   let sum = 0;
@@ -49,7 +49,7 @@ function dirBytes(dir) {
   return sum;
 }
 const totalRanchBytes = dirBytes(ranchDir);
-assert(totalRanchBytes < 2.5 * 1024 * 1024, 'ranch/ size is under 2.5 MB (' + (totalRanchBytes / 1024 / 1024).toFixed(2) + ' MB)');
+assert(totalRanchBytes < 3.2 * 1024 * 1024, 'ranch/ size is under 3.2 MB (' + (totalRanchBytes / 1024 / 1024).toFixed(2) + ' MB)');
 
 // 2. 語法與結構靜態檢查
 ['ranch-bridge.js', 'study-tools.js', 'unsolvable-blacklist.js'].forEach(function (file) {
@@ -126,8 +126,10 @@ vm.runInContext(fs.readFileSync(path.join(root, '數學試題庫.js'), 'utf8'), 
 vm.runInContext(fs.readFileSync(path.join(root, 'ranch-bridge.js'), 'utf8'), rbCtx, { filename: 'ranch-bridge.js' });
 
 const RB = rbCtx.RanchBridge;
-assert(Object.keys(RB.MAIN_TO_RANCH_MONSTER).length === 14, 'all 14 ranch monsters are mapped');
-assert(Object.keys(RB.MAIN_TO_RANCH_HERO).length === 5, 'all 5 main heroes are mapped');
+assert(Object.keys(RB.MAIN_TO_RANCH_MONSTER).length === 18, 'all 18 ranch monsters are mapped');
+assert(Object.keys(RB.MAIN_TO_RANCH_HERO).length === 12, 'all 12 main hero keys are mapped');
+assert(RB.MAIN_TO_RANCH_MONSTER.sh16 === 'sh_baihu' && RB.MAIN_TO_RANCH_MONSTER.season_kirin === 'sh_qilin', 'v4.0 monster mappings include sh16..18 and season_kirin');
+assert(RB.MAIN_TO_RANCH_HERO.st_noctis === 'hero_noctis' && RB.MAIN_TO_RANCH_HERO.st_silvas === 'hero_sylvas' && RB.MAIN_TO_RANCH_HERO.st_sylvas === 'hero_sylvas', 'v4.0 hero mappings include st_noctis and silvas/sylvas alias');
 
 const lowStudent = {
   nickname: '低年級小將',
@@ -185,12 +187,14 @@ const merged = RB.mergeRanchStates(
     cnyStamps: ['2027-01-01'],
     activeMonsterIds: ['fire', 'water', 'grass', 'thunder'],
     monsterStats: { thunder: { affection: 3, lastBonusDay: '2026-12-07' } },
+    heroStats: { hero_elden: { bond: 2, lastChatDay: '2026-12-08' } },
+    training: { monsterIds: ['sh_qinglong', 'sh_baihu'], heroIds: ['hero_elden', 'hero_noctis'], memberExp: { sh_qinglong: 42.5, hero_elden: 15 }, pendingExpPacks: 2, expProgress: 0.4, lastTickAt: 3000 },
     decor: { house: 'sakura', pond: 'fountain', unlocked: ['house:sakura', 'pond:fountain'] },
     upgrades: { waterLv: 2, soilLv: 1, fenceLv: 2 },
     likesCount: 5,
     lastReadGuestbookAt: 1000,
     guestbook: [{ from: '小雅', className: '4A', kind: 'sticker', stickerId: 'pretty', at: 1800 }],
-    daily: { day: RB.getHktDateStr(), dewUsed: 1, waterCount: 4, petCount: 2, claimed: { water: true }, wateredFriends: ['小明'], pickedFriends: ['小雅'], likedFriends: [], visitPetCount: 1, catchupUsed: false },
+    daily: { day: RB.getHktDateStr(), dewUsed: 1, trainUsed: 1, cafeChats: 2, trainClaimedExp: 1, waterCount: 4, petCount: 2, claimed: { water: true }, wateredFriends: ['小明'], pickedFriends: ['小雅'], likedFriends: [], visitPetCount: 1, catchupUsed: false },
     coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 2, dews: 1, waters: 1, claimedTiers: [10] },
     plots: [{ c: 'wheat', t: 1000, w: 1 }],
     updatedAt: 2000
@@ -200,12 +204,14 @@ const merged = RB.mergeRanchStates(
     xmasStamps: ['2026-12-02'],
     cnyStamps: ['2027-01-02'],
     monsterStats: { thunder: { affection: 5, lastBonusDay: '2026-12-05' } },
+    heroStats: { hero_elden: { bond: 4, lastChatDay: '2026-12-07' }, hero_fey: { bond: 3, lastChatDay: '2026-12-09' } },
+    training: { monsterIds: ['fire'], heroIds: ['hero_fey'], memberExp: { sh_qinglong: 60, hero_fey: 25 }, pendingExpPacks: 1, expProgress: 0.2, lastTickAt: 4000 },
     decor: { house: 'classic', slotTop: 'windmill', unlocked: ['slotTop:windmill'] },
     upgrades: { waterLv: 3, soilLv: 2, fenceLv: 1 },
     likesCount: 9,
     lastReadGuestbookAt: 1500,
     guestbook: [{ from: '阿豪', className: '4A', kind: 'water', stickerId: 'watered', at: 1900 }],
-    daily: { day: RB.getHktDateStr(), dewUsed: 2, waterCount: 1, petCount: 3, claimed: { pet: true }, wateredFriends: ['小花'], pickedFriends: ['阿豪'], likedFriends: ['詩詩'], visitPetCount: 3, catchupUsed: true },
+    daily: { day: RB.getHktDateStr(), dewUsed: 2, trainUsed: 2, cafeChats: 3, trainClaimedExp: 2, waterCount: 1, petCount: 3, claimed: { pet: true }, wateredFriends: ['小花'], pickedFriends: ['阿豪'], likedFriends: ['詩詩'], visitPetCount: 3, catchupUsed: true },
     coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 5, dews: 0, waters: 3, claimedTiers: [] },
     plots: [{ c: 'berry', t: 999, w: 0 }],
     updatedAt: 1500
@@ -215,7 +221,9 @@ const merged = RB.mergeRanchStates(
 assert(merged.unlockedOutfits.includes(1) && merged.unlockedOutfits.includes(4), 'mergeRanchStates unions unlockedOutfits');
 assert(merged.xmasStamps.length === 2 && merged.cnyStamps.length === 2, 'mergeRanchStates unions seasonal stamps');
 assert(merged.monsterStats.thunder.affection === 5, 'mergeRanchStates takes max monster affection');
-assert(merged.daily.dewUsed === 2 && merged.daily.waterCount === 4 && merged.daily.claimed.water && merged.daily.claimed.pet && merged.daily.catchupUsed === true && merged.daily.wateredFriends.length === 2, 'mergeRanchStates unions daily progress & wateredFriends');
+assert(merged.heroStats.hero_elden.bond === 4 && merged.heroStats.hero_elden.lastChatDay === '2026-12-08' && merged.heroStats.hero_fey.bond === 3, 'mergeRanchStates merges heroStats max bond and latest chat day');
+assert(merged.training && merged.training.monsterIds.includes('sh_baihu') && merged.training.memberExp.sh_qinglong === 60 && merged.training.memberExp.hero_fey === 25 && merged.training.pendingExpPacks === 2 && merged.training.lastTickAt === 4000, 'mergeRanchStates merges training roster, memberExp, and lastTickAt');
+assert(merged.daily.dewUsed === 2 && merged.daily.trainUsed === 2 && merged.daily.cafeChats === 3 && merged.daily.trainClaimedExp === 2 && merged.daily.waterCount === 4 && merged.daily.claimed.water && merged.daily.claimed.pet && merged.daily.catchupUsed === true && merged.daily.wateredFriends.length === 2, 'mergeRanchStates unions daily progress, v4.0 training/cafe counters, & wateredFriends');
 assert(merged.daily.pickedFriends.length === 2 && merged.daily.likedFriends.length === 1 && merged.daily.visitPetCount === 3, 'mergeRanchStates unions visit daily progress');
 assert(merged.coopWeek.harvests === 5 && merged.coopWeek.waters === 3 && merged.coopWeek.claimedTiers.includes(10), 'mergeRanchStates maxes coopWeek & unions tiers');
 assert(merged.plots[0].c === 'wheat', 'mergeRanchStates keeps newer plots');
