@@ -37,7 +37,7 @@ assert(
   'ranch/ contains ONLY index.html and assets/ (no standalone/wave2/md files)'
 );
 const assetFiles = fs.readdirSync(assetsDir).filter(function (f) { return f.endsWith('.webp'); });
-assert(assetFiles.length === 171, 'ranch/assets/ contains exactly 171 .webp sprites (got ' + assetFiles.length + ')');
+assert(assetFiles.length === 174, 'ranch/assets/ contains exactly 174 .webp sprites (got ' + assetFiles.length + ')');
 
 function dirBytes(dir) {
   let sum = 0;

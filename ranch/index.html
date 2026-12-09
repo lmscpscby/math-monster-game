@@ -1725,7 +1725,7 @@
 
     .monster-thunder img,
     .monster-thunder-img {
-      filter: hue-rotate(46deg) saturate(1.45) brightness(1.16) drop-shadow(0 2px 3px rgba(234, 179, 8, 0.55));
+      filter: drop-shadow(0 2px 3px rgba(234, 179, 8, 0.45));
     }
 
     .trophy-stand-hotspot {
@@ -2660,6 +2660,9 @@
         monster_grass: './assets/monster_grass.webp',
         monster_grass_w1: './assets/monster_grass_w1.webp',
         monster_grass_w2: './assets/monster_grass_w2.webp',
+        monster_thunder: './assets/monster_thunder.webp',
+        monster_thunder_w1: './assets/monster_thunder_w1.webp',
+        monster_thunder_w2: './assets/monster_thunder_w2.webp',
         summoner_0: './assets/summoner_0.webp',
         summoner_0_w1: './assets/summoner_0_w1.webp',
         summoner_0_w2: './assets/summoner_0_w2.webp',
@@ -3228,7 +3231,7 @@
         },
         {
           id: 'thunder', cat: 'starter', name: '奔雷小獸', desc: '雷系起始精靈 · 電光閃耀', extraClass: 'monster-thunder',
-          idleImg: ASSET_PATHS.monster_fire, walkFrames: [ASSET_PATHS.monster_fire_w1, ASSET_PATHS.monster_fire_w2],
+          idleImg: ASSET_PATHS.monster_thunder, walkFrames: [ASSET_PATHS.monster_thunder_w1, ASSET_PATHS.monster_thunder_w2],
           lines: ['噼啪～充電滿滿！', '今日速度提升 200%♪', '雷電火花陪你做數！']
         },
         {
