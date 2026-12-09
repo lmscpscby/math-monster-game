@@ -3436,6 +3436,7 @@ body.training-open {
     gap: 0.38rem;
 }
 #monster-evo-modal.hidden { display: none !important; }
+#monster-upgrade-confirm-modal.hidden { display: none !important; }
 .evo-stage {
     display: flex;
     align-items: center;

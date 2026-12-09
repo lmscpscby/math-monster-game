@@ -2970,6 +2970,30 @@
         </div>
     </div>
 
+    <!-- Monster EXP upgrade confirmation modal (parchment style matching #monster-evo-modal) -->
+    <div id="monster-upgrade-confirm-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="upgrade-confirm-title" onclick="if (event.target === this) closeMonsterUpgradeConfirmModal()">
+        <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-3 text-center">
+            <h3 id="upgrade-confirm-title" class="text-2xl font-black text-amber-900">✨ 確定升級到進化級別？</h3>
+            <p id="upgrade-confirm-desc" class="text-sm font-bold text-amber-950/80"></p>
+            <div class="evo-stage">
+                <div class="evo-stage__mon">
+                    <div id="upgrade-confirm-before-art" class="monster-art-frame w-20 h-20 rounded-2xl"></div>
+                    <span id="upgrade-confirm-before-name" class="text-xs font-extrabold text-amber-950/75"></span>
+                </div>
+                <span id="upgrade-confirm-arrow" class="evo-stage__arrow" aria-hidden="true">➔</span>
+                <div id="upgrade-confirm-after-wrap" class="evo-stage__mon">
+                    <div id="upgrade-confirm-after-art" class="monster-art-frame w-24 h-24 rounded-2xl"></div>
+                    <span id="upgrade-confirm-after-name" class="text-sm font-black text-amber-900"></span>
+                </div>
+            </div>
+            <div id="upgrade-confirm-stats" class="evo-stats-grid"></div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeMonsterUpgradeConfirmModal()" class="ui-btn ui-btn--secondary min-h-[44px] text-xs">取消</button>
+                <button id="upgrade-confirm-ok-btn" type="button" onclick="confirmMonsterUpgradeAction()" class="ui-btn ui-btn--primary min-h-[44px] text-xs">確定升級</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Wrong-note notebook & interactive drill modal -->
     <div id="wrong-note-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="wrong-note-title">
         <div class="ui-modal ui-parchment w-full max-w-lg my-auto space-y-3 text-center">
@@ -10426,6 +10450,80 @@
             if (modal) modal.classList.add('hidden');
         }
 
+        let pendingMonsterUpgradeAction = null;
+
+        function showMonsterUpgradeConfirmModal(opts) {
+            if (!opts) return;
+            var modal = document.getElementById('monster-upgrade-confirm-modal');
+            if (!modal || typeof modal.getBoundingClientRect !== 'function') {
+                if (typeof opts.onConfirm === 'function') {
+                    var ok = typeof confirm === 'function' ? confirm(opts.fallbackText || opts.desc || opts.title || '') : true;
+                    if (ok) opts.onConfirm();
+                }
+                return;
+            }
+            var titleEl = document.getElementById('upgrade-confirm-title');
+            var descEl = document.getElementById('upgrade-confirm-desc');
+            var beforeArt = document.getElementById('upgrade-confirm-before-art');
+            var beforeName = document.getElementById('upgrade-confirm-before-name');
+            var arrowEl = document.getElementById('upgrade-confirm-arrow');
+            var afterWrap = document.getElementById('upgrade-confirm-after-wrap');
+            var afterArt = document.getElementById('upgrade-confirm-after-art');
+            var afterName = document.getElementById('upgrade-confirm-after-name');
+            var statsEl = document.getElementById('upgrade-confirm-stats');
+            var okBtn = document.getElementById('upgrade-confirm-ok-btn');
+
+            var prev = opts.prevRuntime || {};
+            var next = opts.nextRuntime || prev;
+            var isEvo = Boolean(prev.name && next.name && prev.name !== next.name);
+
+            if (titleEl) titleEl.textContent = opts.title || '✨ 確定升級星靈？';
+            if (descEl) descEl.textContent = opts.desc || '';
+            if (okBtn) okBtn.textContent = opts.okLabel || '確定升級';
+
+            if (beforeArt) beforeArt.innerHTML = renderMonsterElement(prev.imgKey, prev.name);
+            if (isEvo) {
+                if (beforeName) beforeName.textContent = prev.name + (opts.startLevel != null ? (' Lv.' + opts.startLevel) : '');
+                if (arrowEl) arrowEl.style.display = '';
+                if (afterWrap) afterWrap.style.display = '';
+                if (afterArt) afterArt.innerHTML = renderMonsterElement(next.imgKey, next.name);
+                if (afterName) afterName.textContent = next.name + (opts.targetLevel != null ? (' Lv.' + opts.targetLevel) : '');
+            } else {
+                if (beforeName) {
+                    beforeName.textContent = prev.name + (opts.startLevel != null && opts.targetLevel != null ? ('（Lv.' + opts.startLevel + ' → Lv.' + opts.targetLevel + '）') : '');
+                }
+                if (arrowEl) arrowEl.style.display = 'none';
+                if (afterWrap) afterWrap.style.display = 'none';
+            }
+
+            if (statsEl) {
+                var rows = [
+                    { lbl: 'HP', val: next.hp, d: (next.hp || 0) - (prev.hp || 0) },
+                    { lbl: 'ATK', val: next.atk, d: (next.atk || 0) - (prev.atk || 0) },
+                    { lbl: 'DEF', val: next.def, d: (next.def || 0) - (prev.def || 0) },
+                    { lbl: 'SPD', val: next.spd, d: (next.spd || 0) - (prev.spd || 0) }
+                ];
+                statsEl.innerHTML = rows.map(function (r) {
+                    return '<div class="evo-stat-cell"><div class="evo-stat-cell__lbl">' + r.lbl + '</div><div class="evo-stat-cell__val">' + r.val + '</div><div class="evo-stat-cell__delta">' + (r.d >= 0 ? ('+' + r.d) : r.d) + '</div></div>';
+                }).join('');
+            }
+
+            pendingMonsterUpgradeAction = typeof opts.onConfirm === 'function' ? opts.onConfirm : null;
+            modal.classList.remove('hidden');
+        }
+
+        function closeMonsterUpgradeConfirmModal() {
+            pendingMonsterUpgradeAction = null;
+            var modal = document.getElementById('monster-upgrade-confirm-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function confirmMonsterUpgradeAction() {
+            var fn = pendingMonsterUpgradeAction;
+            closeMonsterUpgradeConfirmModal();
+            if (typeof fn === 'function') fn();
+        }
+
         /** 一鍵升到下一進化等級：只扣足夠 EXP 包並停喺進化門檻 */
         function feedExpPackToNextEvo(monsterId) {
             if (!currentUser || feedExpBusy) return;
@@ -10452,43 +10550,63 @@
                 return;
             }
 
-            const preview = `將用 ${packsNeed} 包 EXP，等級 ${mon.level} → ${nextEvo}\n【${prevRuntime.name}】→【${nextRuntime.name}】\n確定升級到進化級別？`;
-            if (!confirm(preview)) return;
-
-            feedExpBusy = true;
-            try {
-                const startLevel = mon.level;
-                let packsUsed = 0;
-                while (packsUsed < packsNeed && currentUser.expPacks >= 1 && mon.level < nextEvo) {
-                    currentUser.expPacks -= 1;
-                    packsUsed += 1;
-                    mon.exp += 100;
-                    let req = getRequiredExpForNextLevel(mon.level);
-                    while (mon.exp >= req && mon.level < 40) {
-                        mon.exp -= req;
-                        mon.level += 1;
-                        req = getRequiredExpForNextLevel(mon.level);
-                        if (mon.level >= nextEvo) break;
+            const preview = `將用 ${packsNeed} 包 EXP，等級 Lv.${mon.level} → Lv.${nextEvo}（現有 ${packsAvail} 包）`;
+            showMonsterUpgradeConfirmModal({
+                title: '✨ 確定升級到進化級別？',
+                desc: preview,
+                prevRuntime: prevRuntime,
+                nextRuntime: nextRuntime,
+                startLevel: mon.level,
+                targetLevel: nextEvo,
+                okLabel: '確定進化升級',
+                fallbackText: preview + `\n【${prevRuntime.name}】→【${nextRuntime.name}】\n確定升級到進化級別？`,
+                onConfirm: function () {
+                    if (!currentUser || feedExpBusy) return;
+                    const curMon = currentUser.ownedMonsters.find(m => m.id === monsterId);
+                    if (!curMon) return;
+                    const curNeed = estimatePacksToReachLevel(curMon.level, curMon.exp, nextEvo, 100);
+                    const curAvail = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0));
+                    if (curNeed <= 0 || curAvail < curNeed) {
+                        showSyncToast('EXP包不足或等級已變動，請重新操作。');
+                        return;
                     }
-                    if (mon.level >= 40) {
-                        mon.exp = 0;
-                        break;
+                    const runPrevRuntime = getMonsterRuntimeData(curMon.id, curMon.level);
+                    feedExpBusy = true;
+                    try {
+                        const startLevel = curMon.level;
+                        let packsUsed = 0;
+                        while (packsUsed < curNeed && currentUser.expPacks >= 1 && curMon.level < nextEvo) {
+                            currentUser.expPacks -= 1;
+                            packsUsed += 1;
+                            curMon.exp += 100;
+                            let req = getRequiredExpForNextLevel(curMon.level);
+                            while (curMon.exp >= req && curMon.level < 40) {
+                                curMon.exp -= req;
+                                curMon.level += 1;
+                                req = getRequiredExpForNextLevel(curMon.level);
+                                if (curMon.level >= nextEvo) break;
+                            }
+                            if (curMon.level >= 40) {
+                                curMon.exp = 0;
+                                break;
+                            }
+                        }
+
+                        const newRuntime = getMonsterRuntimeData(curMon.id, curMon.level);
+                        saveCurrentUserData();
+                        renderMonsterCollection();
+
+                        if (runPrevRuntime.name !== newRuntime.name) {
+                            showMonsterEvoModal(runPrevRuntime, newRuntime, `Lv.${startLevel} → Lv.${curMon.level} · 用咗 ${packsUsed} 包`);
+                        } else {
+                            try { playSFX(1046.5, 'triangle', 0.4); } catch (e) {}
+                            showSyncToast(`升級完成！用咗 ${packsUsed} 包 EXP，Lv.${startLevel} → Lv.${curMon.level}`);
+                        }
+                    } finally {
+                        feedExpBusy = false;
                     }
                 }
-
-                const newRuntime = getMonsterRuntimeData(mon.id, mon.level);
-                saveCurrentUserData();
-                renderMonsterCollection();
-
-                if (prevRuntime.name !== newRuntime.name) {
-                    showMonsterEvoModal(prevRuntime, newRuntime, `Lv.${startLevel} → Lv.${mon.level} · 用咗 ${packsUsed} 包`);
-                } else {
-                    try { playSFX(1046.5, 'triangle', 0.4); } catch (e) {}
-                    showSyncToast(`升級完成！用咗 ${packsUsed} 包 EXP，Lv.${startLevel} → Lv.${mon.level}`);
-                }
-            } finally {
-                feedExpBusy = false;
-            }
+            });
         }
 
         function feedExpPack(monsterId) {
@@ -10569,50 +10687,73 @@
                 }
                 if (simLevel >= 40) break;
             }
-            const preview = `將用約 ${simPacks} 包 EXP 包，等級 ${mon.level} → ${simLevel}（可用 ${packsAvail} 包）。確定一鍵升級？`;
-            if (!confirm(preview)) return;
+            const prevRuntime = getMonsterRuntimeData(mon.id, mon.level);
+            const nextRuntime = getMonsterRuntimeData(mon.id, simLevel);
+            const isEvo = prevRuntime.name !== nextRuntime.name;
+            const preview = `將用約 ${simPacks} 包 EXP，等級 Lv.${mon.level} → Lv.${simLevel}（現有 ${packsAvail} 包）`;
 
-            feedExpBusy = true;
-            try {
-                const prevRuntime = getMonsterRuntimeData(mon.id, mon.level);
-                const startLevel = mon.level;
-                let packsUsed = 0;
-
-                while (currentUser.expPacks >= 1 && mon.level < 40) {
-                    currentUser.expPacks -= 1;
-                    packsUsed += 1;
-                    mon.exp += 100;
-                    let req = getRequiredExpForNextLevel(mon.level);
-                    while (mon.exp >= req && mon.level < 40) {
-                        mon.exp -= req;
-                        mon.level += 1;
-                        req = getRequiredExpForNextLevel(mon.level);
+            showMonsterUpgradeConfirmModal({
+                title: isEvo ? '✨ 確定一鍵升級並進化？' : '⚡ 確定一鍵升級？',
+                desc: preview,
+                prevRuntime: prevRuntime,
+                nextRuntime: nextRuntime,
+                startLevel: mon.level,
+                targetLevel: simLevel,
+                okLabel: '確定一鍵升級',
+                fallbackText: preview + '。確定一鍵升級？',
+                onConfirm: function () {
+                    if (!currentUser || feedExpBusy) return;
+                    if (currentUser.expPacks < 1) {
+                        showSyncToast('EXP包不足！請完成訓練場、冒險塔或每日任務獲取經驗包。');
+                        return;
                     }
-                    if (mon.level >= 40) {
-                        mon.exp = 0;
-                        break;
+                    const curMon = currentUser.ownedMonsters.find(m => m.id === monsterId);
+                    if (!curMon || curMon.level >= 40) return;
+
+                    const curPacksAvail = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0));
+                    feedExpBusy = true;
+                    try {
+                        const runPrevRuntime = getMonsterRuntimeData(curMon.id, curMon.level);
+                        const startLevel = curMon.level;
+                        let packsUsed = 0;
+
+                        while (currentUser.expPacks >= 1 && curMon.level < 40) {
+                            currentUser.expPacks -= 1;
+                            packsUsed += 1;
+                            curMon.exp += 100;
+                            let req = getRequiredExpForNextLevel(curMon.level);
+                            while (curMon.exp >= req && curMon.level < 40) {
+                                curMon.exp -= req;
+                                curMon.level += 1;
+                                req = getRequiredExpForNextLevel(curMon.level);
+                            }
+                            if (curMon.level >= 40) {
+                                curMon.exp = 0;
+                                break;
+                            }
+                            // 安全上限：唔好超過可用包
+                            if (packsUsed >= curPacksAvail) break;
+                        }
+
+                        const newRuntime = getMonsterRuntimeData(curMon.id, curMon.level);
+                        const levelsGained = curMon.level - startLevel;
+                        saveCurrentUserData();
+                        renderMonsterCollection();
+
+                        if (runPrevRuntime.name !== newRuntime.name) {
+                            showMonsterEvoModal(runPrevRuntime, newRuntime, `Lv.${startLevel} → Lv.${curMon.level} · 用咗 ${packsUsed} 包`);
+                        } else if (levelsGained > 0) {
+                            try { playSFX(1046.5, 'triangle', 0.4); } catch (e) {}
+                            showSyncToast(`一鍵升級完成！用咗 ${packsUsed} 包 EXP，Lv.${startLevel} → Lv.${curMon.level}`);
+                        } else {
+                            try { playSFX(523.25, 'sine', 0.15); } catch (e) {}
+                            showSyncToast(`已餵 ${packsUsed} 包 EXP（經驗已增加，未夠升下一級）`);
+                        }
+                    } finally {
+                        feedExpBusy = false;
                     }
-                    // 安全上限：唔好超過可用包
-                    if (packsUsed >= packsAvail) break;
                 }
-
-                const newRuntime = getMonsterRuntimeData(mon.id, mon.level);
-                const levelsGained = mon.level - startLevel;
-                saveCurrentUserData();
-                renderMonsterCollection();
-
-                if (prevRuntime.name !== newRuntime.name) {
-                    showMonsterEvoModal(prevRuntime, newRuntime, `Lv.${startLevel} → Lv.${mon.level} · 用咗 ${packsUsed} 包`);
-                } else if (levelsGained > 0) {
-                    try { playSFX(1046.5, 'triangle', 0.4); } catch (e) {}
-                    showSyncToast(`一鍵升級完成！用咗 ${packsUsed} 包 EXP，Lv.${startLevel} → Lv.${mon.level}`);
-                } else {
-                    try { playSFX(523.25, 'sine', 0.15); } catch (e) {}
-                    showSyncToast(`已餵 ${packsUsed} 包 EXP（經驗已增加，未夠升下一級）`);
-                }
-            } finally {
-                feedExpBusy = false;
-            }
+            });
         }
 
         /**
