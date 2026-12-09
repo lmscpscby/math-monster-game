@@ -2781,7 +2781,7 @@
                     </button>
                     <div class="min-w-0">
                         <h2 class="text-lg sm:text-xl font-black text-amber-950 truncate">黃金荒漠 · 王國冒險記</h2>
-                        <p class="text-xs font-bold text-amber-900/75 hidden sm:block">探索 8 大主題區域、觸發怪物數學問答、開啟黃金寶箱</p>
+                        <p class="text-xs font-bold text-amber-900/75 hidden sm:block">探索 8 大秘境奪寶、閃避怪物追擊並返回王國城堡聖光水晶結算（每日上限 10 片）</p>
                     </div>
                 </div>
                 <button type="button" onclick="reloadDesertRpg()" class="ui-btn ui-btn--secondary min-h-[44px] text-xs shrink-0">
@@ -3745,6 +3745,44 @@
                 psychic: s.psy,
                 lightning: s.universal
             };
+        }
+        var RPG_DAILY_SHARD_CAP = 10;
+        var RPG_DAILY_UNIVERSAL_CAP = 2;
+
+        function getRpgTodayKey() {
+            if (typeof dailyMissionToday === 'function') return dailyMissionToday();
+            return getHongKongDateString();
+        }
+
+        function normalizeRpgDaily(raw, todayKey) {
+            var today = String(todayKey || getRpgTodayKey() || '');
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw) || String(raw.date || '') !== today) {
+                return { date: today, total: 0, universal: 0 };
+            }
+            var universal = Math.max(0, Math.min(RPG_DAILY_UNIVERSAL_CAP, Math.floor(Number(raw.universal) || 0)));
+            var total = Math.max(universal, Math.min(RPG_DAILY_SHARD_CAP, Math.floor(Number(raw.total) || 0)));
+            return { date: today, total: total, universal: universal };
+        }
+
+        function ensureUserRpgDaily(user, todayKey) {
+            var normalized = normalizeRpgDaily(user && user.rpgDaily, todayKey);
+            if (user && typeof user === 'object') {
+                user.rpgDaily = normalized;
+            }
+            return normalized;
+        }
+
+        function mergeRpgDaily(localRaw, cloudRaw, todayKey) {
+            var today = String(todayKey || getRpgTodayKey() || '');
+            var l = normalizeRpgDaily(localRaw, today);
+            var c = normalizeRpgDaily(cloudRaw, today);
+            var universal = Math.min(RPG_DAILY_UNIVERSAL_CAP, Math.max(l.universal, c.universal));
+            var total = Math.min(RPG_DAILY_SHARD_CAP, Math.max(l.total, c.total, universal));
+            return { date: today, total: total, universal: universal };
+        }
+
+        function rpgDailyFingerprint(p) {
+            return JSON.stringify(normalizeRpgDaily(p && p.rpgDaily));
         }
         var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
         var dailyMissionsServerManaged = false;
@@ -4754,6 +4792,9 @@
                 if (cloud.ssrShards || local.ssrShards) {
                     baseCloud.ssrShards = normalizeSsrShards(cloud.ssrShards || local.ssrShards);
                 }
+                if (cloud.rpgDaily || local.rpgDaily) {
+                    baseCloud.rpgDaily = mergeRpgDaily(local.rpgDaily, cloud.rpgDaily);
+                }
                 var prefCloudDeck = mergeBattleDeck(local, cloud, false, baseCloud.ownedMonsters);
                 if (prefCloudDeck.length || Object.prototype.hasOwnProperty.call(cloud, 'battleDeck') || Object.prototype.hasOwnProperty.call(local, 'battleDeck')) {
                     baseCloud.battleDeck = prefCloudDeck;
@@ -4866,6 +4907,9 @@
                 var mergedRanch = window.RanchBridge.mergeRanchStates(local.ranchState, cloud.ranchState, localNewer);
                 if (mergedRanch) base.ranchState = mergedRanch;
             }
+            if (local.rpgDaily || cloud.rpgDaily) {
+                base.rpgDaily = mergeRpgDaily(local.rpgDaily, cloud.rpgDaily);
+            }
             stampUpdatedAt(base);
             return base;
         }
@@ -4951,6 +4995,7 @@
             if (dailyMissionsFingerprint(a) !== dailyMissionsFingerprint(b)) return true;
             if (battleDeckFingerprint(a) !== battleDeckFingerprint(b)) return true;
             if (ranchStateFingerprint(a) !== ranchStateFingerprint(b)) return true;
+            if (rpgDailyFingerprint(a) !== rpgDailyFingerprint(b)) return true;
             return false;
         }
 
@@ -4983,6 +5028,9 @@
             }
             if (user.ranchState && typeof user.ranchState === 'object' && window.RanchBridge && typeof window.RanchBridge.compactRanchState === 'function') {
                 p.ranchState = window.RanchBridge.compactRanchState(user.ranchState);
+            }
+            if (user.rpgDaily && typeof user.rpgDaily === 'object') {
+                p.rpgDaily = normalizeRpgDaily(user.rpgDaily);
             }
             return p;
         }
@@ -8875,40 +8923,210 @@
             try { syncAurelionMotion(); } catch (e) {}
         }
 
+        function getDesertRpgUserGrade(user) {
+            var rawGrade = '';
+            if (user && user.isAdmin === true && typeof selectedGrade === 'string' && /^G[1-6]$/.test(selectedGrade)) {
+                rawGrade = selectedGrade;
+            } else if (typeof parseGradeFromClass === 'function') {
+                rawGrade = parseGradeFromClass(user && (user.className || user.class) || '');
+            }
+            var m = String(rawGrade || '').match(/[1-6]/);
+            var n = m ? Math.floor(Number(m[0])) : 6;
+            if (!isFinite(n) || n < 1 || n > 6) return 6;
+            return n;
+        }
+
+        function buildDesertRpgQuestionPool(gradeNum) {
+            var gTarget = Math.max(1, Math.min(6, Math.floor(Number(gradeNum) || 6)));
+            var bank = (typeof WORD_QUESTION_BANK !== 'undefined') ? WORD_QUESTION_BANK : (typeof window !== 'undefined' && window.WORD_QUESTION_BANK ? window.WORD_QUESTION_BANK : []);
+            var raw = [];
+            if (Array.isArray(bank)) {
+                raw = bank;
+            } else if (bank && typeof bank === 'object') {
+                Object.keys(bank).forEach(function (k) {
+                    if (Array.isArray(bank[k])) raw = raw.concat(bank[k]);
+                });
+            }
+            var blRaw = (typeof window !== 'undefined' && window.BATTLE_UNSOLVABLE_BLACKLIST_SET) || null;
+            var blHas = function () { return false; };
+            if (blRaw && typeof blRaw.has === 'function') blHas = function (id) { return blRaw.has(id); };
+            else if (Array.isArray(blRaw)) blHas = function (id) { return blRaw.indexOf(id) !== -1; };
+            else if (blRaw && typeof blRaw === 'object') blHas = function (id) { return !!blRaw[id]; };
+
+            var out = [];
+            for (var i = 0; i < raw.length; i++) {
+                var q = raw[i];
+                if (!q || typeof q !== 'object') continue;
+                if (Math.floor(Number(q.grade) || 0) !== gTarget) continue;
+                if (q.image || q.img || q.hasImage) continue;
+                if (q.id && blHas(q.id)) continue;
+                if (typeof q.question !== 'string' || !q.question.trim()) continue;
+                if (!Array.isArray(q.options) || q.options.length < 2) continue;
+                if (q.answer == null || String(q.answer).trim() === '') continue;
+                out.push({
+                    id: String(q.id || ''),
+                    grade: gTarget,
+                    topic: String(q.topic || q.unitKey || ''),
+                    question: q.question.trim(),
+                    options: q.options.map(function (o) { return String(o); }),
+                    answer: String(q.answer).trim()
+                });
+            }
+            for (var j = out.length - 1; j > 0; j--) {
+                var r = Math.floor(Math.random() * (j + 1));
+                var tmp = out[j];
+                out[j] = out[r];
+                out[r] = tmp;
+            }
+            return out.slice(0, 60);
+        }
+
         function syncDesertRpgShards(desertFrame) {
             if (!desertFrame || !desertFrame.contentWindow || !currentUser) return;
             try {
                 ensureUserSsrShards(currentUser);
+                const daily = ensureUserRpgDaily(currentUser);
+                const gradeNum = getDesertRpgUserGrade(currentUser);
                 desertFrame.contentWindow.postMessage({
                     type: 'mmg_rpg_init_shards',
-                    rpgShards: rpgShardsFromMain(currentUser.ssrShards)
+                    rpgShards: rpgShardsFromMain(currentUser.ssrShards),
+                    grade: gradeNum,
+                    dailyQuota: {
+                        date: daily.date,
+                        usedTotal: daily.total,
+                        maxTotal: RPG_DAILY_SHARD_CAP,
+                        usedUniversal: daily.universal,
+                        maxUniversal: RPG_DAILY_UNIVERSAL_CAP
+                    },
+                    questionPool: buildDesertRpgQuestionPool(gradeNum),
+                    muted: Boolean(typeof isSfxMuted !== 'undefined' && isSfxMuted)
                 }, '*');
             } catch (e) {}
+        }
+
+        function creditDesertRpgShards(entries) {
+            ensureUserSsrShards(currentUser);
+            const daily = ensureUserRpgDaily(currentUser);
+            let remainingTotal = Math.max(0, RPG_DAILY_SHARD_CAP - daily.total);
+            let remainingUniv = Math.max(0, RPG_DAILY_UNIVERSAL_CAP - daily.universal);
+            let grantedTotal = 0;
+            let cappedTotal = 0;
+            const grantedByMain = {};
+
+            (Array.isArray(entries) ? entries : []).forEach(function (entry) {
+                if (!entry || typeof entry !== 'object') return;
+                const mainKey = RPG_SHARD_TO_MAIN[entry.shardType];
+                if (!mainKey) return;
+                const amt = Math.max(0, Math.floor(Number(entry.amount) || 0));
+                if (amt <= 0) return;
+                const avail = mainKey === 'universal'
+                    ? Math.min(remainingTotal, remainingUniv)
+                    : remainingTotal;
+                const grant = Math.min(amt, avail);
+                const capped = amt - grant;
+                if (grant > 0) {
+                    currentUser.ssrShards[mainKey] = Math.max(0, Math.floor(Number(currentUser.ssrShards[mainKey]) || 0)) + grant;
+                    daily.total += grant;
+                    remainingTotal -= grant;
+                    if (mainKey === 'universal') {
+                        daily.universal += grant;
+                        remainingUniv -= grant;
+                    }
+                    grantedByMain[mainKey] = (grantedByMain[mainKey] || 0) + grant;
+                    grantedTotal += grant;
+                }
+                cappedTotal += capped;
+            });
+
+            if (grantedTotal > 0) {
+                currentUser.updatedAt = Date.now();
+                saveCurrentUserData();
+                try { renderGachaShardExchange(); } catch (e) {}
+            }
+            return {
+                grantedTotal: grantedTotal,
+                cappedTotal: cappedTotal,
+                grantedByMain: grantedByMain,
+                daily: daily
+            };
         }
 
         if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
-                if (!msg || msg.type !== 'mmg_rpg_shard_gain' || !currentUser) return;
+                if (!msg || typeof msg !== 'object') return;
+                if (msg.type !== 'mmg_rpg_ready' && msg.type !== 'mmg_rpg_bank_loot' && msg.type !== 'mmg_rpg_shard_gain') return;
                 if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin && ev.origin !== location.origin) return;
                 const desertFrame = document.getElementById('rpg-desert-frame');
-                if (desertFrame && (!desertFrame.contentWindow || ev.source !== desertFrame.contentWindow)) return;
-                const mainKey = RPG_SHARD_TO_MAIN[msg.shardType];
-                if (!mainKey) return;
-                const amount = Math.min(5, Math.max(1, Math.floor(Number(msg.amount) || 1)));
-                ensureUserSsrShards(currentUser);
-                currentUser.ssrShards[mainKey] = Math.max(0, Math.floor(Number(currentUser.ssrShards[mainKey]) || 0)) + amount;
-                currentUser.updatedAt = Date.now();
-                saveCurrentUserData();
-                try { renderGachaShardExchange(); } catch (e) {}
-                const meta = SSR_SHARD_META[mainKey] || { label: mainKey };
-                try {
-                    reportToTeacherSheet(buildStudentReportExtra({
-                        mode: '黃金荒漠RPG',
-                        unit: String(msg.monsterName || '秘境戰鬥'),
-                        result: '獲得' + meta.label + ' +' + amount
-                    }));
-                } catch (e) {}
+                if (desertFrame && desertFrame.contentWindow && ev.source && ev.source !== desertFrame.contentWindow) return;
+
+                if (msg.type === 'mmg_rpg_ready') {
+                    syncDesertRpgShards(desertFrame);
+                    return;
+                }
+                if (!currentUser) return;
+
+                const gradeNum = getDesertRpgUserGrade(currentUser);
+                if (msg.type === 'mmg_rpg_shard_gain') {
+                    const amount = Math.min(5, Math.max(1, Math.floor(Number(msg.amount) || 1)));
+                    const res = creditDesertRpgShards([{ shardType: msg.shardType, amount: amount }]);
+                    if (res.grantedTotal > 0) {
+                        const mainKey = RPG_SHARD_TO_MAIN[msg.shardType];
+                        const meta = SSR_SHARD_META[mainKey] || { label: mainKey };
+                        try {
+                            reportToTeacherSheet(buildStudentReportExtra({
+                                mode: '黃金荒漠RPG',
+                                grade: 'G' + gradeNum,
+                                unit: String(msg.monsterName || '秘境戰鬥'),
+                                result: '獲得' + meta.label + ' +' + res.grantedTotal + '（今日 ' + res.daily.total + '/' + RPG_DAILY_SHARD_CAP + '）'
+                            }));
+                        } catch (e) {}
+                    }
+                    return;
+                }
+
+                if (msg.type === 'mmg_rpg_bank_loot') {
+                    const shardMap = (msg.shards && typeof msg.shards === 'object') ? msg.shards : {};
+                    const entries = Object.keys(shardMap).map(function (k) {
+                        return { shardType: k, amount: shardMap[k] };
+                    });
+                    const res = creditDesertRpgShards(entries);
+                    if (res.grantedTotal > 0) {
+                        const parts = Object.keys(res.grantedByMain).map(function (mk) {
+                            const meta = SSR_SHARD_META[mk] || { label: mk };
+                            return meta.label + ' +' + res.grantedByMain[mk];
+                        });
+                        const monCount = Math.max(0, Math.floor(Number(msg.monstersDefeated) || 0));
+                        const mimicCount = Math.max(0, Math.floor(Number(msg.mimicsDefeated) || 0));
+                        try {
+                            reportToTeacherSheet(buildStudentReportExtra({
+                                mode: '黃金荒漠RPG',
+                                grade: 'G' + gradeNum,
+                                unit: '城堡聖光水晶結算（擊敗' + monCount + '怪' + (mimicCount ? '/寶箱怪' + mimicCount : '') + '）',
+                                result: '結算獲得 ' + parts.join('、') + '（今日 ' + res.daily.total + '/' + RPG_DAILY_SHARD_CAP + '）'
+                            }));
+                        } catch (e) {}
+                    }
+                    const ackWin = (desertFrame && desertFrame.contentWindow) || ev.source;
+                    if (ackWin && typeof ackWin.postMessage === 'function') {
+                        try {
+                            ackWin.postMessage({
+                                type: 'mmg_rpg_bank_ack',
+                                rpgShards: rpgShardsFromMain(currentUser.ssrShards),
+                                grantedTotal: res.grantedTotal,
+                                cappedTotal: res.cappedTotal,
+                                grantedByMain: res.grantedByMain,
+                                dailyQuota: {
+                                    date: res.daily.date,
+                                    usedTotal: res.daily.total,
+                                    maxTotal: RPG_DAILY_SHARD_CAP,
+                                    usedUniversal: res.daily.universal,
+                                    maxUniversal: RPG_DAILY_UNIVERSAL_CAP
+                                }
+                            }, '*');
+                        } catch (e) {}
+                    }
+                }
             });
         }
 
@@ -8916,11 +9134,11 @@
             const desertFrame = document.getElementById('rpg-desert-frame');
             if (!desertFrame) return;
             desertFrame.setAttribute('data-loaded', '1');
-            desertFrame.src = 'rpg/index.html?t=' + Date.now();
             desertFrame.onload = function () {
                 syncDesertRpgShards(desertFrame);
                 try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
             };
+            desertFrame.src = 'rpg/index.html?t=' + Date.now();
         }
 
         let ranchInitSentForFrame = false;
@@ -9250,12 +9468,14 @@
                 if (viewName === 'desert') {
                     if (!desertFrame.getAttribute('data-loaded')) {
                         desertFrame.setAttribute('data-loaded', '1');
+                        desertFrame.onload = function () {
+                            syncDesertRpgShards(desertFrame);
+                            try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
+                        };
                         desertFrame.src = 'rpg/index.html';
-                    }
-                    desertFrame.onload = function () {
+                    } else {
                         syncDesertRpgShards(desertFrame);
-                        try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
-                    };
+                    }
                 } else if (desertFrame.getAttribute('data-loaded')) {
                     desertFrame.removeAttribute('data-loaded');
                     desertFrame.src = 'about:blank';
