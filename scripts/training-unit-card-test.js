@@ -11,13 +11,13 @@ const root = path.join(__dirname, '..');
 const html = require('./read-site-source').readCombinedIndexHtml(root);
 
 const CARDS = [
-  { cls: 'adventure-card--count', file: 'assets/bg/ui-train-unit-01-count.png', sha256: '3f3b07d79ed1fa8f9cc1e4ed3c560b22cbd8ded9b9bcef926ba11b247cc486bc' },
+  { cls: 'adventure-card--count', file: 'assets/bg/ui-train-unit-01-count.webp', sha256: '9f6e09f91be86e0baecaf68876c0c2666570cb984f9dce5821eb3c24e950d6d1' },
   { cls: 'adventure-card--addsub', file: 'assets/bg/ui-train-unit-02-addsub.png', sha256: 'e16118272e56743c564d3c6c97df647ca0d92aaec8cdb1c6efcc821a09b53679' },
   { cls: 'adventure-card--hundred', file: 'assets/bg/ui-train-unit-03-hundred.png', sha256: '44a1a7fcde6e883a1e0ec36381940f1ddd6ef36aa25d327c5bc009c9fd4ec098' },
-  { cls: 'adventure-card--coins', file: 'assets/bg/ui-train-unit-04-coins.png', sha256: '85cf77aabf250c77f9e8645538eec7d2212709ca1066040ae2d02a6a588d2196' },
+  { cls: 'adventure-card--coins', file: 'assets/bg/ui-train-unit-04-coins.webp', sha256: '02d112c88ae02f4ce55eaa068446f57ed61fdc14cb52413c4024366a6bc5b912' },
   { cls: 'adventure-card--length', file: 'assets/bg/ui-train-unit-05-length.png', sha256: 'd9c4168f60a6926e3c9aa6ecab8964165db0d8c1da70c9736b39903aa6ca5929' },
   { cls: 'adventure-card--time', file: 'assets/bg/ui-train-unit-06-time.png', sha256: '98a762eb12796a01c5d7fa7743589d7838aefab2833538432336afb3e773b73b' },
-  { cls: 'adventure-card--fractions', file: 'assets/bg/ui-train-unit-07-fractions.png', sha256: '0125b41ad9e7fe2c0424f8c3eae0331efdf72c5bf4afe267e15d993495b8f9d5' },
+  { cls: 'adventure-card--fractions', file: 'assets/bg/ui-train-unit-07-fractions.webp', sha256: 'fdeee84593026e7839743489d7c69fef29cebb4eab9706d31250b00a74200868' },
   { cls: 'adventure-card--measure', file: 'assets/bg/ui-train-unit-08-measure.png', sha256: '1e44d88994f07e65d754331e89963bebf747b57c1d189906d599fc233c87018b' },
   { cls: 'adventure-card--algebra', file: 'assets/bg/ui-train-unit-09-algebra.png', sha256: '4226ef0a7a35ca6e52966d821fc66aab4ee0095c61dddad8bc686f905e6115ec' }
 ];
@@ -31,7 +31,16 @@ function assert(cond, msg) {
   }
 }
 
-function pngSize(buf) {
+function imageSize(buf) {
+  if (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP') {
+    const chunk = buf.slice(12, 16).toString('ascii');
+    if (chunk === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+    if (chunk === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') {
+      const bits = buf.readUInt32LE(21);
+      return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+    }
+  }
   assert(buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), 'png signature');
   return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
 }
@@ -39,7 +48,7 @@ function pngSize(buf) {
 CARDS.forEach(function (spec, index) {
   const bytes = fs.readFileSync(path.join(root, spec.file));
   const sha = crypto.createHash('sha256').update(bytes).digest('hex');
-  const size = pngSize(bytes);
+  const size = imageSize(bytes);
   const v = sha.slice(0, 8);
   assert(sha === spec.sha256, 'slot ' + index + ' SHA-256');
   assert(size.w === 1224 && size.h === 692, 'slot ' + index + ' is 1224×692');
@@ -99,7 +108,7 @@ assert(units.G6.map(function (u) { return u.name; }).join('\n') === [
 assert(html.includes("title.textContent = u.name"), 'unit titles are HTML text, not baked into the image');
 assert(html.includes("openTeamSelect(u.id, false)"), 'unit cards still open the quiz team select');
 assert(html.includes('ui-adventure-unit-card-scenic-wide.png'), 'shared frame remains the fallback');
-assert(html.includes("ui-adventure-tower-add-fire.png?v=39a271a4"), 'adventure fire tower cache-bust matches the compressed plate');
-assert(html.includes("ui-adventure-tower-sub-ice.png?v=774dcc7c"), 'adventure ice tower cache-bust matches the compressed plate');
-assert(html.includes("ui-ranked-card-water-scenic-wide.png"), 'ranked scenic cards stay on the scenic files');
+assert(html.includes("ui-adventure-tower-add-fire.webp?v=6af94711"), 'adventure fire tower cache-bust matches the compressed plate');
+assert(html.includes("ui-adventure-tower-sub-ice.webp?v=eca0daa0"), 'adventure ice tower cache-bust matches the compressed plate');
+assert(html.includes("ui-ranked-card-water-scenic-wide.webp"), 'ranked scenic cards stay on the scenic files');
 assert(!/adventure-tower-card--add[\s\S]{0,180}ui-train-unit-/.test(html), 'tower cards do not use training art');

@@ -12,20 +12,20 @@ const html = require('./read-site-source').readCombinedIndexHtml(root);
 
 const CARDS = {
   addition: {
-    file: 'assets/bg/ui-adventure-tower-add-fire.png',
-    sha256: '39a271a4a6113e34b57b5ce4b6ba0809d14bceb0a146eeec0b2b47b329f0bf24',
+    file: 'assets/bg/ui-adventure-tower-add-fire.webp',
+    sha256: '6af9471105ddea25c6b5e68dc025784a6aa80171929418400c7e6349e9134350',
     label: '火焰加法塔',
     element: 'fire'
   },
   subtraction: {
-    file: 'assets/bg/ui-adventure-tower-sub-ice.png',
-    sha256: '774dcc7c4e2ea554862d80974977ec78b8d8c463ad97fefe721ad27c0c50cfb8',
+    file: 'assets/bg/ui-adventure-tower-sub-ice.webp',
+    sha256: 'eca0daa04592270cffe38c2795a976e4b0e782d057c94f33a6ae589537bd1ed9',
     label: '冰霜減法塔',
     element: 'water'
   },
   multiplication: {
-    file: 'assets/bg/ui-adventure-tower-mul-emerald.png',
-    sha256: '3f74de9dcf8ca8aa1323418556b7ce3cb17edb35202e98b1247348261b4f87cb',
+    file: 'assets/bg/ui-adventure-tower-mul-emerald.webp',
+    sha256: 'cca7f249a3172d74da026f283c60befea38d3eb92c1c28e5721ca7ccf4aab633',
     label: '翡翠乘法塔',
     element: 'grass'
   },
@@ -38,10 +38,10 @@ const CARDS = {
 };
 
 const STAGES = {
-  fire: 'assets/bg/ui-battle-stage-bg-fire-1920.png',
+  fire: 'assets/bg/ui-battle-stage-bg-fire-1920.webp',
   water: 'assets/bg/ui-battle-stage-bg-water-1920.jpg',
-  grass: 'assets/bg/ui-battle-stage-bg-grass-1920.png',
-  thunder: 'assets/bg/ui-battle-stage-bg-thunder-1920.png'
+  grass: 'assets/bg/ui-battle-stage-bg-grass-1920.webp',
+  thunder: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp'
 };
 
 function assert(cond, msg) {

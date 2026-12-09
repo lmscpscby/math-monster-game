@@ -72,11 +72,11 @@ assert(!html.includes('可翻閱'), '可翻閱 is absent from the shipped site')
 assert(!hall.includes('故事未到') && !hall.includes('可先入內查看'), 'shan-hai note does not say the stories are missing');
 assert(!hall.includes('temple-book--pending'), 'shan-hai book is not pending');
 assert(hall.includes('ui-temple-hall-bg-1920.jpg') === false, 'hall background is CSS, not an img tag');
-assert(hall.includes('ui-temple-book-star-trail.png?v=') && hall.includes('ui-temple-book-shanhai.png?v='), 'official book filenames');
+assert(hall.includes('ui-temple-book-star-trail.webp?v=') && hall.includes('ui-temple-book-shanhai.webp?v='), 'official book filenames');
 
 const shanBtn = hall.match(/<button[^>]*onclick="switchView\('temple-shanhai'\)"[^>]*>[\s\S]*?<\/button>/);
 assert(shanBtn, 'shan-hai book is a clickable button');
-assert(shanBtn && shanBtn[0].includes('ui-temple-book-shanhai.png?v=') && shanBtn[0].includes('>山海經<') && shanBtn[0].includes('>神魔異獸<') && shanBtn[0].includes('>11 則神獸編年<'), 'shan-hai cover, title, subtitle, and note stay visible');
+assert(shanBtn && shanBtn[0].includes('ui-temple-book-shanhai.webp?v=') && shanBtn[0].includes('>山海經<') && shanBtn[0].includes('>神魔異獸<') && shanBtn[0].includes('>11 則神獸編年<'), 'shan-hai cover, title, subtitle, and note stay visible');
 assert(shanBtn && shanBtn[0].includes('aria-label="翻閱山海經：神魔異獸"'), 'shan-hai book aria-label uses the new subtitle');
 assert(!/尚未上線|備用|肖像生成中|preview-banner/.test(hall + star + shan), 'preview banners and the Warwick placeholder are gone');
 
@@ -112,11 +112,11 @@ assert(shan.includes('assets/monsters/classic/image_2.jpg'), 'zhulong portrait p
 assert(shan.includes('assets/monsters/classic/image_3.jpg'), 'taotie portrait path');
 assert(shan.includes('assets/monsters/classic/九尾狐.jpg'), 'jiuweihu portrait path');
 assert(shan.includes('assets/monsters/classic/image_5.jpg'), 'qiongqi portrait path');
-assert(shan.includes('assets/monsters/classic/ui-shan-yinglong.png?v=925c313f'), 'yinglong portrait cache-bust');
-assert(shan.includes('assets/monsters/classic/ui-shan-zhuyan.png?v=8fcda412'), 'zhuyan portrait cache-bust');
-assert(shan.includes('assets/monsters/classic/ui-shan-bifang.png?v=0f2921a0'), 'bifang portrait cache-bust');
-assert(shan.includes('assets/monsters/classic/ui-shan-baize.png?v=11c78fbb'), 'baize portrait cache-bust');
-assert(shan.includes('assets/monsters/classic/ui-shan-kui.png?v=2d370d44'), 'kuiniu portrait cache-bust');
+assert(shan.includes('assets/monsters/classic/ui-shan-yinglong.webp?v=942e1a6d'), 'yinglong portrait cache-bust');
+assert(shan.includes('assets/monsters/classic/ui-shan-zhuyan.webp?v=5574142e'), 'zhuyan portrait cache-bust');
+assert(shan.includes('assets/monsters/classic/ui-shan-bifang.webp?v=a559d986'), 'bifang portrait cache-bust');
+assert(shan.includes('assets/monsters/classic/ui-shan-baize.webp?v=fd92660d'), 'baize portrait cache-bust');
+assert(shan.includes('assets/monsters/classic/ui-shan-kui.webp?v=b30336ea'), 'kuiniu portrait cache-bust');
 assert(!shan.includes('src="青龍.jpg"') && !shan.includes('夔牛.png') && !shan.includes('畢方.png'), 'preview portrait filenames are not shipped');
 const kui = sliceBetween(shan, 'id="kuiniu"', '</article>');
 assert(kui.includes('<h2>夔牛</h2>') && kui.includes('alt="夔牛"'), 'kuiniu display name is the roster name 夔牛');
@@ -160,8 +160,8 @@ function fileHash(rel) {
 }
 const assets = [
   'assets/bg/ui-temple-hall-bg-1920.jpg',
-  'assets/bg/ui-temple-book-star-trail.png',
-  'assets/bg/ui-temple-book-shanhai.png',
+  'assets/bg/ui-temple-book-star-trail.webp',
+  'assets/bg/ui-temple-book-shanhai.webp',
   'assets/bg/rune-parchment-bg.jpg',
   'assets/bg/ui-temple-portrait-elijah.jpg',
   'assets/bg/ui-temple-portrait-selina.jpg',

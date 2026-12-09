@@ -1441,6 +1441,15 @@
         socket.onerror = function () { /* onclose carries the failure */ };
         socket.onclose = function () {
             if (state.token !== token || state.socket !== socket) return;
+            if (state.matchOver) {
+                state.connected = false;
+                state.socket = null;
+                clearPing();
+                clearAdvance();
+                setMsg('pvp-quiz-msg', '連線已斷開。', 'error');
+                paintRematch();
+                return;
+            }
             if (!state.welcomed) {
                 fail('連唔到對戰。請檢查網絡，陣間再試。');
                 return;

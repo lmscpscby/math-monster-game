@@ -1570,7 +1570,9 @@ body.lobby-open > footer {
     cursor: pointer;
     padding: 0.2rem 0.35rem;
 }
-.lobby-carousel__arrow:hover { color: #3a2412; }
+@media (hover: hover) and (pointer: fine) {
+    .lobby-carousel__arrow:hover { color: #3a2412; }
+}
 .lobby-carousel__dots {
     display: flex;
     align-items: center;
@@ -1607,8 +1609,8 @@ body.lobby-open > footer {
     .lobby-carousel__s2-line { -webkit-text-stroke-width: 0.8px; }
     .lobby-carousel__s2-kicker { font-size: 0.72rem; letter-spacing: 0.02em; }
     .lobby-carousel__s2-title { font-size: 0.92rem; margin-top: 0; }
-    .lobby-carousel__s2-name { margin-top: 0.06rem; font-size: 0.58rem; letter-spacing: 0.04em; }
-    .lobby-carousel__s2-hint { margin-top: 0.02rem; font-size: 0.5rem; letter-spacing: 0.02em; }
+    .lobby-carousel__s2-name { margin-top: 0.06rem; font-size: 11px; letter-spacing: 0.04em; }
+    .lobby-carousel__s2-hint { margin-top: 0.02rem; font-size: 11px; letter-spacing: 0.02em; }
     .lobby-carousel__s2-badge { right: 1%; bottom: 5%; max-width: 2.7rem; max-height: 32%; }
     .lobby-carousel__plate-cta .ranked-btn--primary {
         min-width: 0;
@@ -2032,7 +2034,7 @@ body.lobby-open > footer {
 /* Ranked / dual-BOSS: wood + parchment + gold frames. Copy stays HTML. */
 body.ranked-open {
     background-color: #f3e2bc;
-    background-image: url('assets/bg/ui-ranked-bg-arena-2560.png');
+    background-image: url('assets/bg/ui-ranked-bg-arena-2560.webp');
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
@@ -2453,9 +2455,9 @@ body.ranked-open > footer {
     background-position: center;
     background-size: 100% 100%;
 }
-.ranked-card--water .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-water-scenic-wide.png'); }
-.ranked-card--fire .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-fire-scenic-wide.png'); }
-.ranked-card--grass .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-grass-scenic-wide.png'); }
+.ranked-card--water .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-water-scenic-wide.webp'); }
+.ranked-card--fire .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-fire-scenic-wide.webp'); }
+.ranked-card--grass .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-grass-scenic-wide.webp'); }
 .ranked-card--thunder .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-thunder-scenic-wide.png'); }
 .ranked-card__meta {
     grid-column: 1;
@@ -2680,7 +2682,7 @@ body.ranked-open > footer {
 }
 .ranked-row__title,
 .ranked-row__prize {
-    font-size: 9px;
+    font-size: 11px;
     color: #f6e2c4;
 }
 .ranked-card__counter {
@@ -2760,7 +2762,7 @@ body.ranked-open > footer {
     border-radius: 999px;
     background: #fde047;
     color: #422006;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 900;
     vertical-align: middle;
 }
@@ -2938,7 +2940,7 @@ body.ranked-open > footer {
    Battle uses its own dreamy stage skin (see #view-battle). */
 body.adventure-open {
     background-color: #f6e7c8;
-    background-image: url('assets/bg/ui-adventure-bg-tower-2560.png');
+    background-image: url('assets/bg/ui-adventure-bg-tower-2560.webp');
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
@@ -3181,13 +3183,13 @@ body.training-open {
 }
 /* Training-town scenic cards, assigned by unit index. v = SHA-256 first 8 hex.
    Unit titles stay HTML on the dark band; outer uneven borders are cropped by scale(1.18). */
-.adventure-card--count .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-01-count.png?v=3f3b07d7'); }
+.adventure-card--count .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-01-count.webp?v=9f6e09f9'); }
 .adventure-card--addsub .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-02-addsub.png?v=e1611827'); }
 .adventure-card--hundred .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-03-hundred.png?v=44a1a7fc'); }
-.adventure-card--coins .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-04-coins.png?v=85cf77aa'); }
+.adventure-card--coins .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-04-coins.webp?v=02d112c8'); }
 .adventure-card--length .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-05-length.png?v=d9c4168f'); }
 .adventure-card--time .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-06-time.png?v=98a762eb'); }
-.adventure-card--fractions .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-07-fractions.png?v=0125b41a'); }
+.adventure-card--fractions .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-07-fractions.webp?v=fdeee845'); }
 .adventure-card--measure .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-08-measure.png?v=1e44d889'); }
 .adventure-card--algebra .adventure-card__frame { background-image: url('assets/bg/ui-train-unit-09-algebra.png?v=4226ef0a'); }
 .adventure-card__meta {
@@ -4090,13 +4092,13 @@ body.training-open {
     transition: filter 0.15s ease;
 }
 .adventure-tower-card--darkforest .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-darkforest.png'); }
-.adventure-tower-card--sunkencity .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-sunkencity.png'); }
+.adventure-tower-card--sunkencity .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-sunkencity.webp'); }
 .adventure-tower-card--cloudrealm .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-cloudrealm.png'); }
 .adventure-tower-card--training .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-training.png'); }
 /* Dedicated four-op scenic cards. v = SHA-256 first 8 hex. Names stay HTML. */
-.adventure-tower-card--add .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-add-fire.png?v=39a271a4'); }
-.adventure-tower-card--sub .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-sub-ice.png?v=774dcc7c'); }
-.adventure-tower-card--mul .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-mul-emerald.png?v=3f74de9d'); }
+.adventure-tower-card--add .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-add-fire.webp?v=6af94711'); }
+.adventure-tower-card--sub .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-sub-ice.webp?v=eca0daa0'); }
+.adventure-tower-card--mul .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-mul-emerald.webp?v=cca7f249'); }
 .adventure-tower-card--div .adventure-tower-card__frame { background-image: url('assets/bg/ui-adventure-tower-div-thunder.png?v=d1981da6'); }
 .adventure-tower-card__badge {
     position: absolute;
@@ -4327,6 +4329,7 @@ body.training-open {
     font-size: clamp(12px, 1.7cqi, 16px);
     line-height: 1;
     min-height: 1.7rem;
+    touch-action: manipulation;
 }
 .tower-answer__pad > button:focus-visible,
 .tower-answer__go:focus-visible {
@@ -4686,8 +4689,11 @@ header.glass-panel h1 + p {
 
 .ui-modal-overlay {
     background: rgba(20, 12, 6, 0.78);
+    -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    align-items: flex-start;
     align-items: safe center;
     justify-content: center;
 }
@@ -4765,7 +4771,7 @@ header.glass-panel h1 + p {
 .ui-toast {
     position: fixed;
     left: 50%;
-    bottom: 1.25rem;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
     transform: translateX(-50%);
     z-index: 9999;
     width: max-content;
@@ -4958,7 +4964,7 @@ button.ui-icon { appearance: none; }
     border-width: 12px 68px 12px 22px;
     border-image: url('assets/bg/ui-shared-input-dropdown.png') 20 84 20 32 fill stretch;
     min-height: 48px;
-    padding: 0 0.15rem;
+    padding: 0 0.15rem 0 calc(0.15rem + 10px);
     cursor: pointer;
     background-color: #5c3a22;
 }
@@ -6220,6 +6226,7 @@ body.temple-read > footer {
     flex-direction: column;
     align-items: center;
     min-height: calc(100vh - 4.25rem);
+    min-height: calc(100dvh - 4.25rem);
     padding: 22px 20px 40px;
     color: #f7e7c4;
     font-family: "Noto Serif TC", serif;
@@ -6248,7 +6255,9 @@ body.temple-read > footer {
     line-height: 1.4;
     touch-action: manipulation;
 }
-.temple-back:hover { background: #e5b95c; color: #2b1408; }
+@media (hover: hover) and (pointer: fine) {
+    .temple-back:hover { background: #e5b95c; color: #2b1408; }
+}
 .temple-back:focus-visible {
     outline: 2px solid #fff0d4;
     outline-offset: 3px;
@@ -6312,10 +6321,14 @@ body.temple-read > footer {
     padding: 0;
     transition: transform 0.28s ease;
 }
-#view-temple .temple-book:hover,
 #view-temple .temple-book:focus-visible {
     transform: translateY(-14px);
     outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    #view-temple .temple-book:hover {
+        transform: translateY(-14px);
+    }
 }
 #view-temple .temple-book:focus-visible .temple-book__title {
     text-decoration: underline;
@@ -6380,7 +6393,7 @@ body.temple-read > footer {
     line-height: 1.45;
 }
 @media (max-width: 720px) {
-    #view-temple.temple-hall { padding: 16px 12px 28px; min-height: calc(100vh - 7.5rem); }
+    #view-temple.temple-hall { padding: 16px 12px 28px; min-height: calc(100vh - 7.5rem); min-height: calc(100dvh - 7.5rem); }
     #view-temple .temple-hall__ministry { letter-spacing: 0.08em; font-size: 0.68rem; }
     #view-temple .temple-book__art { height: min(34vh, 320px); }
     #view-temple .temple-books { gap: 22px; }
@@ -6462,13 +6475,20 @@ body.temple-read > footer {
     font-weight: 600;
     transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    touch-action: manipulation;
 }
-#view-temple-star .nav-btn:hover,
 #view-temple-star .nav-btn:focus-visible {
     background: #e5b95c;
     color: #2b1408;
     transform: translateY(-2px);
     outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    #view-temple-star .nav-btn:hover {
+        background: #e5b95c;
+        color: #2b1408;
+        transform: translateY(-2px);
+    }
 }
 #view-temple-star .heroes-container {
     max-width: 1050px;
@@ -6651,9 +6671,11 @@ body.temple-read > footer {
     padding: 12px 16px;
     border: 1px solid rgba(142, 98, 49, 0.3);
 }
-#view-temple-star .bond-item:hover {
-    background: rgba(255, 255, 255, 0.85);
-    border-left-color: #841818;
+@media (hover: hover) and (pointer: fine) {
+    #view-temple-star .bond-item:hover {
+        background: rgba(255, 255, 255, 0.85);
+        border-left-color: #841818;
+    }
 }
 #view-temple-star .bond-name {
     font-weight: 700;
@@ -6724,14 +6746,22 @@ body.temple-read > footer {
     font-weight: 600;
     transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    touch-action: manipulation;
 }
-#view-temple-shanhai .nav-btn:hover,
 #view-temple-shanhai .nav-btn:focus-visible {
     background: #ba8e55;
     color: #1c130e;
     box-shadow: 0 0 15px rgba(186, 142, 85, 0.45);
     transform: translateY(-2px);
     outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    #view-temple-shanhai .nav-btn:hover {
+        background: #ba8e55;
+        color: #1c130e;
+        box-shadow: 0 0 15px rgba(186, 142, 85, 0.45);
+        transform: translateY(-2px);
+    }
 }
 #view-temple-shanhai .heroes-container {
     max-width: 1050px;
@@ -6916,11 +6946,13 @@ body.temple-read > footer {
     border: 1px solid rgba(115, 78, 38, 0.25);
     transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
-#view-temple-shanhai .bond-item:hover {
-    background: rgba(255, 255, 255, 0.9);
-    border-left-color: #9c1f1f;
-    transform: translateX(4px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+@media (hover: hover) and (pointer: fine) {
+    #view-temple-shanhai .bond-item:hover {
+        background: rgba(255, 255, 255, 0.9);
+        border-left-color: #9c1f1f;
+        transform: translateX(4px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
 }
 #view-temple-shanhai .bond-name {
     font-weight: 700;
@@ -7029,7 +7061,7 @@ body.temple-read > footer {
     .lobby-carousel__dots { gap: 40px; }
     .lobby-carousel__dot,
     .lobby-carousel__arrow,
-    button.ui-icon,
+    button.ui-icon:not(.absolute),
     .ui-btn--compact,
     .battle-potion-btn,
     #view-battle #quiz-options-grid > button {
@@ -7060,17 +7092,6 @@ body.temple-read > footer {
 }
 @media (pointer: coarse) and (max-width: 720px) {
     .battle-quiz__options { gap: 0.45rem 0.55rem; }
-}
-/* Tailwind hover:scale-105 sticks after a tap. Keep it for a real mouse. */
-.hover\:scale-105:hover {
-    --tw-scale-x: 1;
-    --tw-scale-y: 1;
-}
-@media (hover: hover) and (pointer: fine) {
-    .hover\:scale-105:hover {
-        --tw-scale-x: 1.05;
-        --tw-scale-y: 1.05;
-    }
 }
 
 /* 每日任務預覽。羊皮紙木框跟圖鑑／商店同一套；呢度係一頁，唔係 ARIA tablist。 */
@@ -8481,10 +8502,103 @@ body.ranch-open #ranch-frame {
     .auth-pick-btn,
     .auth-school-chip__btn,
     .cp-filter-btn,
-    .cp-sort-select {
+    .cp-sort-select,
+    .codex-sort-select,
+    .tower-answer__pad > button,
+    .ranked-team-slot__remove,
+    .lobby-carousel__plate-cta .ranked-btn--primary,
+    .temple-back,
+    .auth-select-fallback .ui-select {
         min-height: 44px;
     }
+    .deck-slot__btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    #view-temple-star .nav-btn,
+    #view-temple-shanhai .nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+    .ui-field,
+    .ui-select,
+    .auth-select-fallback .ui-select,
+    .codex-sort-select,
+    .cp-sort-select,
+    #wn-drill-input {
+        font-size: 16px;
+    }
 }
+@media (min-width: 768px) and (max-height: 900px) {
+    .auth-landing-modal {
+        border-width: 26px 36px;
+        padding: 0.1rem 0.25rem 0.3rem;
+    }
+    .auth-landing-form-col > .text-center {
+        margin-bottom: 0.4rem;
+    }
+    .auth-landing-form-col .ui-icon--lg {
+        display: none;
+    }
+    .auth-landing-form-col > .flex.gap-2 {
+        margin-bottom: 0.4rem;
+    }
+    #form-login > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.4rem;
+    }
+    #login-mode-school > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.3rem;
+    }
+    #login-school-chip {
+        padding: 0.26rem 0.55rem;
+    }
+    #login-quick-picker {
+        padding: 0.38rem 0.55rem;
+        gap: 0.28rem;
+    }
+    #login-quick-picker .auth-quick-label {
+        font-size: 0.7rem;
+        margin-bottom: 0.12rem;
+    }
+    #login-quick-picker .auth-grade-grid,
+    #login-quick-picker .auth-letter-grid {
+        gap: 0.22rem;
+    }
+    #login-quick-picker .auth-no-grid {
+        gap: 0.16rem;
+    }
+    #login-quick-picker .auth-pick-btn {
+        min-height: 30px;
+        padding: 0.14rem 0.2rem;
+        font-size: 0.74rem;
+        border-radius: 8px;
+    }
+    #login-quick-picker .auth-no-btn {
+        min-height: 28px;
+        font-size: 0.72rem;
+    }
+    #login-quick-picker .auth-select-fallback {
+        gap: 0.35rem;
+        padding-top: 0.14rem;
+    }
+    #login-quick-picker .auth-select-fallback .ui-select {
+        border-width: 8px 54px 8px 18px;
+    }
+    #form-login .ui-field {
+        min-height: 44px;
+        border-width: 9px 14px;
+    }
+    #login-error {
+        min-height: 0.5rem;
+    }
+    #form-login .ui-btn--lg {
+        min-height: 44px;
+        border-width: 10px 28px;
+    }
+}
+
 
 
 

@@ -275,8 +275,28 @@ function applyPendingGrants(sheet, row, profile, options) {
   };
 }
 
+function withAccountScriptLock_(fn) {
+  var lock = (typeof LockService !== 'undefined' && LockService && typeof LockService.getScriptLock === 'function')
+    ? LockService.getScriptLock()
+    : null;
+  if (lock) {
+    var got = false;
+    try { got = lock.tryLock(10000); } catch (err) { got = false; }
+    if (!got) return jsonOut({ ok: false, error: 'busy' });
+  }
+  try {
+    return fn();
+  } finally {
+    if (lock) {
+      try { lock.releaseLock(); } catch (eRel) {}
+    }
+  }
+}
+
 function accountRegister(data) {
-  return accountRegisterUnlocked_(data);
+  return withAccountScriptLock_(function () {
+    return accountRegisterUnlocked_(data);
+  });
 }
 
 function accountRegisterUnlocked_(data) {
@@ -333,7 +353,9 @@ function accountRegisterUnlocked_(data) {
 }
 
 function accountLogin(data) {
-  return accountLoginUnlocked_(data);
+  return withAccountScriptLock_(function () {
+    return accountLoginUnlocked_(data);
+  });
 }
 
 function accountLoginUnlocked_(data) {
@@ -415,7 +437,9 @@ function accountLoginUnlocked_(data) {
 }
 
 function accountSave(data) {
-  return accountSaveUnlocked_(data);
+  return withAccountScriptLock_(function () {
+    return accountSaveUnlocked_(data);
+  });
 }
 
 function accountSaveUnlocked_(data) {
@@ -565,15 +589,15 @@ var RANCH_DECOR_ALLOW_GS_ = {
 };
 var RANCH_PROP_IDS_GS_ = ['scarecrow', 'lantern', 'swing', 'windmill', 'tent', 'observatory', 'picnic', 'doghouse', 'statue'];
 var RANCH_PROP_DEFAULTS_GS_ = {
-  scarecrow: { x: 15.8, y: 61.8 },
-  lantern: { x: 35.5, y: 69.5 },
-  swing: { x: 17.0, y: 60.5 },
-  windmill: { x: 55.8, y: 24.8 },
-  tent: { x: 48.0, y: 25.5 },
-  observatory: { x: 55.8, y: 24.8 },
-  picnic: { x: 45.0, y: 78.0 },
-  doghouse: { x: 54.5, y: 77.2 },
-  statue: { x: 54.5, y: 77.2 }
+  scarecrow: { x: 61.5, y: 74.5 },
+  lantern: { x: 33.5, y: 42.0 },
+  swing: { x: 33.5, y: 48.0 },
+  windmill: { x: 66.0, y: 55.5 },
+  tent: { x: 86.5, y: 64.0 },
+  observatory: { x: 86.5, y: 52.0 },
+  picnic: { x: 58.5, y: 78.5 },
+  doghouse: { x: 56.5, y: 68.5 },
+  statue: { x: 56.0, y: 58.0 }
 };
 var RANCH_STICKERS_GS_ = ['pretty', 'watered', 'cool_pet', 'coop', 'harvest', 'thanks'];
 var RANCH_WATER_MULT_GS_ = { 1: 1.25, 2: 1.35, 3: 1.5 };
@@ -1458,10 +1482,17 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
     else delete next.isAdmin;
   }
 
+  var nowDate = now || new Date();
   var sEp = Math.max(0, Math.floor(Number(base.leaderboardEpoch) || 0));
   var iEp = Math.max(0, Math.floor(Number(next.leaderboardEpoch) || 0));
   var sRank = Math.max(0, Math.floor(Number(base.rankScore) || 0));
   var iRank = Math.max(0, Math.floor(Number(next.rankScore) || 0));
+  var currentEp = Math.max(1, seasonEpochAt_(nowDate));
+  var maxAllowedEp = Math.max(sEp, currentEp);
+  if (iEp > maxAllowedEp) {
+    iEp = maxAllowedEp;
+    tamperClamped = true;
+  }
   if (sEp > iEp) {
     next.rankScore = sRank;
     next.leaderboardEpoch = sEp;
@@ -1472,6 +1503,13 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
     }
     next.rankScore = Math.max(sRank, iRank);
     next.leaderboardEpoch = sEp;
+  } else {
+    if (iRank > MAX_SAVE_RANK_DELTA_) {
+      iRank = MAX_SAVE_RANK_DELTA_;
+      tamperClamped = true;
+    }
+    next.rankScore = iRank;
+    next.leaderboardEpoch = iEp;
   }
 
   // 防止改 iPad 系統日期提早每日打卡
@@ -1969,13 +2007,23 @@ function applyRanchVisitInteraction_(profileObj, data, nowDate) {
     : {};
   var gb = Array.isArray(rs.guestbook) ? rs.guestbook.slice() : [];
   var fromLower = fromNick.toLowerCase();
-  var duplicateToday = gb.some(function (entry) {
-    if (!entry || typeof entry !== 'object') return false;
+  var senderCountToday = 0;
+  var duplicateToday = false;
+  for (var gi = 0; gi < gb.length; gi++) {
+    var entry = gb[gi];
+    if (!entry || typeof entry !== 'object') continue;
     var entryFrom = String(entry.from || '').trim().toLowerCase();
     var entryDay = todayHK_(new Date(Number(entry.at) || 0));
-    return entryFrom === fromLower && entryDay === today &&
-      String(entry.kind || '') === kind && String(entry.stickerId || '') === stickerId;
-  });
+    if (entryFrom === fromLower && entryDay === today) {
+      senderCountToday += 1;
+      if (String(entry.kind || '') === kind && String(entry.stickerId || '') === stickerId) {
+        duplicateToday = true;
+      }
+    }
+  }
+  if (!duplicateToday && senderCountToday >= 4) {
+    return { ok: false, error: 'daily_limit_reached' };
+  }
 
   if (!duplicateToday) {
     gb.unshift({
@@ -2017,22 +2065,63 @@ function applyRanchVisitInteraction_(profileObj, data, nowDate) {
 function ranchVisitInteractHandler(data) {
   var targetNick = String((data && data.targetNickname) || '').trim();
   var fromNick = String((data && data.fromNickname) || '').trim();
-  if (!targetNick || !fromNick) return jsonOut({ ok: false, error: 'missing_nickname' });
-  if (targetNick.toLowerCase() === fromNick.toLowerCase()) {
+  var rawAuthKey = String((data && (data.key || data.fromKey)) || '').trim();
+  var rawAuthPwd = String((data && data.password) || '');
+  var hasAuthInput = Boolean(rawAuthKey || rawAuthPwd);
+  if (hasAuthInput && (!rawAuthKey || !rawAuthPwd)) {
+    return jsonOut({ ok: false, error: 'auth_failed' });
+  }
+  if (!targetNick || (!fromNick && !hasAuthInput)) {
+    return jsonOut({ ok: false, error: 'missing_nickname' });
+  }
+  if (fromNick && targetNick.toLowerCase() === fromNick.toLowerCase()) {
     return jsonOut({ ok: false, error: 'self_visit_ignored' });
   }
 
   var lock = (typeof LockService !== 'undefined' && LockService && typeof LockService.getScriptLock === 'function')
     ? LockService.getScriptLock()
     : null;
-  if (lock && !lock.tryLock(8000)) {
-    return jsonOut({ ok: false, error: 'busy' });
+  if (lock) {
+    var got = false;
+    try { got = lock.tryLock(8000); } catch (err) { got = false; }
+    if (!got) return jsonOut({ ok: false, error: 'busy' });
   }
   try {
     var sheet = accountsSheet();
     var values = sheet.getDataRange().getValues();
+    var effectiveFromNick = fromNick;
+    var effectiveFromClass = String((data && data.fromClassName) || '').trim();
+    if (hasAuthInput) {
+      var expectedHash = sha256(rawAuthPwd);
+      var authedProfile = null;
+      var authedRowName = '';
+      var authedRowClass = '';
+      for (var a = 1; a < values.length; a++) {
+        if (String(values[a][0] || '').trim() === rawAuthKey) {
+          if (String(values[a][1] || '') !== expectedHash) {
+            return jsonOut({ ok: false, error: 'auth_failed' });
+          }
+          try { authedProfile = JSON.parse(String(values[a][3] || '{}')); } catch (eAuth) { authedProfile = {}; }
+          if (!authedProfile || typeof authedProfile !== 'object') authedProfile = {};
+          authedRowName = String(values[a][2] || '').trim();
+          authedRowClass = String(values[a][7] || '').trim();
+          break;
+        }
+      }
+      if (!authedProfile) {
+        return jsonOut({ ok: false, error: 'auth_failed' });
+      }
+      effectiveFromNick = String(authedProfile.nickname || authedProfile.displayName || authedRowName || '').trim();
+      effectiveFromClass = String(authedProfile.className || authedRowClass || effectiveFromClass || '').trim();
+      if (!effectiveFromNick) {
+        return jsonOut({ ok: false, error: 'missing_nickname' });
+      }
+    }
+
     var targetLower = targetNick.toLowerCase();
     var foundRow = -1;
+    var targetKey = '';
+    var targetRowName = '';
     var targetProfile = null;
     for (var i = 1; i < values.length; i++) {
       var key = String(values[i][0] || '').trim();
@@ -2043,6 +2132,8 @@ function ranchVisitInteractHandler(data) {
       var nick = String(profileObj.nickname || profileObj.displayName || values[i][2] || '').trim().toLowerCase();
       if (nick === targetLower) {
         foundRow = i + 1;
+        targetKey = key;
+        targetRowName = String(values[i][2] || '').trim();
         targetProfile = profileObj;
         break;
       }
@@ -2050,8 +2141,29 @@ function ranchVisitInteractHandler(data) {
     if (foundRow < 0 || !targetProfile) {
       return jsonOut({ ok: false, error: 'target_not_found' });
     }
+    if (hasAuthInput && rawAuthKey === targetKey) {
+      return jsonOut({ ok: false, error: 'self_visit_ignored' });
+    }
+    var effectiveLower = effectiveFromNick.toLowerCase();
+    var targetAliases = [
+      targetNick,
+      String(targetProfile.nickname || ''),
+      String(targetProfile.displayName || ''),
+      String(targetProfile.alias || ''),
+      targetRowName
+    ];
+    for (var ta = 0; ta < targetAliases.length; ta++) {
+      if (targetAliases[ta].trim().toLowerCase() === effectiveLower) {
+        return jsonOut({ ok: false, error: 'self_visit_ignored' });
+      }
+    }
+
     var now = new Date();
-    var res = applyRanchVisitInteraction_(targetProfile, data, now);
+    var interactPayload = Object.assign({}, data, {
+      fromNickname: effectiveFromNick,
+      fromClassName: effectiveFromClass
+    });
+    var res = applyRanchVisitInteraction_(targetProfile, interactPayload, now);
     if (!res.ok) return jsonOut(res);
     sheet.getRange(foundRow, 4).setValue(JSON.stringify(res.profile));
     sheet.getRange(foundRow, 5).setValue(nowHK());
@@ -2323,6 +2435,7 @@ function seasonPreviewUnlocked_(data) {
     var previewEpoch = current < 1 ? 1 : current;
     var table = readAccountTable_();
     var pool = table.list.filter(function (p) {
+      if (isAdminProfile(p.profile, p.key)) return false;
       return effectiveScoreEpoch_(p.profile) <= previewEpoch;
     });
     var winners = rankGradeTop10_(pool, previewEpoch);

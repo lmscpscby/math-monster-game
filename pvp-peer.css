@@ -137,10 +137,13 @@
     border: 2px solid rgba(141, 90, 40, 0.45);
     border-radius: 14px;
     padding: 0.75rem 0.6rem;
+    touch-action: manipulation;
 }
-.pvp-opt:hover:not(:disabled) {
-    border-color: #c9923e;
-    background: #fff6e4;
+@media (hover: hover) and (pointer: fine) {
+    .pvp-opt:hover:not(:disabled) {
+        border-color: #c9923e;
+        background: #fff6e4;
+    }
 }
 .pvp-opt:focus-visible {
     outline: 3px solid #e6c27a;
@@ -205,10 +208,13 @@
     border: 2px solid rgba(141, 90, 40, 0.4);
     border-radius: 16px;
     padding: 0.45rem 0.4rem 0.55rem;
+    touch-action: manipulation;
 }
-.pvp-card:hover:not(:disabled) {
-    border-color: #c9923e;
-    background: #fff6e4;
+@media (hover: hover) and (pointer: fine) {
+    .pvp-card:hover:not(:disabled) {
+        border-color: #c9923e;
+        background: #fff6e4;
+    }
 }
 .pvp-card:focus-visible {
     outline: 3px solid #e6c27a;
