@@ -512,8 +512,8 @@
                         </button>
                     </div>
                     <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="2" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，聖光龍王・奧瑞利安">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s2-1920.jpg?v=41e323e0" alt="S2賽季限定：聖光龍王・奧瑞利安" loading="lazy" fetchpriority="low">
+                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，虎威將軍・趙雲">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s3-1920.jpg?v=1b26cfe3" alt="S3賽季限定：虎威將軍・趙雲" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
                             <span class="lobby-carousel__plate-cta">
                                 <span class="lobby-hero-cta"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>進入排位賽</span></span>
@@ -539,7 +539,7 @@
                     <div class="lobby-carousel__dots" role="tablist" aria-label="選擇宣傳">
                         <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="SSR卡強勢加入「數理之王」" data-lobby-dot="0"></button>
                         <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="1"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S2賽季限定：聖光龍王・奧瑞利安" data-lobby-dot="2"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S3賽季限定：虎威將軍・趙雲" data-lobby-dot="2"></button>
                         <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="無限召喚：數理之王" data-lobby-dot="3"></button>
                     </div>
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-next" aria-label="下一張宣傳">下一張</button>
@@ -700,7 +700,7 @@
                 </div>
                 <div class="border-t border-rose-500/20 pt-4 space-y-3">
                     <h4 class="text-xs font-black text-slate-300">排位賽季結算</h4>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">結算已完結賽季：先快照各年級頭 10，再寫入待發放（金幣／EXP／該季頭 10 名限定獸），然後積分歸零。同一賽季可以再執行，不會重複發獎。進行中的賽季不會結算。已擁有該季限定獸會改發 EXP 包。第 1 季係聖光麒麟，第 2 季係聖光龍王・奧瑞利安。</p>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">結算已完結賽季：先快照各年級頭 10，再寫入待發放（金幣／EXP／該季頭 10 名限定獸），然後積分歸零。同一賽季可以再執行，不會重複發獎。進行中的賽季不會結算。已擁有該季限定獸會改發 EXP 包。第 1 季係聖光麒麟，第 2 季係聖光龍王・奧瑞利安，第 3 季係虎威將軍・趙雲。</p>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="adminPreviewSeason()" class="ui-btn ui-btn--secondary ui-btn--compact text-xs">預覽今季頭10</button>
                         <button type="button" onclick="adminSettleSeason()" class="ui-btn ui-btn--secondary-alt ui-btn--compact text-xs">結算已結束賽季</button>
@@ -3395,8 +3395,8 @@
         const SEASON_REWARD_GOLD = [0, 4000, 3300, 3000, 2000, 2000, 2000, 2000, 2000, 2000, 2000];
         const SEASON_REWARD_EXP = [0, 300, 230, 230, 100, 100, 100, 100, 100, 100, 100];
         // 與 sheets-bridge-Code.gs SEASON_REWARD_MONSTER_BY_EPOCH 保持同步。
-        // 第 1 季聖光麒麟、第 2 季聖光龍王・奧瑞利安。未列明嘅未來賽季唔好再發麒麟。
-        const SEASON_REWARD_MONSTER_BY_EPOCH = { 1: 'season_kirin', 2: 'season_aurelion' };
+        // 第 1 季聖光麒麟、第 2 季聖光龍王・奧瑞利安、第 3 季虎威將軍・趙雲。未列明嘅未來賽季唔好再發麒麟。
+        const SEASON_REWARD_MONSTER_BY_EPOCH = { 1: 'season_kirin', 2: 'season_aurelion', 3: 'season_zhaoyun' };
         // 頭10名先有限定獸。與 sheets-bridge-Code.gs SEASON_KIRIN_MAX_RANK 保持同步。
         const SEASON_KIRIN_MAX_RANK = 10;
         const DUPLICATE_MONSTER_EXP = 5;
@@ -3428,6 +3428,7 @@
             } catch (e) {}
             if (id === 'season_kirin') return '聖光麒麟';
             if (id === 'season_aurelion') return '聖光龍王・奧瑞利安';
+            if (id === 'season_zhaoyun') return '虎威將軍・趙雲';
             return id || '限定怪獸';
         }
 
@@ -5295,6 +5296,7 @@
             // 賽季限定只存 id；立繪唔使用 dataURL。
             season_kirin: 'assets/monsters/season_kirin.jpg',
             season_aurelion: 'assets/monsters/season_aurelion.jpg?v=14a637b1',
+            season_zhaoyun: 'assets/monsters/season_zhaoyun.jpg?v=99e03f4f',
             sh15: 'assets/monsters/ssr/sh15-qinglong-ex.jpg?v=92c50edc',
             sh16: 'assets/monsters/ssr/sh16-baihu.jpg?v=4c7557c2',
             sh17: 'assets/monsters/ssr/sh17-xuanwu.jpg?v=20f56f17',
@@ -5384,6 +5386,20 @@
                     ],
                     creed: '「普天之下，莫非王土；率土之濱，莫非王臣。跪下，或者毀滅！」'
                 }
+            },
+            {
+                id: 'season_zhaoyun',
+                name: '虎威將軍・趙雲',
+                element: 'thunder',
+                title: 'S3 賽季限定 · 三國名將',
+                color: '#eab308',
+                hp: 220,
+                atk: 122,
+                def: 92,
+                spd: 122,
+                skillText: '龍膽亮銀槍・雷霆突刺！',
+                imgKey: 'season_zhaoyun',
+                desc: '各年級排位賽季頭10名：虎威將軍・趙雲。已擁有時獎勵改為 EXP 包，唔會抽卡抽出。'
             }
         ];
 
@@ -10214,18 +10230,18 @@
 
                 const card = document.createElement('div');
                 const s1Kirin = mId === 'season_kirin';
-                const s2Aurelion = mId === 'season_aurelion';
+                const seasonEpochEntry = (typeof SEASON_REWARD_MONSTER_BY_EPOCH !== 'undefined' && SEASON_REWARD_MONSTER_BY_EPOCH)
+                    ? Object.keys(SEASON_REWARD_MONSTER_BY_EPOCH).find(function (ep) { return SEASON_REWARD_MONSTER_BY_EPOCH[ep] === mId; })
+                    : '';
                 const rarityClass = runtimeData.rarity === 'SSR' ? ' codex-card--ssr' : '';
                 card.className = `glass-card p-4 rounded-3xl flex flex-col justify-between relative border ${s1Kirin ? 'codex-card--s1 ' : ''}${runtimeData.isMythic ? 'border-amber-400/80 bg-amber-950/30 mythic-glow' : 'border-amber-700/50 opacity-100'}${rarityClass}`;
 
                 const elemBadge = getElementBadgeClass(runtimeData.element);
                 const seasonSubtitle = String(mId).indexOf('season_') !== 0
                     ? ''
-                    : (s1Kirin
-                        ? '<div class="codex-s1-label">賽季神獸 · S1</div>'
-                        : (s2Aurelion
-                            ? '<div class="codex-s1-label">賽季神獸 · S2</div>'
-                            : '<div class="text-center text-[10px] text-amber-300 font-black mt-1">賽季限定</div>'));
+                    : (seasonEpochEntry
+                        ? `<div class="codex-s1-label">賽季神獸 · S${seasonEpochEntry}</div>`
+                        : '<div class="text-center text-[10px] text-amber-300 font-black mt-1">賽季限定</div>');
 
                 card.innerHTML = `
                     ${s1Kirin ? '<img class="codex-s1-badge" src="assets/bg/ui-codex-badge-s1-season.png" alt="" decoding="async" loading="lazy">' : ''}

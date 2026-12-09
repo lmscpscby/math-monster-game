@@ -37,9 +37,9 @@ var SEASON_MS = SEASON_LENGTH_DAYS * 24 * 60 * 60 * 1000;
 // 已擁有唔再入一隻，改發 DUPLICATE_MONSTER_EXP。
 var SEASON_REWARD_GOLD = [0, 4000, 3300, 3000, 2000, 2000, 2000, 2000, 2000, 2000, 2000];
 var SEASON_REWARD_EXP = [0, 300, 230, 230, 100, 100, 100, 100, 100, 100, 100];
-// 賽季 → 限定獸。第 1 季聖光麒麟、第 2 季聖光龍王・奧瑞利安。
+// 賽季 → 限定獸。第 1 季聖光麒麟、第 2 季聖光龍王・奧瑞利安、第 3 季虎威將軍・趙雲。
 // 未列明嘅未來賽季唔好再發麒麟。已結算賽季靠 K 欄跳過，唔會改發。
-var SEASON_REWARD_MONSTER_BY_EPOCH = { 1: 'season_kirin', 2: 'season_aurelion' };
+var SEASON_REWARD_MONSTER_BY_EPOCH = { 1: 'season_kirin', 2: 'season_aurelion', 3: 'season_zhaoyun' };
 var SEASON_KIRIN_MAX_RANK = 10;
 var DUPLICATE_MONSTER_EXP = 5;
 var SEASON_GRADES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'];
@@ -2140,7 +2140,7 @@ function winnersFromSnapshot_(rows, epoch) {
     var rank = Math.floor(Number(r.rank) || 0);
     var monsterId = isSafeMonsterId_(r.monsterId) ? r.monsterId : '';
     // 舊快照可能只記第 1 名怪獸。未記 id 的 1…10 補該季限定獸。
-    // 第 1 季仍然補聖光麒麟；第 2 季補聖光龍王・奧瑞利安。已寫入嘅 id 唔改。
+    // 第 1 季仍然補聖光麒麟；第 2 季補聖光龍王・奧瑞利安；第 3 季補虎威將軍・趙雲。已寫入嘅 id 唔改。
     // 該賽季若已寫入 K 欄，applySeasonRewardToCells_ 會跳過，唔會重複發。
     if (!monsterId && fallback && rank >= 1 && rank <= SEASON_KIRIN_MAX_RANK) {
       monsterId = fallback;
