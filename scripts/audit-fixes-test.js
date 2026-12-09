@@ -111,7 +111,7 @@ assert(indexHtml.includes('min-h-[44px] inline-flex items-center justify-center 
 
 // postMessage hardening
 const shardIdx = indexHtml.indexOf("msg.type !== 'mmg_rpg_shard_gain'");
-const shardBlock = indexHtml.slice(shardIdx - 120, shardIdx + 600);
+const shardBlock = indexHtml.slice(shardIdx - 120, shardIdx + 900);
 assert(shardBlock.includes('ev.source !== desertFrame.contentWindow'), 'mmg_rpg_shard_gain verifies ev.source === desertFrame.contentWindow');
 assert(shardBlock.includes('ev.origin !== location.origin'), 'mmg_rpg_shard_gain verifies same-origin');
 assert(shardBlock.includes('Math.min(5, Math.max(1,'), 'mmg_rpg_shard_gain caps amount at 5');

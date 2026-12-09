@@ -49,28 +49,41 @@
     /* 頂部固定 HUD 資訊列 */
     .top-hud {
       position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-top-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
-      pointer-events: none;
-      z-index: 10;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .hud-sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     .player-stats {
       background: rgba(18, 14, 10, 0.94);
       border: 2px solid #c8a355;
       border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 5px 10px;
+      font-size: 11px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.7);
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 10px;
+      gap: 6px 9px;
       align-items: center;
       color: #f7eed9;
     }
@@ -84,15 +97,57 @@
       font-size: 11px;
     }
 
-    .bar-wrap {
-      display: flex;
+    .grade-badge {
+      background: rgba(45, 106, 79, 0.9);
+      border: 1px solid #6ee7b7;
+      color: #ecfdf5;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    .bag-pill,
+    .quota-pill {
+      background: rgba(18, 14, 10, 0.92);
+      border: 1.5px solid #8c6d3b;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #f7eed9;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+      display: inline-flex;
       align-items: center;
       gap: 5px;
     }
 
+    .bag-pill.has-loot {
+      border-color: #fbbf24;
+      background: rgba(69, 39, 9, 0.95);
+      color: #fef08a;
+      animation: bagPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes bagPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 12px 2px rgba(251, 191, 36, 0.65); }
+    }
+
+    .quota-pill.is-capped {
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .stat-bar {
-      width: 55px;
-      height: 9px;
+      width: 50px;
+      height: 8px;
       background: #241e17;
       border-radius: 4px;
       overflow: hidden;
@@ -113,16 +168,24 @@
       transition: width 0.2s ease;
     }
 
+    .hud-right {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .shards-panel {
       background: rgba(15, 20, 28, 0.92);
       border: 2px solid #5b7496;
       border-radius: 8px;
-      padding: 5px 10px;
+      padding: 4px 8px;
       display: flex;
       flex-wrap: wrap;
-      max-width: 310px;
-      gap: 4px 8px;
-      font-size: 11px;
+      max-width: 300px;
+      gap: 3px 7px;
+      font-size: 10.5px;
       color: #e2e8f0;
       box-shadow: 0 4px 12px rgba(0,0,0,0.6);
       pointer-events: auto;
@@ -145,19 +208,24 @@
       background: rgba(35, 27, 20, 0.92);
       border: 1px solid #c8a355;
       color: #f7eed9;
-      padding: 6px 10px;
-      min-height: 36px;
-      border-radius: 6px;
+      padding: 6px 11px;
+      min-height: 44px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 12px;
       font-weight: bold;
       transition: all 0.2s;
       touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .btn-hud:hover {
-      background: #c8a355;
-      color: #1a140e;
+    @media (hover: hover) and (pointer: fine) {
+      .btn-hud:hover {
+        background: #c8a355;
+        color: #1a140e;
+      }
     }
 
     /* 通知框 */
@@ -169,15 +237,16 @@
       background: rgba(18, 14, 10, 0.95);
       border: 2px solid #e2b044;
       color: #fff9e6;
-      padding: 9px 22px;
+      padding: 9px 20px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.3s, transform 0.3s;
       z-index: 15;
       text-align: center;
+      max-width: 88%;
       box-shadow: 0 4px 18px rgba(0,0,0,0.8);
     }
 
@@ -190,12 +259,12 @@
     #battle-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(8, 12, 20, 0.95);
+      background: rgba(8, 12, 20, 0.96);
       z-index: 20;
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: 20px 28px;
+      padding: 14px 24px;
       animation: fadeIn 0.28s ease;
       border: 4px solid #4a90e2;
     }
@@ -204,7 +273,8 @@
       display: none;
     }
 
-    #help-overlay {
+    #help-overlay,
+    #crystal-overlay {
       position: absolute;
       inset: 0;
       background: rgba(8, 12, 20, 0.78);
@@ -217,18 +287,19 @@
       animation: fadeIn 0.2s ease;
     }
 
-    #help-overlay.is-open {
+    #help-overlay.is-open,
+    #crystal-overlay.is-open {
       display: flex;
     }
 
     .help-dialog {
-      width: min(520px, 100%);
-      max-height: 90%;
+      width: min(540px, 100%);
+      max-height: 92%;
       overflow-y: auto;
       background: linear-gradient(180deg, rgba(28, 22, 16, 0.98), rgba(18, 14, 10, 0.98));
       border: 2.5px solid #d4a84a;
       border-radius: 16px;
-      padding: 20px 24px;
+      padding: 18px 22px;
       color: #f6ead2;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
     }
@@ -244,7 +315,7 @@
     }
 
     .help-dialog__title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: #ffd369;
     }
@@ -265,21 +336,31 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 16px;
+      gap: 9px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 14px;
     }
 
     .help-dialog__list li {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(212, 168, 74, 0.22);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 8px 12px;
     }
 
     .help-dialog__list b {
       color: #ffd369;
+    }
+
+    .crystal-quota-note {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
     }
 
     .help-dialog__footer {
@@ -311,18 +392,19 @@
       justify-content: space-around;
       align-items: center;
       position: relative;
+      min-height: 0;
     }
 
     .battle-char-box {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .char-sprite-wrap {
-      width: 150px;
-      height: 150px;
+      width: 124px;
+      height: 124px;
       background: radial-gradient(circle, rgba(74, 144, 226, 0.25) 0%, rgba(0,0,0,0) 70%);
       display: flex;
       justify-content: center;
@@ -330,44 +412,103 @@
     }
 
     .char-sprite-wrap canvas {
-      width: 140px;
-      height: 140px;
+      width: 116px;
+      height: 116px;
     }
 
     .char-info {
-      background: rgba(22, 32, 48, 0.9);
+      background: rgba(22, 32, 48, 0.92);
       border: 2px solid #4a90e2;
       border-radius: 8px;
-      padding: 8px 16px;
+      padding: 7px 14px;
       text-align: center;
-      min-width: 165px;
+      min-width: 175px;
     }
 
     .char-info h3 {
-      font-size: 15px;
-      margin-bottom: 5px;
+      font-size: 14px;
+      margin-bottom: 4px;
       color: #ffd369;
     }
 
+    .battle-e-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .battle-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #dbeafe;
+    }
+
+    .battle-tag--mimic {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #fbbf24;
+      color: #fef08a;
+    }
+
     .battle-log {
-      min-height: 54px;
+      min-height: 44px;
       background: rgba(14, 20, 30, 0.9);
       border: 2px solid #355375;
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 14px;
+      padding: 6px 14px;
+      font-size: 13.5px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #e6f1ff;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       text-align: center;
     }
 
     .battle-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .math-q-card {
+      background: rgba(14, 21, 34, 0.94);
+      border: 1.5px solid #4a90e2;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .math-q-topic {
+      font-size: 11px;
+      font-weight: bold;
+      color: #93c5fd;
+      text-align: center;
+    }
+
+    .math-q-text {
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      color: #ffd700;
+      line-height: 1.4;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .math-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
     }
 
     .btn-action {
@@ -375,13 +516,15 @@
       border: 2px solid #4a90e2;
       color: #e6f1ff;
       min-height: 44px;
-      padding: 10px 8px;
+      padding: 8px 10px;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
       cursor: pointer;
       transition: all 0.2s;
       touch-action: manipulation;
+      word-break: break-word;
+      line-height: 1.25;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -478,38 +621,48 @@
 
     <!-- 頂部狀態列 -->
     <div class="top-hud">
-      <div class="player-stats">
-        <span class="scene-badge" id="hud-scene-name">大地圖</span>
-        <span>⚔️ LV.<b id="hud-lv">1</b></span>
-        <div class="bar-wrap">
-          <span>HP</span>
-          <div class="stat-bar"><div id="hud-hp-bar" class="stat-fill-hp"></div></div>
-          <span id="hud-hp-text">120/120</span>
+      <div class="hud-top-row">
+        <div class="player-stats">
+          <span class="scene-badge" id="hud-scene-name">大地圖</span>
+          <span class="grade-badge" id="hud-grade-badge">🎓 小6</span>
+          <span>⚔️ LV.<b id="hud-lv">1</b></span>
+          <div class="bar-wrap">
+            <span>HP</span>
+            <div class="stat-bar"><div id="hud-hp-bar" class="stat-fill-hp"></div></div>
+            <span id="hud-hp-text">120/120</span>
+          </div>
+          <div class="bar-wrap">
+            <span>MP</span>
+            <div class="stat-bar"><div id="hud-mp-bar" class="stat-fill-mp"></div></div>
+            <span id="hud-mp-text">40/40</span>
+          </div>
+          <span title="已安全儲存的金幣">💰:<b id="hud-gold" style="color:#ffd369">50</b></span>
         </div>
-        <div class="bar-wrap">
-          <span>MP</span>
-          <div class="stat-bar"><div id="hud-mp-bar" class="stat-fill-mp"></div></div>
-          <span id="hud-mp-text">40/40</span>
+
+        <div class="hud-right">
+          <!-- 八大屬性卡片碎片欄位 -->
+          <div class="shards-panel">
+            <span class="shard-badge" title="極凍冰川（與水華共用主站水系池）">🧊冰晶:<b id="shard-ice">0</b></span>
+            <span class="shard-badge" title="王國城堡">✨聖光:<b id="shard-light">0</b></span>
+            <span class="shard-badge" title="宇宙深空">🌀念力:<b id="shard-psychic">0</b></span>
+            <span class="shard-badge" title="雷電秘境（萬用碎片，每日上限2）">⚡雷震:<b id="shard-lightning">0</b></span>
+            <span class="shard-badge" title="精靈森林">🍃草木:<b id="shard-grass">0</b></span>
+            <span class="shard-badge" title="水底秘境">💧水華:<b id="shard-water">0</b></span>
+            <span class="shard-badge" title="地精碼頭">🥊格鬥:<b id="shard-fight">0</b></span>
+            <span class="shard-badge" title="晶石岩洞">🪨岩裂:<b id="shard-rock">0</b></span>
+          </div>
+
+          <div class="hud-tools">
+            <button type="button" class="btn-hud btn-hud--debug" id="btn-collision">🚧 阻擋線: 關</button>
+            <button type="button" class="btn-hud" id="btn-sound">🔊 音效: 開</button>
+            <button type="button" class="btn-hud" id="btn-help">❓ 指南</button>
+          </div>
         </div>
-        <span>💰:<b id="hud-gold" style="color:#ffd369">50</b></span>
       </div>
 
-      <!-- 八大屬性卡片碎片欄位 -->
-      <div class="shards-panel">
-        <span class="shard-badge" title="極凍冰川">🧊冰晶:<b id="shard-ice">0</b></span>
-        <span class="shard-badge" title="王國城堡">✨聖光:<b id="shard-light">0</b></span>
-        <span class="shard-badge" title="宇宙深空">🌀念力:<b id="shard-psychic">0</b></span>
-        <span class="shard-badge" title="雷電秘境">⚡雷震:<b id="shard-lightning">0</b></span>
-        <span class="shard-badge" title="精靈森林">🍃草木:<b id="shard-grass">0</b></span>
-        <span class="shard-badge" title="水底秘境">💧水華:<b id="shard-water">0</b></span>
-        <span class="shard-badge" title="地精碼頭">🥊格鬥:<b id="shard-fight">0</b></span>
-        <span class="shard-badge" title="晶石岩洞">🪨岩裂:<b id="shard-rock">0</b></span>
-      </div>
-
-      <div class="hud-tools">
-        <button type="button" class="btn-hud btn-hud--debug" id="btn-collision">🚧 阻擋線: 關</button>
-        <button type="button" class="btn-hud" id="btn-sound">🔊 音效: 開</button>
-        <button type="button" class="btn-hud" id="btn-help">❓ 指南</button>
+      <div class="hud-sub-row">
+        <div class="bag-pill" id="hud-bag-pill">🎒 背包未存: 0片 / 💰0（回城堡水晶儲存）</div>
+        <div class="quota-pill" id="hud-quota-badge">今日結算: 0/10 · 萬用: 0/2</div>
       </div>
     </div>
 
@@ -527,17 +680,33 @@
     <div id="help-overlay" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title">
       <div class="help-dialog">
         <div class="help-dialog__header">
-          <h3 class="help-dialog__title" id="help-dialog-title">🗺️ 王國冒險記 · 冒險指南</h3>
+          <h3 class="help-dialog__title" id="help-dialog-title">🗺️ 王國冒險記 · 冒險與撤離指南</h3>
           <button type="button" class="help-dialog__close-x" id="btn-help-close-x" aria-label="關閉指南">✕</button>
         </div>
         <ul class="help-dialog__list">
           <li><b>🎮 操作方式：</b>iPad／平板請拖曳左下角<b>金色虛擬搖桿</b>移動；電腦可使用<b>方向鍵 (↑↓←→)</b> 或 <b>WASD</b> 移動。</li>
-          <li><b>🌀 探索八大秘境：</b>走近藍色魔法傳送門即可進出王國城堡、極凍冰川、宇宙深空、雷電秘境、精靈森林、水底秘境、地精碼頭與晶石岩洞。</li>
-          <li><b>⚔️ 數學問答對決：</b>遇到秘境守護怪獸時，答對數學題即可發動攻擊，擊敗牠可獲得經驗值與專屬屬性碎片！</li>
-          <li><b>💰 黃金寶箱：</b>留意地圖各處的寶箱，走近即可開啟領取額外金幣與經驗。</li>
+          <li><b>🎒 秘境奪寶與城堡安全結算：</b>戰鬥與開箱得到的碎片和金幣會先放進「探險背包（未儲存）」，必須走進<b>王國城堡大殿「✨ 聖光儲存水晶」</b>才會正式存進主站帳戶！未存直接離開會全部歸零；結算後會回滿 HP/MP 並刷新全秘境。</li>
+          <li><b>🧰 30% 貪婪寶箱怪：</b>寶箱有 30% 機率化身為強敵「貪婪寶箱怪」，打贏可奪 <b>+2 碎片</b>與大量經驗！若途中逃跑會掉落背包內<b>半數未存碎片與金幣</b>；戰敗則未存戰利品全失並送回城堡。</li>
+          <li><b>👁️ 怪物警戒追擊與單趟刷新：</b>進入怪物 <b>180px 警戒圈</b>會被主動追擊；同一趟冒險內被擊敗的怪物不會原地重生，必須回城堡水晶結算後才會重新出現。</li>
+          <li><b>📅 每日上限與年級題庫：</b>主站每日結算上限 <b>10 片碎片</b>（其中雷電荒野萬用碎片上限 <b>2 片/日</b>）。戰鬥會自動按你的年級出題，且單題最多造成怪物 <b>50% HP</b> 傷害（強敵與寶箱怪 40%）。</li>
         </ul>
         <div class="help-dialog__footer">
           <button type="button" class="help-dialog__ok" id="btn-help-ok">知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 城堡聖光水晶結算彈窗 -->
+    <div id="crystal-overlay" role="dialog" aria-modal="true" aria-labelledby="crystal-dialog-title">
+      <div class="help-dialog">
+        <div class="help-dialog__header">
+          <h3 class="help-dialog__title" id="crystal-dialog-title">✨ 王國城堡 · 聖光水晶結算</h3>
+          <button type="button" class="help-dialog__close-x" id="btn-crystal-close-x" aria-label="關閉結算視窗">✕</button>
+        </div>
+        <ul class="help-dialog__list" id="crystal-summary-list"></ul>
+        <div class="crystal-quota-note" id="crystal-quota-note"></div>
+        <div class="help-dialog__footer">
+          <button type="button" class="help-dialog__ok" id="btn-crystal-ok">繼續冒險</button>
         </div>
       </div>
     </div>
@@ -564,7 +733,7 @@
           </div>
         </div>
 
-        <div style="font-size: 32px; font-weight: bold; color: #ffd369; text-shadow: 0 0 10px #ff9900;">VS</div>
+        <div style="font-size: 28px; font-weight: bold; color: #ffd369; text-shadow: 0 0 10px #ff9900;">VS</div>
 
         <div class="battle-char-box">
           <div class="char-sprite-wrap" id="enemy-sprite-wrap">
@@ -577,7 +746,8 @@
               <div class="stat-bar"><div id="battle-e-hp-bar" class="stat-fill-hp"></div></div>
               <span id="battle-e-hp">60/60</span>
             </div>
-            <div style="font-size: 12px; color: #a4c7e8; margin-top: 4px;" id="battle-e-type">屬性魔物</div>
+            <div style="font-size: 11.5px; color: #a4c7e8; margin-top: 4px;" id="battle-e-type">屬性魔物</div>
+            <div class="battle-e-badges" id="battle-e-badges"></div>
           </div>
         </div>
       </div>
@@ -592,16 +762,12 @@
           <button type="button" class="btn-action" id="act-run">🏃 嘗試撤退</button>
         </div>
 
-        <div id="battle-math-ops" style="display: none; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%;">
-          <button type="button" class="btn-action" id="op-add" style="border-color: #2ecc71;">➕ 加法題</button>
-          <button type="button" class="btn-action" id="op-sub" style="border-color: #3498db;">➖ 減法題</button>
-          <button type="button" class="btn-action" id="op-mul" style="border-color: #9b59b6;">✖️ 乘法題</button>
-          <button type="button" class="btn-action" id="op-div" style="border-color: #f1c40f;">➗ 除法題</button>
-        </div>
-
         <div id="battle-math-question" style="display: none; flex-direction: column; gap: 8px; width: 100%;">
-          <div id="math-q-text" style="font-size: 18px; font-weight: bold; text-align: center; color: #ffd700; margin-bottom: 4px;">題目：</div>
-          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%;">
+          <div class="math-q-card">
+            <div class="math-q-topic" id="math-q-topic">年級數學挑戰</div>
+            <div class="math-q-text" id="math-q-text">題目：</div>
+          </div>
+          <div class="math-choice-grid">
             <button type="button" class="btn-action math-choice-btn" id="choice-0">A</button>
             <button type="button" class="btn-action math-choice-btn" id="choice-1">B</button>
             <button type="button" class="btn-action math-choice-btn" id="choice-2">C</button>
@@ -936,6 +1102,45 @@
 
     let currentScene = SCENES.WORLD;
 
+    const SAFE_CRYSTAL = { sceneKey: 'CASTLE', x: 627, y: 298, radius: 56 };
+    const MIMIC_CHANCE = 0.30;
+    const RPG_DAILY_TOTAL_CAP = 10;
+    const RPG_DAILY_UNIVERSAL_CAP = 2;
+    const SHARD_KEYS = ['ice', 'light', 'psychic', 'lightning', 'grass', 'water', 'fight', 'rock'];
+    const SHARD_LABELS = {
+      ice: '🧊 冰晶卡碎片',
+      light: '✨ 聖光卡碎片',
+      psychic: '🌀 念力卡碎片',
+      lightning: '⚡ 雷震卡碎片（萬用）',
+      grass: '🍃 草木卡碎片',
+      water: '💧 水華卡碎片',
+      fight: '🥊 格鬥卡碎片',
+      rock: '🪨 岩裂卡碎片'
+    };
+
+    function isInCastleSafeZone(x, y, scene) {
+      return Boolean(scene && scene.id === 'CASTLE' && x >= 515 && x <= 740 && y >= 230 && y <= 750);
+    }
+
+    function clampGrade(raw) {
+      const m = String(raw || '').match(/[1-6]/);
+      const n = m ? Math.floor(Number(m[0])) : 6;
+      if (!isFinite(n) || n < 1 || n > 6) return 6;
+      return n;
+    }
+
+    function parseGradeParam() {
+      try {
+        const g = new URLSearchParams(window.location.search).get('grade');
+        if (g) return clampGrade(g);
+      } catch (e) {}
+      return null;
+    }
+
+    let playerGrade = parseGradeParam() || 6;
+    let gradeWordPool = [];
+    let recentQuestionKeys = [];
+
     // 速度單位改為 px/秒（乘 deltaTime，避免 120Hz iPad 過快）
     const player = {
       x: 1728, y: 1170, radius: 14, speed: 270,
@@ -952,7 +1157,27 @@
         grass: 0, water: 0, fight: 0, rock: 0
       },
       portalCooldown: 0,
-      battleCooldown: 0
+      battleCooldown: 0,
+      crystalCooldown: 0
+    };
+
+    const pendingBag = {
+      shards: {
+        ice: 0, light: 0, psychic: 0, lightning: 0,
+        grass: 0, water: 0, fight: 0, rock: 0
+      },
+      gold: 0,
+      monstersDefeated: 0,
+      chestsOpened: 0,
+      mimicsDefeated: 0
+    };
+
+    const dailyQuota = {
+      date: '',
+      usedTotal: 0,
+      maxTotal: RPG_DAILY_TOTAL_CAP,
+      usedUniversal: 0,
+      maxUniversal: RPG_DAILY_UNIVERSAL_CAP
     };
 
     const camera = {
@@ -961,14 +1186,14 @@
     };
 
     const chests = [
-      { id: 'c1', sceneKey: 'GLACIER', x: 200, y: 205, radius: 25, opened: false, gold: 100, exp: 40 },
-      { id: 'c2', sceneKey: 'CASTLE', x: 1225, y: 200, radius: 25, opened: false, gold: 100, exp: 40 },
-      { id: 'c3', sceneKey: 'UNIVERSE', x: 1145, y: 135, radius: 25, opened: false, gold: 100, exp: 40 },
-      { id: 'c4', sceneKey: 'LIGHTNING', x: 200, y: 200, radius: 25, opened: false, gold: 100, exp: 40 },
-      { id: 'c5', sceneKey: 'FOREST', x: 1095, y: 210, radius: 25, opened: false, gold: 100, exp: 40 },
-      { id: 'c6', sceneKey: 'UNDERWATER', x: 200, y: 195, radius: 25, opened: false, gold: 100, exp: 40 },
-      { id: 'c7', sceneKey: 'DOCK', x: 1025, y: 568, radius: 25, opened: false, gold: 100, exp: 40 },
-      { id: 'c8', sceneKey: 'CAVE', x: 205, y: 545, radius: 25, opened: false, gold: 100, exp: 40 }
+      { id: 'c1', sceneKey: 'GLACIER', x: 200, y: 205, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'ice', shardLabel: '🧊 冰晶卡碎片' },
+      { id: 'c2', sceneKey: 'CASTLE', x: 1225, y: 200, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'light', shardLabel: '✨ 聖光卡碎片' },
+      { id: 'c3', sceneKey: 'UNIVERSE', x: 1145, y: 135, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'psychic', shardLabel: '🌀 念力卡碎片' },
+      { id: 'c4', sceneKey: 'LIGHTNING', x: 200, y: 200, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片' },
+      { id: 'c5', sceneKey: 'FOREST', x: 1095, y: 210, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'grass', shardLabel: '🍃 草木卡碎片' },
+      { id: 'c6', sceneKey: 'UNDERWATER', x: 200, y: 195, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'water', shardLabel: '💧 水華卡碎片' },
+      { id: 'c7', sceneKey: 'DOCK', x: 1025, y: 568, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'fight', shardLabel: '🥊 格鬥卡碎片' },
+      { id: 'c8', sceneKey: 'CAVE', x: 205, y: 545, radius: 25, opened: false, gold: 100, exp: 40, shardType: 'rock', shardLabel: '🪨 岩裂卡碎片' }
     ];
 
     const keys = {
@@ -1035,6 +1260,11 @@
           helpEl.classList.remove('is-open');
           return;
         }
+        const crystalEl = document.getElementById('crystal-overlay');
+        if (crystalEl && crystalEl.classList.contains('is-open')) {
+          crystalEl.classList.remove('is-open');
+          return;
+        }
       }
       if (isRpgDebugMode && e.code === 'KeyB' && !e.repeat) {
         toggleCollisionOverlay();
@@ -1084,41 +1314,71 @@
     }
 
     /* =======================================================================
-       4. 各區域專屬怪獸類（速度統一以 px/秒 乘 deltaTime）
+       4. 各區域專屬怪獸類（180px 主動警戒追擊 + 單趟不重生 + 城堡安全區隔離）
        ======================================================================= */
     class SceneMonster {
       constructor(opts) {
+        this.isMonster = true;
         this.sceneKey = opts.sceneKey;
         this.name = opts.name;
         this.desc = opts.desc;
         this.shardType = opts.shardType;
         this.shardLabel = opts.shardLabel;
+        this.shardAmount = Math.max(1, Math.floor(Number(opts.shardAmount) || 1));
+        this.isMimic = Boolean(opts.isMimic);
         this.x = opts.x;
         this.y = opts.y;
         this.spawnX = opts.x;
         this.spawnY = opts.y;
         this.roamRadius = opts.roamRadius || 150;
+        this.detectRadius = opts.detectRadius || 180;
+        this.leashRadius = opts.leashRadius || 380;
         this.radius = 25;
-        this.speed = opts.speed || 75;
+        this.patrolSpeed = opts.speed || 75;
+        this.speed = this.patrolSpeed;
+        this.chaseSpeed = opts.chaseSpeed || 190;
         this.vx = 0;
         this.vy = 0;
         this.changeDirTimer = 0;
         this.color = opts.color || '#3498db';
         this.icon = opts.icon || '👾';
         this.maxHp = opts.maxHp || 60;
-        this.hp = opts.maxHp;
+        this.hp = this.maxHp;
         this.atk = opts.atk || 18;
         this.defStat = opts.def || 6;
         this.exp = opts.exp || 40;
         this.gold = opts.gold || 30;
         this.isDead = false;
+        this.isChasing = false;
         this.respawnTimer = 0;
       }
 
       update(deltaTime) {
-        if (this.isDead) {
-          this.respawnTimer -= deltaTime;
-          if (this.respawnTimer <= 0) this.respawn();
+        if (this.isDead) return;
+        const scene = SCENES[this.sceneKey];
+        if (!scene) return;
+
+        const distToPlayer = Math.hypot(player.x - this.x, player.y - this.y);
+        const distFromSpawn = Math.hypot(this.x - this.spawnX, this.y - this.spawnY);
+        const eligible = !inBattle &&
+          player.portalCooldown <= 0 &&
+          player.battleCooldown <= 0 &&
+          currentScene &&
+          currentScene.id === this.sceneKey &&
+          !isInCastleSafeZone(player.x, player.y, currentScene);
+
+        if (eligible && distToPlayer <= this.detectRadius && distFromSpawn <= this.leashRadius) {
+          this.isChasing = true;
+        } else if (!eligible || distToPlayer > this.detectRadius * 1.85 || distFromSpawn > this.leashRadius) {
+          this.isChasing = false;
+        }
+
+        if (this.isChasing) {
+          if (distToPlayer > 1) {
+            const ux = (player.x - this.x) / distToPlayer;
+            const uy = (player.y - this.y) / distToPlayer;
+            moveWithSlide(this, ux, uy, this.chaseSpeed * deltaTime, scene);
+          }
           return;
         }
 
@@ -1129,54 +1389,59 @@
             this.vx = 0; this.vy = 0;
           } else {
             const angle = Math.random() * Math.PI * 2;
-            this.vx = Math.cos(angle) * this.speed;
-            this.vy = Math.sin(angle) * this.speed;
+            this.vx = Math.cos(angle) * this.patrolSpeed;
+            this.vy = Math.sin(angle) * this.patrolSpeed;
           }
-          if (Math.hypot(this.x - this.spawnX, this.y - this.spawnY) > this.roamRadius) {
+          if (distFromSpawn > this.roamRadius) {
             const angle = Math.atan2(this.spawnY - this.y, this.spawnX - this.x);
-            this.vx = Math.cos(angle) * this.speed;
-            this.vy = Math.sin(angle) * this.speed;
+            this.vx = Math.cos(angle) * this.patrolSpeed;
+            this.vy = Math.sin(angle) * this.patrolSpeed;
           }
         }
 
-        const nextX = this.x + this.vx * deltaTime;
-        const nextY = this.y + this.vy * deltaTime;
-        if (isInsideWalkableRoads(nextX, nextY, SCENES[this.sceneKey])) {
-          this.x = nextX;
-          this.y = nextY;
-        } else {
-          this.vx = -this.vx;
-          this.vy = -this.vy;
+        const speedMag = Math.hypot(this.vx, this.vy);
+        if (speedMag > 0 && deltaTime > 0) {
+          const prevX = this.x;
+          const prevY = this.y;
+          moveWithSlide(this, this.vx / speedMag, this.vy / speedMag, speedMag * deltaTime, scene);
+          if (Math.hypot(this.x - prevX, this.y - prevY) < speedMag * deltaTime * 0.2) {
+            this.vx = -this.vx;
+            this.vy = -this.vy;
+          }
         }
       }
 
       die() {
         this.isDead = true;
-        this.respawnTimer = 20.0;
+        this.isChasing = false;
+        this.respawnTimer = 0;
       }
 
       respawn() {
         this.isDead = false;
+        this.isChasing = false;
         this.hp = this.maxHp;
         this.x = this.spawnX;
         this.y = this.spawnY;
+        this.vx = 0;
+        this.vy = 0;
       }
     }
 
     const allMonsters = [
-      new SceneMonster({ sceneKey: 'GLACIER', name: '極地冰精霜史萊姆', desc: '寒冷凝聚的半透明冰球', shardType: 'ice', shardLabel: '🧊 冰晶卡碎片', x: 320, y: 298, color: '#a5f3fc', icon: '🧊', maxHp: 50 }),
+      new SceneMonster({ sceneKey: 'GLACIER', name: '極地冰精霜史萊姆', desc: '寒冷凝聚的半透明冰球', shardType: 'ice', shardLabel: '🧊 冰晶卡碎片', x: 320, y: 298, color: '#a5f3fc', icon: '🧊', maxHp: 60 }),
       new SceneMonster({ sceneKey: 'GLACIER', name: '狂暴冰原巨怪', desc: '撼動雪山的狂怒巨獸', shardType: 'ice', shardLabel: '🧊 冰晶卡碎片', x: 1158, y: 265, color: '#e0f2fe', icon: '🦍', maxHp: 100, atk: 25 }),
 
-      new SceneMonster({ sceneKey: 'CASTLE', name: '王座守衛聖光傀儡', desc: '耀眼晶石打造的浮空裝甲', shardType: 'light', shardLabel: '✨ 聖光卡碎片', x: 400, y: 300, color: '#fef08a', icon: '🛡️', maxHp: 60 }),
-      new SceneMonster({ sceneKey: 'CASTLE', name: '大教堂聖輝祈求者', desc: '守護古老法典的幽靈牧師', shardType: 'light', shardLabel: '✨ 聖光卡碎片', x: 735, y: 435, color: '#fde047', icon: '🧙', maxHp: 110, atk: 26 }),
+      new SceneMonster({ sceneKey: 'CASTLE', name: '王座守衛聖光傀儡', desc: '耀眼晶石打造的浮空裝甲', shardType: 'light', shardLabel: '✨ 聖光卡碎片', x: 385, y: 360, color: '#fef08a', icon: '🛡️', maxHp: 60 }),
+      new SceneMonster({ sceneKey: 'CASTLE', name: '大教堂聖輝祈求者', desc: '守護古老法典的幽靈牧師', shardType: 'light', shardLabel: '✨ 聖光卡碎片', x: 1045, y: 430, color: '#fde047', icon: '🧙', maxHp: 110, atk: 26 }),
 
-      new SceneMonster({ sceneKey: 'UNIVERSE', name: '幻影星河水母', desc: '漂流於星際虛空的異界發光體', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', x: 400, y: 305, color: '#c084fc', icon: '🌌', maxHp: 55 }),
+      new SceneMonster({ sceneKey: 'UNIVERSE', name: '幻影星河水母', desc: '漂流於星際虛空的異界發光體', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', x: 400, y: 305, color: '#c084fc', icon: '🌌', maxHp: 60 }),
       new SceneMonster({ sceneKey: 'UNIVERSE', name: '時空念力撕裂獸', desc: '操控重力波的六足魔怪', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', x: 795, y: 395, color: '#e9d5ff', icon: '👽', maxHp: 115, atk: 28 }),
 
-      new SceneMonster({ sceneKey: 'LIGHTNING', name: '跳躍雷霆精靈', desc: '在烏雲與閃電中跳躍的電球', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', x: 400, y: 305, color: '#fde047', icon: '⚡', maxHp: 50 }),
+      new SceneMonster({ sceneKey: 'LIGHTNING', name: '跳躍雷霆精靈', desc: '在烏雲與閃電中跳躍的電球', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', x: 400, y: 305, color: '#fde047', icon: '⚡', maxHp: 60 }),
       new SceneMonster({ sceneKey: 'LIGHTNING', name: '風暴雷鳴咆哮龍', desc: '降下狂雷打擊入侵者的恐龍獸', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', x: 1160, y: 445, color: '#fbbf24', icon: '🐉', maxHp: 120, atk: 30 }),
 
-      new SceneMonster({ sceneKey: 'FOREST', name: '秘境疾風妖精', desc: '穿梭在林間的自然使者', shardType: 'grass', shardLabel: '🍃 草木卡碎片', x: 470, y: 370, color: '#86efac', icon: '🧚', maxHp: 55 }),
+      new SceneMonster({ sceneKey: 'FOREST', name: '秘境疾風妖精', desc: '穿梭在林間的自然使者', shardType: 'grass', shardLabel: '🍃 草木卡碎片', x: 470, y: 370, color: '#86efac', icon: '🧚', maxHp: 60 }),
       new SceneMonster({ sceneKey: 'FOREST', name: '遠古狂暴樹人衛士', desc: '森林古樹化身的頑固守衛', shardType: 'grass', shardLabel: '🍃 草木卡碎片', x: 775, y: 405, color: '#4ade80', icon: '🌲', maxHp: 105, atk: 24 }),
 
       new SceneMonster({ sceneKey: 'UNDERWATER', name: '激流潮汐水怪', desc: '潛伏在珊瑚礁中的水流元素', shardType: 'water', shardLabel: '💧 水華卡碎片', x: 465, y: 335, color: '#93c5fd', icon: '🧜', maxHp: 60 }),
@@ -1265,7 +1530,8 @@
       const canStep = (nx, ny) => (
         nx >= entity.radius && nx <= scene.width - entity.radius &&
         ny >= entity.radius && ny <= scene.height - entity.radius &&
-        isInsideWalkableRoads(nx, ny, scene)
+        isInsideWalkableRoads(nx, ny, scene) &&
+        !(entity.isMonster && isInCastleSafeZone(nx, ny, scene))
       );
 
       if (canStep(entity.x + dx * step, entity.y + dy * step)) {
@@ -1412,12 +1678,536 @@
     }
 
     /* =======================================================================
-       7. 數學決鬥戰鬥系統
+       7. 探險背包、寶箱怪、聖光水晶結算與年級分級數學決鬥系統
        ======================================================================= */
     let inBattle = false;
     let currentEnemy = null;
     let battleTurn = 'player';
-    let currentCorrectAnswer = 0;
+    let currentCorrectAnswer = '';
+    let currentQuestionInfo = null;
+
+    function getPendingBagShardTotal() {
+      return SHARD_KEYS.reduce((sum, k) => sum + Math.max(0, Math.floor(Number(pendingBag.shards[k]) || 0)), 0);
+    }
+
+    function clearPendingBag() {
+      SHARD_KEYS.forEach((k) => { pendingBag.shards[k] = 0; });
+      pendingBag.gold = 0;
+      pendingBag.monstersDefeated = 0;
+      pendingBag.chestsOpened = 0;
+      pendingBag.mimicsDefeated = 0;
+    }
+
+    function grantPlayerExp(amount) {
+      player.exp += Math.max(0, Math.floor(Number(amount) || 0));
+      let leveled = false;
+      while (player.exp >= player.level * 60) {
+        player.level++;
+        player.maxHp += 20;
+        player.hp = player.maxHp;
+        player.maxMp += 10;
+        player.mp = player.maxMp;
+        player.atk += 6;
+        player.def += 3;
+        leveled = true;
+      }
+      return leveled;
+    }
+
+    function applyEscapePenalty() {
+      const totalShards = getPendingBagShardTotal();
+      const dropShardCount = totalShards > 0 ? Math.ceil(totalShards * 0.5) : 0;
+      for (let i = 0; i < dropShardCount; i++) {
+        let maxKey = '';
+        let maxVal = 0;
+        SHARD_KEYS.forEach((k) => {
+          const val = pendingBag.shards[k] || 0;
+          if (val > maxVal) {
+            maxVal = val;
+            maxKey = k;
+          }
+        });
+        if (maxKey && pendingBag.shards[maxKey] > 0) {
+          pendingBag.shards[maxKey] -= 1;
+        }
+      }
+      const dropGold = pendingBag.gold > 0 ? Math.ceil(pendingBag.gold * 0.5) : 0;
+      pendingBag.gold = Math.max(0, pendingBag.gold - dropGold);
+      return { lostShards: dropShardCount, lostGold: dropGold };
+    }
+
+    function resetExpeditionWorld() {
+      allMonsters.forEach((m) => m.respawn());
+      chests.forEach((c) => { c.opened = false; });
+    }
+
+    function formatCrystalQuotaText() {
+      return `今日主站已結算：${dailyQuota.usedTotal} / ${dailyQuota.maxTotal} 片（萬用碎片：${dailyQuota.usedUniversal} / ${dailyQuota.maxUniversal} 片）`;
+    }
+
+    function openCrystalModal(summary) {
+      const overlay = document.getElementById('crystal-overlay');
+      const list = document.getElementById('crystal-summary-list');
+      const note = document.getElementById('crystal-quota-note');
+      if (!overlay || !list || !note) return;
+
+      const items = [];
+      const grantedKeys = Object.keys(summary.grantedByKey || {});
+      if (grantedKeys.length > 0) {
+        const shardParts = grantedKeys.map((k) => `${SHARD_LABELS[k] || k} ×${summary.grantedByKey[k]}`);
+        items.push(`<li><b>🧩 本趟成功入庫碎片：</b>${shardParts.join('、')}</li>`);
+      } else if (summary.cappedTotal > 0) {
+        items.push(`<li><b>🧩 本趟碎片已達每日上限：</b>因今日結算已達上限，共 ${summary.cappedTotal} 片未記入主站（仍可繼續冒險練等）。</li>`);
+      } else {
+        items.push(`<li><b>🧩 本趟結算碎片：</b>0 片（背包內未帶回碎片）。</li>`);
+      }
+      if (summary.cappedTotal > 0 && grantedKeys.length > 0) {
+        items.push(`<li><b>⚠️ 超出今日配額：</b>另有 ${summary.cappedTotal} 片因超出每日上限未計入主站帳戶。</li>`);
+      }
+      items.push(`<li><b>💰 安全入袋金幣：</b>+${summary.bankedGold} 金幣（累計已存 ${player.gold} 金幣）</li>`);
+      items.push(`<li><b>💖 聖光庇護：</b>HP 與 MP 已全數恢復，八大秘境怪物與黃金寶箱已重新刷新！</li>`);
+
+      list.innerHTML = items.join('');
+      note.innerText = formatCrystalQuotaText();
+      clearAllInputKeys();
+      overlay.classList.add('is-open');
+    }
+
+    function closeCrystalModal() {
+      const overlay = document.getElementById('crystal-overlay');
+      if (overlay) overlay.classList.remove('is-open');
+    }
+
+    function bankExpeditionLoot() {
+      const snapshotShards = Object.assign({}, pendingBag.shards);
+      const snapshotGold = pendingBag.gold;
+      const snapshotMonsters = pendingBag.monstersDefeated;
+      const snapshotChests = pendingBag.chestsOpened;
+      const snapshotMimics = pendingBag.mimicsDefeated;
+
+      let remainingTotal = Math.max(0, dailyQuota.maxTotal - dailyQuota.usedTotal);
+      let remainingUniv = Math.max(0, dailyQuota.maxUniversal - dailyQuota.usedUniversal);
+      const grantedByKey = {};
+      let grantedTotal = 0;
+      let cappedTotal = 0;
+
+      SHARD_KEYS.forEach((k) => {
+        const qty = Math.max(0, Math.floor(Number(snapshotShards[k]) || 0));
+        if (qty <= 0) return;
+        const avail = (k === 'lightning')
+          ? Math.min(remainingTotal, remainingUniv)
+          : remainingTotal;
+        const grant = Math.min(qty, avail);
+        const capped = qty - grant;
+        if (grant > 0) {
+          dailyQuota.usedTotal += grant;
+          remainingTotal -= grant;
+          if (k === 'lightning') {
+            dailyQuota.usedUniversal += grant;
+            remainingUniv -= grant;
+            player.shards.lightning += grant;
+          } else if (k === 'ice' || k === 'water') {
+            player.shards.ice += grant;
+            player.shards.water += grant;
+          } else {
+            player.shards[k] += grant;
+          }
+          grantedByKey[k] = (grantedByKey[k] || 0) + grant;
+          grantedTotal += grant;
+        }
+        cappedTotal += capped;
+      });
+
+      player.gold += snapshotGold;
+      clearPendingBag();
+      resetExpeditionWorld();
+      sound.playVictory();
+      updateTopHUD();
+
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'mmg_rpg_bank_loot',
+            shards: snapshotShards,
+            gold: snapshotGold,
+            monstersDefeated: snapshotMonsters,
+            chestsOpened: snapshotChests,
+            mimicsDefeated: snapshotMimics,
+            grade: playerGrade
+          }, '*');
+        }
+      } catch (e) {}
+
+      openCrystalModal({
+        grantedByKey,
+        grantedTotal,
+        cappedTotal,
+        bankedGold: snapshotGold
+      });
+
+      return {
+        grantedTotal,
+        cappedTotal,
+        grantedByKey,
+        bankedGold: snapshotGold
+      };
+    }
+
+    function openChest(c) {
+      if (!c || c.opened) return null;
+      c.opened = true;
+
+      let forceMimic = null;
+      if (window.__rpgDebug && typeof window.__rpgDebug.nextChestForceMimic === 'boolean') {
+        forceMimic = window.__rpgDebug.nextChestForceMimic;
+        window.__rpgDebug.nextChestForceMimic = null;
+      }
+      const isMimic = (forceMimic !== null) ? forceMimic : (Math.random() < MIMIC_CHANCE);
+
+      if (isMimic) {
+        const sc = SCENES[c.sceneKey] || currentScene;
+        const mimic = new SceneMonster({
+          sceneKey: c.sceneKey,
+          isMimic: true,
+          name: `貪婪寶箱怪（${sc.title}）`,
+          desc: '偽裝成黃金寶箱的狡猾魔怪',
+          shardType: c.shardType,
+          shardLabel: c.shardLabel,
+          shardAmount: 2,
+          x: c.x,
+          y: c.y,
+          color: '#f59e0b',
+          icon: '🧰',
+          maxHp: 120,
+          atk: 24,
+          def: 8,
+          exp: 70,
+          gold: 150
+        });
+        player.battleCooldown = 0;
+        showNotification(`🧰 糟了！這個寶箱竟然是「${mimic.name}」！`);
+        triggerBattle(mimic);
+        return { mimic: true, enemy: mimic };
+      }
+
+      pendingBag.shards[c.shardType] = (pendingBag.shards[c.shardType] || 0) + 1;
+      pendingBag.gold += c.gold;
+      pendingBag.chestsOpened += 1;
+      const leveled = grantPlayerExp(c.exp);
+      sound.playVictory();
+      showNotification(`🎒 開啟寶箱！暫存 +${c.gold} 金幣、${c.shardLabel} x1（請回城堡水晶儲存）${leveled ? ` 🎊 升級至 LV.${player.level}！` : ''}`);
+      updateTopHUD();
+      return { mimic: false, gold: c.gold, exp: c.exp, shardType: c.shardType, leveled };
+    }
+
+    function computePlayerAttackDamage(enemy) {
+      const eDef = enemy ? (enemy.defStat || 0) : 0;
+      const eMax = enemy ? Math.max(1, enemy.maxHp || 60) : 60;
+      const raw = Math.max(15, player.atk + Math.floor(Math.random() * 12) - eDef) + 15;
+      const ratio = (enemy && (enemy.isMimic || eMax >= 100)) ? 0.40 : 0.50;
+      const cap = Math.max(1, Math.floor(eMax * ratio));
+      return { damage: Math.min(raw, cap), capped: raw > cap, cap };
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function gcd(a, b) {
+      let x = Math.abs(a), y = Math.abs(b);
+      while (y !== 0) {
+        const t = x % y;
+        x = y;
+        y = t;
+      }
+      return x || 1;
+    }
+
+    function simplifyFrac(num, den) {
+      if (den === 0) return '0';
+      const g = gcd(num, den);
+      const sn = num / g;
+      const sd = den / g;
+      if (sd === 1) return String(sn);
+      return `${sn}/${sd}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function makeNumericChoices(answerVal, decimalPlaces = 0) {
+      const fmt = (n) => decimalPlaces > 0 ? String(Number(n.toFixed(decimalPlaces))) : String(Math.round(n));
+      const ansStr = fmt(answerVal);
+      const set = new Set([ansStr]);
+      const stepUnit = decimalPlaces > 0 ? Math.pow(10, -decimalPlaces) : 1;
+      const offsets = decimalPlaces > 0
+        ? [stepUnit, -stepUnit, stepUnit * 2, -stepUnit * 2, 0.5, -0.5, 1, -1, 2, -2, 5, 10]
+        : [1, -1, 2, -2, 3, -3, 5, -5, 10, -10, 12, 20];
+      let guard = 0;
+      while (set.size < 4 && guard < 60) {
+        guard++;
+        const delta = offsets[Math.floor(Math.random() * offsets.length)];
+        const cand = answerVal + delta;
+        if (cand > 0) set.add(fmt(cand));
+      }
+      let extra = 1;
+      while (set.size < 4) {
+        set.add(fmt(answerVal + extra * stepUnit));
+        extra++;
+      }
+      return shuffleArray(Array.from(set));
+    }
+
+    function generateProceduralQuestion(grade) {
+      const g = clampGrade(grade);
+
+      if (g === 1) {
+        const kind = randInt(0, 2);
+        if (kind === 0) {
+          const a = randInt(4, 15), b = randInt(2, 20 - a);
+          return { grade: 1, topic: '20以內加法', question: `${a} + ${b} = ?`, answer: String(a + b), options: makeNumericChoices(a + b) };
+        }
+        if (kind === 1) {
+          const a = randInt(9, 20), b = randInt(2, a - 1);
+          return { grade: 1, topic: '20以內減法', question: `${a} - ${b} = ?`, answer: String(a - b), options: makeNumericChoices(a - b) };
+        }
+        const a = randInt(2, 7), b = randInt(2, 7), c = randInt(1, 5);
+        return { grade: 1, topic: '連加計算', question: `${a} + ${b} + ${c} = ?`, answer: String(a + b + c), options: makeNumericChoices(a + b + c) };
+      }
+
+      if (g === 2) {
+        const kind = randInt(0, 2);
+        if (kind === 0) {
+          const a = randInt(18, 69), b = randInt(12, 99 - a);
+          return { grade: 2, topic: '兩位數加法', question: `${a} + ${b} = ?`, answer: String(a + b), options: makeNumericChoices(a + b) };
+        }
+        if (kind === 1) {
+          const a = randInt(35, 95), b = randInt(14, a - 11);
+          return { grade: 2, topic: '兩位數減法', question: `${a} - ${b} = ?`, answer: String(a - b), options: makeNumericChoices(a - b) };
+        }
+        const a = randInt(2, 9), b = randInt(2, 9);
+        return { grade: 2, topic: '基礎乘法表', question: `${a} × ${b} = ?`, answer: String(a * b), options: makeNumericChoices(a * b) };
+      }
+
+      if (g === 3) {
+        const kind = randInt(0, 3);
+        if (kind === 0) {
+          const a = randInt(125, 580), b = randInt(115, 390);
+          return { grade: 3, topic: '三位數加法', question: `${a} + ${b} = ?`, answer: String(a + b), options: makeNumericChoices(a + b) };
+        }
+        if (kind === 1) {
+          const a = randInt(12, 48), b = randInt(3, 9);
+          return { grade: 3, topic: '兩位數乘一位數', question: `${a} × ${b} = ?`, answer: String(a * b), options: makeNumericChoices(a * b) };
+        }
+        if (kind === 2) {
+          const d = randInt(3, 9), q = randInt(11, 24);
+          return { grade: 3, topic: '除法計算', question: `${d * q} ÷ ${d} = ?`, answer: String(q), options: makeNumericChoices(q) };
+        }
+        const a = randInt(15, 40), b = randInt(4, 15), c = randInt(2, 6);
+        const ans = (a + b) * c;
+        return { grade: 3, topic: '帶括號混合運算', question: `(${a} + ${b}) × ${c} = ?`, answer: String(ans), options: makeNumericChoices(ans) };
+      }
+
+      if (g === 4) {
+        const kind = randInt(0, 3);
+        if (kind === 0) {
+          const a = randInt(12, 36), b = randInt(11, 28);
+          return { grade: 4, topic: '兩位數乘法', question: `${a} × ${b} = ?`, answer: String(a * b), options: makeNumericChoices(a * b) };
+        }
+        if (kind === 1) {
+          const d = randInt(4, 9), q = randInt(25, 85);
+          return { grade: 4, topic: '三位數除法', question: `${d * q} ÷ ${d} = ?`, answer: String(q), options: makeNumericChoices(q) };
+        }
+        if (kind === 2) {
+          const a = randInt(18, 65), b = randInt(6, 15), c = randInt(3, 9);
+          const ans = a + b * c;
+          return { grade: 4, topic: '四則混合運算', question: `${a} + ${b} × ${c} = ?`, answer: String(ans), options: makeNumericChoices(ans) };
+        }
+        const l = randInt(12, 30), w = randInt(6, 18);
+        const perim = 2 * (l + w);
+        return { grade: 4, topic: '長方形周界', question: `一個長方形長 ${l} 厘米、闊 ${w} 厘米，周界是多少厘米？`, answer: String(perim), options: makeNumericChoices(perim) };
+      }
+
+      if (g === 5) {
+        const kind = randInt(0, 3);
+        if (kind === 0) {
+          const a = randInt(12, 85) / 10, b = randInt(3, 9);
+          const ans = Number((a * b).toFixed(1));
+          return { grade: 5, topic: '小數乘法', question: `${a.toFixed(1)} × ${b} = ?`, answer: String(ans), options: makeNumericChoices(ans, 1) };
+        }
+        if (kind === 1) {
+          const factor = pickRandom([4, 6, 8, 9, 12, 15]);
+          const m1 = pickRandom([2, 3, 5]);
+          const m2 = pickRandom([4, 7]);
+          const a = factor * m1, b = factor * m2;
+          const hcf = gcd(a, b);
+          return { grade: 5, topic: '最大公因數 (H.C.F.)', question: `${a} 和 ${b} 的最大公因數 (H.C.F.) 是多少？`, answer: String(hcf), options: makeNumericChoices(hcf) };
+        }
+        if (kind === 2) {
+          const a = randInt(4, 12), b = randInt(5, 15);
+          const lcm = (a * b) / gcd(a, b);
+          return { grade: 5, topic: '最小公倍數 (L.C.M.)', question: `${a} 和 ${b} 的最小公倍數 (L.C.M.) 是多少？`, answer: String(lcm), options: makeNumericChoices(lcm) };
+        }
+        const base = randInt(8, 22) * 2, h = randInt(5, 16);
+        const area = (base * h) / 2;
+        return { grade: 5, topic: '三角形面積', question: `三角形的底是 ${base} cm，高是 ${h} cm，面積是多少 cm²？`, answer: String(area), options: makeNumericChoices(area) };
+      }
+
+      // 小六 (G6)：嚴禁簡單整數加減乘，全數使用百分數、方程式、速率、小數乘除、分數運算或平均數
+      const kind = randInt(0, 5);
+      if (kind === 0) {
+        const price = pickRandom([80, 120, 160, 200, 240, 320, 360, 400, 500]);
+        const pct = pickRandom([70, 75, 80, 85, 90]);
+        const sale = Math.round((price * pct) / 100);
+        return {
+          grade: 6,
+          topic: '百分數與折扣',
+          question: `一件魔法裝備原價 ${price} 元，現照 ${pct / 10} 折出售，折實售價是多少元？`,
+          answer: String(sale),
+          options: makeNumericChoices(sale)
+        };
+      }
+      if (kind === 1) {
+        const pct = pickRandom([20, 25, 40, 50, 60, 75, 80]);
+        const orig = pickRandom([80, 100, 120, 160, 200, 240, 300, 400]);
+        const part = Math.round((orig * pct) / 100);
+        return {
+          grade: 6,
+          topic: '百分數反推原數',
+          question: `某個數的 ${pct}% 是 ${part}，這個數原本是多少？`,
+          answer: String(orig),
+          options: makeNumericChoices(orig)
+        };
+      }
+      if (kind === 2) {
+        const k = randInt(3, 9), x = randInt(4, 18), b = randInt(5, 34);
+        const useSub = (Math.random() < 0.5) && (k * x > b + 4);
+        const rhs = useSub ? (k * x - b) : (k * x + b);
+        const eq = useSub ? `${k}x - ${b} = ${rhs}` : `${k}x + ${b} = ${rhs}`;
+        return {
+          grade: 6,
+          topic: '簡易一元一次方程',
+          question: `解方程： ${eq} ，x = ?`,
+          answer: String(x),
+          options: makeNumericChoices(x)
+        };
+      }
+      if (kind === 3) {
+        const v = pickRandom([16, 24, 30, 36, 40, 48, 54, 60, 72]);
+        const t = pickRandom([1.5, 2.5, 3.5, 4]);
+        const dist = Math.round(v * t);
+        if (Math.random() < 0.5) {
+          return {
+            grade: 6,
+            topic: '速率與距離',
+            question: `騎士以每小時 ${v} 公里的速率前進了 ${t} 小時，共走了多少公里？`,
+            answer: String(dist),
+            options: makeNumericChoices(dist)
+          };
+        }
+        return {
+          grade: 6,
+          topic: '平均速率',
+          question: `兩地相距 ${dist} 公里，冒險隊花了 ${t} 小時走完，平均速率是多少公里/小時？`,
+          answer: String(v),
+          options: makeNumericChoices(v)
+        };
+      }
+      if (kind === 4) {
+        const d = pickRandom([0.4, 0.5, 0.8, 1.2, 1.5, 2.5]);
+        const q = randInt(4, 16);
+        const dividend = ((Math.round(d * 10) * q) / 10).toFixed(1);
+        const extra = randInt(3, 15);
+        const ans = q + extra;
+        return {
+          grade: 6,
+          topic: '小數除法混合運算',
+          question: `計算： ${dividend} ÷ ${d} + ${extra} = ?`,
+          answer: String(ans),
+          options: makeNumericChoices(ans)
+        };
+      }
+      if (kind === 5 && Math.random() < 0.5) {
+        const pairs = [[1, 2, 1, 3], [1, 2, 1, 4], [2, 3, 1, 4], [3, 4, 1, 6], [1, 2, 2, 5], [3, 5, 3, 10], [5, 6, 1, 4], [3, 8, 1, 4]];
+        let [n1, d1, n2, d2] = pickRandom(pairs);
+        const isAdd = Math.random() < 0.5;
+        if (!isAdd && n1 * d2 <= n2 * d1) {
+          [n1, d1, n2, d2] = [n2, d2, n1, d1];
+        }
+        const num = isAdd ? (n1 * d2 + n2 * d1) : (n1 * d2 - n2 * d1);
+        const den = d1 * d2;
+        const ansStr = simplifyFrac(num, den);
+        const optSet = new Set([ansStr]);
+        const cands = [
+          simplifyFrac(num + 1, den),
+          simplifyFrac(Math.max(1, num - 1), den),
+          simplifyFrac(num + 2, den),
+          simplifyFrac(n1 + n2, d1 + d2),
+          simplifyFrac(num, den + 2)
+        ];
+        cands.forEach((c) => {
+          if (optSet.size < 4 && c && c !== ansStr) optSet.add(c);
+        });
+        let pad = 1;
+        while (optSet.size < 4) {
+          optSet.add(simplifyFrac(num + pad, den));
+          pad++;
+        }
+        return {
+          grade: 6,
+          topic: '異分母分數運算',
+          question: `計算： ${n1}/${d1} ${isAdd ? '+' : '-'} ${n2}/${d2} = ?（約至最簡）`,
+          answer: ansStr,
+          options: shuffleArray(Array.from(optSet))
+        };
+      }
+      const avg = randInt(72, 93);
+      const scores = shuffleArray([avg - 6, avg - 2, avg + 3, avg + 5]);
+      return {
+        grade: 6,
+        topic: '平均數應用',
+        question: `四次數學測驗分數分別是 ${scores[0]}、${scores[1]}、${scores[2]}、${scores[3]}，平均分是多少？`,
+        answer: String(avg),
+        options: makeNumericChoices(avg)
+      };
+    }
+
+    function generateGradeMathQuestion(grade = playerGrade) {
+      const g = clampGrade(grade);
+      if (Array.isArray(gradeWordPool) && gradeWordPool.length > 0 && Math.random() < 0.65) {
+        const fresh = gradeWordPool.filter((q) => {
+          const key = q.id || q.question;
+          return !recentQuestionKeys.includes(key);
+        });
+        const pool = fresh.length > 0 ? fresh : gradeWordPool;
+        const picked = pickRandom(pool);
+        if (picked && typeof picked.question === 'string' && Array.isArray(picked.options) && picked.options.length >= 2) {
+          const key = picked.id || picked.question;
+          recentQuestionKeys.push(key);
+          if (recentQuestionKeys.length > 15) recentQuestionKeys.shift();
+          return {
+            grade: g,
+            topic: picked.topic || `小${g}精選挑戰題`,
+            question: picked.question.trim(),
+            answer: String(picked.answer).trim(),
+            options: shuffleArray(picked.options.slice(0, 4).map((o) => String(o)))
+          };
+        }
+      }
+      return generateProceduralQuestion(g);
+    }
 
     function triggerBattle(monster) {
       if (inBattle || monster.isDead || player.battleCooldown > 0) return;
@@ -1429,8 +2219,20 @@
 
       document.getElementById('battle-overlay').style.display = 'flex';
       document.getElementById('battle-e-name').innerText = monster.name;
-      document.getElementById('battle-e-type').innerText = `${monster.desc} • 掉落:${monster.shardLabel}`;
-      document.getElementById('battle-log').innerText = `遭遇「${monster.name}」！請下達指令！`;
+      const dropAmt = monster.shardAmount || 1;
+      document.getElementById('battle-e-type').innerText = `${monster.desc} • 掉落:${monster.shardLabel} x${dropAmt}`;
+      document.getElementById('battle-log').innerText = monster.isMimic
+        ? `🧰 寶箱怪伏擊！擊敗可奪 +${dropAmt} 碎片，逃跑會遺落半數未存戰利品！`
+        : `遭遇「${monster.name}」！請下達指令！`;
+
+      const badgesEl = document.getElementById('battle-e-badges');
+      if (badgesEl) {
+        const capPct = (monster.isMimic || monster.maxHp >= 100) ? 40 : 50;
+        const tags = [`<span class="battle-tag">🎓 小${playerGrade}題庫</span>`];
+        tags.push(`<span class="battle-tag">🛡️ 單題上限 ${capPct}% HP</span>`);
+        if (monster.isMimic) tags.push(`<span class="battle-tag battle-tag--mimic">🧰 寶箱怪 (x2碎片)</span>`);
+        badgesEl.innerHTML = tags.join('');
+      }
 
       resetBattleUIPanel();
       updateBattleHUD();
@@ -1438,67 +2240,45 @@
     }
 
     function resetBattleUIPanel() {
+      const hasBagLoot = getPendingBagShardTotal() > 0 || pendingBag.gold > 0;
+      const runBtn = document.getElementById('act-run');
+      if (runBtn) {
+        runBtn.innerText = hasBagLoot ? '🏃 撤退（掉半數未存）' : '🏃 嘗試撤退';
+      }
       document.getElementById('battle-main-actions').style.display = 'grid';
-      document.getElementById('battle-math-ops').style.display = 'none';
       document.getElementById('battle-math-question').style.display = 'none';
     }
 
     document.getElementById('act-math-atk').addEventListener('click', () => {
       if (battleTurn !== 'player') return;
-      document.getElementById('battle-main-actions').style.display = 'none';
-      document.getElementById('battle-math-ops').style.display = 'grid';
+      askBattleMathQuestion();
     });
 
-    document.getElementById('op-add').addEventListener('click', () => askMathQuestion('add'));
-    document.getElementById('op-sub').addEventListener('click', () => askMathQuestion('sub'));
-    document.getElementById('op-mul').addEventListener('click', () => askMathQuestion('mul'));
-    document.getElementById('op-div').addEventListener('click', () => askMathQuestion('div'));
-
-    function askMathQuestion(type) {
-      document.getElementById('battle-math-ops').style.display = 'none';
+    function askBattleMathQuestion() {
+      document.getElementById('battle-main-actions').style.display = 'none';
       document.getElementById('battle-math-question').style.display = 'flex';
 
-      let qText = '';
-      let correct = 0;
-      let a = 0, b = 0;
+      const qObj = generateGradeMathQuestion(playerGrade);
+      currentQuestionInfo = qObj;
+      currentCorrectAnswer = String(qObj.answer).trim();
 
-      if (type === 'add') {
-        a = Math.floor(Math.random() * 89) + 10;
-        b = Math.floor(Math.random() * 89) + 10;
-        correct = a + b;
-        qText = `加法挑戰： ${a} + ${b} = ?`;
-      } else if (type === 'sub') {
-        a = Math.floor(Math.random() * 89) + 10;
-        b = Math.floor(Math.random() * (a - 10)) + 10;
-        correct = a - b;
-        qText = `減法挑戰： ${a} - ${b} = ?`;
-      } else if (type === 'mul') {
-        a = Math.floor(Math.random() * 11) + 2;
-        b = Math.floor(Math.random() * 8) + 2;
-        correct = a * b;
-        qText = `乘法挑戰： ${a} × ${b} = ?`;
-      } else {
-        b = Math.floor(Math.random() * 8) + 2;
-        correct = Math.floor(Math.random() * 11) + 2;
-        a = b * correct;
-        qText = `除法挑戰： ${a} ÷ ${b} = ?`;
-      }
+      const topicEl = document.getElementById('math-q-topic');
+      if (topicEl) topicEl.innerText = `🎓 小${qObj.grade} · ${qObj.topic || '數學挑戰'}`;
+      document.getElementById('math-q-text').innerText = qObj.question;
 
-      currentCorrectAnswer = correct;
-      document.getElementById('math-q-text').innerText = qText;
-
-      const choices = new Set([correct]);
-      while (choices.size < 4) {
-        const offset = [1, -1, 2, -2, 5, -5, 10, -10][Math.floor(Math.random() * 8)];
-        const wrong = correct + offset;
-        if (wrong > 0 && wrong !== correct) choices.add(wrong);
-      }
-
-      const choicesArr = Array.from(choices).sort(() => Math.random() - 0.5);
+      const opts = Array.isArray(qObj.options) ? qObj.options.slice(0, 4) : [];
       for (let i = 0; i < 4; i++) {
         const btn = document.getElementById(`choice-${i}`);
-        btn.innerText = choicesArr[i];
-        btn.onclick = () => checkAnswer(choicesArr[i]);
+        if (!btn) continue;
+        if (i < opts.length) {
+          const valStr = String(opts[i]);
+          btn.style.display = '';
+          btn.innerText = valStr;
+          btn.onclick = () => checkAnswer(valStr);
+        } else {
+          btn.style.display = 'none';
+          btn.onclick = null;
+        }
       }
     }
 
@@ -1506,16 +2286,18 @@
       battleTurn = 'busy';
       document.getElementById('battle-math-question').style.display = 'none';
 
-      if (chosenVal === currentCorrectAnswer) {
+      if (String(chosenVal).trim() === String(currentCorrectAnswer).trim()) {
         sound.playAttack();
-        const damage = Math.max(15, player.atk + Math.floor(Math.random() * 12) - currentEnemy.defStat) + 15;
+        const atkRes = computePlayerAttackDamage(currentEnemy);
+        const damage = atkRes.damage;
         currentEnemy.hp = Math.max(0, currentEnemy.hp - damage);
 
         const enemyWrap = document.getElementById('enemy-sprite-wrap');
         enemyWrap.classList.add('shake');
         setTimeout(() => enemyWrap.classList.remove('shake'), 400);
 
-        document.getElementById('battle-log').innerText = `🎉 答對了！對「${currentEnemy.name}」造成 ${damage} 點神聖數學傷害！`;
+        const capMsg = atkRes.capped ? '（觸發護盾減傷上限）' : '';
+        document.getElementById('battle-log').innerText = `🎉 答對了！對「${currentEnemy.name}」造成 ${damage} 點神聖數學傷害！${capMsg}`;
         updateBattleHUD();
 
         setTimeout(() => {
@@ -1545,9 +2327,22 @@
     document.getElementById('act-run').addEventListener('click', () => {
       if (battleTurn !== 'player') return;
       battleTurn = 'busy';
-      if (Math.random() < 0.65) {
-        document.getElementById('battle-log').innerText = `💨 成功逃脫戰鬥！`;
-        setTimeout(endBattle, 900);
+
+      let forceRun = null;
+      if (window.__rpgDebug && typeof window.__rpgDebug.nextRunForceSuccess === 'boolean') {
+        forceRun = window.__rpgDebug.nextRunForceSuccess;
+        window.__rpgDebug.nextRunForceSuccess = null;
+      }
+      const success = (forceRun !== null) ? forceRun : (Math.random() < 0.65);
+
+      if (success) {
+        const penalty = applyEscapePenalty();
+        const lossNote = (penalty.lostShards > 0 || penalty.lostGold > 0)
+          ? ` 倉皇逃離時遺落了背包內 ${penalty.lostShards} 片未存碎片與 ${penalty.lostGold} 金幣！`
+          : '';
+        document.getElementById('battle-log').innerText = `💨 成功逃脫戰鬥！${lossNote}`;
+        updateTopHUD();
+        setTimeout(() => endBattle(2.5), 1100);
       } else {
         document.getElementById('battle-log').innerText = `❌ 撤退受阻！戰鬥繼續！`;
         setTimeout(enemyTurn, 1000);
@@ -1572,12 +2367,13 @@
         updateBattleHUD();
 
         if (player.hp <= 0) {
-          document.getElementById('battle-log').innerText = `💀 勇者倒下……送回城堡大殿休養痊癒。`;
+          clearPendingBag();
+          document.getElementById('battle-log').innerText = `💀 勇者倒下……背包未儲存戰利品全失，送回城堡大殿休養！`;
           setTimeout(() => {
             player.hp = player.maxHp;
             player.mp = player.maxMp;
-            endBattle();
-            switchScene('CASTLE', 615, 650, '🏰 甦醒於城堡神聖大殿中！');
+            endBattle(2.5);
+            switchScene('CASTLE', 615, 650, '💀 重傷撤回城堡大殿！背包未存戰利品已遺失，但體力已恢復！');
           }, 1600);
         } else {
           battleTurn = 'player';
@@ -1588,47 +2384,34 @@
 
     function handleMonsterDefeat() {
       sound.playVictory();
-      player.gold += currentEnemy.gold;
-      player.exp += currentEnemy.exp;
-      player.shards[currentEnemy.shardType]++;
-      try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({
-            type: 'mmg_rpg_shard_gain',
-            shardType: currentEnemy.shardType,
-            amount: 1,
-            monsterName: currentEnemy.name,
-            shardLabel: currentEnemy.shardLabel
-          }, '*');
-        }
-      } catch (e) {}
+      const dropAmt = currentEnemy.shardAmount || 1;
+      pendingBag.gold += currentEnemy.gold;
+      pendingBag.shards[currentEnemy.shardType] = (pendingBag.shards[currentEnemy.shardType] || 0) + dropAmt;
+      pendingBag.monstersDefeated += 1;
+      if (currentEnemy.isMimic) pendingBag.mimicsDefeated += 1;
+
+      const leveled = grantPlayerExp(currentEnemy.exp);
 
       document.getElementById('battle-log').innerText =
-        `🎉 成功擊敗「${currentEnemy.name}」！獲得金幣💰:${currentEnemy.gold}，經驗🌟:${currentEnemy.exp}，【${currentEnemy.shardLabel} x1】！`;
+        `🎉 擊敗「${currentEnemy.name}」！戰利品已放入背包：💰+${currentEnemy.gold}、經驗+${currentEnemy.exp}、【${currentEnemy.shardLabel} x${dropAmt}】（請回城堡水晶儲存）`;
 
       currentEnemy.die();
+      updateBattleHUD();
 
-      if (player.exp >= player.level * 60) {
-        player.level++;
-        player.maxHp += 20;
-        player.hp = player.maxHp;
-        player.maxMp += 10;
-        player.mp = player.maxMp;
-        player.atk += 6;
-        player.def += 3;
+      if (leveled) {
         setTimeout(() => {
           showNotification(`🎊 等級提升至 LV.${player.level}！體力與攻擊力全面提升！`);
-        }, 1200);
+        }, 1100);
       }
 
-      setTimeout(endBattle, 2000);
+      setTimeout(() => endBattle(2.0), 1900);
     }
 
-    function endBattle() {
+    function endBattle(cooldown = 2.0) {
       document.getElementById('battle-overlay').style.display = 'none';
       inBattle = false;
       currentEnemy = null;
-      player.battleCooldown = 2.0; // 逃脫或結算後保留 2 秒冷卻，避免原地立刻重遇
+      player.battleCooldown = Math.max(0, Number(cooldown) || 2.0);
       clearAllInputKeys();
       updateTopHUD();
     }
@@ -1643,6 +2426,28 @@
       document.getElementById('hud-mp-text').innerText = `${player.mp}/${player.maxMp}`;
       document.getElementById('hud-gold').innerText = player.gold;
       document.getElementById('hud-lv').innerText = player.level;
+
+      const gradeEl = document.getElementById('hud-grade-badge');
+      if (gradeEl) gradeEl.innerText = `🎓 小${playerGrade}`;
+
+      const bagTotal = getPendingBagShardTotal();
+      const bagEl = document.getElementById('hud-bag-pill');
+      if (bagEl) {
+        if (bagTotal > 0 || pendingBag.gold > 0) {
+          bagEl.classList.add('has-loot');
+          bagEl.innerText = `🎒 背包未存: ${bagTotal}片 / 💰${pendingBag.gold}（快回城堡水晶儲存！）`;
+        } else {
+          bagEl.classList.remove('has-loot');
+          bagEl.innerText = `🎒 背包未存: 0片 / 💰0（回城堡水晶儲存）`;
+        }
+      }
+
+      const quotaEl = document.getElementById('hud-quota-badge');
+      if (quotaEl) {
+        quotaEl.innerText = `今日結算: ${dailyQuota.usedTotal}/${dailyQuota.maxTotal} · 萬用: ${dailyQuota.usedUniversal}/${dailyQuota.maxUniversal}`;
+        if (dailyQuota.usedTotal >= dailyQuota.maxTotal) quotaEl.classList.add('is-capped');
+        else quotaEl.classList.remove('is-capped');
+      }
 
       document.getElementById('shard-ice').innerText = player.shards.ice;
       document.getElementById('shard-light').innerText = player.shards.light;
@@ -1672,7 +2477,6 @@
       const pCtx = pCan.getContext('2d');
       pCtx.clearRect(0, 0, 140, 140);
       if (images.pFrontIdle.loaded) {
-        // 保持 240:300 (4:5) 比例置中繪製，唔再拉扯變形
         pCtx.drawImage(images.pFrontIdle.img, 18, 5, 104, 130);
       } else {
         pCtx.fillStyle = '#c8a355';
@@ -1692,7 +2496,7 @@
     }
 
     /* =======================================================================
-       8. 玩家精靈繪製（等比例 240:300 -> 48x60px，腳底中心錨點對齊）
+       8. 玩家、怪物警戒圈與城堡聖光水晶繪製
        ======================================================================= */
     function drawPlayerSprite(x, y) {
       ctx.save();
@@ -1724,7 +2528,6 @@
       if (currentImgObj && currentImgObj.loaded) {
         ctx.drawImage(currentImgObj.img, -pw / 2, -ph + 3 + walkBobY, pw, ph);
       } else {
-        // 僅喺極端慢網未載入前顯示中性金色圓點，唔再閃成藍色大格
         ctx.fillStyle = '#d4a64a';
         ctx.beginPath();
         ctx.arc(0, -24, 14, 0, Math.PI * 2);
@@ -1734,13 +2537,100 @@
       ctx.restore();
     }
 
+    function drawSafeCrystal(cameraX, cameraY) {
+      if (!currentScene || currentScene.id !== 'CASTLE') return;
+      const x = SAFE_CRYSTAL.x - cameraX;
+      const y = SAFE_CRYSTAL.y - cameraY;
+      const t = Date.now() * 0.003;
+      const pulse = 0.5 + 0.5 * Math.sin(t);
+      const hasLoot = getPendingBagShardTotal() > 0 || pendingBag.gold > 0;
+      const bob = Math.sin(t * 1.4) * 5;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // 安全結界光環
+      const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, SAFE_CRYSTAL.radius + 14);
+      grad.addColorStop(0, hasLoot ? 'rgba(250, 204, 21, 0.55)' : 'rgba(96, 165, 250, 0.45)');
+      grad.addColorStop(1, 'rgba(96, 165, 250, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, SAFE_CRYSTAL.radius + 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, SAFE_CRYSTAL.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = hasLoot
+        ? `rgba(253, 224, 71, ${0.55 + pulse * 0.4})`
+        : `rgba(147, 197, 253, ${0.4 + pulse * 0.35})`;
+      ctx.lineWidth = hasLoot ? 3 : 2;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 懸浮菱形聖光水晶
+      ctx.save();
+      ctx.translate(0, bob - 8);
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.lineTo(18, 0);
+      ctx.lineTo(0, 24);
+      ctx.lineTo(-18, 0);
+      ctx.closePath();
+      const cGrad = ctx.createLinearGradient(0, -28, 0, 24);
+      cGrad.addColorStop(0, '#fef9c3');
+      cGrad.addColorStop(0.5, hasLoot ? '#fbbf24' : '#60a5fa');
+      cGrad.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = cGrad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = hasLoot ? '#fef08a' : '#e0f2fe';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 4;
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ 聖光儲存水晶', 0, -44);
+
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = hasLoot ? '#fde047' : '#bae6fd';
+      ctx.fillText(hasLoot ? '走近儲存戰利品並回血！' : '安全點：回血回魔・刷新秘境', 0, 34);
+
+      ctx.restore();
+    }
+
     function drawSceneMonster(m, cx, cy) {
       if (m.isDead) return;
       const x = m.x - cx;
       const y = m.y - cy;
+      const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.008);
 
       ctx.save();
       ctx.translate(x, y);
+
+      // 180px 警戒感知圈
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, m.detectRadius || 180, 0, Math.PI * 2);
+      ctx.setLineDash([7, 7]);
+      ctx.lineWidth = m.isChasing ? 2.2 : 1.4;
+      ctx.strokeStyle = m.isChasing
+        ? `rgba(239, 68, 68, ${0.45 + pulse * 0.4})`
+        : 'rgba(255, 211, 105, 0.24)';
+      ctx.stroke();
+      ctx.restore();
+
+      if (m.isChasing) {
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillStyle = '#fca5a5';
+        ctx.shadowColor = '#000';
+        ctx.shadowBlur = 4;
+        ctx.textAlign = 'center';
+        ctx.fillText('❗ 追擊中！', 0, -48);
+      }
 
       ctx.font = 'bold 12px sans-serif';
       ctx.fillStyle = '#ffffff';
@@ -1758,6 +2648,11 @@
       ctx.beginPath();
       ctx.arc(0, 0, 22, 0, Math.PI * 2);
       ctx.fill();
+      if (m.isChasing) {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ef4444';
+        ctx.stroke();
+      }
 
       ctx.font = '22px sans-serif';
       ctx.textAlign = 'center';
@@ -1829,7 +2724,7 @@
     }
 
     /* =======================================================================
-       9. 遊戲核心主循環 (deltaTime 幀率無關 + 平滑鏡頭跟隨)
+       9. 遊戲核心主循環 (deltaTime 幀率無關 + 平滑鏡頭跟隨 + 水晶結算)
        ======================================================================= */
     let lastTime = performance.now();
 
@@ -1839,6 +2734,7 @@
 
       if (player.portalCooldown > 0) player.portalCooldown = Math.max(0, player.portalCooldown - deltaTime);
       if (player.battleCooldown > 0) player.battleCooldown = Math.max(0, player.battleCooldown - deltaTime);
+      if (player.crystalCooldown > 0) player.crystalCooldown = Math.max(0, player.crystalCooldown - deltaTime);
 
       if (!inBattle) {
         let dx = 0;
@@ -1891,25 +2787,43 @@
           }
         }
 
-        // 碰觸寶箱
-        chests.forEach(c => {
-          if (c.sceneKey === currentScene.id && !c.opened) {
-            if (Math.hypot(player.x - c.x, player.y - c.y) < player.radius + c.radius) {
-              c.opened = true;
-              player.gold += c.gold;
-              player.exp += c.exp;
-              sound.playVictory();
-              showNotification(`🎉 開啟寶箱！獲得金幣 💰:${c.gold}，經驗 🌟:${c.exp}！`);
+        // 碰觸王國城堡聖光水晶（安全結算 + 回滿HP/MP + 刷新秘境）
+        if (currentScene.id === SAFE_CRYSTAL.sceneKey && player.crystalCooldown <= 0) {
+          if (Math.hypot(player.x - SAFE_CRYSTAL.x, player.y - SAFE_CRYSTAL.y) < SAFE_CRYSTAL.radius) {
+            player.crystalCooldown = 2.5;
+            player.hp = player.maxHp;
+            player.mp = player.maxMp;
+            const hasLoot = getPendingBagShardTotal() > 0 || pendingBag.gold > 0;
+            const worldDirty = allMonsters.some((m) => m.isDead) || chests.some((c) => c.opened);
+            if (hasLoot) {
+              bankExpeditionLoot();
+            } else if (worldDirty) {
+              resetExpeditionWorld();
+              sound.playTransition();
+              showNotification('✨ 聖光祝福：體力與魔力已回滿，秘境怪物與寶箱已重新刷新！');
               updateTopHUD();
+            } else {
+              sound.playTransition();
+              showNotification('✨ 聖光儲存水晶：體力與魔力已回滿！去秘境奪寶吧！');
+              updateTopHUD();
+            }
+          }
+        }
+
+        // 碰觸寶箱（70% 寶箱暫存背包，30% 貪婪寶箱怪伏擊）
+        chests.forEach(c => {
+          if (c.sceneKey === currentScene.id && !c.opened && !inBattle) {
+            if (Math.hypot(player.x - c.x, player.y - c.y) < player.radius + c.radius) {
+              openChest(c);
             }
           }
         });
 
-        // 碰觸怪獸觸發決鬥
+        // 碰觸怪獸觸發決鬥（城堡安全區內免疫追擊）
         allMonsters.forEach(m => {
           if (m.sceneKey === currentScene.id) {
             m.update(deltaTime);
-            if (!m.isDead && player.battleCooldown <= 0) {
+            if (!m.isDead && !inBattle && player.battleCooldown <= 0 && !isInCastleSafeZone(player.x, player.y, currentScene)) {
               if (Math.hypot(player.x - m.x, player.y - m.y) < player.radius + m.radius) {
                 triggerBattle(m);
               }
@@ -1939,10 +2853,16 @@
       }
 
       if (currentScene.portals) {
+        const bagTotal = getPendingBagShardTotal();
         currentScene.portals.forEach(p => {
-          drawPortalMarker(p.x - cameraX, p.y - cameraY, p.label, p.color, p.portalSize || 90);
+          let label = p.label;
+          if (currentScene.id === 'WORLD' && p.target === 'CASTLE' && (bagTotal > 0 || pendingBag.gold > 0)) {
+            label = `✨ 進城堡儲存 (${bagTotal}片)`;
+          }
+          drawPortalMarker(p.x - cameraX, p.y - cameraY, label, p.color, p.portalSize || 90);
         });
       }
+      drawSafeCrystal(cameraX, cameraY);
       drawChests(cameraX, cameraY);
       allMonsters.forEach(m => {
         if (m.sceneKey === currentScene.id) drawSceneMonster(m, cameraX, cameraY);
@@ -1954,16 +2874,60 @@
     }
 
     /* =======================================================================
-       10. 工具按鈕與測試除錯鉤子
+       10. 工具按鈕、主站訊息雙向橋接與測試除錯鉤子
        ======================================================================= */
+    function applyInitMeta(msg) {
+      if (msg.grade != null) {
+        playerGrade = clampGrade(msg.grade);
+        recentQuestionKeys = [];
+      }
+      if (msg.dailyQuota && typeof msg.dailyQuota === 'object') {
+        dailyQuota.date = String(msg.dailyQuota.date || '');
+        dailyQuota.usedTotal = Math.max(0, Math.floor(Number(msg.dailyQuota.usedTotal) || 0));
+        dailyQuota.maxTotal = Math.max(1, Math.floor(Number(msg.dailyQuota.maxTotal) || RPG_DAILY_TOTAL_CAP));
+        dailyQuota.usedUniversal = Math.max(0, Math.floor(Number(msg.dailyQuota.usedUniversal) || 0));
+        dailyQuota.maxUniversal = Math.max(1, Math.floor(Number(msg.dailyQuota.maxUniversal) || RPG_DAILY_UNIVERSAL_CAP));
+      }
+      if (Array.isArray(msg.questionPool)) {
+        gradeWordPool = msg.questionPool.slice();
+      }
+      if (typeof msg.muted === 'boolean') {
+        sound.enabled = !msg.muted;
+        const sBtn = document.getElementById('btn-sound');
+        if (sBtn) sBtn.innerText = sound.enabled ? '🔊 音效: 開' : '🔇 音效: 關';
+      }
+    }
+
+    function applyBankAck(msg) {
+      if (msg.rpgShards && typeof msg.rpgShards === 'object') {
+        Object.keys(player.shards).forEach((k) => {
+          if (Object.prototype.hasOwnProperty.call(msg.rpgShards, k)) {
+            player.shards[k] = Math.max(0, Math.floor(Number(msg.rpgShards[k]) || 0));
+          }
+        });
+      }
+      if (msg.dailyQuota && typeof msg.dailyQuota === 'object') {
+        applyInitMeta({ dailyQuota: msg.dailyQuota });
+      }
+      const note = document.getElementById('crystal-quota-note');
+      if (note) note.innerText = formatCrystalQuotaText();
+      updateTopHUD();
+    }
+
     window.addEventListener('message', (e) => {
       const msg = e && e.data;
-      if (!msg || msg.type !== 'mmg_rpg_init_shards' || !msg.rpgShards) return;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'mmg_rpg_bank_ack') {
+        applyBankAck(msg);
+        return;
+      }
+      if (msg.type !== 'mmg_rpg_init_shards' || !msg.rpgShards) return;
       Object.keys(player.shards).forEach((k) => {
         if (Object.prototype.hasOwnProperty.call(msg.rpgShards, k)) {
           player.shards[k] = Math.max(0, Math.floor(Number(msg.rpgShards[k]) || 0));
         }
       });
+      applyInitMeta(msg);
       updateTopHUD();
     });
 
@@ -1995,16 +2959,54 @@
       });
     }
 
+    const crystalOverlay = document.getElementById('crystal-overlay');
+    document.getElementById('btn-crystal-ok').addEventListener('click', closeCrystalModal);
+    document.getElementById('btn-crystal-close-x').addEventListener('click', closeCrystalModal);
+    if (crystalOverlay) {
+      crystalOverlay.addEventListener('click', (e) => {
+        if (e.target === crystalOverlay) closeCrystalModal();
+      });
+    }
+
     window.__rpgDebug = {
       player,
+      pendingBag,
+      dailyQuota,
       camera,
       keys,
       images,
       SCENES,
+      SAFE_CRYSTAL,
+      chests,
+      allMonsters,
       isInsideWalkableRoads,
+      isInCastleSafeZone,
       toggleCollisionOverlay,
-      getCurrentScene: () => currentScene.id
+      getCurrentScene: () => currentScene.id,
+      switchScene,
+      openChest,
+      triggerBattle,
+      computePlayerAttackDamage,
+      generateGradeMathQuestion,
+      applyEscapePenalty,
+      bankExpeditionLoot,
+      resetExpeditionWorld,
+      grantPlayerExp,
+      setPlayerGrade: (g) => { playerGrade = clampGrade(g); updateTopHUD(); },
+      getPlayerGrade: () => playerGrade,
+      setQuestionPool: (pool) => { gradeWordPool = Array.isArray(pool) ? pool : []; recentQuestionKeys = []; },
+      getBattleState: () => ({ inBattle, currentEnemy, battleTurn, currentCorrectAnswer }),
+      nextChestForceMimic: null,
+      nextRunForceSuccess: null,
+      stepMonsters: (dt) => { allMonsters.forEach((m) => { if (m.sceneKey === currentScene.id) m.update(dt); }); }
     };
+
+    updateTopHUD();
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'mmg_rpg_ready' }, '*');
+      }
+    } catch (e) {}
 
     requestAnimationFrame(gameLoop);
   </script>

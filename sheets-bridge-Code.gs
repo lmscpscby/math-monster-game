@@ -58,6 +58,18 @@ var DAILY_MISSION_PACKS_ = 10;
 var MAX_SAVE_BATTLE_PACK_DELTA_ = 20;
 var MAX_SAVE_GOLD_DELTA_ = 5000;
 var MAX_SAVE_RANK_DELTA_ = 2000;
+var RPG_DAILY_SHARD_CAP_ = 10;
+var RPG_DAILY_UNIVERSAL_CAP_ = 2;
+
+function sanitizeRpgDaily_(raw, todayHK) {
+  var today = String(todayHK || '');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || String(raw.date || '') !== today) {
+    return { date: today, total: 0, universal: 0 };
+  }
+  var universal = Math.max(0, Math.min(RPG_DAILY_UNIVERSAL_CAP_, Math.floor(Number(raw.universal) || 0)));
+  var total = Math.max(universal, Math.min(RPG_DAILY_SHARD_CAP_, Math.floor(Number(raw.total) || 0)));
+  return { date: today, total: total, universal: universal };
+}
 
 function todayHK_(now) {
   var d = now instanceof Date ? now : new Date();
@@ -1639,6 +1651,13 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
         }
       }
     }
+  }
+  if (Object.prototype.hasOwnProperty.call(base, 'rpgDaily') || Object.prototype.hasOwnProperty.call(next, 'rpgDaily')) {
+    var rBase = sanitizeRpgDaily_(base.rpgDaily, today);
+    var rNext = sanitizeRpgDaily_(next.rpgDaily, today);
+    var rUniv = Math.min(RPG_DAILY_UNIVERSAL_CAP_, Math.max(rBase.universal, rNext.universal));
+    var rTotal = Math.min(RPG_DAILY_SHARD_CAP_, Math.max(rBase.total, rNext.total, rUniv));
+    next.rpgDaily = { date: today, total: rTotal, universal: rUniv };
   }
   return {
     profile: next,
