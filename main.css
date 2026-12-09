@@ -8152,5 +8152,339 @@ body.ranch-open #ranch-frame {
     }
 }
 
+/* =========================================================================
+   預設本校＋大按鈕班別／學號點選盤 & 科任老師全班學習進度視圖
+   ========================================================================= */
+.auth-school-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.45rem 0.7rem;
+    border-radius: 12px;
+    border: 1.5px solid #d49e46;
+    background: linear-gradient(180deg, #fffdf5, #faebc6);
+    color: #3a2412;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+.auth-school-chip__btn {
+    padding: 0.25rem 0.6rem;
+    min-height: 30px;
+    border-radius: 999px;
+    border: 1.5px solid #9a5d22;
+    background: #fff8e6;
+    color: #5c3a1c;
+    font-size: 0.72rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+}
+.auth-school-input-wrap.is-collapsed {
+    display: none;
+}
+.auth-quick-picker {
+    padding: 0.65rem 0.7rem;
+    border-radius: 14px;
+    border: 1.5px solid rgba(141, 90, 40, 0.4);
+    background: rgba(255, 250, 236, 0.92);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.auth-quick-label {
+    font-size: 0.73rem;
+    font-weight: 900;
+    color: #5c3a1c;
+    margin-bottom: 0.22rem;
+}
+.auth-grade-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+}
+.auth-letter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+}
+.auth-no-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0.26rem;
+}
+@media (max-width: 540px) {
+    .auth-grade-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .auth-no-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+@media (max-width: 400px) {
+    .auth-no-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+.auth-pick-btn {
+    min-height: 38px;
+    padding: 0.28rem 0.25rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(141, 90, 40, 0.45);
+    background: #fffdf7;
+    color: #4a2a0d;
+    font-size: 0.78rem;
+    font-weight: 900;
+    line-height: 1.15;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.auth-no-btn {
+    min-height: 34px;
+    font-size: 0.75rem;
+}
+.auth-pick-btn:active {
+    transform: translateY(1px);
+}
+.auth-pick-btn.is-active {
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    border-color: #92400e;
+    color: #3a1a04;
+    box-shadow: 0 2px 0 #78350f;
+}
+.auth-select-fallback {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding-top: 0.2rem;
+    border-top: 1px dashed rgba(141, 90, 40, 0.25);
+}
+.auth-select-fallback label {
+    font-size: 0.68rem;
+    color: #6b4424;
+    font-weight: 800;
+}
+.auth-select-fallback .ui-select {
+    min-height: 34px;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    font-size: 0.76rem;
+}
+
+/* 科任老師：全班學習進度視圖 */
+.class-progress-view {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+.cp-sort-label,
+.cp-section-title {
+    color: #fef3c7;
+}
+.cp-radar-hint {
+    color: #fde68a;
+}
+.cp-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+@media (min-width: 768px) {
+    .cp-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+.cp-kpi-card {
+    padding: 0.75rem 0.9rem;
+    border-radius: 14px;
+    border: 1.5px solid rgba(141, 90, 40, 0.42);
+    background: linear-gradient(180deg, rgba(255, 252, 244, 0.96), rgba(246, 232, 198, 0.92));
+    color: #3a2412;
+}
+.cp-kpi-card--warn {
+    border-color: #d97706;
+    background: linear-gradient(180deg, #fffbeb, #fef3c7);
+}
+.cp-kpi-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #6b4424;
+}
+.cp-kpi-val {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #3a2412;
+    margin-top: 0.15rem;
+    line-height: 1.1;
+}
+.cp-kpi-sub {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #78350f;
+    margin-top: 0.18rem;
+}
+.cp-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+.cp-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+.cp-filter-btn {
+    min-height: 36px;
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(141, 90, 40, 0.45);
+    background: rgba(255, 250, 238, 0.92);
+    color: #4a2a0d;
+    font-size: 0.76rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.cp-filter-btn.is-active {
+    background: linear-gradient(180deg, #fef08a, #f59e0b);
+    border-color: #92400e;
+    color: #3a1a04;
+    box-shadow: 0 2px 0 #78350f;
+}
+.cp-sort-select {
+    min-height: 36px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(141, 90, 40, 0.55);
+    background: #fffdf7;
+    color: #3a2412;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+.cp-unit-radar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+}
+@media (min-width: 768px) {
+    .cp-unit-radar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.cp-unit-card {
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    border: 1.5px solid rgba(141, 90, 40, 0.36);
+    background: rgba(255, 252, 245, 0.94);
+    color: #3a2412;
+}
+.cp-unit-card.is-weak {
+    border-color: #e11d48;
+    background: rgba(255, 241, 242, 0.94);
+}
+.cp-unit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+.cp-unit-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(120, 72, 28, 0.16);
+    overflow: hidden;
+    margin: 0.38rem 0 0.25rem;
+}
+.cp-unit-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+}
+.cp-unit-card.is-weak .cp-unit-bar > span {
+    background: linear-gradient(90deg, #e11d48, #fb7185);
+}
+.cp-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1.5px solid rgba(141, 90, 40, 0.4);
+    background: rgba(255, 253, 246, 0.96);
+}
+.cp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+    color: #3a2412;
+    font-size: 0.78rem;
+}
+.cp-table th {
+    text-align: left;
+    padding: 0.62rem 0.7rem;
+    background: rgba(235, 211, 162, 0.72);
+    border-bottom: 1.5px solid rgba(141, 90, 40, 0.35);
+    font-weight: 900;
+    color: #4a2a0d;
+    white-space: nowrap;
+}
+.cp-table td {
+    padding: 0.58rem 0.7rem;
+    border-bottom: 1px solid rgba(141, 90, 40, 0.18);
+    vertical-align: middle;
+}
+.cp-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.cp-status-badge--today {
+    background: #dcfce7;
+    border: 1px solid #16a34a;
+    color: #166534;
+}
+.cp-status-badge--recent {
+    background: #fef9c3;
+    border: 1px solid #ca8a04;
+    color: #713f12;
+}
+.cp-status-badge--stale {
+    background: #ffe4e6;
+    border: 1px solid #e11d48;
+    color: #9f1239;
+}
+@media (hover: hover) and (pointer: fine) {
+    .auth-pick-btn:hover,
+    .auth-school-chip__btn:hover,
+    .cp-filter-btn:hover {
+        filter: brightness(1.05);
+    }
+    .cp-table tbody tr:hover {
+        background: rgba(254, 243, 199, 0.45);
+    }
+}
+@media (pointer: coarse) {
+    .auth-pick-btn,
+    .auth-school-chip__btn,
+    .cp-filter-btn,
+    .cp-sort-select {
+        min-height: 44px;
+    }
+}
+
+
 
 

@@ -54,7 +54,8 @@
         #auth-identity-confirm.hidden,
         #reg-identity-confirm.hidden,
         #auth-teacher-hint.hidden,
-        #admin-demo-mode-card.hidden {
+        #admin-demo-mode-card.hidden,
+        #view-class-progress.hidden {
             display: none !important;
         }
 
@@ -99,21 +100,21 @@
                     </div>
 
                     <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-                        <div class="flex items-center justify-between text-xs text-slate-300 px-1">
+                        <div class="flex items-center justify-between text-xs text-slate-300 px-1 gap-2 flex-wrap">
                             <span>登入方式：</span>
                             <div class="space-x-3">
-                                <label class="inline-flex items-center cursor-pointer" for="login-mode-nickname-radio">
-                                    <input type="radio" id="login-mode-nickname-radio" name="login-mode" value="nickname" checked onchange="toggleLoginMode('nickname')" class="accent-amber-700 focus:ring-0">
-                                    <span class="ml-1 text-slate-200">個人別號</span>
-                                </label>
                                 <label class="inline-flex items-center cursor-pointer" for="login-mode-school-radio">
-                                    <input type="radio" id="login-mode-school-radio" name="login-mode" value="school" onchange="toggleLoginMode('school')" class="accent-amber-700 focus:ring-0">
-                                    <span class="ml-1 text-slate-200">學校/班別</span>
+                                    <input type="radio" id="login-mode-school-radio" name="login-mode" value="school" checked onchange="toggleLoginMode('school')" class="accent-amber-700 focus:ring-0">
+                                    <span class="ml-1 text-slate-200 font-bold">班別學號（預設本校）</span>
+                                </label>
+                                <label class="inline-flex items-center cursor-pointer" for="login-mode-nickname-radio">
+                                    <input type="radio" id="login-mode-nickname-radio" name="login-mode" value="nickname" onchange="toggleLoginMode('nickname')" class="accent-amber-700 focus:ring-0">
+                                    <span class="ml-1 text-slate-200">個人別號</span>
                                 </label>
                             </div>
                         </div>
 
-                        <div id="login-mode-nickname" class="space-y-3">
+                        <div id="login-mode-nickname" class="space-y-3 hidden">
                             <div>
                                 <label for="login-nickname" class="block text-xs font-semibold text-slate-300 mb-1">個人別號 (Nickname)</label>
                                 <div class="ui-field-wrap">
@@ -123,16 +124,138 @@
                             </div>
                         </div>
 
-                        <div id="login-mode-school" class="space-y-3 hidden">
-                            <div>
-                                <label for="login-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱</label>
-                                <input type="text" id="login-school" list="hk-school-presets" oninput="updateAuthIdentityConfirm()" class="ui-field" placeholder="例如: 培正小學">
+                        <div id="login-mode-school" class="space-y-3">
+                            <div class="auth-school-chip" id="login-school-chip">
+                                <span>🏫 預設本校：<strong id="login-school-badge">梨木樹天主教小學</strong></span>
+                                <button type="button" id="login-school-switch-btn" class="auth-school-chip__btn" onclick="toggleCustomSchoolInput('login')">切換其他學校</button>
                             </div>
-                            <div class="grid grid-cols-2 gap-3">
+                            <div id="login-school-wrap" class="auth-school-input-wrap is-collapsed">
+                                <label for="login-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱</label>
+                                <input type="text" id="login-school" list="hk-school-presets" value="梨木樹天主教小學" oninput="onAuthSchoolTyped('login')" class="ui-field" placeholder="例如: 梨木樹天主教小學">
+                            </div>
+
+                            <div class="auth-quick-picker" id="login-quick-picker" aria-label="快捷點選年級、班別與學號">
                                 <div>
-                                    <label for="login-class" class="block text-xs font-semibold text-slate-300 mb-1">班別</label>
-                                    <select id="login-class" onchange="updateAuthIdentityConfirm()" class="ui-select">
-                                        <option value="">請選擇班別</option>
+                                    <div class="auth-quick-label">1. 點選年級</div>
+                                    <div class="auth-grade-grid" id="login-grade-grid"></div>
+                                </div>
+                                <div>
+                                    <div class="auth-quick-label">2. 點選班別</div>
+                                    <div class="auth-letter-grid" id="login-letter-grid"></div>
+                                </div>
+                                <div>
+                                    <div class="auth-quick-label">3. 點選學號 (1–30)</div>
+                                    <div class="auth-no-grid" id="login-no-grid"></div>
+                                </div>
+                                <div class="auth-select-fallback">
+                                    <div>
+                                        <label for="login-class" class="block mb-1">已選班別</label>
+                                        <select id="login-class" onchange="syncPickerFromSelect('login')" class="ui-select">
+                                            <option value="">請選擇班別</option>
+                                            <option value="1A">1A</option>
+                                            <option value="1B">1B</option>
+                                            <option value="2A">2A</option>
+                                            <option value="2B">2B</option>
+                                            <option value="3A">3A</option>
+                                            <option value="3B">3B</option>
+                                            <option value="4A">4A</option>
+                                            <option value="4B">4B</option>
+                                            <option value="4C">4C</option>
+                                            <option value="4D">4D</option>
+                                            <option value="5A">5A</option>
+                                            <option value="5B">5B</option>
+                                            <option value="5C">5C</option>
+                                            <option value="5D">5D</option>
+                                            <option value="6A">6A</option>
+                                            <option value="6B">6B</option>
+                                            <option value="6C">6C</option>
+                                            <option value="6D">6D</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="login-class-no" class="block mb-1">已選學號</label>
+                                        <select id="login-class-no" onchange="syncPickerFromSelect('login')" class="ui-select">
+                                            <option value="">請選擇學號</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                            <option value="6">6</option>
+                                            <option value="7">7</option>
+                                            <option value="8">8</option>
+                                            <option value="9">9</option>
+                                            <option value="10">10</option>
+                                            <option value="11">11</option>
+                                            <option value="12">12</option>
+                                            <option value="13">13</option>
+                                            <option value="14">14</option>
+                                            <option value="15">15</option>
+                                            <option value="16">16</option>
+                                            <option value="17">17</option>
+                                            <option value="18">18</option>
+                                            <option value="19">19</option>
+                                            <option value="20">20</option>
+                                            <option value="21">21</option>
+                                            <option value="22">22</option>
+                                            <option value="23">23</option>
+                                            <option value="24">24</option>
+                                            <option value="25">25</option>
+                                            <option value="26">26</option>
+                                            <option value="27">27</option>
+                                            <option value="28">28</option>
+                                            <option value="29">29</option>
+                                            <option value="30">30</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="auth-identity-confirm" class="auth-identity-confirm hidden" aria-live="polite"></div>
+                        </div>
+
+                        <div>
+                            <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1">密碼</label>
+                            <div class="ui-field-wrap">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="login-password" required class="ui-field" placeholder="請輸入密碼">
+                            </div>
+                        </div>
+
+                        <div id="login-error" class="text-rose-400 text-xs text-center min-h-[1rem]" aria-live="polite"></div>
+
+                        <button type="submit" class="ui-btn ui-btn--lg text-sm">
+                            <span>登入冒險</span>
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        </button>
+                    </form>
+
+                    <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+                        <div class="auth-school-chip" id="reg-school-chip">
+                            <span>🏫 預設本校：<strong id="reg-school-badge">梨木樹天主教小學</strong></span>
+                            <button type="button" id="reg-school-switch-btn" class="auth-school-chip__btn" onclick="toggleCustomSchoolInput('reg')">切換其他學校</button>
+                        </div>
+                        <div id="reg-school-wrap" class="auth-school-input-wrap is-collapsed">
+                            <label for="reg-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱 <span class="text-rose-400">*</span></label>
+                            <input type="text" id="reg-school" list="hk-school-presets" value="梨木樹天主教小學" oninput="onAuthSchoolTyped('reg')" required class="ui-field" placeholder="全稱或簡稱 (例如: 梨木樹天主教小學)">
+                        </div>
+                        <div class="auth-quick-picker" id="reg-quick-picker" aria-label="快捷點選註冊年級、班別與學號">
+                            <div>
+                                <div class="auth-quick-label">1. 點選年級</div>
+                                <div class="auth-grade-grid" id="reg-grade-grid"></div>
+                            </div>
+                            <div>
+                                <div class="auth-quick-label">2. 點選班別</div>
+                                <div class="auth-letter-grid" id="reg-letter-grid"></div>
+                            </div>
+                            <div>
+                                <div class="auth-quick-label">3. 點選學號 (1–30)</div>
+                                <div class="auth-no-grid" id="reg-no-grid"></div>
+                            </div>
+                            <div class="auth-select-fallback">
+                                <div>
+                                    <label for="reg-class" class="block mb-1">班別 <span class="text-rose-400">*</span></label>
+                                    <select id="reg-class" onchange="syncPickerFromSelect('reg')" required class="ui-select">
+                                        <option value="" disabled selected>請選擇班別</option>
                                         <option value="1A">1A</option>
                                         <option value="1B">1B</option>
                                         <option value="2A">2A</option>
@@ -154,9 +277,9 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label for="login-class-no" class="block text-xs font-semibold text-slate-300 mb-1">學號</label>
-                                    <select id="login-class-no" onchange="updateAuthIdentityConfirm()" class="ui-select">
-                                        <option value="">請選擇學號</option>
+                                    <label for="reg-class-no" class="block mb-1">學號 <span class="text-rose-400">*</span></label>
+                                    <select id="reg-class-no" onchange="syncPickerFromSelect('reg')" required class="ui-select">
+                                        <option value="" disabled selected>請選擇學號</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -189,91 +312,6 @@
                                         <option value="30">30</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div id="auth-identity-confirm" class="auth-identity-confirm hidden" aria-live="polite"></div>
-                        </div>
-
-                        <div>
-                            <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1">密碼</label>
-                            <div class="ui-field-wrap">
-                                <i class="fa-solid fa-lock"></i>
-                                <input type="password" id="login-password" required class="ui-field" placeholder="請輸入密碼">
-                            </div>
-                        </div>
-
-                        <div id="login-error" class="text-rose-400 text-xs text-center min-h-[1rem]" aria-live="polite"></div>
-
-                        <button type="submit" class="ui-btn ui-btn--lg text-sm">
-                            <span>登入冒險</span>
-                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
-                        </button>
-                    </form>
-
-                    <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
-                        <div>
-                            <label for="reg-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱 <span class="text-rose-400">*</span></label>
-                            <input type="text" id="reg-school" list="hk-school-presets" oninput="updateAuthIdentityConfirm()" required class="ui-field" placeholder="全稱或簡稱 (例如: 培正小學)">
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label for="reg-class" class="block text-xs font-semibold text-slate-300 mb-1">班別 <span class="text-rose-400">*</span></label>
-                                <select id="reg-class" onchange="updateAuthIdentityConfirm()" required class="ui-select">
-                                    <option value="" disabled selected>請選擇班別</option>
-                                    <option value="1A">1A</option>
-                                    <option value="1B">1B</option>
-                                    <option value="2A">2A</option>
-                                    <option value="2B">2B</option>
-                                    <option value="3A">3A</option>
-                                    <option value="3B">3B</option>
-                                    <option value="4A">4A</option>
-                                    <option value="4B">4B</option>
-                                    <option value="4C">4C</option>
-                                    <option value="4D">4D</option>
-                                    <option value="5A">5A</option>
-                                    <option value="5B">5B</option>
-                                    <option value="5C">5C</option>
-                                    <option value="5D">5D</option>
-                                    <option value="6A">6A</option>
-                                    <option value="6B">6B</option>
-                                    <option value="6C">6C</option>
-                                    <option value="6D">6D</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="reg-class-no" class="block text-xs font-semibold text-slate-300 mb-1">學號 <span class="text-rose-400">*</span></label>
-                                <select id="reg-class-no" onchange="updateAuthIdentityConfirm()" required class="ui-select">
-                                    <option value="" disabled selected>請選擇學號</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                    <option value="5">5</option>
-                                    <option value="6">6</option>
-                                    <option value="7">7</option>
-                                    <option value="8">8</option>
-                                    <option value="9">9</option>
-                                    <option value="10">10</option>
-                                    <option value="11">11</option>
-                                    <option value="12">12</option>
-                                    <option value="13">13</option>
-                                    <option value="14">14</option>
-                                    <option value="15">15</option>
-                                    <option value="16">16</option>
-                                    <option value="17">17</option>
-                                    <option value="18">18</option>
-                                    <option value="19">19</option>
-                                    <option value="20">20</option>
-                                    <option value="21">21</option>
-                                    <option value="22">22</option>
-                                    <option value="23">23</option>
-                                    <option value="24">24</option>
-                                    <option value="25">25</option>
-                                    <option value="26">26</option>
-                                    <option value="27">27</option>
-                                    <option value="28">28</option>
-                                    <option value="29">29</option>
-                                    <option value="30">30</option>
-                                </select>
                             </div>
                         </div>
                         <div id="reg-identity-confirm" class="auth-identity-confirm hidden" aria-live="polite"></div>
@@ -612,6 +650,10 @@
                 <button id="admin-grade-boards-card" type="button" onclick="openStaffGradeBoards()" class="hidden island-admin-btn">
                     <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
                     <span>各年級排行榜</span>
+                </button>
+                <button id="admin-class-progress-card" type="button" onclick="openClassProgressView()" class="hidden island-admin-btn">
+                    <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+                    <span>全班學習進度</span>
                 </button>
                 <button id="admin-demo-mode-card" type="button" onclick="toggleClassroomDemoMode()" class="hidden island-admin-btn island-admin-btn--demo">
                     <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
@@ -2735,6 +2777,68 @@
             </div>
             <div class="w-full max-w-[1040px] mx-auto">
                 <iframe id="rpg-desert-frame" title="黃金荒漠 RPG" allow="autoplay" class="w-full block rounded-[14px] border-[3px] border-[#8d5a28] bg-[#1a1a2e] shadow-[0_14px_34px_rgba(32,18,6,0.28)]" style="aspect-ratio: 960 / 600; max-height: 76vh;"></iframe>
+            </div>
+        </section>
+
+        <!-- VIEW: TEACHER CLASS PROGRESS (admin/teacher view) -->
+        <section id="view-class-progress" class="hidden staff-boards class-progress-view" aria-label="科任老師全班學習進度">
+            <div class="staff-boards__toolbar">
+                <button type="button" onclick="switchView('home')" class="ranked-btn ranked-btn--secondary">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>返回島嶼</span>
+                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="btn-cp-refresh" onclick="renderClassProgressView()" class="ranked-btn ranked-btn--secondary-alt">🔄 重新整理</button>
+                    <button type="button" id="btn-cp-export-csv" onclick="exportClassProgressCsv()" class="ranked-btn ranked-btn--secondary-alt">📥 匯出本班 CSV</button>
+                </div>
+            </div>
+            <header class="staff-boards__head">
+                <h2>📊 科任老師 · 全班學習進度視圖</h2>
+                <p id="cp-subtitle">載入中…</p>
+            </header>
+            <div class="staff-boards__panel space-y-3">
+                <div class="cp-pill-row" id="cp-class-tabs" role="tablist" aria-label="篩選班別"></div>
+                <div class="cp-filter-bar">
+                    <div class="cp-pill-row" id="cp-status-filters" role="group" aria-label="活躍狀態篩選">
+                        <button type="button" class="cp-filter-btn is-active" data-cp-status="all" onclick="selectClassProgressStatus('all')">全部學生</button>
+                        <button type="button" class="cp-filter-btn" data-cp-status="inactive7" onclick="selectClassProgressStatus('inactive7')">⚠️ 7日未登入</button>
+                        <button type="button" class="cp-filter-btn" data-cp-status="activeToday" onclick="selectClassProgressStatus('activeToday')">🟢 今日已練</button>
+                    </div>
+                    <label class="cp-sort-label flex items-center gap-1.5 text-xs font-extrabold text-[#fef3c7]">
+                        <span>排序：</span>
+                        <select id="cp-sort-select" onchange="changeClassProgressSort(this.value)" class="cp-sort-select">
+                            <option value="classNo">按學號</option>
+                            <option value="lastActive">按最後活躍</option>
+                            <option value="rankScore">按排位積分</option>
+                            <option value="clearedUnits">按通關單元</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="cp-kpi-grid" id="cp-kpi-grid"></div>
+                <div id="cp-unit-radar-wrap" class="space-y-2">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="cp-section-title text-sm font-black text-[#fef3c7]">🎯 近期課題表現與弱項雷達（近 14 日戰鬥紀錄）</h3>
+                        <span id="cp-radar-hint" class="cp-radar-hint text-[11px] font-bold text-[#fde68a]">通關率 &lt; 65% 會標示建議重溫</span>
+                    </div>
+                    <div class="cp-unit-radar" id="cp-unit-radar"></div>
+                </div>
+                <div class="cp-table-wrap">
+                    <table class="cp-table" aria-label="全班學生學習進度表">
+                        <thead>
+                            <tr>
+                                <th>班別／學號</th>
+                                <th>別號</th>
+                                <th>活躍狀態</th>
+                                <th>今日任務</th>
+                                <th>已通關單元</th>
+                                <th>近14日練習／單元</th>
+                                <th>排位積分</th>
+                                <th>牧場本週合作</th>
+                                <th>金幣</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cp-student-table-body"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -6669,9 +6773,63 @@
         }
 
         var LAST_SCHOOL_STORAGE_KEY = 'mmg_last_school_v1';
+        var DEFAULT_SCHOOL_NAME = '梨木樹天主教小學';
         var authLandingGrade = 'G6';
         var authLandingBoardCache = {};
         var authLandingRequestSeq = 0;
+        var authPickerState = {
+            login: { grade: '', letter: '', no: '' },
+            reg: { grade: '', letter: '', no: '' }
+        };
+
+        function updateSchoolChipUi(prefix) {
+            var input = document.getElementById(prefix + '-school');
+            var badge = document.getElementById(prefix + '-school-badge');
+            var btn = document.getElementById(prefix + '-school-switch-btn');
+            var wrap = document.getElementById(prefix + '-school-wrap');
+            var val = input ? String(input.value || '').trim() : '';
+            if (wrap && val && val !== DEFAULT_SCHOOL_NAME) {
+                wrap.classList.remove('is-collapsed');
+            }
+            var isExpanded = !!(wrap && !wrap.classList.contains('is-collapsed'));
+            if (badge) {
+                var prefixSpan = badge.previousSibling;
+                if (val && val !== DEFAULT_SCHOOL_NAME) {
+                    if (prefixSpan && prefixSpan.nodeType === 3) prefixSpan.nodeValue = '🏫 已填學校：';
+                    badge.textContent = val;
+                } else {
+                    if (prefixSpan && prefixSpan.nodeType === 3) prefixSpan.nodeValue = '🏫 預設本校：';
+                    badge.textContent = val || DEFAULT_SCHOOL_NAME;
+                }
+            }
+            if (btn) {
+                btn.textContent = (isExpanded || (val && val !== DEFAULT_SCHOOL_NAME)) ? '↩ 設回本校' : '切換其他學校';
+            }
+        }
+
+        function onAuthSchoolTyped(prefix) {
+            updateSchoolChipUi(prefix);
+            updateAuthIdentityConfirm();
+        }
+
+        function toggleCustomSchoolInput(prefix) {
+            var input = document.getElementById(prefix + '-school');
+            if (!input) return;
+            var wrap = document.getElementById(prefix + '-school-wrap');
+            var cur = String(input.value || '').trim();
+            var isCollapsed = wrap ? wrap.classList.contains('is-collapsed') : (!cur || cur === DEFAULT_SCHOOL_NAME);
+            if (isCollapsed) {
+                if (wrap) wrap.classList.remove('is-collapsed');
+                if (cur === DEFAULT_SCHOOL_NAME) input.value = '';
+                updateSchoolChipUi(prefix);
+                updateAuthIdentityConfirm();
+                try { input.focus(); } catch (e) {}
+            } else {
+                input.value = DEFAULT_SCHOOL_NAME;
+                if (wrap) wrap.classList.add('is-collapsed');
+                onAuthSchoolTyped(prefix);
+            }
+        }
 
         function rememberLastSchool(schoolName) {
             var s = String(schoolName || '').trim();
@@ -6682,13 +6840,124 @@
         function prefillLastSchool() {
             var saved = '';
             try { saved = String(localStorage.getItem(LAST_SCHOOL_STORAGE_KEY) || '').trim(); } catch (e) { saved = ''; }
-            if (!saved) return;
-            ['login-school', 'reg-school'].forEach(function (id) {
-                var el = document.getElementById(id);
+            var targetSchool = saved || DEFAULT_SCHOOL_NAME;
+            ['login', 'reg'].forEach(function (prefix) {
+                var el = document.getElementById(prefix + '-school');
                 if (el && !String(el.value || '').trim()) {
-                    el.value = saved;
+                    el.value = targetSchool;
+                }
+                var wrap = document.getElementById(prefix + '-school-wrap');
+                if (wrap) {
+                    var curVal = el ? String(el.value || '').trim() : targetSchool;
+                    if (curVal && curVal !== DEFAULT_SCHOOL_NAME) wrap.classList.remove('is-collapsed');
+                    else wrap.classList.add('is-collapsed');
                 }
             });
+            updateSchoolChipUi('login');
+            updateSchoolChipUi('reg');
+        }
+
+        function renderAuthQuickPicker(prefix) {
+            var gradeGrid = document.getElementById(prefix + '-grade-grid');
+            var letterGrid = document.getElementById(prefix + '-letter-grid');
+            var noGrid = document.getElementById(prefix + '-no-grid');
+            if (!gradeGrid || !letterGrid || !noGrid) return;
+
+            var st = authPickerState[prefix] || { grade: '', letter: '', no: '' };
+            var gradeLabels = [
+                { g: '1', label: '小一' },
+                { g: '2', label: '小二' },
+                { g: '3', label: '小三' },
+                { g: '4', label: '小四' },
+                { g: '5', label: '小五' },
+                { g: '6', label: '小六' }
+            ];
+            gradeGrid.innerHTML = '';
+            gradeLabels.forEach(function (item) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'auth-pick-btn' + (st.grade === item.g ? ' is-active' : '');
+                btn.setAttribute('data-auth-grade', item.g);
+                btn.textContent = item.label;
+                btn.onclick = function () { pickAuthGrade(prefix, item.g); };
+                gradeGrid.appendChild(btn);
+            });
+
+            var letters = (st.grade === '1' || st.grade === '2' || st.grade === '3')
+                ? ['A', 'B']
+                : ['A', 'B', 'C', 'D'];
+            letterGrid.innerHTML = '';
+            letters.forEach(function (ltr) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'auth-pick-btn' + (st.letter === ltr ? ' is-active' : '');
+                btn.setAttribute('data-auth-letter', ltr);
+                btn.textContent = ltr + ' 班';
+                btn.onclick = function () { pickAuthLetter(prefix, ltr); };
+                letterGrid.appendChild(btn);
+            });
+
+            noGrid.innerHTML = '';
+            for (var n = 1; n <= 30; n++) {
+                (function (numStr) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'auth-pick-btn auth-no-btn' + (st.no === numStr ? ' is-active' : '');
+                    btn.setAttribute('data-auth-no', numStr);
+                    btn.textContent = numStr;
+                    btn.onclick = function () { pickAuthClassNo(prefix, numStr); };
+                    noGrid.appendChild(btn);
+                })(String(n));
+            }
+        }
+
+        function syncSelectFromPickerState(prefix) {
+            var st = authPickerState[prefix];
+            var clsEl = document.getElementById(prefix + '-class');
+            var noEl = document.getElementById(prefix + '-class-no');
+            if (clsEl && st) {
+                var validLetters = (st.grade === '1' || st.grade === '2' || st.grade === '3') ? ['A', 'B'] : ['A', 'B', 'C', 'D'];
+                if (st.letter && validLetters.indexOf(st.letter) === -1) st.letter = '';
+                clsEl.value = (st.grade && st.letter) ? (st.grade + st.letter) : '';
+            }
+            if (noEl && st) {
+                noEl.value = st.no || '';
+            }
+            renderAuthQuickPicker(prefix);
+            updateAuthIdentityConfirm();
+        }
+
+        function pickAuthGrade(prefix, g) {
+            if (!authPickerState[prefix]) authPickerState[prefix] = { grade: '', letter: '', no: '' };
+            authPickerState[prefix].grade = String(g);
+            syncSelectFromPickerState(prefix);
+        }
+
+        function pickAuthLetter(prefix, ltr) {
+            if (!authPickerState[prefix]) authPickerState[prefix] = { grade: '', letter: '', no: '' };
+            authPickerState[prefix].letter = String(ltr);
+            syncSelectFromPickerState(prefix);
+        }
+
+        function pickAuthClassNo(prefix, numStr) {
+            if (!authPickerState[prefix]) authPickerState[prefix] = { grade: '', letter: '', no: '' };
+            authPickerState[prefix].no = String(numStr);
+            syncSelectFromPickerState(prefix);
+        }
+
+        function syncPickerFromSelect(prefix) {
+            var clsEl = document.getElementById(prefix + '-class');
+            var noEl = document.getElementById(prefix + '-class-no');
+            var clsVal = clsEl ? normalizeClassName(clsEl.value) : '';
+            var noVal = noEl ? String(noEl.value || '').trim() : '';
+            var m = clsVal.match(/^([1-6])([A-D])$/);
+            authPickerState[prefix] = {
+                grade: m ? m[1] : (authPickerState[prefix] ? authPickerState[prefix].grade : ''),
+                letter: m ? m[2] : (clsVal ? '' : ''),
+                no: noVal
+            };
+            renderAuthQuickPicker(prefix);
+            updateAuthIdentityConfirm();
         }
 
         function updateAuthIdentityConfirm() {
@@ -6698,7 +6967,7 @@
                 var lClass = String((document.getElementById('login-class') || {}).value || '').trim();
                 var lNo = String((document.getElementById('login-class-no') || {}).value || '').trim();
                 if (lClass && lNo) {
-                    loginBox.textContent = '👤 確認身份：' + (lSchool || '本校') + ' ' + lClass + ' 班 ' + lNo + ' 號 · 請確認係你自己，唔好用其他同學帳號登入，老師睇得到。';
+                    loginBox.textContent = '👤 確認身份：' + (lSchool || DEFAULT_SCHOOL_NAME) + ' ' + lClass + ' 班 ' + lNo + ' 號 · 請確認係你自己，唔好用其他同學帳號登入，老師睇得到。';
                     loginBox.classList.remove('hidden');
                 } else {
                     loginBox.textContent = '';
@@ -6711,7 +6980,7 @@
                 var rClass = String((document.getElementById('reg-class') || {}).value || '').trim();
                 var rNo = String((document.getElementById('reg-class-no') || {}).value || '').trim();
                 if (rClass && rNo) {
-                    regBox.textContent = '👤 將建立學生身份：' + (rSchool || '本校') + ' ' + rClass + ' 班 ' + rNo + ' 號 · 註冊前請核對班別同學號係咪正確。';
+                    regBox.textContent = '👤 將建立學生身份：' + (rSchool || DEFAULT_SCHOOL_NAME) + ' ' + rClass + ' 班 ' + rNo + ' 號 · 註冊前請核對班別同學號係咪正確。';
                     regBox.classList.remove('hidden');
                 } else {
                     regBox.textContent = '';
@@ -6846,6 +7115,8 @@
 
         function refreshAuthLandingShowcase() {
             prefillLastSchool();
+            renderAuthQuickPicker('login');
+            renderAuthQuickPicker('reg');
             updateAuthIdentityConfirm();
             try { refreshSeasonBanner(); } catch (e) {}
             try { prefetchHonorRollStreaks(); } catch (e) {}
@@ -6919,6 +7190,9 @@
         function initAuthGate() {
             bindAuthTabTrap();
             syncAuthOffMode();
+            prefillLastSchool();
+            renderAuthQuickPicker('login');
+            renderAuthQuickPicker('reg');
             var overlay = authOverlayEl();
             if (overlay && !overlay.classList.contains('hidden')) {
                 setAuthBackgroundInert(true);
@@ -6964,6 +7238,8 @@
             } else {
                 nickBox.classList.add('hidden');
                 schoolBox.classList.remove('hidden');
+                prefillLastSchool();
+                renderAuthQuickPicker('login');
             }
             syncAuthOffMode();
             updateAuthIdentityConfirm();
@@ -7103,13 +7379,17 @@
             e.preventDefault();
             const errDiv = document.getElementById('login-error');
             const db = getUsersDatabase();
-            const mode = document.querySelector('input[name="login-mode"]:checked').value;
+            const modeEl = document.querySelector('input[name="login-mode"]:checked');
+            const mode = modeEl ? modeEl.value : 'school';
             const password = document.getElementById('login-password').value;
 
             let matchedUser = null;
             let userKey = null;
             let nicknameHint = '';
             let typedSchool = '';
+            let loginSchool = '';
+            let loginClass = '';
+            let loginClassNo = '';
 
             if (mode === 'nickname') {
                 nicknameHint = document.getElementById('login-nickname').value.trim();
@@ -7118,14 +7398,23 @@
                     matchedUser = db[userKey];
                 }
             } else {
-                const school = document.getElementById('login-school').value.trim();
-                typedSchool = school;
-                const className = normalizeClassName(document.getElementById('login-class').value.trim());
-                const classNo = document.getElementById('login-class-no').value.trim();
+                const schoolInput = document.getElementById('login-school');
+                loginSchool = (schoolInput ? schoolInput.value.trim() : '') || DEFAULT_SCHOOL_NAME;
+                typedSchool = loginSchool;
+                loginClass = normalizeClassName(document.getElementById('login-class').value.trim());
+                loginClassNo = document.getElementById('login-class-no').value.trim();
+                if (!loginClass || !loginClassNo) {
+                    errDiv.innerText = "請先點選班別同學號！";
+                    return;
+                }
 
                 for (let k in db) {
                     let u = db[k];
-                    if (u.school === school && u.className === className && u.classNo == classNo && u.password === password) {
+                    const uClass = normalizeClassName(u.className || u.class || '');
+                    const uSchool = String(u.school || '').trim();
+                    const schoolOk = !uSchool || uSchool === loginSchool || uSchool.indexOf(loginSchool) !== -1 || loginSchool.indexOf(uSchool) !== -1;
+                    const uNo = u.classNo != null ? String(u.classNo).trim() : '';
+                    if (schoolOk && uClass === loginClass && uNo == String(loginClassNo).trim() && u.password === password) {
                         matchedUser = u;
                         userKey = k;
                         nicknameHint = u.nickname;
@@ -7134,17 +7423,20 @@
                 }
             }
 
-            // 雲端優先（跨裝置）：用別名 key 登入
-            if (SHEET_REPORT_URL && userKey && password) {
+            // 雲端優先（跨裝置）：用別名 key 登入（或學校＋班別＋學號跨機登入）
+            if (SHEET_REPORT_URL && password && (userKey || (mode === 'school' && loginClass && loginClassNo))) {
                 errDiv.innerText = "正在向雲端驗證…";
                 try {
-                    const res = await callBridge({
-                        action: 'login',
-                        key: userKey,
-                        password: password
-                    });
+                    const loginPayload = userKey
+                        ? { action: 'login', key: userKey, password: password }
+                        : { action: 'login', school: loginSchool, className: loginClass, classNo: loginClassNo, password: password };
+                    const res = await callBridge(loginPayload);
                     if (res && res.ok && res.profile) {
                         const cloudRaw = Object.assign({}, res.profile);
+                        if (!userKey) {
+                            userKey = res.key || ('user_' + (cloudRaw.nickname || nicknameHint || (loginClass + '_' + loginClassNo)));
+                        }
+                        if (!nicknameHint && cloudRaw.nickname) nicknameHint = cloudRaw.nickname;
                         const localBefore = matchedUser || db[userKey] || null;
                         const g = res.grantedGold ? Number(res.grantedGold) : 0;
                         const x = res.grantedExp ? Number(res.grantedExp) : 0;
@@ -7195,10 +7487,10 @@
                     }
                     if (res && res.error === 'not_found') {
                         // 雲端已刪／重置：清本機舊檔，拒絕用 localStorage 復活
-                        clearLocalUserAccount(userKey);
+                        if (userKey) clearLocalUserAccount(userKey);
                         matchedUser = null;
-                        errDiv.innerText = "帳戶已重置，請重新註冊。";
-                        try { showSyncToast('帳戶已重置，請重新註冊。'); } catch (e) {}
+                        errDiv.innerText = userKey ? "帳戶已重置，請重新註冊。" : "雲端找不到呢個班別／學號帳戶，請先註冊或改用「個人別號」。";
+                        try { showSyncToast(userKey ? '帳戶已重置，請重新註冊。' : '雲端找不到該班別／學號帳戶。'); } catch (e) {}
                         return;
                     }
                     if (res && res.error === 'bad_password') {
@@ -7340,6 +7632,7 @@
             try { renderOnboardingGuide(); } catch (e) {}
             updateAdminUiVisibility();
             closeAdminStatsPanel();
+            try { closeClassProgressView(); } catch (e) {}
             try { closeCardZoomModal(); } catch (e) {}
             try { renderMonsterCollection(); } catch (e) {}
         }
@@ -8808,8 +9101,9 @@
             }
 
             if (viewName === 'grade-boards' && !currentUser.isAdmin) viewName = 'home';
+            if (viewName === 'class-progress' && !currentUser.isAdmin) viewName = 'home';
 
-            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'desert', 'ranch'];
+            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'class-progress', 'desert', 'ranch'];
             const enteringTemple = viewName === 'temple' || viewName === 'temple-star' || viewName === 'temple-shanhai';
             const templeWasOpen = document.body.classList.contains('temple-open');
             views.forEach(v => {
@@ -8820,8 +9114,8 @@
             if (target) target.classList.remove('hidden');
             document.body.classList.toggle('lobby-open', viewName === 'home');
             document.body.classList.toggle('missions-open', viewName === 'missions');
-            document.body.classList.toggle('ranked-open', viewName === 'ranked' || viewName === 'grade-boards');
-            document.body.classList.toggle('staff-boards-open', viewName === 'grade-boards');
+            document.body.classList.toggle('ranked-open', viewName === 'ranked' || viewName === 'grade-boards' || viewName === 'class-progress');
+            document.body.classList.toggle('staff-boards-open', viewName === 'grade-boards' || viewName === 'class-progress');
             document.body.classList.toggle('adventure-open', viewName === 'adventure');
             document.body.classList.toggle('training-open', viewName === 'training');
             document.body.classList.toggle('battle-open', viewName === 'battle');
@@ -8857,6 +9151,7 @@
             if (viewName === 'shop') refreshShopPanel();
             if (viewName === 'ranked') renderLeaderboard();
             if (viewName === 'grade-boards') renderStaffGradeBoards();
+            if (viewName === 'class-progress') renderClassProgressView();
             if (viewName === 'home') {
                 updateAdminUiVisibility();
                 try { renderOnboardingGuide(); } catch (e) {}
@@ -12190,10 +12485,11 @@
         function updateAdminUiVisibility() {
             const card = document.getElementById('admin-stats-card');
             const boardsBtn = document.getElementById('admin-grade-boards-card');
+            const progressBtn = document.getElementById('admin-class-progress-card');
             const demoBtn = document.getElementById('admin-demo-mode-card');
             const panel = document.getElementById('admin-stats-panel');
             const isAdmin = !!(currentUser && currentUser.isAdmin);
-            [card, boardsBtn, demoBtn].forEach(function (el) {
+            [card, boardsBtn, progressBtn, demoBtn].forEach(function (el) {
                 if (!el) return;
                 if (isAdmin) el.classList.remove('hidden');
                 else el.classList.add('hidden');
@@ -12201,6 +12497,7 @@
             if (panel && !isAdmin) panel.classList.add('hidden');
             if (!isAdmin) {
                 closeStaffGradeBoards();
+                closeClassProgressView();
                 if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) {
                     exitClassroomDemoMode(true);
                 }
@@ -12442,6 +12739,507 @@
                 if (statusEl) statusEl.innerText = '更新時間：' + new Date().toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) + '（香港時間）';
             } catch (err) {
                 if (statusEl) statusEl.innerText = '載入失敗：' + (err && err.message ? err.message : '未知錯誤') + '（請確認 Apps Script 已部署新版本）';
+            }
+        }
+
+        var classProgressCache = null;
+        var classProgressRequestId = 0;
+        var cpSelectedClass = 'ALL';
+        var cpStatusFilter = 'all';
+        var cpSortBy = 'classNo';
+        var CP_DAILY_MISSION_GOALS = { login: 1, training: 1, correct: 5, tower: 1, ranked: 1, temple: 1 };
+
+        function escapeCpHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeCsvCell(val) {
+            var s = val == null ? '' : String(val);
+            if (/[",\r\n]/.test(s)) {
+                return '"' + s.replace(/"/g, '""') + '"';
+            }
+            return s;
+        }
+
+        function cpTodayHkDateStr(dateObj) {
+            var ms = (dateObj instanceof Date && isFinite(dateObj.getTime())) ? dateObj.getTime() : Date.now();
+            return new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
+        }
+
+        function cpHkDayMidMs(ymd) {
+            var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return NaN;
+            return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        }
+
+        function cpHkWeekKeyStr(dateObj) {
+            var ymd = cpTodayHkDateStr(dateObj);
+            var mid = cpHkDayMidMs(ymd);
+            if (!isFinite(mid)) return ymd;
+            var utc = new Date(mid);
+            var sinceMon = (utc.getUTCDay() + 6) % 7;
+            var mon = new Date(mid - sinceMon * 86400000);
+            var y = mon.getUTCFullYear();
+            var m = ('0' + (mon.getUTCMonth() + 1)).slice(-2);
+            var day = ('0' + mon.getUTCDate()).slice(-2);
+            return y + '-' + m + '-' + day;
+        }
+
+        function openClassProgressView() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            switchView('class-progress');
+        }
+
+        function closeClassProgressView() {
+            var viewEl = document.getElementById('view-class-progress');
+            if (!viewEl || viewEl.classList.contains('hidden')) return;
+            viewEl.classList.add('hidden');
+            var boards = document.getElementById('view-grade-boards');
+            if (!boards || boards.classList.contains('hidden')) {
+                document.body.classList.remove('staff-boards-open');
+                document.body.classList.remove('ranked-open');
+                var home = document.getElementById('view-home');
+                if (home) home.classList.remove('hidden');
+                document.body.classList.add('lobby-open');
+            }
+        }
+
+        function buildLocalClassProgressData(classFilter) {
+            var db = {};
+            try { db = getUsersDatabase() || {}; } catch (e) { db = {}; }
+            var now = new Date();
+            var todayStr = cpTodayHkDateStr(now);
+            var todayMidMs = cpHkDayMidMs(todayStr);
+            var weekKey = cpHkWeekKeyStr(now);
+
+            var reqFilter = String(classFilter || '').trim();
+            var normFilter = (!reqFilter || reqFilter.toUpperCase() === 'ALL')
+                ? ''
+                : (normalizeClassName(reqFilter) || reqFilter);
+
+            var classCounts = {};
+            var allStudents = [];
+
+            Object.keys(db).forEach(function (rowKey) {
+                var prof = db[rowKey];
+                if (!prof || typeof prof !== 'object' || Array.isArray(prof)) return;
+                if (prof.isAdmin || isBuiltInAdmin(prof.nickname, rowKey)) return;
+                var nick = String(prof.nickname || '').trim();
+                if (!nick) return;
+
+                var rawClass = prof.className || prof.class || '';
+                var klass = normalizeClassName(rawClass) || String(rawClass || '').trim() || '未填班別';
+                var classNo = prof.classNo != null ? String(prof.classNo).trim() : '';
+                var gradeMatch = klass.match(/^([1-6])/);
+                var grade = prof.grade ? String(prof.grade) : (gradeMatch ? gradeMatch[1] : '');
+
+                classCounts[klass] = (classCounts[klass] || 0) + 1;
+
+                var clearsMap = (prof.trainingUnitClears && typeof prof.trainingUnitClears === 'object') ? prof.trainingUnitClears : {};
+                var clearedUnitKeys = Object.keys(clearsMap).filter(function (uk) { return Number(clearsMap[uk]) > 0; });
+
+                var dm = (prof.dailyMissions && typeof prof.dailyMissions === 'object') ? prof.dailyMissions : null;
+                var dmDone = 0;
+                if (dm && (!dm.date || String(dm.date) === todayStr)) {
+                    var dmProg = (dm.progress && typeof dm.progress === 'object') ? dm.progress : dm;
+                    var dmClaimed = (dm.claimed && typeof dm.claimed === 'object') ? dm.claimed : {};
+                    Object.keys(CP_DAILY_MISSION_GOALS).forEach(function (mk) {
+                        if (dmClaimed[mk] || (Number(dmProg[mk]) || 0) >= CP_DAILY_MISSION_GOALS[mk]) dmDone++;
+                    });
+                }
+
+                var rsObj = (prof.ranchState && typeof prof.ranchState === 'object') ? prof.ranchState : {};
+                var cw = (rsObj.coopWeek && typeof rsObj.coopWeek === 'object' && (!rsObj.coopWeek.weekKey || String(rsObj.coopWeek.weekKey) === weekKey))
+                    ? rsObj.coopWeek
+                    : {};
+                var ranchCoopWeek = Math.max(0, Math.floor(Number(cw.harvests) || 0))
+                    + Math.max(0, Math.floor(Number(cw.dews) || 0)) * 2
+                    + Math.max(0, Math.floor(Number(cw.waters) || 0));
+
+                var parsedMs = prof.updatedAt ? Date.parse(String(prof.updatedAt)) : NaN;
+                var lastActiveMs = isFinite(parsedMs) ? parsedMs : 0;
+                var lastActiveHK = lastActiveMs > 0 ? cpTodayHkDateStr(new Date(lastActiveMs)) : '';
+                var daysInactive = null;
+                if (lastActiveHK) {
+                    var activeMid = cpHkDayMidMs(lastActiveHK);
+                    if (isFinite(activeMid) && isFinite(todayMidMs)) {
+                        daysInactive = Math.max(0, Math.round((todayMidMs - activeMid) / 86400000));
+                    }
+                }
+
+                allStudents.push({
+                    nickname: nick,
+                    school: String(prof.school || ''),
+                    className: klass,
+                    classNo: classNo,
+                    grade: grade,
+                    rankScore: Math.max(0, Math.floor(Number(prof.rankScore) || 0)),
+                    gold: Math.max(0, Math.floor(Number(prof.gold) || 0)),
+                    expPacks: Math.max(0, Math.floor(Number(prof.expPacks) || 0)),
+                    monsterCount: Array.isArray(prof.ownedMonsters) ? prof.ownedMonsters.length : 0,
+                    adventureClimbBest: Math.max(0, Math.floor(Number(prof.adventureClimbBest) || 0)),
+                    clearedUnitsCount: clearedUnitKeys.length,
+                    clearedUnitKeys: clearedUnitKeys,
+                    dailyMissionsToday: dmDone,
+                    ranchCoopWeek: ranchCoopWeek,
+                    lastActiveMs: lastActiveMs,
+                    lastActiveHK: lastActiveHK,
+                    daysInactive: daysInactive,
+                    recentSessions: 0,
+                    recentCorrect: 0,
+                    lastUnit: '',
+                    lastResult: '',
+                    lastLogTime: ''
+                });
+            });
+
+            var availableClasses = Object.keys(classCounts).sort(function (a, b) {
+                if (a === '未填班別') return 1;
+                if (b === '未填班別') return -1;
+                return a.localeCompare(b, 'zh');
+            }).map(function (c) {
+                return { className: c, count: classCounts[c] };
+            });
+
+            var filtered = normFilter
+                ? allStudents.filter(function (s) { return s.className === normFilter; })
+                : allStudents.slice();
+
+            filtered.sort(function (a, b) {
+                if (a.className !== b.className) {
+                    if (a.className === '未填班別') return 1;
+                    if (b.className === '未填班別') return -1;
+                    return a.className.localeCompare(b.className, 'zh');
+                }
+                var na = parseInt(a.classNo, 10);
+                var nb = parseInt(b.classNo, 10);
+                var fa = isFinite(na) && String(na) === String(a.classNo).trim();
+                var fb = isFinite(nb) && String(nb) === String(b.classNo).trim();
+                if (fa && fb && na !== nb) return na - nb;
+                if (fa !== fb) return fa ? -1 : 1;
+                return a.nickname.localeCompare(b.nickname, 'zh');
+            });
+
+            var activeToday = 0;
+            var active7Days = 0;
+            var inactive7Days = 0;
+            var missionsCompletedStudents = 0;
+            var totalCleared = 0;
+            filtered.forEach(function (s) {
+                if (s.daysInactive === 0) activeToday++;
+                if (s.daysInactive !== null && s.daysInactive <= 6) active7Days++;
+                else inactive7Days++;
+                if (s.dailyMissionsToday > 0) missionsCompletedStudents++;
+                totalCleared += s.clearedUnitsCount;
+            });
+
+            return {
+                ok: true,
+                action: 'classProgress',
+                source: 'local',
+                serverDateHK: todayStr,
+                weekKey: weekKey,
+                classFilter: normFilter || 'ALL',
+                availableClasses: availableClasses,
+                summary: {
+                    totalStudents: filtered.length,
+                    activeToday: activeToday,
+                    active7Days: active7Days,
+                    inactive7Days: inactive7Days,
+                    missionsCompletedStudents: missionsCompletedStudents,
+                    avgClearedUnits: filtered.length ? Math.round((totalCleared / filtered.length) * 10) / 10 : 0
+                },
+                unitStats: [],
+                students: filtered
+            };
+        }
+
+        function filterAndSortCpStudents(students) {
+            var list = Array.isArray(students) ? students.slice() : [];
+            if (cpSelectedClass && cpSelectedClass !== 'ALL') {
+                var targetCls = normalizeClassName(cpSelectedClass) || cpSelectedClass;
+                list = list.filter(function (s) { return s.className === targetCls; });
+            }
+            if (cpStatusFilter === 'inactive7') {
+                list = list.filter(function (s) { return s.daysInactive === null || s.daysInactive >= 7; });
+            } else if (cpStatusFilter === 'activeToday') {
+                list = list.filter(function (s) { return s.daysInactive === 0; });
+            }
+            list.sort(function (a, b) {
+                if (cpSortBy === 'lastActive') {
+                    var la = Number(a.lastActiveMs) || 0;
+                    var lb = Number(b.lastActiveMs) || 0;
+                    if (lb !== la) return lb - la;
+                } else if (cpSortBy === 'rankScore') {
+                    var ra = Number(a.rankScore) || 0;
+                    var rb = Number(b.rankScore) || 0;
+                    if (rb !== ra) return rb - ra;
+                } else if (cpSortBy === 'clearedUnits') {
+                    var ca = Number(a.clearedUnitsCount) || 0;
+                    var cb = Number(b.clearedUnitsCount) || 0;
+                    if (cb !== ca) return cb - ca;
+                }
+                if (a.className !== b.className) {
+                    if (a.className === '未填班別') return 1;
+                    if (b.className === '未填班別') return -1;
+                    return a.className.localeCompare(b.className, 'zh');
+                }
+                var na = parseInt(a.classNo, 10);
+                var nb = parseInt(b.classNo, 10);
+                var fa = isFinite(na) && String(na) === String(a.classNo || '').trim();
+                var fb = isFinite(nb) && String(nb) === String(b.classNo || '').trim();
+                if (fa && fb && na !== nb) return na - nb;
+                if (fa !== fb) return fa ? -1 : 1;
+                return String(a.nickname || '').localeCompare(String(b.nickname || ''), 'zh');
+            });
+            return list;
+        }
+
+        function selectClassProgressClass(cls) {
+            cpSelectedClass = cls || 'ALL';
+            renderClassProgressView();
+        }
+
+        function selectClassProgressStatus(st) {
+            cpStatusFilter = st || 'all';
+            if (classProgressCache) paintClassProgressView(classProgressCache);
+        }
+
+        function changeClassProgressSort(val) {
+            cpSortBy = val || 'classNo';
+            if (classProgressCache) paintClassProgressView(classProgressCache);
+        }
+
+        function cpFormatStatusBadgeHtml(s) {
+            if (s.daysInactive === 0) {
+                return '<span class="cp-status-badge cp-status-badge--today">🟢 今日活躍</span>';
+            }
+            if (s.daysInactive !== null && s.daysInactive <= 6) {
+                return '<span class="cp-status-badge cp-status-badge--recent">🟡 ' + s.daysInactive + ' 日前 (' + escapeCpHtml(s.lastActiveHK || '') + ')</span>';
+            }
+            if (s.daysInactive !== null && s.daysInactive >= 7) {
+                return '<span class="cp-status-badge cp-status-badge--stale">🔴 ' + s.daysInactive + ' 日未上線</span>';
+            }
+            return '<span class="cp-status-badge cp-status-badge--stale">⚪ 未見紀錄</span>';
+        }
+
+        function paintClassProgressView(payload, extraNote) {
+            if (!payload) return;
+            classProgressCache = payload;
+
+            var subtitle = document.getElementById('cp-subtitle');
+            var tabsEl = document.getElementById('cp-class-tabs');
+            var kpiGrid = document.getElementById('cp-kpi-grid');
+            var radarEl = document.getElementById('cp-unit-radar');
+            var tbody = document.getElementById('cp-student-table-body');
+            var sortSel = document.getElementById('cp-sort-select');
+
+            if (sortSel) sortSel.value = cpSortBy;
+
+            var sourceLabel = payload.source === 'local' ? '本機離線快取' : '雲端 Google Sheet 即時彙總';
+            var scopeLabel = cpSelectedClass === 'ALL' ? '全部班別' : (cpSelectedClass + ' 班');
+            if (subtitle) {
+                subtitle.textContent = '資料來源：' + sourceLabel + ' · ' + (payload.serverDateHK || cpTodayHkDateStr()) + '（香港時間）· 範圍：' + scopeLabel + (extraNote ? ' · ' + extraNote : '');
+            }
+
+            if (tabsEl) {
+                tabsEl.innerHTML = '';
+                var classes = Array.isArray(payload.availableClasses) ? payload.availableClasses : [];
+                var totalAll = classes.reduce(function (acc, c) { return acc + (Number(c.count) || 0); }, 0);
+                var allBtn = document.createElement('button');
+                allBtn.type = 'button';
+                allBtn.className = 'cp-filter-btn' + (cpSelectedClass === 'ALL' ? ' is-active' : '');
+                allBtn.setAttribute('role', 'tab');
+                allBtn.setAttribute('aria-selected', cpSelectedClass === 'ALL' ? 'true' : 'false');
+                allBtn.textContent = '全部班別 (' + totalAll + ')';
+                allBtn.onclick = function () { selectClassProgressClass('ALL'); };
+                tabsEl.appendChild(allBtn);
+
+                classes.forEach(function (c) {
+                    var cName = String(c.className || '');
+                    var isSel = cpSelectedClass === cName;
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'cp-filter-btn' + (isSel ? ' is-active' : '');
+                    btn.setAttribute('role', 'tab');
+                    btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+                    btn.textContent = cName + ' (' + (Number(c.count) || 0) + ')';
+                    btn.onclick = function () { selectClassProgressClass(cName); };
+                    tabsEl.appendChild(btn);
+                });
+            }
+
+            var statusBtns = document.querySelectorAll('#cp-status-filters .cp-filter-btn[data-cp-status]');
+            statusBtns.forEach(function (btn) {
+                btn.classList.toggle('is-active', btn.getAttribute('data-cp-status') === cpStatusFilter);
+            });
+
+            var sum = payload.summary || {};
+            if (kpiGrid) {
+                var totalCount = Math.max(0, Math.floor(Number(sum.totalStudents) || 0));
+                var activeToday = Math.max(0, Math.floor(Number(sum.activeToday) || 0));
+                var active7Days = Math.max(0, Math.floor(Number(sum.active7Days) || 0));
+                var inactive7Days = Math.max(0, Math.floor(Number(sum.inactive7Days) || 0));
+                var missionsDoneStudents = Math.max(0, Math.floor(Number(sum.missionsCompletedStudents) || 0));
+                var avgCleared = Number(sum.avgClearedUnits) || 0;
+                kpiGrid.innerHTML =
+                    '<div class="cp-kpi-card">' +
+                        '<div class="cp-kpi-label">範圍內學生</div>' +
+                        '<div class="cp-kpi-val">' + totalCount + ' 人</div>' +
+                        '<div class="cp-kpi-sub">' + escapeCpHtml(scopeLabel) + '</div>' +
+                    '</div>' +
+                    '<div class="cp-kpi-card">' +
+                        '<div class="cp-kpi-label">今日活躍 ／ 近 7 日活躍</div>' +
+                        '<div class="cp-kpi-val">' + activeToday + ' / ' + active7Days + ' 人</div>' +
+                        '<div class="cp-kpi-sub">近一週有登入練習</div>' +
+                    '</div>' +
+                    '<div class="cp-kpi-card' + (inactive7Days > 0 ? ' cp-kpi-card--warn' : '') + '">' +
+                        '<div class="cp-kpi-label">⚠️ 7 日未登入需跟進</div>' +
+                        '<div class="cp-kpi-val">' + inactive7Days + ' 人</div>' +
+                        '<div class="cp-kpi-sub">' + (inactive7Days > 0 ? '建議按上方「7日未登入」跟進' : '全班一週內均有上線 👍') + '</div>' +
+                    '</div>' +
+                    '<div class="cp-kpi-card">' +
+                        '<div class="cp-kpi-label">平均已通關單元</div>' +
+                        '<div class="cp-kpi-val">' + avgCleared + ' 個</div>' +
+                        '<div class="cp-kpi-sub">今日有完成任務：' + missionsDoneStudents + ' 人</div>' +
+                    '</div>';
+            }
+
+            if (radarEl) {
+                var units = Array.isArray(payload.unitStats) ? payload.unitStats.slice() : [];
+                units.sort(function (a, b) {
+                    if ((a.passRate || 0) !== (b.passRate || 0)) return (a.passRate || 0) - (b.passRate || 0);
+                    return (b.attempts || 0) - (a.attempts || 0);
+                });
+                if (!units.length) {
+                    radarEl.innerHTML = '<div class="cp-unit-card"><div class="cp-unit-head"><span>📊 暫無近 14 日課題對戰紀錄</span></div><div class="text-xs text-[#78350f] mt-1">' + (payload.source === 'local' ? '目前顯示本機帳號快取；連接學校雲端試算表後會自動顯示全班近 14 日數學課題強弱分析。' : '同學最近 14 日尚未有訓練場／冒險塔／排位對戰紀錄。') + '</div></div>';
+                } else {
+                    radarEl.innerHTML = units.slice(0, 12).map(function (u) {
+                        var rate = Math.max(0, Math.min(100, Math.round(Number(u.passRate) || 0)));
+                        var isWeak = rate < 65;
+                        return '<div class="cp-unit-card' + (isWeak ? ' is-weak' : '') + '">' +
+                            '<div class="cp-unit-head">' +
+                                '<span>' + escapeCpHtml(u.unit) + '</span>' +
+                                '<span>' + (isWeak ? '⚠️ 建議重溫 · ' : '') + rate + '% 通關率</span>' +
+                            '</div>' +
+                            '<div class="cp-unit-bar"><span style="width:' + rate + '%"></span></div>' +
+                            '<div class="text-[11px] font-bold text-[#6b4424]">近14日 ' + (u.attempts || 0) + ' 場 · 勝 ' + (u.wins || 0) + ' ／ 敗 ' + (u.fails || 0) + ' · 共答對 ' + (u.totalCorrect || 0) + ' 題</div>' +
+                        '</div>';
+                    }).join('');
+                }
+            }
+
+            if (tbody) {
+                var shown = filterAndSortCpStudents(payload.students || []);
+                if (!shown.length) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center font-bold text-[#78350f] py-6">此篩選條件暫無學生紀錄。</td></tr>';
+                } else {
+                    tbody.innerHTML = shown.map(function (s) {
+                        var classNoLabel = escapeCpHtml(s.className || '未填') + (s.classNo ? ' · ' + escapeCpHtml(s.classNo) + ' 號' : '');
+                        var recentText = (Number(s.recentSessions) || 0) > 0
+                            ? (Number(s.recentSessions) + ' 場' + (s.lastUnit ? '<div class="text-[10px] text-[#78350f] font-bold">' + escapeCpHtml(s.lastUnit) + '</div>' : ''))
+                            : '<span class="text-[#92400e]/60">0 場</span>';
+                        return '<tr>' +
+                            '<td class="font-black whitespace-nowrap">' + classNoLabel + '</td>' +
+                            '<td><div class="font-black">' + escapeCpHtml(s.nickname) + '</div>' + (s.school ? '<div class="text-[10px] text-[#78350f] font-bold">' + escapeCpHtml(s.school) + '</div>' : '') + '</td>' +
+                            '<td>' + cpFormatStatusBadgeHtml(s) + '</td>' +
+                            '<td class="font-extrabold">' + Math.max(0, Number(s.dailyMissionsToday) || 0) + ' / 6</td>' +
+                            '<td class="font-extrabold">' + Math.max(0, Number(s.clearedUnitsCount) || 0) + ' 個</td>' +
+                            '<td>' + recentText + '</td>' +
+                            '<td class="font-black">' + Math.max(0, Number(s.rankScore) || 0) + '</td>' +
+                            '<td class="font-extrabold">' + Math.max(0, Number(s.ranchCoopWeek) || 0) + ' 次</td>' +
+                            '<td class="font-extrabold">' + Math.max(0, Number(s.gold) || 0) + '</td>' +
+                        '</tr>';
+                    }).join('');
+                }
+            }
+        }
+
+        async function renderClassProgressView() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            var reqId = ++classProgressRequestId;
+            var localFallback = buildLocalClassProgressData(cpSelectedClass);
+            var canCloud = !!(SHEET_REPORT_URL && activeUserKey && activePassword);
+            paintClassProgressView(localFallback, canCloud ? '正在向雲端同步全校學生數據…' : '');
+            if (!canCloud) return;
+
+            try {
+                var res = await callBridge({
+                    action: 'classProgress',
+                    key: activeUserKey,
+                    password: activePassword,
+                    className: cpSelectedClass
+                });
+                if (reqId !== classProgressRequestId) return;
+                if (res && res.ok) {
+                    res.source = 'cloud';
+                    paintClassProgressView(res);
+                    return;
+                }
+                paintClassProgressView(localFallback, '雲端未回傳進度（已顯示本機快取）');
+            } catch (err) {
+                if (reqId !== classProgressRequestId) return;
+                paintClassProgressView(localFallback, '離線模式（已顯示本機快取）');
+            }
+        }
+
+        function cpCsvStatusLabel(s) {
+            if (s.daysInactive === 0) return '今日活躍';
+            if (s.daysInactive !== null && s.daysInactive <= 6) return s.daysInactive + '日前活躍';
+            if (s.daysInactive !== null && s.daysInactive >= 7) return s.daysInactive + '日未登入';
+            return '未見紀錄';
+        }
+
+        function buildClassProgressCsvString(students) {
+            var headers = ['班別', '學號', '別號', '學校', '活躍狀態', '最後活躍日(HK)', '未登入日數', '今日任務(項)', '已通關單元數', '近14日練習場數', '最近課題', '排位積分', '牧場本週合作', '金幣'];
+            var rows = [headers.map(escapeCsvCell).join(',')];
+            (Array.isArray(students) ? students : []).forEach(function (s) {
+                var line = [
+                    s.className || '',
+                    s.classNo || '',
+                    s.nickname || '',
+                    s.school || '',
+                    cpCsvStatusLabel(s),
+                    s.lastActiveHK || '',
+                    s.daysInactive != null ? s.daysInactive : '',
+                    Math.max(0, Number(s.dailyMissionsToday) || 0),
+                    Math.max(0, Number(s.clearedUnitsCount) || 0),
+                    Math.max(0, Number(s.recentSessions) || 0),
+                    s.lastUnit || '',
+                    Math.max(0, Number(s.rankScore) || 0),
+                    Math.max(0, Number(s.ranchCoopWeek) || 0),
+                    Math.max(0, Number(s.gold) || 0)
+                ];
+                rows.push(line.map(escapeCsvCell).join(','));
+            });
+            return '\uFEFF' + rows.join('\r\n');
+        }
+
+        function exportClassProgressCsv() {
+            var payload = classProgressCache || buildLocalClassProgressData(cpSelectedClass);
+            var shown = filterAndSortCpStudents(payload.students || []);
+            var csv = buildClassProgressCsvString(shown);
+            var dateStr = payload.serverDateHK || cpTodayHkDateStr();
+            var clsTag = cpSelectedClass === 'ALL' ? '全校' : cpSelectedClass;
+            var filename = '全班學習進度_' + clsTag + '_' + dateStr + '.csv';
+            try {
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+                try { showSyncToast('已匯出 CSV（' + shown.length + ' 名學生）'); } catch (e) {}
+            } catch (err) {
+                try { showSyncToast('匯出 CSV 失敗：瀏覽器不支援下載'); } catch (e) {}
             }
         }
 

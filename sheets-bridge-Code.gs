@@ -77,7 +77,7 @@ function doGet() {
   return jsonOut({
     ok: true,
     service: 'math-monster-bridge',
-    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'honor-roll', 'ranch-social', 'ranch-decor-visit', 'playerStats', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
+    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'honor-roll', 'ranch-social', 'ranch-decor-visit', 'playerStats', 'class-login', 'class-progress', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
     serverNowMs: now.getTime(),
     serverDateHK: todayHK_(now),
     dailyMissionsServerManaged: true,
@@ -99,6 +99,7 @@ function doPost(e) {
     if (action === 'ranchClassBoard') return ranchClassBoardList(data);
     if (action === 'ranchVisitInteract') return ranchVisitInteractHandler(data);
     if (action === 'playerStats') return playerStats(data);
+    if (action === 'classProgress') return classProgressAdmin(data);
     if (action === 'settleSeason') return settleSeasonAdmin(data);
     if (action === 'seasonPreview') return seasonPreviewAdmin(data);
     if (action === 'report' || !data.action) return progressReport(data);
@@ -336,20 +337,59 @@ function accountLogin(data) {
 }
 
 function accountLoginUnlocked_(data) {
-  var key = String(data.key || '').trim();
-  var password = String(data.password || '');
-  if (!key || !password) return jsonOut({ ok: false, error: 'missing_key_or_password' });
+  var key = String((data && data.key) || '').trim();
+  var password = String((data && data.password) || '');
+  var reqClass = normalizeClassName((data && (data.className || data.class)) || '');
+  var reqNo = (data && data.classNo != null) ? String(data.classNo).trim() : '';
+  var reqSchool = String((data && data.school) || '').trim().toLowerCase();
+
+  if (!password || (!key && (!reqClass || !reqNo))) {
+    return jsonOut({ ok: false, error: 'missing_key_or_password' });
+  }
 
   var sheet = accountsSheet();
-  var row = findAccountRow(sheet, key);
-  if (row < 0) return jsonOut({ ok: false, error: 'not_found' });
-
-  var hash = String(sheet.getRange(row, 2).getValue());
-  if (hash !== sha256(password)) return jsonOut({ ok: false, error: 'bad_password' });
-
-  var json = String(sheet.getRange(row, 4).getValue() || '{}');
+  var row = -1;
   var profile = {};
-  try { profile = JSON.parse(json); } catch (e) { profile = {}; }
+  var pwHash = sha256(password);
+
+  if (key) {
+    row = findAccountRow(sheet, key);
+    if (row < 0) return jsonOut({ ok: false, error: 'not_found' });
+    var hash = String(sheet.getRange(row, 2).getValue());
+    if (hash !== pwHash) return jsonOut({ ok: false, error: 'bad_password' });
+    var json = String(sheet.getRange(row, 4).getValue() || '{}');
+    try { profile = JSON.parse(json); } catch (e) { profile = {}; }
+  } else {
+    var values = sheet.getDataRange().getValues();
+    var sawIdentityMatch = false;
+    for (var i = 1; i < values.length; i++) {
+      var rk = String(values[i][0] || '').trim();
+      if (!rk) continue;
+      var rp = {};
+      try { rp = JSON.parse(String(values[i][3] || '{}')); } catch (e2) { rp = {}; }
+      if (!rp || typeof rp !== 'object') rp = {};
+      var rowClass = normalizeClassName(values[i][7] || rp.className || '');
+      var rawNo = (values[i][8] !== '' && values[i][8] != null) ? values[i][8] : (rp.classNo != null ? rp.classNo : '');
+      var rowNo = String(rawNo).trim();
+      if (rowClass !== reqClass || rowNo !== reqNo) continue;
+      var rowSchool = String(rp.school || '').trim().toLowerCase();
+      if (reqSchool && rowSchool) {
+        if (rowSchool !== reqSchool && rowSchool.indexOf(reqSchool) === -1 && reqSchool.indexOf(rowSchool) === -1) {
+          continue;
+        }
+      }
+      sawIdentityMatch = true;
+      if (String(values[i][1] || '') === pwHash) {
+        row = i + 1;
+        key = rk;
+        profile = rp;
+        break;
+      }
+    }
+    if (row < 0) {
+      return jsonOut({ ok: false, error: sawIdentityMatch ? 'bad_password' : 'not_found' });
+    }
+  }
 
   var now = new Date();
   var today = todayHK_(now);
@@ -361,6 +401,7 @@ function accountLoginUnlocked_(data) {
   return jsonOut({
     ok: true,
     action: 'login',
+    key: key,
     profile: applied.profile,
     grantedGold: applied.grantedGold,
     grantedExp: applied.grantedExp,
@@ -788,6 +829,281 @@ function playerStats(data) {
     byGrade: byGrade,
     withRankScore: withRankScore,
     season: seasonPublicInfo_(new Date())
+  });
+}
+
+function cpParseHkDayMidMs_(dayStr) {
+  var m = String(dayStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function cpParseTimestampMs_(val) {
+  if (val instanceof Date && isFinite(val.getTime())) return val.getTime();
+  var s = String(val || '').trim();
+  if (!s) return 0;
+  var hm = s.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+  if (hm) {
+    return Date.UTC(Number(hm[1]), Number(hm[2]) - 1, Number(hm[3]), Number(hm[4]) - 8, Number(hm[5]));
+  }
+  var parsed = Date.parse(s);
+  return isFinite(parsed) ? parsed : 0;
+}
+
+/**
+ * 科任老師／管理員：全班學習進度彙總（需管理員 key + password）
+ * POST { action:'classProgress', key, password, className? }
+ * 絕不回傳密碼／雜湊／大圖 avatarData，並過濾系統管理員帳號。
+ */
+function classProgressAdmin(data) {
+  var auth = authenticateAccount(data && data.key, data && data.password);
+  if (!auth) return jsonOut({ ok: false, error: 'auth_failed' });
+  if (!isAdminProfile(auth.profile, data && data.key)) {
+    return jsonOut({ ok: false, error: 'forbidden' });
+  }
+
+  var now = new Date();
+  var todayStr = todayHK_(now);
+  var todayMidMs = cpParseHkDayMidMs_(todayStr);
+  var weekKey = ranchWeekKeyHK_(now);
+  var ss = auth.sheet.getParent();
+
+  var recentByNick = {};
+  var unitBuckets = {};
+  try {
+    var logSheet = ss ? ss.getSheetByName(LOG) : null;
+    if (logSheet) {
+      var logVals = logSheet.getDataRange().getValues();
+      var startRow = Math.max(1, logVals.length - 1500);
+      var cutoffMs = now.getTime() - 14 * 86400 * 1000;
+      for (var li = startRow; li < logVals.length; li++) {
+        var lr = logVals[li];
+        var lName = String(lr[4] || lr[3] || '').trim();
+        var lMode = String(lr[5] || '').trim();
+        var lUnit = String(lr[7] || '').trim();
+        var lRes = String(lr[8] || '').trim();
+        var lCorr = Math.max(0, Math.floor(Number(lr[9]) || 0));
+        var lMs = cpParseTimestampMs_(lr[0]);
+        if (lMs && lMs < cutoffMs) continue;
+        if (lMode === '系統' || lMode === '小小休憩區牧場' || !lUnit || lUnit === '作物／牧場互動') continue;
+
+        var isWin = /勝利|通關|完成|贏|通過/.test(lRes);
+        var isFail = /失敗|戰敗|落敗/.test(lRes);
+        if (lName) {
+          var nk = lName.toLowerCase();
+          if (!recentByNick[nk]) {
+            recentByNick[nk] = {
+              recentSessions: 0,
+              recentCorrect: 0,
+              recentWins: 0,
+              recentLosses: 0,
+              lastUnit: '',
+              lastResult: '',
+              lastLogTime: ''
+            };
+          }
+          var rs = recentByNick[nk];
+          rs.recentSessions += 1;
+          rs.recentCorrect += lCorr;
+          if (isWin) rs.recentWins += 1;
+          if (isFail) rs.recentLosses += 1;
+          rs.lastUnit = lUnit;
+          rs.lastResult = lRes;
+          rs.lastLogTime = lr[0] instanceof Date ? todayHK_(lr[0]) : String(lr[0] || '');
+        }
+
+        var lClass = normalizeClassName(lr[2] || '') || String(lr[2] || '').trim() || '未填班別';
+        var uKey = lClass + '|' + lUnit;
+        if (!unitBuckets[uKey]) {
+          unitBuckets[uKey] = {
+            className: lClass,
+            unit: lUnit,
+            attempts: 0,
+            wins: 0,
+            fails: 0,
+            totalCorrect: 0
+          };
+        }
+        var ub = unitBuckets[uKey];
+        ub.attempts += 1;
+        if (isWin) ub.wins += 1;
+        if (isFail) ub.fails += 1;
+        ub.totalCorrect += lCorr;
+      }
+    }
+  } catch (eLog) {}
+
+  var reqFilter = String((data && data.className) || '').trim();
+  var normFilter = (!reqFilter || reqFilter.toUpperCase() === 'ALL')
+    ? ''
+    : (normalizeClassName(reqFilter) || reqFilter);
+
+  var values = auth.sheet.getDataRange().getValues();
+  var classCounts = {};
+  var allStudents = [];
+
+  for (var i = 1; i < values.length; i++) {
+    var rowKey = String(values[i][0] || '').trim();
+    if (!rowKey) continue;
+    var prof = {};
+    try { prof = JSON.parse(String(values[i][3] || '{}')); } catch (eProf) { prof = {}; }
+    if (!prof || typeof prof !== 'object' || Array.isArray(prof)) prof = {};
+    if (isAdminProfile(prof, rowKey)) continue;
+
+    var nick = String(prof.nickname || prof.displayName || prof.alias || values[i][2] || '').trim();
+    if (!nick) continue;
+    var rawClass = (values[i][7] !== '' && values[i][7] != null) ? values[i][7] : (prof.className || prof.class || '');
+    var klass = normalizeClassName(rawClass) || String(rawClass || '').trim() || '未填班別';
+    var rawNo = (values[i][8] !== '' && values[i][8] != null) ? values[i][8] : (prof.classNo != null ? prof.classNo : '');
+    var classNo = String(rawNo).trim();
+    var grade = prof.grade ? String(prof.grade) : parseGradeFromClass(klass);
+
+    classCounts[klass] = (classCounts[klass] || 0) + 1;
+
+    var clearsMap = (prof.trainingUnitClears && typeof prof.trainingUnitClears === 'object') ? prof.trainingUnitClears : {};
+    var clearedUnitKeys = Object.keys(clearsMap).filter(function (uk) { return Number(clearsMap[uk]) > 0; });
+
+    var dm = sanitizeDailyMissions_(prof.dailyMissions, todayStr, true);
+    var dmDone = 0;
+    var dmProg = (dm && dm.progress && typeof dm.progress === 'object') ? dm.progress : {};
+    var dmClaimed = (dm && dm.claimed && typeof dm.claimed === 'object') ? dm.claimed : {};
+    Object.keys(DAILY_MISSION_GOALS_).forEach(function (mk) {
+      if (dmClaimed[mk] || (Number(dmProg[mk]) || 0) >= DAILY_MISSION_GOALS_[mk]) dmDone++;
+    });
+
+    var rsObj = (prof.ranchState && typeof prof.ranchState === 'object') ? prof.ranchState : {};
+    var cw = (rsObj.coopWeek && typeof rsObj.coopWeek === 'object' && String(rsObj.coopWeek.weekKey || '') === weekKey)
+      ? rsObj.coopWeek
+      : {};
+    var ranchCoopWeek = Math.max(0, Math.floor(Number(cw.harvests) || 0))
+      + Math.max(0, Math.floor(Number(cw.dews) || 0)) * 2
+      + Math.max(0, Math.floor(Number(cw.waters) || 0));
+
+    var profMs = cpParseTimestampMs_(prof.updatedAt);
+    var colMs = cpParseTimestampMs_(values[i][4]);
+    var lastActiveMs = Math.max(profMs, colMs);
+    var lastActiveHK = lastActiveMs > 0 ? todayHK_(new Date(lastActiveMs)) : '';
+    var daysInactive = null;
+    if (lastActiveHK) {
+      var activeMid = cpParseHkDayMidMs_(lastActiveHK);
+      if (isFinite(activeMid) && isFinite(todayMidMs)) {
+        daysInactive = Math.max(0, Math.round((todayMidMs - activeMid) / 86400000));
+      }
+    }
+
+    var rec = recentByNick[nick.toLowerCase()] || null;
+    allStudents.push({
+      nickname: nick,
+      school: String(prof.school || ''),
+      className: klass,
+      classNo: classNo,
+      grade: grade,
+      rankScore: Math.max(0, Math.floor(Number(prof.rankScore) || 0)),
+      gold: Math.max(0, Math.floor(Number(prof.gold) || 0)),
+      expPacks: Math.max(0, Math.floor(Number(prof.expPacks) || 0)),
+      monsterCount: Array.isArray(prof.ownedMonsters) ? prof.ownedMonsters.length : 0,
+      adventureClimbBest: Math.max(0, Math.floor(Number(prof.adventureClimbBest) || 0)),
+      clearedUnitsCount: clearedUnitKeys.length,
+      clearedUnitKeys: clearedUnitKeys,
+      dailyMissionsToday: dmDone,
+      ranchCoopWeek: ranchCoopWeek,
+      lastActiveMs: lastActiveMs,
+      lastActiveHK: lastActiveHK,
+      daysInactive: daysInactive,
+      recentSessions: rec ? rec.recentSessions : 0,
+      recentCorrect: rec ? rec.recentCorrect : 0,
+      lastUnit: rec ? rec.lastUnit : '',
+      lastResult: rec ? rec.lastResult : '',
+      lastLogTime: rec ? rec.lastLogTime : ''
+    });
+  }
+
+  var availableClasses = Object.keys(classCounts).sort(function (a, b) {
+    if (a === '未填班別') return 1;
+    if (b === '未填班別') return -1;
+    return a.localeCompare(b, 'zh');
+  }).map(function (c) {
+    return { className: c, count: classCounts[c] };
+  });
+
+  var filteredStudents = normFilter
+    ? allStudents.filter(function (s) { return s.className === normFilter; })
+    : allStudents.slice();
+
+  filteredStudents.sort(function (a, b) {
+    if (a.className !== b.className) {
+      if (a.className === '未填班別') return 1;
+      if (b.className === '未填班別') return -1;
+      return a.className.localeCompare(b.className, 'zh');
+    }
+    var na = parseInt(a.classNo, 10);
+    var nb = parseInt(b.classNo, 10);
+    var fa = isFinite(na) && String(na) === String(a.classNo).trim();
+    var fb = isFinite(nb) && String(nb) === String(b.classNo).trim();
+    if (fa && fb && na !== nb) return na - nb;
+    if (fa !== fb) return fa ? -1 : 1;
+    return a.nickname.localeCompare(b.nickname, 'zh');
+  });
+
+  var activeToday = 0;
+  var active7Days = 0;
+  var inactive7Days = 0;
+  var missionsCompletedStudents = 0;
+  var totalCleared = 0;
+  filteredStudents.forEach(function (s) {
+    if (s.daysInactive === 0) activeToday++;
+    if (s.daysInactive !== null && s.daysInactive <= 6) active7Days++;
+    else inactive7Days++;
+    if (s.dailyMissionsToday > 0) missionsCompletedStudents++;
+    totalCleared += s.clearedUnitsCount;
+  });
+
+  var unitMapMerged = {};
+  Object.keys(unitBuckets).forEach(function (k) {
+    var b = unitBuckets[k];
+    if (normFilter && b.className !== normFilter) return;
+    var uName = b.unit;
+    if (!unitMapMerged[uName]) {
+      unitMapMerged[uName] = { unit: uName, attempts: 0, wins: 0, fails: 0, totalCorrect: 0 };
+    }
+    unitMapMerged[uName].attempts += b.attempts;
+    unitMapMerged[uName].wins += b.wins;
+    unitMapMerged[uName].fails += b.fails;
+    unitMapMerged[uName].totalCorrect += b.totalCorrect;
+  });
+
+  var unitStats = Object.keys(unitMapMerged).map(function (uName) {
+    var u = unitMapMerged[uName];
+    return {
+      unit: u.unit,
+      attempts: u.attempts,
+      wins: u.wins,
+      fails: u.fails,
+      totalCorrect: u.totalCorrect,
+      passRate: u.attempts > 0 ? Math.round((u.wins / u.attempts) * 100) : 0
+    };
+  }).sort(function (a, b) {
+    if (a.passRate !== b.passRate) return a.passRate - b.passRate;
+    return b.attempts - a.attempts;
+  });
+
+  return jsonOut({
+    ok: true,
+    action: 'classProgress',
+    serverDateHK: todayStr,
+    weekKey: weekKey,
+    classFilter: normFilter || 'ALL',
+    availableClasses: availableClasses,
+    summary: {
+      totalStudents: filteredStudents.length,
+      activeToday: activeToday,
+      active7Days: active7Days,
+      inactive7Days: inactive7Days,
+      missionsCompletedStudents: missionsCompletedStudents,
+      avgClearedUnits: filteredStudents.length ? Math.round((totalCleared / filteredStudents.length) * 10) / 10 : 0
+    },
+    unitStats: unitStats,
+    students: filteredStudents
   });
 }
 
