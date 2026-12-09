@@ -16,7 +16,11 @@
         sh9: 'sh_yinglong',
         sh10: 'sh_zhuyan',
         sh11: 'sh_bifang',
-        sh12: 'sh_baize'
+        sh12: 'sh_baize',
+        sh16: 'sh_baihu',
+        sh17: 'sh_xuanwu',
+        sh18: 'sh_zhuque',
+        season_kirin: 'sh_qilin'
     };
 
     var MAIN_TO_RANCH_HERO = {
@@ -24,7 +28,14 @@
         st_elijah: 'hero_elijah',
         st_fey: 'hero_fey',
         st_lucia: 'hero_lucia',
-        st_malakor: 'hero_malakor'
+        st_malakor: 'hero_malakor',
+        st_noctis: 'hero_noctis',
+        st_thorin: 'hero_thorin',
+        st_serafina: 'hero_serafina',
+        st_selina: 'hero_selina',
+        st_noah: 'hero_noah',
+        st_silvas: 'hero_sylvas',
+        st_sylvas: 'hero_sylvas'
     };
 
     var DECOR_ALLOWLISTS = {
@@ -49,15 +60,15 @@
         statue: 'slotBottom'
     };
     var PROP_DEFAULTS = {
-        scarecrow: { x: 15.8, y: 61.8 },
-        lantern: { x: 35.5, y: 69.5 },
-        swing: { x: 17.0, y: 60.5 },
-        windmill: { x: 55.8, y: 24.8 },
-        tent: { x: 48.0, y: 25.5 },
-        observatory: { x: 55.8, y: 24.8 },
-        picnic: { x: 45.0, y: 78.0 },
-        doghouse: { x: 54.5, y: 77.2 },
-        statue: { x: 54.5, y: 77.2 }
+        scarecrow: { x: 61.5, y: 74.5 },
+        lantern: { x: 33.5, y: 42.0 },
+        swing: { x: 33.5, y: 48.0 },
+        windmill: { x: 66.0, y: 55.5 },
+        tent: { x: 86.5, y: 64.0 },
+        observatory: { x: 86.5, y: 52.0 },
+        picnic: { x: 58.5, y: 78.5 },
+        doghouse: { x: 56.5, y: 68.5 },
+        statue: { x: 56.0, y: 58.0 }
     };
 
     var STICKER_IDS = ['pretty', 'watered', 'cool_pet', 'coop', 'harvest', 'thanks'];
@@ -203,6 +214,9 @@
             return {
                 day: day,
                 dewUsed: 0,
+                trainUsed: 0,
+                cafeChats: 0,
+                trainClaimedExp: 0,
                 waterCount: 0,
                 petCount: 0,
                 claimed: {},
@@ -222,6 +236,9 @@
         return {
             day: day,
             dewUsed: Math.max(0, Math.min(10, Math.floor(Number(d.dewUsed) || 0))),
+            trainUsed: Math.max(0, Math.min(10, Math.floor(Number(d.trainUsed) || 0))),
+            cafeChats: Math.max(0, Math.min(10, Math.floor(Number(d.cafeChats) || 0))),
+            trainClaimedExp: Math.max(0, Math.min(20, Math.floor(Number(d.trainClaimedExp) || 0))),
             waterCount: Math.max(0, Math.min(999, Math.floor(Number(d.waterCount) || 0))),
             petCount: Math.max(0, Math.min(999, Math.floor(Number(d.petCount) || 0))),
             claimed: claimed,
@@ -276,6 +293,49 @@
             };
         }
         return out;
+    }
+
+    function normalizeHeroStats(rawHeroStats) {
+        var src = (rawHeroStats && typeof rawHeroStats === 'object') ? rawHeroStats : {};
+        var out = {};
+        var keys = Object.keys(src);
+        for (var i = 0; i < keys.length; i++) {
+            var id = String(keys[i] || '').trim();
+            if (!id) continue;
+            var rec = src[id];
+            if (!rec || typeof rec !== 'object') continue;
+            out[id] = {
+                bond: Math.max(1, Math.floor(Number(rec.bond) || 1)),
+                lastChatDay: String(rec.lastChatDay || '').slice(0, 10)
+            };
+        }
+        return out;
+    }
+
+    function normalizeTraining(rawTr) {
+        var t = (rawTr && typeof rawTr === 'object') ? rawTr : {};
+        var hasMonArr = Array.isArray(t.monsterIds);
+        var hasHeroArr = Array.isArray(t.heroIds);
+        var monIds = hasMonArr ? uniqueStrings(t.monsterIds, 3) : ['sh_qinglong', 'sh_zhuque', 'sh_qilin'];
+        var heroIds = hasHeroArr ? uniqueStrings(t.heroIds, 3) : ['hero_elden', 'hero_fey', 'hero_noctis'];
+        var mExpOut = {};
+        if (t.memberExp && typeof t.memberExp === 'object') {
+            Object.keys(t.memberExp).forEach(function (id) {
+                var cleanId = String(id || '').trim();
+                var val = Number(t.memberExp[id]);
+                if (cleanId && isFinite(val) && val > 0) {
+                    mExpOut[cleanId] = Math.round(Math.min(99999, val) * 10) / 10;
+                }
+            });
+        }
+        return {
+            monsterIds: monIds,
+            heroIds: heroIds,
+            memberExp: mExpOut,
+            pendingExpPacks: Math.max(0, Math.min(6, Math.floor(Number(t.pendingExpPacks) || 0))),
+            expProgress: Math.max(0, Math.min(0.9999, Number(t.expProgress) || 0)),
+            lastTickAt: Math.max(0, Math.floor(Number(t.lastTickAt) || 0))
+        };
     }
 
     function normalizePlacedProps(rawPlaced, legacySlots) {
@@ -441,7 +501,7 @@
         var today = getHktDateStr(nowDate);
         var weekKey = getHktWeekKey(nowDate);
         var gender = raw.gender === 'f' ? 'f' : 'm';
-        var avatarMode = raw.avatarMode === 'hero' ? 'hero' : 'summoner';
+        var avatarMode = 'summoner';
         var heroId = String(raw.heroId || 'hero_elden').trim() || 'hero_elden';
         var outfitId = Math.max(0, Math.floor(Number(raw.outfitId) || 0));
         var updatedAt = Math.max(0, Math.floor(Number(raw.updatedAt) || Date.now()));
@@ -458,6 +518,8 @@
             cnyStamps: uniqueStrings(raw.cnyStamps, 20),
             activeMonsterIds: uniqueStrings(raw.activeMonsterIds, maxMon),
             monsterStats: normalizeMonsterStats(raw.monsterStats),
+            heroStats: normalizeHeroStats(raw.heroStats),
+            training: normalizeTraining(raw.training),
             daily: normalizeDaily(raw.daily, today),
             coopWeek: normalizeCoopWeek(raw.coopWeek, weekKey),
             plots: compactPlots(raw.plots),
@@ -493,6 +555,36 @@
             }
         });
 
+        var mergedHeroStats = normalizeHeroStats(a.heroStats);
+        Object.keys(b.heroStats).forEach(function (id) {
+            var cur = mergedHeroStats[id];
+            var inc = b.heroStats[id];
+            if (!cur) {
+                mergedHeroStats[id] = inc;
+            } else {
+                mergedHeroStats[id] = {
+                    bond: Math.max(cur.bond, inc.bond),
+                    lastChatDay: cur.lastChatDay >= inc.lastChatDay ? cur.lastChatDay : inc.lastChatDay
+                };
+            }
+        });
+
+        var trA = normalizeTraining(a.training);
+        var trB = normalizeTraining(b.training);
+        var trW = useA ? trA : trB;
+        var mergedMemberExp = Object.assign({}, trA.memberExp);
+        Object.keys(trB.memberExp).forEach(function (id) {
+            mergedMemberExp[id] = Math.max(mergedMemberExp[id] || 0, trB.memberExp[id] || 0);
+        });
+        var mergedTraining = {
+            monsterIds: trW.monsterIds,
+            heroIds: trW.heroIds,
+            memberExp: mergedMemberExp,
+            pendingExpPacks: trW.pendingExpPacks,
+            expProgress: trW.expProgress,
+            lastTickAt: Math.max(trA.lastTickAt || 0, trB.lastTickAt || 0)
+        };
+
         var wk = getHktWeekKey(nowDate);
         var cwA = a.coopWeek;
         var cwB = b.coopWeek;
@@ -519,6 +611,9 @@
             mergedDaily = {
                 day: winner.daily.day,
                 dewUsed: Math.max(a.daily.dewUsed, b.daily.dewUsed),
+                trainUsed: Math.max(a.daily.trainUsed || 0, b.daily.trainUsed || 0),
+                cafeChats: Math.max(a.daily.cafeChats || 0, b.daily.cafeChats || 0),
+                trainClaimedExp: Math.max(a.daily.trainClaimedExp || 0, b.daily.trainClaimedExp || 0),
                 waterCount: Math.max(a.daily.waterCount, b.daily.waterCount),
                 petCount: Math.max(a.daily.petCount, b.daily.petCount),
                 claimed: mergedClaimed,
@@ -553,7 +648,7 @@
 
         return {
             gender: winner.gender,
-            avatarMode: winner.avatarMode,
+            avatarMode: 'summoner',
             heroId: winner.heroId,
             outfitId: winner.outfitId,
             unlockedOutfits: normalizeUnlockedOutfits(a.unlockedOutfits.concat(b.unlockedOutfits)),
@@ -561,6 +656,8 @@
             cnyStamps: uniqueStrings(a.cnyStamps.concat(b.cnyStamps), 20),
             activeMonsterIds: winner.activeMonsterIds.slice(0, maxMon),
             monsterStats: mergedStats,
+            heroStats: mergedHeroStats,
+            training: mergedTraining,
             daily: mergedDaily,
             coopWeek: mergedCoop,
             plots: winner.plots,
@@ -636,7 +733,7 @@
             ? uniqueStrings(rs.activeMonsterIds, maxMon)
             : getOwnedRanchMonsterIds(user).slice(0, maxMon);
         return {
-            avatarMode: rs.avatarMode === 'hero' ? 'hero' : 'summoner',
+            avatarMode: 'summoner',
             heroId: String(rs.heroId || 'hero_elden'),
             outfitId: Math.max(0, Math.floor(Number(rs.outfitId) || 0)),
             gender: rs.gender === 'f' ? 'f' : 'm',
@@ -816,6 +913,8 @@
         normalizePlacedProps: normalizePlacedProps,
         normalizeDecor: normalizeDecor,
         normalizeUpgrades: normalizeUpgrades,
+        normalizeHeroStats: normalizeHeroStats,
+        normalizeTraining: normalizeTraining,
         normalizeGuestbook: normalizeGuestbook,
         compactPlotsForPreview: compactPlotsForPreview,
         compactRanchState: compactRanchState,
