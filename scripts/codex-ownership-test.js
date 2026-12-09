@@ -302,7 +302,7 @@ function paint(user, filter) {
   assert(rendered.indexOf(emptyCopy) !== -1, 'guest ' + filter + ' uses ' + emptyCopy);
   assert(rendered.indexOf(otherCopy) === -1, 'guest ' + filter + ' does not use the other empty line');
   assert(rendered.trim() === emptyCopy, 'guest ' + filter + ' is only the empty state');
-  assertHidden(rendered, 'guest ' + filter, Object.values(STAR).concat(Object.values(SHAN), Object.values(ELEMENTAL), ['聖光麒麟', '聖光龍王・奧瑞利安', '凱薩爾']), Object.keys(STAR).concat(Object.keys(SHAN), NEW_SHAN_IDS, ['season_aurelion']));
+  assertHidden(rendered, 'guest ' + filter, Object.values(STAR).concat(Object.values(SHAN), Object.values(ELEMENTAL), ['聖光麒麟', '聖光龍王・奧瑞利安', '虎威將軍・趙雲', '凱薩爾']), Object.keys(STAR).concat(Object.keys(SHAN), NEW_SHAN_IDS, ['season_aurelion', 'season_zhaoyun']));
   hiddenChrome.forEach(function (token) {
     assert(rendered.indexOf(token) === -1, 'guest ' + filter + ' has no locked chrome ' + token);
   });
@@ -373,8 +373,8 @@ assert(starTab.split('openCardZoomModal').length - 1 === 6, 'star tab has one ar
 assertHidden(
   starTab,
   '星軌',
-  ['青龍', '應龍', '夔牛', '火寶寶', '聖光麒麟', '聖光龍王・奧瑞利安', '伊利亞', '露西亞', '馬爾科斯', '諾亞', '席琳娜', '賽拉菲娜'],
-  ['sh1', 'sh9', 'sh13', 'fire_base', 'season_kirin', 'season_aurelion', 'st_elijah', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina']
+  ['青龍', '應龍', '夔牛', '火寶寶', '聖光麒麟', '聖光龍王・奧瑞利安', '虎威將軍・趙雲', '伊利亞', '露西亞', '馬爾科斯', '諾亞', '席琳娜', '賽拉菲娜'],
+  ['sh1', 'sh9', 'sh13', 'fire_base', 'season_kirin', 'season_aurelion', 'season_zhaoyun', 'st_elijah', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina']
 );
 
 const aurelionStar = paint(owns(['season_aurelion']), 'star-trail');
@@ -388,6 +388,16 @@ assert(paint(null, 'all').indexOf('season_aurelion.mp4') === -1, 'guest codex do
 const aurelionMythic = paint(owns(['season_aurelion']), 'mythic');
 assert(aurelionMythic.trim() === '尚未發現此系列', 'aurelion is not filed under 山海經');
 assert(!api.star.some(function (b) { return b.id === 'season_aurelion' || b.name === '聖光龍王・奧瑞利安'; }), 'aurelion is not in the star-trail gacha roster');
+
+const zhaoyunAll = paint(owns(['season_zhaoyun']), 'all');
+assertVisible(zhaoyunAll, '全部', '虎威將軍・趙雲', 'season_zhaoyun');
+assert(zhaoyunAll.indexOf('賽季神獸 · S3') !== -1, 'owned zhaoyun card is marked S3');
+const zhaoyunMythic = paint(owns(['season_zhaoyun']), 'mythic');
+assertVisible(zhaoyunMythic, '神獸', '虎威將軍・趙雲', 'season_zhaoyun');
+assert(zhaoyunMythic.indexOf('season_zhaoyun.jpg?v=99e03f4f') !== -1, 'owned zhaoyun card renders official jpg');
+const zhaoyunStar = paint(owns(['season_zhaoyun']), 'star-trail');
+assert(zhaoyunStar.trim() === '尚未發現此系列', 'zhaoyun is not filed under 星軌');
+assert(!api.shanhai.some(function (b) { return b.id === 'season_zhaoyun'; }) && !api.star.some(function (b) { return b.id === 'season_zhaoyun'; }), 'zhaoyun is not in gacha rosters');
 
 const elementalTab = paint(owns(ownedIds), 'elemental');
 assert(elementalTab.indexOf('火寶寶') !== -1, '八屬性 tab shows the owned line');
@@ -458,9 +468,10 @@ function adminUser(ids, nickname) {
 });
 
 const adminMythic = paint(adminUser([], 'mr to'), 'mythic');
-const mythicIds = shanBeasts.map(function (b) { return b.id; }).concat(['season_kirin']);
-const mythicNames = shanBeasts.map(function (b) { return b.name; }).concat(['聖光麒麟']);
+const mythicIds = shanBeasts.map(function (b) { return b.id; }).concat(['season_kirin', 'season_zhaoyun']);
+const mythicNames = shanBeasts.map(function (b) { return b.name; }).concat(['聖光麒麟', '虎威將軍・趙雲']);
 assertFullBook(adminMythic, 'admin 山海經', mythicIds, mythicNames);
+assert(adminMythic.indexOf('賽季神獸 · S3') !== -1, 'admin unowned zhaoyun card is marked S3');
 assertHidden(adminMythic, 'admin 山海經 excludes other series', Object.values(STAR).concat(Object.values(ELEMENTAL), ['聖光龍王・奧瑞利安']), Object.keys(STAR).concat(baseIds, ['season_aurelion']), true);
 
 const adminStar = paint(adminUser([], 'yin'), 'star-trail');
@@ -469,11 +480,11 @@ const starNames = starBeasts.map(function (b) { return b.name; }).concat(['聖�
 assertFullBook(adminStar, 'admin 星軌', starIds, starNames);
 assert(adminStar.indexOf('賽季神獸 · S2') !== -1, 'admin unowned aurelion card is marked S2');
 assert(adminStar.indexOf('data-aurelion-motion="codex"') !== -1, 'admin unowned aurelion card embeds the motion clip');
-assertHidden(adminStar, 'admin 星軌 excludes other series', Object.values(SHAN).concat(Object.values(ELEMENTAL), ['聖光麒麟']), Object.keys(SHAN).concat(baseIds, ['season_kirin']), true);
+assertHidden(adminStar, 'admin 星軌 excludes other series', Object.values(SHAN).concat(Object.values(ELEMENTAL), ['聖光麒麟', '虎威將軍・趙雲']), Object.keys(SHAN).concat(baseIds, ['season_kirin', 'season_zhaoyun']), true);
 
 const adminLines = paint(adminUser([], 'mr to'), 'elemental');
 assertFullBook(adminLines, 'admin 八屬性', baseIds, Object.values(ELEMENTAL));
-assertHidden(adminLines, 'admin 八屬性 excludes other series', Object.values(SHAN).concat(Object.values(STAR), ['聖光麒麟', '聖光龍王・奧瑞利安']), Object.keys(SHAN).concat(Object.keys(STAR), ['season_kirin', 'season_aurelion']), true);
+assertHidden(adminLines, 'admin 八屬性 excludes other series', Object.values(SHAN).concat(Object.values(STAR), ['聖光麒麟', '聖光龍王・奧瑞利安', '虎威將軍・趙雲']), Object.keys(SHAN).concat(Object.keys(STAR), ['season_kirin', 'season_aurelion', 'season_zhaoyun']), true);
 
 const adminPartial = adminUser(['fire_base'], 'yin');
 adminPartial.ownedMonsters[0].level = 35;
@@ -490,7 +501,7 @@ yinStudent.nickname = 'yin';
 yinStudent.isAdmin = false;
 const yinHidden = paint(yinStudent, 'all');
 assert(yinHidden.indexOf('火寶寶') !== -1, 'nickname yin without isAdmin still sees owned entries');
-assertHidden(yinHidden, 'yin without isAdmin', Object.values(SHAN).concat(Object.values(STAR), ['水滴龜', '聖光麒麟', '聖光龍王・奧瑞利安']), Object.keys(SHAN).concat(Object.keys(STAR), ['water_base', 'season_kirin', 'season_aurelion']));
+assertHidden(yinHidden, 'yin without isAdmin', Object.values(SHAN).concat(Object.values(STAR), ['水滴龜', '聖光麒麟', '聖光龍王・奧瑞利安', '虎威將軍・趙雲']), Object.keys(SHAN).concat(Object.keys(STAR), ['water_base', 'season_kirin', 'season_aurelion', 'season_zhaoyun']));
 assert(yinHidden.indexOf('season_aurelion.mp4') === -1, 'non-admin unowned aurelion does not embed the motion clip');
 
 function zoomHtml() {

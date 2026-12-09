@@ -57,7 +57,9 @@ const r11 = context.rewardForRank_(11, 1);
 assert(r11.gold === 0 && r11.exp === 0 && r11.monsterId === '', 'rank 11 none');
 assert(context.rewardForRank_(1, 2).monsterId === 'season_aurelion' && context.rewardForRank_(1, 2).gold === 4000, 'epoch 2 rank 1 is aurelion');
 assert(context.rewardForRank_(10, 2).gold === 2000 && context.rewardForRank_(10, 2).exp === 100 && context.rewardForRank_(10, 2).monsterId === 'season_aurelion', 'epoch 2 rank 10 is aurelion');
-assert(context.rewardForRank_(1, 3).gold === 4000 && context.rewardForRank_(1, 3).exp === 300 && context.rewardForRank_(1, 3).monsterId === '', 'epoch 3 does not keep granting kirin');
+assert(context.rewardForRank_(1, 3).monsterId === 'season_zhaoyun' && context.rewardForRank_(1, 3).gold === 4000 && context.rewardForRank_(1, 3).exp === 300, 'epoch 3 rank 1 is zhaoyun');
+assert(context.rewardForRank_(10, 3).gold === 2000 && context.rewardForRank_(10, 3).exp === 100 && context.rewardForRank_(10, 3).monsterId === 'season_zhaoyun', 'epoch 3 rank 10 is zhaoyun');
+assert(context.rewardForRank_(1, 4).gold === 4000 && context.rewardForRank_(1, 4).exp === 300 && context.rewardForRank_(1, 4).monsterId === '', 'unlisted future epoch 4 does not keep granting kirin');
 assert(context.rewardForRank_(1).monsterId === '', 'missing epoch does not default to kirin');
 assert(context.SEASON_KIRIN_MAX_RANK === 10, 'kirin cutoff is top 10');
 
@@ -114,12 +116,20 @@ const s2queue = context.applySeasonRewardToCells_('', 0, '', '', context.rewardF
 assert(s2queue.applied === true && s2queue.monster === 'season_aurelion' && s2queue.gold === 4000 && s2queue.paid === '2', 'epoch 2 queues aurelion');
 const s2again = context.applySeasonRewardToCells_(s2queue.gold, s2queue.exp, s2queue.monster, s2queue.paid, context.rewardForRank_(1, 2), 2);
 assert(s2again.applied === false && s2again.monster === 'season_aurelion', 'epoch 2 re-run does not grant aurelion again');
+const s3queue = context.applySeasonRewardToCells_('', 0, '', '', context.rewardForRank_(1, 3), 3);
+assert(s3queue.applied === true && s3queue.monster === 'season_zhaoyun' && s3queue.gold === 4000 && s3queue.paid === '3', 'epoch 3 queues zhaoyun');
+const s3again = context.applySeasonRewardToCells_(s3queue.gold, s3queue.exp, s3queue.monster, s3queue.paid, context.rewardForRank_(1, 3), 3);
+assert(s3again.applied === false && s3again.monster === 'season_zhaoyun', 'epoch 3 re-run does not grant zhaoyun again');
 const ownsKirin = { gold: 1, expPacks: 0, ownedMonsters: [{ id: 'season_kirin', level: 1, exp: 0 }] };
 const grantAurelion = context.applyMonsterIdsToProfile_(ownsKirin, [context.rewardForRank_(1, 2).monsterId]);
 assert(grantAurelion.grantedMonsters.join() === 'season_aurelion', 'owning kirin still receives aurelion');
 assert(ownsKirin.ownedMonsters.filter((m) => m.id === 'season_kirin').length === 1, 'kirin stays owned');
+const grantZhaoyun = context.applyMonsterIdsToProfile_(ownsKirin, [context.rewardForRank_(1, 3).monsterId]);
+assert(grantZhaoyun.grantedMonsters.join() === 'season_zhaoyun', 'owning kirin and aurelion still receives zhaoyun');
+const againZhaoyun = context.applyMonsterIdsToProfile_(ownsKirin, ['season_zhaoyun']);
+assert(againZhaoyun.convertedMonsters.join() === 'season_zhaoyun' && ownsKirin.expPacks === context.DUPLICATE_MONSTER_EXP, 'duplicate zhaoyun becomes exp packs');
 const againAurelion = context.applyMonsterIdsToProfile_(ownsKirin, ['season_aurelion']);
-assert(againAurelion.convertedMonsters.join() === 'season_aurelion' && ownsKirin.expPacks === context.DUPLICATE_MONSTER_EXP, 'duplicate aurelion becomes exp packs');
+assert(againAurelion.convertedMonsters.join() === 'season_aurelion' && ownsKirin.expPacks === context.DUPLICATE_MONSTER_EXP * 2, 'duplicate aurelion becomes exp packs');
 const rank11Queue = context.applySeasonRewardToCells_('', 0, 'other_pet', '', r11, 4);
 assert(rank11Queue.monster === 'other_pet' && rank11Queue.gold === '', 'rank 11 does not queue kirin');
 
@@ -151,6 +161,9 @@ assert(!top.some((w) => w.key === 'g1-10' || w.key === 'g1-11'), '11th and 12th 
 const topS2 = context.rankGradeTop10_(players, 2);
 assert(topS2.filter((w) => w.grade === 'G1').every((w) => w.reward.monsterId === 'season_aurelion'), 'S2 top 10 per grade get aurelion');
 assert(topS2.filter((w) => w.grade === 'G1').length === 10, 'S2 still top 10 per grade');
+const topS3 = context.rankGradeTop10_(players, 3);
+assert(topS3.filter((w) => w.grade === 'G1').every((w) => w.reward.monsterId === 'season_zhaoyun'), 'S3 top 10 per grade get zhaoyun');
+assert(topS3.filter((w) => w.grade === 'G1').length === 10, 'S3 still top 10 per grade');
 
 const tied = context.rankGradeTop10_([
   { key: 'b', grade: 'G3', nickname: '乙', rankScore: 50, school: '', className: '3A', classNo: 1 },
@@ -173,6 +186,12 @@ const s2Snap = context.winnersFromSnapshot_([
 ], 2);
 assert(s2Snap[0].reward.monsterId === 'season_aurelion', 'S2 snapshot backfills aurelion');
 assert(s2Snap[1].reward.monsterId === 'season_kirin', 'recorded monster id is not rewritten');
+const s3Snap = context.winnersFromSnapshot_([
+  { key: 'a', grade: 'G6', rank: 1, nickname: '甲', rankScore: 100, gold: 4000, exp: 300, monsterId: '' },
+  { key: 'b', grade: 'G6', rank: 10, nickname: '乙', rankScore: 10, gold: 2000, exp: 100, monsterId: 'season_aurelion' }
+], 3);
+assert(s3Snap[0].reward.monsterId === 'season_zhaoyun', 'S3 snapshot backfills zhaoyun');
+assert(s3Snap[1].reward.monsterId === 'season_aurelion', 'S3 snapshot preserves recorded monster id');
 
 const kept = context.reconcileSavedProfile_(
   { rankScore: 0, leaderboardEpoch: 2, ownedMonsters: [{ id: 'season_kirin', level: 1, exp: 0 }], gold: 10 },
@@ -210,6 +229,7 @@ assert(JSON.stringify(gold) === JSON.stringify(context.SEASON_REWARD_GOLD), 'gol
 assert(JSON.stringify(exp) === JSON.stringify(context.SEASON_REWARD_EXP), 'exp table synced');
 assert(html.includes('各年級排位賽季頭10名：聖光麒麟'), 'S1 kirin copy stays on the kirin entry');
 assert(html.includes('第 2 季係聖光龍王・奧瑞利安'), 'admin copy names the S2 beast');
+assert(html.includes('第 3 季係虎威將軍・趙雲'), 'admin copy names the S3 beast');
 assert(html.includes('function seasonKirinRewardLabel'), 'reward label is built in the client');
 assert(html.includes('function seasonPreviewPrizeText'), 'preview prize is formatted on the client');
 assert(!html.includes('row.monsterId ?'), 'preview does not show kirin only when the server sent an id');
@@ -239,7 +259,8 @@ const previewContext = {
   SEASON_MS: grabConst('SEASON_LENGTH_DAYS') * 24 * 60 * 60 * 1000,
   SEASON_LIMITED_BEASTS: [
     { id: 'season_kirin', name: '聖光麒麟' },
-    { id: 'season_aurelion', name: '聖光龍王・奧瑞利安' }
+    { id: 'season_aurelion', name: '聖光龍王・奧瑞利安' },
+    { id: 'season_zhaoyun', name: '虎威將軍・趙雲' }
   ],
   Date: Date
 };
@@ -263,7 +284,8 @@ assert(previewContext.seasonPreviewPrizeText({ rank: 3, epoch: 1, monsterId: '' 
 assert(previewContext.seasonPreviewPrizeText(staleRank10) === '金幣 2000 · EXP 100 · 聖光麒麟', 'rank 10 preview shows kirin despite old server payload');
 assert(previewContext.seasonPreviewPrizeText({ rank: 2, epoch: 2, monsterId: '' }) === '金幣 3300 · EXP 230 · 聖光龍王・奧瑞利安', 'epoch 2 preview shows aurelion');
 assert(previewContext.seasonPreviewPrizeText({ rank: 10, epoch: 2, monsterId: 'season_kirin' }) === '金幣 2000 · EXP 100 · 聖光龍王・奧瑞利安', 'epoch 2 preview ignores a stale kirin id');
-assert(previewContext.seasonPreviewPrizeText({ rank: 1, epoch: 3 }) === '金幣 4000 · EXP 300', 'future season preview does not name kirin');
+assert(previewContext.seasonPreviewPrizeText({ rank: 1, epoch: 3, monsterId: '' }) === '金幣 4000 · EXP 300 · 虎威將軍・趙雲', 'epoch 3 preview shows zhaoyun');
+assert(previewContext.seasonPreviewPrizeText({ rank: 1, epoch: 4 }) === '金幣 4000 · EXP 300', 'future season 4 preview does not name kirin');
 assert(previewContext.seasonPreviewPrizeText({ rank: 11, epoch: 2, monsterId: 'season_aurelion', gold: 800 }) === '', 'rank 11 preview shows nothing');
 const liveEpoch = previewContext.currentClientSeasonEpoch();
 assert(previewContext.seasonPreviewPrizeText({ rank: 4 }) === previewContext.seasonPreviewPrizeText({ rank: 4, epoch: liveEpoch }), 'omitted epoch follows the current season');

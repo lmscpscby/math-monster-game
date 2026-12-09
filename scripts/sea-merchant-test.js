@@ -47,7 +47,10 @@ assert(/left:\s*37\.25%/.test(stallCss) && /top:\s*33\.59%/.test(stallCss) && /w
 assert(!/gacha-open|temple-open|temple-hall/.test(shop), 'shop markup does not take the dark altar or temple header');
 
 assert(fileHash('assets/bg/ui-lobby-carousel-s2-1920.jpg') === '41e323e0', 'baked S2 plate file stays');
-assert(html.includes('assets/bg/ui-lobby-carousel-s2-1920.jpg?v=41e323e0'), 'live page uses the static S2 title plate');
+assert(fileHash('assets/bg/ui-lobby-carousel-s3-1920.jpg') === '1b26cfe3', 'baked S3 plate hash');
+assert(html.includes('assets/bg/ui-lobby-carousel-s3-1920.jpg?v=1b26cfe3'), 'live page uses the static S3 title plate');
+assert(fileHash('assets/monsters/season_zhaoyun.jpg') === '99e03f4f', 'season_zhaoyun.jpg hash');
+assert(html.includes("season_zhaoyun: 'assets/monsters/season_zhaoyun.jpg?v=99e03f4f'"), 'battle image map includes season_zhaoyun jpg');
 assert(fileHash('assets/bg/ui-lobby-s2-badge.png') === '6220ebd8', 'S2 badge file stays');
 [
   ['assets/monsters/season_aurelion.mp4', '982656ff'],

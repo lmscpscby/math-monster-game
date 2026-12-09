@@ -33,10 +33,11 @@ const SERIES_ART = {
   'assets/bg/ui-gacha-banner-shanhai-1920.jpg': '3ab33a87',
   'assets/bg/ui-gacha-banner-star-trail-1920.jpg': 'f562b9a1',
   'assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg': '6799c4dd',
-  'assets/bg/ui-lobby-carousel-s2-1920.jpg': '41e323e0',
+  'assets/bg/ui-lobby-carousel-s3-1920.jpg': '1b26cfe3',
   'assets/bg/ui-lobby-carousel-ssr-poster.jpg': 'ccbbaa85',
   'assets/bg/ui-lobby-carousel-ssr-1920.mp4': 'b92dd7ba',
   'assets/bg/ui-lobby-carousel-ranch-1920.jpg': '545c2738',
+  'assets/monsters/season_zhaoyun.jpg': '99e03f4f',
   'assets/bg/promo-star-trail-1920.png': '4e4c82ab'
 };
 
@@ -122,8 +123,8 @@ const brandSlide = carouselSlide('3');
 assert(ssrSlide.includes('ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba') && ssrSlide.includes('ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85'), 'slide 0 hosts the 8-SSR promo video and poster');
 assert(ssrSlide.includes('data-ssr-motion="lobby"') && ssrSlide.includes('preload="none"') && ssrSlide.includes('muted') && ssrSlide.includes('playsinline') && ssrSlide.includes('loop'), 'SSR promo video is lazy, muted, inline, looped');
 assert(ssrSlide.includes("switchView('gacha')") && ssrSlide.includes('>神獸抽蛋<') && ssrSlide.includes('lobby-hero-cta'), 'SSR slide CTA opens 神獸抽蛋');
-assert(s2Slide.includes('ui-lobby-carousel-s2-1920.jpg?v=41e323e0') && !s2Slide.includes('<video'), 'S2 slide uses the static S2 poster image');
-assert(s2Slide.includes("switchView('ranked')") && s2Slide.includes('>進入排位賽<') && s2Slide.includes('lobby-hero-cta'), 'S2 slide CTA enters ranked');
+assert(s2Slide.includes('ui-lobby-carousel-s3-1920.jpg?v=1b26cfe3') && !s2Slide.includes('<video'), 'S3 slide uses the static S3 poster image');
+assert(s2Slide.includes("switchView('ranked')") && s2Slide.includes('>進入排位賽<') && s2Slide.includes('lobby-hero-cta'), 'season slide CTA enters ranked');
 assert(/\.lobby-carousel__slide--s2 \.lobby-carousel__plate-cta\s*\{[^}]*left:\s*3\.2%[^}]*right:\s*auto/.test(html), 'S2 CTA sits on the left, clear of the badge');
 assert(brandSlide.includes('無限召喚・數理之王'), 'brand kicker is the approved line');
 assert(brandSlide.includes('踏入訓練場，分單元挑戰'), 'brand subtitle points at training');
