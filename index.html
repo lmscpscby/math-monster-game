@@ -2781,7 +2781,7 @@
                     </button>
                     <div class="min-w-0">
                         <h2 class="text-lg sm:text-xl font-black text-amber-950 truncate">黃金荒漠 · 王國冒險記</h2>
-                        <p class="text-xs font-bold text-amber-900/75 hidden sm:block">探索 8 大秘境奪寶、閃避怪物追擊並返回王國城堡聖光水晶結算（每日上限 10 片）</p>
+                        <p class="text-xs font-bold text-amber-900/75 hidden sm:block">探索 9 大秘境奪寶、閃避怪物追擊並返回王國城堡聖光水晶結算（每日上限 10 片，含熾炎火山）</p>
                     </div>
                 </div>
                 <button type="button" onclick="reloadDesertRpg()" class="ui-btn ui-btn--secondary min-h-[44px] text-xs shrink-0">
@@ -3701,6 +3701,7 @@
             universal: { label: '萬用碎片', shortLabel: '🌟 萬用', elem: 'universal', color: '#fcd34d' }
         };
         var RPG_SHARD_TO_MAIN = {
+            fire: 'fire',
             water: 'water',
             ice: 'water',
             grass: 'grass',
@@ -3736,6 +3737,7 @@
         function rpgShardsFromMain(ssrShards) {
             var s = normalizeSsrShards(ssrShards);
             return {
+                fire: s.fire,
                 water: s.water,
                 ice: s.water,
                 grass: s.grass,
@@ -3783,6 +3785,56 @@
 
         function rpgDailyFingerprint(p) {
             return JSON.stringify(normalizeRpgDaily(p && p.rpgDaily));
+        }
+
+        function normalizeRpgState(raw) {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+            var lv = Math.max(1, Math.min(99, Math.floor(Number(raw.lv) || 1)));
+            var armLv = Math.max(0, Math.min(4, Math.floor(Number(raw.armLv) || 0)));
+            var defMaxHp = 120 + (lv - 1) * 20 + armLv * 15;
+            var defMaxMp = 40 + (lv - 1) * 10;
+            var hp = raw.hp == null ? defMaxHp : Math.max(0, Math.min(99999, Math.floor(Number(raw.hp) || 0)));
+            var mp = raw.mp == null ? defMaxMp : Math.max(0, Math.min(9999, Math.floor(Number(raw.mp) || 0)));
+            return {
+                lv: lv,
+                exp: Math.max(0, Math.min(999999, Math.floor(Number(raw.exp) || 0))),
+                gold: Math.max(0, Math.min(9999999, Math.floor(Number(raw.gold != null ? raw.gold : 50) || 0))),
+                hp: hp,
+                mp: mp,
+                potHp: Math.max(0, Math.min(5, Math.floor(Number(raw.potHp) || 0))),
+                potMp: Math.max(0, Math.min(5, Math.floor(Number(raw.potMp) || 0))),
+                wpnLv: Math.max(0, Math.min(4, Math.floor(Number(raw.wpnLv) || 0))),
+                armLv: armLv,
+                uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
+            };
+        }
+
+        function mergeRpgState(localRaw, cloudRaw, localNewer) {
+            var l = normalizeRpgState(localRaw);
+            var c = normalizeRpgState(cloudRaw);
+            if (!l && !c) return null;
+            if (!l) return c;
+            if (!c) return l;
+            var primary = (l.uAt !== c.uAt) ? (l.uAt > c.uAt ? l : c) : (localNewer ? l : c);
+            var progBest = (l.lv !== c.lv) ? (l.lv > c.lv ? l : c) : (l.exp >= c.exp ? l : c);
+            return normalizeRpgState({
+                lv: progBest.lv,
+                exp: progBest.exp,
+                gold: primary.gold,
+                hp: primary.hp,
+                mp: primary.mp,
+                potHp: primary.potHp,
+                potMp: primary.potMp,
+                wpnLv: Math.max(l.wpnLv, c.wpnLv),
+                armLv: Math.max(l.armLv, c.armLv),
+                uAt: Math.max(l.uAt, c.uAt)
+            });
+        }
+
+        function rpgStateFingerprint(p) {
+            var n = normalizeRpgState(p && p.rpgState);
+            if (!n) return '';
+            return [n.lv, n.exp, n.gold, n.hp, n.mp, n.potHp, n.potMp, n.wpnLv, n.armLv].join(':');
         }
         var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
         var dailyMissionsServerManaged = false;
@@ -4910,6 +4962,10 @@
             if (local.rpgDaily || cloud.rpgDaily) {
                 base.rpgDaily = mergeRpgDaily(local.rpgDaily, cloud.rpgDaily);
             }
+            if (local.rpgState || cloud.rpgState) {
+                var mergedRpg = mergeRpgState(local.rpgState, cloud.rpgState, localNewer);
+                if (mergedRpg) base.rpgState = mergedRpg;
+            }
             stampUpdatedAt(base);
             return base;
         }
@@ -4996,6 +5052,7 @@
             if (battleDeckFingerprint(a) !== battleDeckFingerprint(b)) return true;
             if (ranchStateFingerprint(a) !== ranchStateFingerprint(b)) return true;
             if (rpgDailyFingerprint(a) !== rpgDailyFingerprint(b)) return true;
+            if (rpgStateFingerprint(a) !== rpgStateFingerprint(b)) return true;
             return false;
         }
 
@@ -5031,6 +5088,10 @@
             }
             if (user.rpgDaily && typeof user.rpgDaily === 'object') {
                 p.rpgDaily = normalizeRpgDaily(user.rpgDaily);
+            }
+            if (user.rpgState && typeof user.rpgState === 'object') {
+                var normRpg = normalizeRpgState(user.rpgState);
+                if (normRpg) p.rpgState = normRpg;
             }
             return p;
         }
@@ -8969,7 +9030,8 @@
                     topic: String(q.topic || q.unitKey || ''),
                     question: q.question.trim(),
                     options: q.options.map(function (o) { return String(o); }),
-                    answer: String(q.answer).trim()
+                    answer: String(q.answer).trim(),
+                    steps: Array.isArray(q.steps) ? q.steps.slice(0, 4).map(function (s) { return String(s); }) : []
                 });
             }
             for (var j = out.length - 1; j > 0; j--) {
@@ -8987,9 +9049,11 @@
                 ensureUserSsrShards(currentUser);
                 const daily = ensureUserRpgDaily(currentUser);
                 const gradeNum = getDesertRpgUserGrade(currentUser);
+                const savedRpgState = normalizeRpgState(currentUser.rpgState);
                 desertFrame.contentWindow.postMessage({
                     type: 'mmg_rpg_init_shards',
                     rpgShards: rpgShardsFromMain(currentUser.ssrShards),
+                    rpgState: savedRpgState,
                     grade: gradeNum,
                     dailyQuota: {
                         date: daily.date,
@@ -9002,6 +9066,43 @@
                     muted: Boolean(typeof isSfxMuted !== 'undefined' && isSfxMuted)
                 }, '*');
             } catch (e) {}
+        }
+
+        function handleDesertRpgSyncState(rawState) {
+            if (!currentUser || !rawState || typeof rawState !== 'object') return false;
+            const clean = normalizeRpgState(rawState);
+            if (!clean) return false;
+            if (!clean.uAt) clean.uAt = Date.now();
+            const prevFp = rpgStateFingerprint(currentUser);
+            currentUser.rpgState = clean;
+            if (rpgStateFingerprint({ rpgState: clean }) !== prevFp) {
+                currentUser.updatedAt = Date.now();
+                saveCurrentUserData();
+            }
+            return true;
+        }
+
+        function handleDesertRpgQuizResult(msg) {
+            if (!currentUser || !msg || typeof msg !== 'object') return false;
+            if (msg.correct === true) {
+                try { noteDailyMission('correct', 1); } catch (e) {}
+                return true;
+            }
+            if (msg.correct === false && window.WrongNote && typeof window.WrongNote.recordWrong === 'function') {
+                try {
+                    window.WrongNote.recordWrong({
+                        prompt: String(msg.prompt || '').slice(0, 220),
+                        userAnswer: String(msg.userAnswer || '').slice(0, 80),
+                        correctAnswer: String(msg.correctAnswer || '').slice(0, 80),
+                        options: Array.isArray(msg.options) ? msg.options.slice(0, 6).map(function (o) { return String(o); }) : [],
+                        steps: Array.isArray(msg.steps) ? msg.steps.slice(0, 4).map(function (s) { return String(s); }) : [],
+                        source: String(msg.source || '黃金荒漠 RPG').slice(0, 60)
+                    }, currentUser && currentUser.nickname);
+                    if (typeof refreshWrongNoteButton === 'function') refreshWrongNoteButton();
+                } catch (e) {}
+                return true;
+            }
+            return false;
         }
 
         function creditDesertRpgShards(entries) {
@@ -9055,7 +9156,7 @@
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.type !== 'mmg_rpg_ready' && msg.type !== 'mmg_rpg_bank_loot' && msg.type !== 'mmg_rpg_shard_gain') return;
+                if (msg.type !== 'mmg_rpg_ready' && msg.type !== 'mmg_rpg_bank_loot' && msg.type !== 'mmg_rpg_sync_state' && msg.type !== 'mmg_rpg_quiz_result' && msg.type !== 'mmg_rpg_shard_gain') return;
                 if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin && ev.origin !== location.origin) return;
                 const desertFrame = document.getElementById('rpg-desert-frame');
                 if (desertFrame && desertFrame.contentWindow && ev.source && ev.source !== desertFrame.contentWindow) return;
@@ -9085,12 +9186,25 @@
                     return;
                 }
 
+                if (msg.type === 'mmg_rpg_sync_state') {
+                    handleDesertRpgSyncState(msg.rpgState);
+                    return;
+                }
+
+                if (msg.type === 'mmg_rpg_quiz_result') {
+                    handleDesertRpgQuizResult(msg);
+                    return;
+                }
+
                 if (msg.type === 'mmg_rpg_bank_loot') {
                     const shardMap = (msg.shards && typeof msg.shards === 'object') ? msg.shards : {};
                     const entries = Object.keys(shardMap).map(function (k) {
                         return { shardType: k, amount: shardMap[k] };
                     });
                     const res = creditDesertRpgShards(entries);
+                    if (msg.rpgState && typeof msg.rpgState === 'object') {
+                        handleDesertRpgSyncState(msg.rpgState);
+                    }
                     if (res.grantedTotal > 0) {
                         const parts = Object.keys(res.grantedByMain).map(function (mk) {
                             const meta = SSR_SHARD_META[mk] || { label: mk };

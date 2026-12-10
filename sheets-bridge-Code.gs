@@ -71,6 +71,51 @@ function sanitizeRpgDaily_(raw, todayHK) {
   return { date: today, total: total, universal: universal };
 }
 
+function sanitizeRpgState_(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  var lv = Math.max(1, Math.min(99, Math.floor(Number(raw.lv) || 1)));
+  var armLv = Math.max(0, Math.min(4, Math.floor(Number(raw.armLv) || 0)));
+  var defMaxHp = 120 + (lv - 1) * 20 + armLv * 15;
+  var defMaxMp = 40 + (lv - 1) * 10;
+  var hp = raw.hp == null ? defMaxHp : Math.max(0, Math.min(99999, Math.floor(Number(raw.hp) || 0)));
+  var mp = raw.mp == null ? defMaxMp : Math.max(0, Math.min(9999, Math.floor(Number(raw.mp) || 0)));
+  return {
+    lv: lv,
+    exp: Math.max(0, Math.min(999999, Math.floor(Number(raw.exp) || 0))),
+    gold: Math.max(0, Math.min(9999999, Math.floor(Number(raw.gold != null ? raw.gold : 50) || 0))),
+    hp: hp,
+    mp: mp,
+    potHp: Math.max(0, Math.min(5, Math.floor(Number(raw.potHp) || 0))),
+    potMp: Math.max(0, Math.min(5, Math.floor(Number(raw.potMp) || 0))),
+    wpnLv: Math.max(0, Math.min(4, Math.floor(Number(raw.wpnLv) || 0))),
+    armLv: armLv,
+    uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
+  };
+}
+
+function mergeRpgState_(storedRaw, incomingRaw) {
+  var b = sanitizeRpgState_(storedRaw);
+  var n = sanitizeRpgState_(incomingRaw);
+  if (!b && !n) return null;
+  if (!b) return n;
+  if (!n) return b;
+  var primary = b.uAt > n.uAt ? b : n;
+  var progBest = (b.lv !== n.lv) ? (b.lv > n.lv ? b : n) : (b.exp > n.exp ? b : n);
+  var out = {
+    lv: progBest.lv,
+    exp: progBest.exp,
+    gold: Math.min(primary.gold, b.gold + MAX_SAVE_GOLD_DELTA_),
+    hp: primary.hp,
+    mp: primary.mp,
+    potHp: primary.potHp,
+    potMp: primary.potMp,
+    wpnLv: Math.max(b.wpnLv, n.wpnLv),
+    armLv: Math.max(b.armLv, n.armLv),
+    uAt: Math.max(b.uAt, n.uAt)
+  };
+  return sanitizeRpgState_(out);
+}
+
 function todayHK_(now) {
   var d = now instanceof Date ? now : new Date();
   if (!isFinite(d.getTime())) d = new Date();
@@ -1658,6 +1703,11 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
     var rUniv = Math.min(RPG_DAILY_UNIVERSAL_CAP_, Math.max(rBase.universal, rNext.universal));
     var rTotal = Math.min(RPG_DAILY_SHARD_CAP_, Math.max(rBase.total, rNext.total, rUniv));
     next.rpgDaily = { date: today, total: rTotal, universal: rUniv };
+  }
+  if (Object.prototype.hasOwnProperty.call(base, 'rpgState') || Object.prototype.hasOwnProperty.call(next, 'rpgState')) {
+    var mergedRpgState = mergeRpgState_(base.rpgState, next.rpgState);
+    if (mergedRpgState) next.rpgState = mergedRpgState;
+    else delete next.rpgState;
   }
   return {
     profile: next,
