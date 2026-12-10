@@ -192,7 +192,8 @@ const STAR_CARD_FILES = {
   st_noah: 'assets/monsters/star-trail/ui-star-card-noah.webp',
   st_selina: 'assets/monsters/star-trail/ui-star-card-selina.webp',
   st_serafina: 'assets/monsters/star-trail/ui-star-card-serafina.webp',
-  st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.webp'
+  st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.webp',
+  st_warwick: 'assets/monsters/star-trail/ui-star-card-warwick.webp'
 };
 Object.keys(STAR_CARD_FILES).forEach(function (key) {
   const file = STAR_CARD_FILES[key];
@@ -350,11 +351,11 @@ function loadGame() {
 
 const game = loadGame();
 const api = game.__test;
-const STAR_IDS = ['st_elden', 'st_elijah', 'st_fey', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina', 'st_thorin'];
-const ELEMENTS = { st_elden: 'holy', st_elijah: 'psy', st_fey: 'grass', st_lucia: 'holy', st_malakor: 'rock', st_noah: 'fight', st_selina: 'psy', st_serafina: 'fire', st_thorin: 'thunder' };
-const NAMES = { st_elden: '艾爾德', st_elijah: '伊利亞', st_fey: '菲雅', st_lucia: '露西亞', st_malakor: '馬爾科斯', st_noah: '諾亞', st_selina: '席琳娜', st_serafina: '賽拉菲娜', st_thorin: '索倫' };
+const STAR_IDS = ['st_elden', 'st_elijah', 'st_fey', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina', 'st_thorin', 'st_warwick'];
+const ELEMENTS = { st_elden: 'holy', st_elijah: 'psy', st_fey: 'grass', st_lucia: 'holy', st_malakor: 'rock', st_noah: 'fight', st_selina: 'psy', st_serafina: 'fire', st_thorin: 'thunder', st_warwick: 'fire' };
+const NAMES = { st_elden: '艾爾德', st_elijah: '伊利亞', st_fey: '菲雅', st_lucia: '露西亞', st_malakor: '馬爾科斯', st_noah: '諾亞', st_selina: '席琳娜', st_serafina: '賽拉菲娜', st_thorin: '索倫', st_warwick: '沃里克' };
 
-assert(api.star.length === 13, 'STAR_TRAIL_BEASTS length is the nine SR plus four SSR');
+assert(api.star.length === 14, 'STAR_TRAIL_BEASTS length is the ten SR plus four SSR');
 assert(api.poolOpen('star-trail') === true, 'gachaPoolOpen(star-trail) is true');
 assert(api.poolOpen('shanhaijing') === true, 'shanhaijing pool stays open');
 assert(api.hint === HINT_STAR, 'GACHA_HINT_STAR is the open-pool hint');
@@ -520,7 +521,7 @@ game.__random = function () { return 0.5; };
 api.draw(10);
 const ownedAfterTen = api.user().ownedMonsters.map(function (m) { return m.id; });
 assert(api.user().gold === 3000, 'star-trail ten pull costs 2000');
-assert(ownedAfterTen.indexOf('st_malakor') >= 0, 'ten pull forces one star-trail mythic');
+assert(ownedAfterTen.indexOf('st_noah') >= 0, 'ten pull forces one star-trail mythic');
 assert(ownedAfterTen.filter(function (id) { return id.indexOf('st_') === 0; }).length === 1, 'non-guarantee rolls stay on the shared elemental pool');
 assert((cardHtml('gacha-results-grid').match(/星軌符文/g) || []).length === 1, 'ten pull shows exactly one 星軌符文');
 assert(api.guarantee['star-trail'] === 10 && api.guarantee.shanhaijing === 7, 'ten-pull pity stays split by series');

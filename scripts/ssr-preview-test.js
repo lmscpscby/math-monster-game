@@ -35,7 +35,7 @@ const SSR = {
 };
 
 const OLD_SHAN = ['sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh9', 'sh10', 'sh11', 'sh12', 'sh13'];
-const OLD_STAR = ['st_elden', 'st_elijah', 'st_fey', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina', 'st_thorin'];
+const OLD_STAR = ['st_elden', 'st_elijah', 'st_fey', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina', 'st_thorin', 'st_warwick'];
 
 function makeEl() {
   const el = {
@@ -142,7 +142,7 @@ const star = api.star;
 const seasons = api.seasons;
 
 assert(!shan.some(function (b) { return b.id === 'sh7' || b.id === 'sh8' || b.id === 'sh14'; }), 'retired sh7/sh8 and 狰 sh14 stay out');
-assert(!star.some(function (b) { return b.id === 'st_warwick'; }), '沃里克 is not a star-trail id');
+assert(star.some(function (b) { return b.id === 'st_warwick' && b.element === 'fire' && b.rarity === 'SR'; }), '沃里克 is a fire SR in STAR_TRAIL_BEASTS');
 assert(!shan.concat(star, seasons).some(function (b) { return b.name === '凱薩爾' || b.id === 'kaisar' || b.name === '狰'; }), '凱薩爾 and 狰 are not collectible');
 assert(seasons.every(function (b) { return b.rarity !== 'SSR' && b.rarity !== 'SR'; }), 'season cards are not SR or SSR');
 
@@ -205,7 +205,7 @@ const calista = star.find(function (b) { return b.id === 'st_calista'; });
 assert(calista.lore.bonds.some(function (bond) { return bond.name === '凱薩爾'; }), 'calista lore may name 凱薩爾');
 assert(calista.lore.story.indexOf('國王凱薩爾的王權') !== -1, 'calista story keeps the supplied line');
 const baiqian = star.find(function (b) { return b.id === 'st_baiqian'; });
-assert(baiqian.lore.bonds.some(function (bond) { return bond.name === '沃里克'; }) && !star.some(function (b) { return b.name === '沃里克'; }), '沃里克 stays inside lore only');
+assert(baiqian.lore.bonds.some(function (bond) { return bond.name === '沃里克'; }) && star.some(function (b) { return b.id === 'st_warwick' && b.name === '沃里克'; }), '沃里克 appears in lore and star-trail SR roster');
 const noctis = star.find(function (b) { return b.id === 'st_noctis'; });
 assert(noctis.lore.bonds.some(function (bond) { return bond.name === '馬爾科斯'; }), 'noctis bond with 馬爾科斯');
 
@@ -230,7 +230,7 @@ function rowsOf(series, rarity) {
   assert(!table.some(function (row) { return String(row.id).indexOf('season_') === 0; }), series + ' does not include season cards');
 });
 assert(rowsOf('shanhaijing', 'SR').length === 11, 'shan hai SR count');
-assert(rowsOf('star-trail', 'SR').length === 9, 'star-trail SR count');
+assert(rowsOf('star-trail', 'SR').length === 10, 'star-trail SR count');
 const shanBases = api.rates('shanhaijing').filter(function (row) { return row.rarity === 'R'; });
 const starBases = api.rates('star-trail').filter(function (row) { return row.rarity === 'R'; });
 const R_LINES = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'];
@@ -241,10 +241,10 @@ R_LINES.forEach(function (id) {
   });
 });
 assert(api.runtime('fire_base', 1).name === '火寶寶' && api.runtime('fire_base', 10).name === '火豬' && api.runtime('fire_base', 30).name === '火鳳凰', 'fire line stages stay the same card');
-assert(html.includes('R 共 93.3%（8 條）') && html.includes('R 共 94.3%（8 條）'), 'rate copy names the R share');
+assert(html.includes('R 共 93.3%（8 條）') && html.includes('R 共 93.8%（8 條）'), 'rate copy names the R share');
 assert(html.indexOf('基礎卡') === -1, 'rate copy no longer says only 基礎卡');
 assert(shanBases[0].ppm === 116625 && sumPpm(shanBases) === 933000, 'shan hai base share is 93.3%');
-assert(starBases[0].ppm === 117875 && sumPpm(starBases) === 943000, 'star-trail base share is 94.3%');
+assert(starBases[0].ppm === 117250 && sumPpm(starBases) === 938000, 'star-trail base share is 93.8%');
 
 function ticketRand(ticket) {
   return function () { return (ticket + 0.5) / 1000000; };
@@ -252,9 +252,9 @@ function ticketRand(ticket) {
 assert(api.pick('shanhaijing', ticketRand(0)).id === 'sh1', 'first shan hai weight is still 青龍');
 assert(api.pick('shanhaijing', ticketRand(55000)).id === 'sh15', 'shan hai SSR starts at 5.5%');
 assert(api.pick('star-trail', ticketRand(0)).id === 'st_elden', 'first star weight is still 艾爾德');
-assert(api.pick('star-trail', ticketRand(45000)).id === 'st_silvas', 'star SSR starts after the nine SR');
+assert(api.pick('star-trail', ticketRand(50000)).id === 'st_silvas', 'star SSR starts after the ten SR');
 assert(api.pity('shanhaijing', function () { return 0; }).id === 'sh1', 'pity slot can be the first SR');
-assert(api.pity('star-trail', function () { return 0.5; }).id === 'st_malakor', 'pity slot at 0.5 is still 馬爾科斯');
+assert(api.pity('star-trail', function () { return 0.5; }).id === 'st_noah', 'pity slot at 0.5 is 諾亞 among ten SR');
 ['shanhaijing', 'star-trail'].forEach(function (series) {
   for (let i = 0; i < 20; i++) {
     const forced = api.pity(series, function () { return i / 20; });

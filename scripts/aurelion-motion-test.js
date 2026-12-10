@@ -199,4 +199,27 @@ views['card-zoom-modal'].classList.add('hidden');
 sync(loreVideo);
 assert(loreVideo.paused === true, 'closing lore pauses the portrait');
 
+// S3 虎威將軍・趙雲：圖鑑卡、放大彈窗、組隊及戰鬥圓框均用動態影片，僅大廳走馬燈維持靜態圖
+assert(fileHash('assets/monsters/season_zhaoyun.mp4') === '15fb26e7', 'zhaoyun mp4 bytes match');
+const zyInline = sandbox.renderMonsterElement('season_zhaoyun', '虎威將軍・趙雲');
+assert(zyInline.includes('<video') && zyInline.includes('season_zhaoyun.mp4?v=15fb26e7') && zyInline.includes('season_zhaoyun.jpg?v=99e03f4f') && zyInline.includes('data-aurelion-motion="inline"'), 'zhaoyun battle/inline helper uses muted lazy motion video');
+const zyCodexTag = sandbox.zhaoyunMotionTag('codex', 'monster-art monster-art--cover', 576, 576, '虎威將軍・趙雲');
+assert(zyCodexTag.includes('<video') && zyCodexTag.includes('season_zhaoyun.mp4?v=15fb26e7') && zyCodexTag.includes('season_zhaoyun.jpg?v=99e03f4f') && zyCodexTag.includes('data-aurelion-motion="codex"'), 'zhaoyun codex tag uses muted lazy motion video');
+motionReduced.current = true;
+const zyReducedTag = sandbox.renderMonsterElement('season_zhaoyun', '虎威將軍・趙雲');
+assert(zyReducedTag.startsWith('<img') && zyReducedTag.includes('season_zhaoyun.jpg?v=99e03f4f') && !zyReducedTag.includes('<video'), 'reduced motion zhaoyun falls back to jpg poster');
+motionReduced.current = false;
+const zyDetailVideo = makeVideo('detail');
+zyDetailVideo._attrs['data-src'] = 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7';
+views['card-zoom-modal'].classList.remove('hidden');
+sync(zyDetailVideo);
+assert(zyDetailVideo.played === 1 && zyDetailVideo.muted === true && zyDetailVideo._attrs.src.includes('season_zhaoyun.mp4?v=15fb26e7'), 'open detail modal plays zhaoyun mp4 muted');
+views['card-zoom-modal'].classList.add('hidden');
+sync(zyDetailVideo);
+assert(zyDetailVideo.paused === true, 'closing detail modal pauses zhaoyun mp4');
+const zyInlineVideo = makeVideo('inline');
+zyInlineVideo._attrs['data-src'] = 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7';
+sync(zyInlineVideo);
+assert(zyInlineVideo.played === 1 && zyInlineVideo.muted === true && zyInlineVideo._attrs.src.includes('season_zhaoyun.mp4?v=15fb26e7'), 'visible inline/battle portrait plays zhaoyun mp4 muted');
+
 if (process.exitCode) process.exit(process.exitCode);

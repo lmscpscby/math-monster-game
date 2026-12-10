@@ -2,7 +2,7 @@
  * 知識聖殿：島嶼牌開門廳。
  * 星軌編年 10 人（含沃里克），山海經編年 11 則（含夔牛）都可以入。
  * 兩本編年各自有底圖；星軌卷軸仍用符文羊皮紙。
- * 沃里克唔入星軌抽卡池。夔牛顯示名維持圖鑑／抽卡嘅「夔牛」。
+ * 沃里克現已正式入星軌抽卡池與圖鑑（SR 火系）。夔牛顯示名維持圖鑑／抽卡嘅「夔牛」。
  *
  * node scripts/knowledge-temple-test.js
  */
@@ -137,9 +137,9 @@ assert(html.includes("switchView('home')") && html.includes('window.scrollTo(0, 
 
 const roster = html.slice(html.indexOf('const STAR_TRAIL_BEASTS = ['), html.indexOf('const GACHA_POOLS'));
 const ids = roster.match(/id: '(st_[a-z]+)'/g).map(function (s) { return s.slice(5, -1); });
-assert(ids.join(',') === 'st_elden,st_elijah,st_fey,st_lucia,st_malakor,st_noah,st_selina,st_serafina,st_thorin,st_silvas,st_calista,st_baiqian,st_noctis', 'gacha pool is the nine SR plus four SSR, got ' + ids.join(','));
-assert(!html.includes("id: 'st_warwick'") && !roster.includes("name: '沃里克', element") && !roster.includes('warwick'), 'Warwick is not a gacha id');
-assert(roster.includes('沃里克'), '白乾 lore may name 沃里克 without a collectible id');
+assert(ids.join(',') === 'st_elden,st_elijah,st_fey,st_lucia,st_malakor,st_noah,st_selina,st_serafina,st_thorin,st_warwick,st_silvas,st_calista,st_baiqian,st_noctis', 'gacha pool is the ten SR plus four SSR, got ' + ids.join(','));
+assert(roster.includes("id: 'st_warwick'") && roster.includes("name: '沃里克'") && roster.includes("element: 'fire'"), 'Warwick is a fire SR in STAR_TRAIL_BEASTS');
+assert(roster.includes('沃里克'), '白乾 lore and roster include 沃里克');
 assert(html.includes("{ id: 'sh13', name: '夔牛'"), 'sh13 display name is 夔牛');
 
 assert(html.includes('family=Cinzel:wght@600;800') && html.includes('family=Cinzel+Decorative:wght@700;900'), 'Cinzel and Cinzel Decorative are loaded');

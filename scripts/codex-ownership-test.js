@@ -45,6 +45,7 @@ const STAR = {
   st_selina: '席琳娜',
   st_serafina: '賽拉菲娜',
   st_thorin: '索倫',
+  st_warwick: '沃里克',
   st_silvas: '荒野賢者：希爾瓦斯',
   st_calista: '聖穹樞機：卡莉斯塔',
   st_baiqian: '醉風武僧：白乾',
@@ -350,8 +351,8 @@ assert(allOwned.indexOf('ui-shan-kui.webp') !== -1, 'sh13 keeps the kui asset fi
 assertHidden(
   allOwned,
   '全部',
-  ['帝江', '燭龍', '饕餮', '九尾狐', '水滴龜', '伊利亞', '露西亞', '馬爾科斯', '諾亞', '席琳娜', '賽拉菲娜'],
-  ['sh2', 'sh3', 'sh4', 'sh5', 'water_base', 'st_elijah', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina']
+  ['帝江', '燭龍', '饕餮', '九尾狐', '水滴龜', '伊利亞', '露西亞', '馬爾科斯', '諾亞', '席琳娜', '賽拉菲娜', '沃里克'],
+  ['sh2', 'sh3', 'sh4', 'sh5', 'water_base', 'st_elijah', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina', 'st_warwick']
 );
 ownedIds.forEach(function (id) {
   const hits = zoomIds(allOwned).filter(function (found) { return found === id; }).length;
@@ -373,8 +374,8 @@ assert(starTab.split('openCardZoomModal').length - 1 === 6, 'star tab has one ar
 assertHidden(
   starTab,
   '星軌',
-  ['青龍', '應龍', '夔牛', '火寶寶', '聖光麒麟', '聖光龍王・奧瑞利安', '虎威將軍・趙雲', '伊利亞', '露西亞', '馬爾科斯', '諾亞', '席琳娜', '賽拉菲娜'],
-  ['sh1', 'sh9', 'sh13', 'fire_base', 'season_kirin', 'season_aurelion', 'season_zhaoyun', 'st_elijah', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina']
+  ['青龍', '應龍', '夔牛', '火寶寶', '聖光麒麟', '聖光龍王・奧瑞利安', '虎威將軍・趙雲', '伊利亞', '露西亞', '馬爾科斯', '諾亞', '席琳娜', '賽拉菲娜', '沃里克'],
+  ['sh1', 'sh9', 'sh13', 'fire_base', 'season_kirin', 'season_aurelion', 'season_zhaoyun', 'st_elijah', 'st_lucia', 'st_malakor', 'st_noah', 'st_selina', 'st_serafina', 'st_warwick']
 );
 
 const aurelionStar = paint(owns(['season_aurelion']), 'star-trail');
@@ -394,7 +395,9 @@ assertVisible(zhaoyunAll, '全部', '虎威將軍・趙雲', 'season_zhaoyun');
 assert(zhaoyunAll.indexOf('賽季神獸 · S3') !== -1, 'owned zhaoyun card is marked S3');
 const zhaoyunMythic = paint(owns(['season_zhaoyun']), 'mythic');
 assertVisible(zhaoyunMythic, '神獸', '虎威將軍・趙雲', 'season_zhaoyun');
-assert(zhaoyunMythic.indexOf('season_zhaoyun.jpg?v=99e03f4f') !== -1, 'owned zhaoyun card renders official jpg');
+assert(zhaoyunMythic.indexOf('data-aurelion-motion="codex"') !== -1 && zhaoyunMythic.indexOf('season_zhaoyun.mp4?v=15fb26e7') !== -1, 'owned zhaoyun codex card uses motion clip');
+assert(zhaoyunMythic.indexOf('poster="assets/monsters/season_zhaoyun.jpg?v=99e03f4f"') !== -1 && zhaoyunMythic.indexOf('preload="none"') !== -1 && zhaoyunMythic.indexOf('autoplay') === -1, 'zhaoyun codex clip uses official poster without autoplay');
+assert(paint(null, 'all').indexOf('season_zhaoyun.mp4') === -1, 'guest codex does not embed zhaoyun motion clip');
 const zhaoyunStar = paint(owns(['season_zhaoyun']), 'star-trail');
 assert(zhaoyunStar.trim() === '尚未發現此系列', 'zhaoyun is not filed under 星軌');
 assert(!api.shanhai.some(function (b) { return b.id === 'season_zhaoyun'; }) && !api.star.some(function (b) { return b.id === 'season_zhaoyun'; }), 'zhaoyun is not in gacha rosters');
@@ -532,6 +535,18 @@ assert(zoomHtml() === '', 'a student open clears an admin lore view they cannot 
 api.setUser(owns(['season_aurelion']));
 api.open('season_aurelion', 1);
 assert(zoomHtml().indexOf('data-aurelion-motion="lore"') !== -1, 'an owner still opens the season lore');
+
+api.setUser(owns(['sh1']));
+api.open('season_zhaoyun', 1);
+assert(zoomHtml() === '', 'student detail refuses an unowned zhaoyun entry');
+assert(zoomHtml().indexOf('season_zhaoyun.mp4') === -1, 'student detail does not embed unowned zhaoyun mp4');
+api.setUser(adminUser([], 'mr to'));
+api.open('season_zhaoyun', 1);
+assert(zoomHtml().indexOf('data-aurelion-motion="detail"') !== -1 && zoomHtml().indexOf('season_zhaoyun.mp4?v=15fb26e7') !== -1, 'admin detail plays zhaoyun motion clip');
+api.setUser(owns(['season_zhaoyun']));
+api.open('season_zhaoyun', 1);
+assert(zoomHtml().indexOf('data-aurelion-motion="detail"') !== -1 && zoomHtml().indexOf('season_zhaoyun.mp4?v=15fb26e7') !== -1, 'owner detail plays zhaoyun motion clip');
+api.closeZoom();
 
 const afterAdmin = paint(null, 'star-trail');
 assert(afterAdmin.trim() === '尚未發現此系列', 'guest star tab stays empty after an admin review');

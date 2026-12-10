@@ -5448,6 +5448,7 @@
             st_selina: 'assets/monsters/star-trail/ui-star-card-selina.webp?v=dbbb9e8b',
             st_serafina: 'assets/monsters/star-trail/ui-star-card-serafina.webp?v=82a1bf3b',
             st_thorin: 'assets/monsters/star-trail/ui-star-card-thorin.webp?v=2c87d9b9',
+            st_warwick: 'assets/monsters/star-trail/ui-star-card-warwick.webp?v=553c2d00',
             // 賽季限定只存 id；立繪唔使用 dataURL。
             season_kirin: 'assets/monsters/season_kirin.jpg',
             season_aurelion: 'assets/monsters/season_aurelion.jpg?v=14a637b1',
@@ -5465,6 +5466,9 @@
         // 圖鑑卡、故事放大、大廳 S2 走馬燈，同組隊肖像，用動態立繪或海報。戰鬥圓框仍然讀 BEAST_IMAGES.season_aurelion。
         const AURELION_MOTION_SRC = 'assets/monsters/season_aurelion.mp4?v=982656ff';
         const AURELION_MOTION_POSTER = 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
+        // S3 虎威將軍・趙雲動態立繪：僅於圖鑑卡及放大彈窗播放，大廳走馬燈與戰鬥圓框維持靜態圖。
+        const ZHAOYUN_MOTION_SRC = 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7';
+        const ZHAOYUN_MOTION_POSTER = 'assets/monsters/season_zhaoyun.jpg?v=99e03f4f';
 
         // SSR 動態立繪。影片保持 16:9。圖鑑、組隊同戰鬥圓框都用 720 正方靜幀。?v= 係 SHA-256 前 8 碼。
         const SSR_MOTION = {
@@ -5921,7 +5925,6 @@
 
         // 星軌命途：符文紀元。能力值同山海經核心同一檔。學生圖鑑「星軌命途」分頁只列出已擁有。
         // 主視覺備用 assets/bg/promo-star-trail-1920.webp?v=29381d42（唔係走馬燈、唔係抽卡橫幅）。
-        // 沃里克只收喺知識聖殿編年，唔入呢個抽卡池、圖鑑解鎖、戰鬥名單。
         const STAR_TRAIL_BEASTS = [
             { id: 'st_elden', name: '艾爾德', element: 'holy', title: '聖堂勇士：艾爾德', color: '#fde047', hp: 270, atk: 102, def: 108, spd: 70, skillText: '聖堂聖盾衝鋒！', imgKey: 'st_elden', desc: '聖堂先鋒肩負符文聖盾，以聖輝衝鋒壓住星軌裂隙。' },
             { id: 'st_elijah', name: '伊利亞', element: 'psy', title: '念力主宰：伊利亞', color: '#818cf8', hp: 185, atk: 116, def: 74, spd: 126, skillText: '念力主宰壓制！', imgKey: 'st_elijah', desc: '念力主宰扭曲星軌軌道，把敵方攻勢按在半空粉碎。' },
@@ -5932,6 +5935,7 @@
             { id: 'st_selina', name: '席琳娜', element: 'psy', title: '星穹魔導士：席琳娜', color: '#6366f1', hp: 168, atk: 124, def: 72, spd: 116, skillText: '星穹魔導詠唱！', imgKey: 'st_selina', desc: '星穹魔導士展開夜空符文陣，將星光凝成念力光束。' },
             { id: 'st_serafina', name: '賽拉菲娜', element: 'fire', title: '紅蓮熾舞姬：賽拉菲娜', color: '#dc2626', hp: 164, atk: 125, def: 70, spd: 124, skillText: '紅蓮熾舞焚天！', imgKey: 'st_serafina', desc: '紅蓮熾舞姬踏著符文舞步，熾焰沿星軌燒成一圈火環。' },
             { id: 'st_thorin', name: '索倫', element: 'thunder', title: '雷霆召喚者：索倫', color: '#eab308', hp: 205, atk: 120, def: 84, spd: 112, skillText: '雷霆召喚天罰！', imgKey: 'st_thorin', desc: '雷霆召喚者召來符文雷靈，電弧順著星軌直劈敵陣。' },
+            { id: 'st_warwick', name: '沃里克', element: 'fire', title: '熔岩狂戰士：沃里克', color: '#ea580c', hp: 256, atk: 124, def: 96, spd: 86, skillText: '滅燼血斧裂地斬！', imgKey: 'st_warwick', desc: '焦土部族熔岩行者，以地火血怒揮動巨斧劈裂星軌魔潮。' },
             {
                 id: 'st_silvas',
                 name: '荒野賢者：希爾瓦斯',
@@ -8715,6 +8719,9 @@
         };
 
         function renderMonsterElement(imgKey, nameStr, opts) {
+            if (imgKey === 'season_zhaoyun' && typeof zhaoyunMotionTag === 'function') {
+                return zhaoyunMotionTag('inline', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, nameStr || '虎威將軍・趙雲');
+            }
             const imgSrc = BEAST_IMAGES[imgKey];
             if (imgSrc) {
                 const lazy = opts && opts.lazy ? ' loading="lazy"' : '';
@@ -8781,6 +8788,10 @@
                 if (loreModal && loreModal.classList && !loreModal.classList.contains('hidden')) return false;
                 if (video.closest && video.closest('[inert]')) return false;
                 if (video.dataset && video.dataset.inview === '0') return false;
+                return true;
+            }
+            if (kind === 'inline') {
+                if (video.closest && (video.closest('.hidden') || video.closest('[inert]'))) return false;
                 return true;
             }
             return false;
@@ -8869,6 +8880,14 @@
             return '<video class="' + className + '" width="' + width + '" height="' + height + '" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="' + AURELION_MOTION_POSTER + '" data-src="' + AURELION_MOTION_SRC + '" data-aurelion-motion="' + kind + '" aria-label="' + safeAlt + '"></video>';
         }
 
+        function zhaoyunMotionTag(kind, className, width, height, alt) {
+            var safeAlt = String(alt || '虎威將軍・趙雲').replace(/"/g, '');
+            if (prefersReducedMotion()) {
+                return '<img class="' + className + '" src="' + ZHAOYUN_MOTION_POSTER + '" alt="' + safeAlt + '" width="' + width + '" height="' + height + '" decoding="async" loading="lazy">';
+            }
+            return '<video class="' + className + '" width="' + width + '" height="' + height + '" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="' + ZHAOYUN_MOTION_POSTER + '" data-src="' + ZHAOYUN_MOTION_SRC + '" data-aurelion-motion="' + kind + '" aria-label="' + safeAlt + '"></video>';
+        }
+
         function ssrMotionTag(id, kind, className, width, height, alt) {
             var art = SSR_MOTION[id];
             if (!art) return '';
@@ -8898,9 +8917,11 @@
             const img = BEAST_IMAGES[runtimeData.imgKey] || '';
             const portrait = runtimeData.id === 'season_aurelion'
                 ? aurelionMotionTag('lore', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
-                : (SSR_MOTION[runtimeData.id]
-                    ? ssrMotionTag(runtimeData.id, 'detail', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
-                    : `<img class="season-lore__portrait" src="${img}" alt="${runtimeData.name}" loading="lazy">`);
+                : (runtimeData.id === 'season_zhaoyun'
+                    ? zhaoyunMotionTag('lore', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
+                    : (SSR_MOTION[runtimeData.id]
+                        ? ssrMotionTag(runtimeData.id, 'detail', 'season-lore__portrait season-lore__portrait--cover', 576, 576, runtimeData.name)
+                        : `<img class="season-lore__portrait" src="${img}" alt="${runtimeData.name}" loading="lazy">`));
             return `
                 <div class="season-lore">
                     ${portrait}
@@ -8946,9 +8967,11 @@
             }
 
             const s1Kirin = runtimeData.id === 'season_kirin';
-            const detailArt = SSR_MOTION[runtimeData.id]
-                ? ssrMotionTag(runtimeData.id, 'detail', 'monster-art monster-art--cover w-full h-full', 576, 576, runtimeData.name)
-                : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true });
+            const detailArt = runtimeData.id === 'season_zhaoyun'
+                ? zhaoyunMotionTag('detail', 'monster-art monster-art--cover w-full h-full', 576, 576, runtimeData.name)
+                : (SSR_MOTION[runtimeData.id]
+                    ? ssrMotionTag(runtimeData.id, 'detail', 'monster-art monster-art--cover w-full h-full', 576, 576, runtimeData.name)
+                    : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true }));
             content.innerHTML = `
                 <div class="text-xs font-black px-3 py-1 bg-amber-500/30 text-amber-300 rounded-full inline-block mb-2">
                     ${runtimeData.title} (${elemText})
@@ -9645,7 +9668,7 @@
         const GACHA_HINT_SHANHAI = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。';
         const GACHA_HINT_STAR = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。保底同山海經分開計算。';
         const GACHA_RATES_SHANHAI = '山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· R 共 93.3%（8 條）· 十連必出 1 張 SR';
-        const GACHA_RATES_STAR = '星軌：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（9 隻）· R 共 94.3%（8 條）· 十連必出 1 張 SR';
+        const GACHA_RATES_STAR = '星軌：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（10 隻）· R 共 93.8%（8 條）· 十連必出 1 張 SR';
         const GACHA_BASE_POOL = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'];
         const GACHA_SSR_PPM = 3000;
         const GACHA_SR_PPM = 5000;
@@ -10654,9 +10677,11 @@
                         <div onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})" class="monster-art-frame codex-art-zoom w-28 h-28 mx-auto my-2 overflow-hidden rounded-2xl cursor-pointer" title="點擊放大觀看">
                             ${runtimeData.id === 'season_aurelion'
                                 ? aurelionMotionTag('codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
-                                : (SSR_MOTION[runtimeData.id]
-                                    ? ssrMotionTag(runtimeData.id, 'codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
-                                    : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true }))}
+                                : (runtimeData.id === 'season_zhaoyun'
+                                    ? zhaoyunMotionTag('codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
+                                    : (SSR_MOTION[runtimeData.id]
+                                        ? ssrMotionTag(runtimeData.id, 'codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
+                                        : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true })))}
                         </div>
 
                         <div class="font-black text-sm text-white text-center cursor-pointer" onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})">
@@ -13936,10 +13961,12 @@
             const teamModal = document.getElementById('team-select-modal');
             teamModal.classList.toggle('team-select--ranked', !!isRanked);
             teamModal.classList.remove('hidden');
+            try { syncAurelionMotion(teamModal); } catch (e) {}
         }
 
         function closeTeamSelectModal() {
             document.getElementById('team-select-modal').classList.add('hidden');
+            try { syncAurelionMotion(); } catch (e) {}
         }
 
         function teamPortraitHtml(runtimeData) {
@@ -14308,7 +14335,11 @@
                 : Math.max(0, Math.min(100, (activeEnemy.hp / activeEnemy.maxHp) * 100));
             document.getElementById('enemy-hp-bar').style.width = `${enemyHpPct}%`;
             try { if (window.BattleVfx) window.BattleVfx.syncGhostHp('enemy', enemyHpPct); } catch (e) {}
-            document.getElementById('enemy-svg-container').innerHTML = renderMonsterElement(activeEnemy.imgKey, activeEnemy.name);
+            const enemySvgEl = document.getElementById('enemy-svg-container');
+            if (enemySvgEl && (enemySvgEl.dataset && enemySvgEl.dataset.imgKey === activeEnemy.imgKey && activeEnemy.imgKey === 'season_zhaoyun') === false) {
+                enemySvgEl.innerHTML = renderMonsterElement(activeEnemy.imgKey, activeEnemy.name);
+                if (enemySvgEl.dataset) enemySvgEl.dataset.imgKey = activeEnemy.imgKey || '';
+            }
 
             const enemyElemBadge = document.getElementById('enemy-elem-badge');
             enemyElemBadge.innerText = getElementZh(activeEnemy.element || 'water');
@@ -14320,7 +14351,12 @@
             const playerHpPct = Math.max(0, Math.min(100, (activePlayerMonster.currentHp / activePlayerMonster.maxHp) * 100));
             document.getElementById('player-hp-bar').style.width = `${playerHpPct}%`;
             try { if (window.BattleVfx) window.BattleVfx.syncGhostHp('player', playerHpPct); } catch (e) {}
-            document.getElementById('player-svg-container').innerHTML = renderMonsterElement(activePlayerMonster.imgKey, activePlayerMonster.name);
+            const playerSvgEl = document.getElementById('player-svg-container');
+            if (playerSvgEl && (playerSvgEl.dataset && playerSvgEl.dataset.imgKey === activePlayerMonster.imgKey && activePlayerMonster.imgKey === 'season_zhaoyun') === false) {
+                playerSvgEl.innerHTML = renderMonsterElement(activePlayerMonster.imgKey, activePlayerMonster.name);
+                if (playerSvgEl.dataset) playerSvgEl.dataset.imgKey = activePlayerMonster.imgKey || '';
+            }
+            try { syncAurelionMotion(); } catch (e) {}
 
             const playerElemBadge = document.getElementById('player-elem-badge');
             playerElemBadge.innerText = getElementZh(activePlayerMonster.element || 'fire');
