@@ -17,6 +17,7 @@ const mainHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gsCode = fs.readFileSync(path.join(root, 'sheets-bridge-Code.gs'), 'utf8');
 const blacklistCode = fs.readFileSync(path.join(root, 'unsolvable-blacklist.js'), 'utf8');
 const bankCode = fs.readFileSync(path.join(root, '數學試題庫.js'), 'utf8');
+const wrongNoteCode = fs.readFileSync(path.join(root, 'wrong-note.js'), 'utf8');
 
 let failed = 0;
 function assert(cond, msg) {
@@ -68,26 +69,34 @@ function makeEl(id) {
     querySelectorAll() { return []; },
     getBoundingClientRect() { return { left: 0, top: 0, width: 128, height: 128 }; },
     getContext() {
-      return {
-        fillStyle: '',
-        strokeStyle: '',
-        globalAlpha: 1,
-        lineWidth: 1,
-        lineCap: 'round',
-        lineJoin: 'round',
-        shadowColor: '',
-        shadowBlur: 0,
-        font: '',
-        textAlign: 'center',
-        save() {}, restore() {}, setTransform() {}, clearRect() {},
-        translate() {}, rotate() {}, scale() {},
-        beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
-        quadraticCurveTo() {}, arc() {}, ellipse() {}, fill() {}, stroke() {},
-        fillRect() {}, fillText() {}, setLineDash() {},
-        createRadialGradient() { return { addColorStop() {} }; },
-        createLinearGradient() { return { addColorStop() {} }; },
-        drawImage() {}
-      };
+      if (!el._ctx) {
+        const ctx = {
+          fillStyle: '',
+          strokeStyle: '',
+          globalAlpha: 1,
+          lineWidth: 1,
+          lineCap: 'round',
+          lineJoin: 'round',
+          shadowColor: '',
+          shadowBlur: 0,
+          font: '',
+          textAlign: 'center',
+          drawnImages: [],
+          drawnTexts: [],
+          save() {}, restore() {}, setTransform() {}, clearRect() {},
+          translate() {}, rotate() {}, scale() {},
+          beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
+          quadraticCurveTo() {}, arc() {}, ellipse() {}, fill() {}, stroke() {},
+          fillRect() {},
+          fillText(txt) { ctx.drawnTexts.push(String(txt)); },
+          setLineDash() {},
+          createRadialGradient() { return { addColorStop() {} }; },
+          createLinearGradient() { return { addColorStop() {} }; },
+          drawImage(img) { ctx.drawnImages.push(img); }
+        };
+        el._ctx = ctx;
+      }
+      return el._ctx;
     }
   };
   el.classList = {
@@ -142,6 +151,40 @@ const onloadPos = switchDesertSlice.indexOf('desertFrame.onload');
 const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html'");
 assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before src');
 
+// 1.5 輕量化 WebP 資源與「怪物維持 Emoji」檢查
+const expectedMaps = ['world', 'glacier', 'castle', 'universe', 'lightning', 'forest', 'underwater', 'dock', 'cave', 'volcano'];
+const expectedSprites = [
+  'hero_front_idle', 'hero_front_walk1',
+  'hero_left_idle', 'hero_left_walk1', 'hero_left_walk2',
+  'hero_right_idle', 'hero_right_walk1', 'hero_right_walk2',
+  'hero_back_idle', 'hero_back_walk1', 'hero_back_walk2',
+  'portal', 'chest'
+];
+expectedMaps.forEach((m) => {
+  assert(fs.existsSync(path.join(root, 'rpg/fixed_assets/maps', m + '.webp')), `map WebP exists: ${m}.webp`);
+});
+expectedSprites.forEach((s) => {
+  assert(fs.existsSync(path.join(root, 'rpg/fixed_assets/sprites', s + '.webp')), `sprite WebP exists: ${s}.webp`);
+});
+
+function walkDirFiles(dir) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  fs.readdirSync(dir, { withFileTypes: true }).forEach((ent) => {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...walkDirFiles(full));
+    else out.push(full);
+  });
+  return out;
+}
+const assetFiles = walkDirFiles(path.join(root, 'rpg/fixed_assets'));
+const legacyRaster = assetFiles.filter((f) => /\.(png|jpe?g)$/i.test(f));
+assert(legacyRaster.length === 0, 'zero legacy .jpg/.png files remain under rpg/fixed_assets/');
+const rpgTotalBytes = walkDirFiles(path.join(root, 'rpg')).reduce((s, f) => s + fs.statSync(f).size, 0);
+assert(rpgTotalBytes > 100000 && rpgTotalBytes < 3 * 1024 * 1024, `total rpg/ size under 3.0 MB (${(rpgTotalBytes / 1024 / 1024).toFixed(2)} MB)`);
+assert(!assetFiles.some((f) => /monster/i.test(path.basename(f))), 'zero monster image files exist under rpg/fixed_assets/ (monsters stay Emoji)');
+assert(rpgHtml.includes('eCtx.fillText(currentEnemy.icon') && rpgHtml.includes('ctx.fillText(m.icon'), 'drawBattleSprites & drawSceneMonster keep Emoji rendering');
+
 // =========================================================================
 // 2. RPG 獨立沙盒運行測試
 // =========================================================================
@@ -174,6 +217,7 @@ const rpgSandbox = {
     hidden: false,
     body: makeEl('body'),
     getElementById: getRpgEl,
+    querySelector() { return null; },
     addEventListener(t, fn) {
       if (!rpgListeners['doc:' + t]) rpgListeners['doc:' + t] = [];
       rpgListeners['doc:' + t].push(fn);
@@ -202,10 +246,16 @@ assert(Boolean(dbg), '__rpgDebug hook is exposed');
 assert(rpgPosted.some((m) => m && m.type === 'mmg_rpg_ready'), 'rpg sends mmg_rpg_ready handshake on load');
 assert(dbg.getPlayerGrade() === 6, 'rpg reads ?grade=6 into playerGrade');
 
-// 2.1 全 9 場景、傳送門、寶箱、怪獸、安全水晶合法性
+// 2.1 全 10 場景（大地圖 + 9 秘境含熾炎火山）、傳送門、寶箱 c1–c9、怪獸、安全水晶與商店合法性
+assert(Object.keys(dbg.SCENES).length === 10 && Boolean(dbg.SCENES.VOLCANO), 'SCENES has 10 scenes including VOLCANO');
 assert(dbg.isInsideWalkableRoads(1728, 1170, dbg.SCENES.WORLD), 'WORLD start is walkable');
 assert(dbg.isInsideWalkableRoads(dbg.SAFE_CRYSTAL.x, dbg.SAFE_CRYSTAL.y, dbg.SCENES.CASTLE), 'SAFE_CRYSTAL is on walkable CASTLE road');
 assert(dbg.isInCastleSafeZone(dbg.SAFE_CRYSTAL.x, dbg.SAFE_CRYSTAL.y, dbg.SCENES.CASTLE), 'SAFE_CRYSTAL is inside Castle safe zone');
+assert(dbg.isInsideWalkableRoads(dbg.SUPPLY_SHOP.x, dbg.SUPPLY_SHOP.y, dbg.SCENES.CASTLE), 'SUPPLY_SHOP is on walkable CASTLE road');
+assert(dbg.isInCastleSafeZone(dbg.SUPPLY_SHOP.x, dbg.SUPPLY_SHOP.y, dbg.SCENES.CASTLE), 'SUPPLY_SHOP is inside Castle safe zone');
+const volcanoMonsters = dbg.allMonsters.filter((m) => m.sceneKey === 'VOLCANO');
+assert(volcanoMonsters.length === 2 && volcanoMonsters.every((m) => m.icon && !m.img), 'VOLCANO has 2 Emoji monsters');
+assert(dbg.chests.some((c) => c.id === 'c9' && c.sceneKey === 'VOLCANO' && c.shardType === 'fire'), 'VOLCANO chest c9 drops fire shard');
 
 Object.entries(dbg.SCENES).forEach(([key, sc]) => {
   sc.portals.forEach((p) => {
@@ -382,6 +432,110 @@ for (let g = 1; g <= 6; g++) {
   }
 }
 
+// 2.8 Hero 背面精靈、城堡商店（僅限已存金幣 + 上限 + 戰鬥藥水 + 滿級不秒殺）、解題步驟與 RPG 存檔還原
+dbg.images.pBackIdle.loaded = true;
+dbg.images.pBack1.loaded = true;
+dbg.images.pBack2.loaded = true;
+const gameCanvasCtx = getRpgEl('gameCanvas').getContext('2d');
+gameCanvasCtx.drawnImages.length = 0;
+dbg.player.facing = 'up';
+dbg.player.isMoving = false;
+dbg.drawPlayerSprite(100, 100);
+dbg.player.isMoving = true;
+dbg.player.animFrame = 0;
+dbg.drawPlayerSprite(100, 100);
+dbg.player.animFrame = 2;
+dbg.drawPlayerSprite(100, 100);
+assert(
+  gameCanvasCtx.drawnImages[0] === dbg.images.pBackIdle.img &&
+  gameCanvasCtx.drawnImages[1] === dbg.images.pBack1.img &&
+  gameCanvasCtx.drawnImages[2] === dbg.images.pBack2.img,
+  'facing=up draws hero_back_idle, walk1, walk2 sprites'
+);
+
+// 商店：未存 pendingBag.gold 不可購買；已存金幣購買與上限 (5瓶 / 4級) 正確
+dbg.player.gold = 20;
+dbg.pendingBag.gold = 999;
+dbg.player.potHp = 0;
+dbg.player.potMp = 0;
+dbg.player.wpnLv = 0;
+dbg.player.armLv = 0;
+dbg.recalcDerivedStats({ fullHeal: true });
+assert(!dbg.buySupplyItem('potHp').ok, 'SUPPLY_SHOP rejects purchase when only pendingBag.gold has funds');
+
+dbg.player.gold = 2500;
+for (let i = 0; i < 5; i++) assert(dbg.buySupplyItem('potHp').ok, `buySupplyItem potHp #${i + 1} succeeds`);
+assert(!dbg.buySupplyItem('potHp').ok && dbg.player.potHp === 5, 'potHp caps cleanly at 5');
+for (let i = 0; i < 5; i++) assert(dbg.buySupplyItem('potMp').ok, `buySupplyItem potMp #${i + 1} succeeds`);
+assert(!dbg.buySupplyItem('potMp').ok && dbg.player.potMp === 5, 'potMp caps cleanly at 5');
+for (let i = 0; i < 4; i++) assert(dbg.buySupplyItem('wpn').ok, `buySupplyItem wpn #${i + 1} succeeds`);
+assert(!dbg.buySupplyItem('wpn').ok && dbg.player.wpnLv === 4, 'wpnLv caps cleanly at 4');
+for (let i = 0; i < 4; i++) assert(dbg.buySupplyItem('arm').ok, `buySupplyItem arm #${i + 1} succeeds`);
+assert(!dbg.buySupplyItem('arm').ok && dbg.player.armLv === 4, 'armLv caps cleanly at 4');
+
+// 滿級武器 + 高等級仍受 50% / 40% 防秒殺上限保護
+dbg.player.level = 10;
+dbg.recalcDerivedStats({ fullHeal: true });
+assert(dbg.computePlayerAttackDamage({ maxHp: 60, defStat: 0, isMimic: false }).damage <= 30, 'wpnLv=4 + lv=10 damage on 60HP mob still capped <= 30 (50%)');
+assert(dbg.computePlayerAttackDamage({ maxHp: 125, defStat: 0, isMimic: false }).damage <= 50, 'wpnLv=4 + lv=10 damage on 125HP boss still capped <= 50 (40%)');
+
+// 戰鬥紅/藍藥水與答錯步驟/答對回報
+dbg.switchScene('VOLCANO', 683, 615, 'enter volcano');
+dbg.player.battleCooldown = 0;
+const fireBoss = dbg.allMonsters.find((m) => m.sceneKey === 'VOLCANO' && m.maxHp >= 120);
+fireBoss.respawn();
+dbg.player.hp = Math.max(10, dbg.player.maxHp - 80);
+dbg.player.mp = 5;
+const hpBeforePot = dbg.player.hp;
+const mpBeforePot = dbg.player.mp;
+dbg.triggerBattle(fireBoss);
+getRpgEl('act-potion-hp').dispatch('click');
+assert(dbg.player.potHp === 4 && dbg.player.hp === hpBeforePot + 70, 'act-potion-hp heals +70 HP and decrements potHp');
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+getRpgEl('act-potion-mp').dispatch('click');
+assert(dbg.player.potMp === 4 && dbg.player.mp === mpBeforePot + 25, 'act-potion-mp restores +25 MP and decrements potMp');
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+
+const origRand = Math.random;
+Math.random = () => 0.1;
+try {
+  dbg.setQuestionPool([{
+    id: 'q_v3_step', grade: 6, topic: '分數運算', question: '1/2 + 1/3 = ?',
+    options: ['5/6', '2/5', '1/6', '2/3'], answer: '5/6',
+    steps: ['先通分為分母 6：3/6 + 2/6', '分子相加得 5/6']
+  }]);
+  rpgPosted.length = 0;
+  getRpgEl('act-math-atk').dispatch('click');
+  let qWrongBtn = null;
+  let qRightBtn = null;
+  for (let ci = 0; ci < 4; ci++) {
+    const b = getRpgEl('choice-' + ci);
+    if (b.style.display !== 'none') {
+      if (String(b.innerText).trim() === '5/6') qRightBtn = b;
+      else if (!qWrongBtn) qWrongBtn = b;
+    }
+  }
+  qWrongBtn.onclick();
+  assert(getRpgEl('battle-log').innerText.includes('先通分為分母 6'), 'wrong battle answer renders steps hint in #battle-log');
+  assert(rpgPosted.some((m) => m && m.type === 'mmg_rpg_quiz_result' && m.correct === false && Array.isArray(m.steps) && m.steps.length === 2), 'wrong answer posts mmg_rpg_quiz_result with steps');
+  while (rpgTimers.length > 0) rpgTimers.shift().fn();
+
+  getRpgEl('act-math-atk').dispatch('click');
+  qRightBtn.onclick();
+  assert(rpgPosted.some((m) => m && m.type === 'mmg_rpg_quiz_result' && m.correct === true), 'correct answer posts mmg_rpg_quiz_result(correct: true)');
+  while (rpgTimers.length > 0) rpgTimers.shift().fn();
+} finally {
+  Math.random = origRand;
+  dbg.setQuestionPool([]);
+}
+
+// 存檔狀態還原不得恢復未存背包
+dbg.pendingBag.gold = 777;
+dbg.pendingBag.shards.fire = 3;
+assert(dbg.applySavedRpgState({ lv: 4, exp: 30, gold: 450, hp: 165, mp: 55, potHp: 2, potMp: 1, wpnLv: 2, armLv: 1 }), 'applySavedRpgState restores saved hero fields');
+assert(dbg.player.level === 4 && dbg.player.gold === 450 && dbg.player.wpnLv === 2 && dbg.player.armLv === 1 && dbg.player.hp === 165, 'restored hero fields & max stats match saved values');
+assert(dbg.buildCompactRpgState().pendingBag === undefined && dbg.pendingBag.gold === 777, 'compact rpgState excludes pendingBag & applySavedRpgState leaves pendingBag untouched');
+
 // =========================================================================
 // 3. 主站 index.html 橋接、年級鎖定與每日上限測試
 // =========================================================================
@@ -446,6 +600,7 @@ mainSandbox.addEventListener = function (t, fn) {
 vm.createContext(mainSandbox);
 vm.runInContext(blacklistCode, mainSandbox, { filename: 'unsolvable-blacklist.js' });
 vm.runInContext(bankCode, mainSandbox, { filename: '數學試題庫.js' });
+vm.runInContext(wrongNoteCode, mainSandbox, { filename: 'wrong-note.js' });
 const logicStart = mainHtml.indexOf('<script>', mainHtml.indexOf('<!-- JAVASCRIPT GAME LOGIC -->')) + 8;
 const logicEnd = mainHtml.lastIndexOf('</script>');
 vm.runInContext(mainHtml.slice(logicStart, logicEnd), mainSandbox, { filename: 'index.html' });
@@ -539,8 +694,71 @@ const mergedProfile = mainSandbox.mergeProgressProfiles(
 );
 assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2, 'client mergeProgressProfiles keeps max rpgDaily on same HK date');
 
+// 3.5 熾炎碎片結算、rpgState 持久同步/還原、每日任務 & 錯題本聯動
+setMainCurrentUser({
+  nickname: '測試火系勇者',
+  className: '6A',
+  classNo: 5,
+  isAdmin: false,
+  ssrShards: { fire: 0, water: 0, grass: 0, rock: 0, holy: 0, fight: 0, psy: 0, universal: 0 },
+  dailyMissions: { date: todayStr, progress: { login: 1, training: 0, correct: 0, tower: 0, ranked: 0, temple: 0 }, claimed: {}, paid: {} }
+});
+
+dispatchMainMessage({
+  type: 'mmg_rpg_bank_loot',
+  shards: { fire: 3 },
+  monstersDefeated: 2,
+  mimicsDefeated: 1,
+  rpgState: { lv: 4, exp: 50, gold: 420, hp: 165, mp: 55, potHp: 3, potMp: 2, wpnLv: 2, armLv: 1, uAt: 5000 }
+});
+const fireAck = parentRecvFromMain.pop();
+const fireUser = getMainCurrentUser();
+assert(fireUser.ssrShards.fire === 3 && fireAck.rpgShards.fire === 3, 'fire shard bank credits ssrShards.fire and syncs rpgShards.fire');
+assert(fireUser.rpgState && fireUser.rpgState.lv === 4 && fireUser.rpgState.wpnLv === 2 && fireUser.rpgState.gold === 420, 'bank persists sanitized rpgState onto currentUser');
+
+dispatchMainMessage({
+  type: 'mmg_rpg_sync_state',
+  rpgState: { lv: 6, exp: 90, gold: 610, hp: 190, mp: 70, potHp: 5, potMp: 4, wpnLv: 3, armLv: 2, pendingBag: { gold: 999 }, uAt: 9000 }
+});
+const syncedUser = getMainCurrentUser();
+assert(syncedUser.rpgState.lv === 6 && syncedUser.rpgState.wpnLv === 3 && syncedUser.rpgState.pendingBag === undefined, 'mmg_rpg_sync_state persists hero state and strips unbanked pendingBag');
+
+dispatchMainMessage({ type: 'mmg_rpg_ready' });
+const reloadInit = parentRecvFromMain.pop();
+assert(reloadInit && reloadInit.rpgState && reloadInit.rpgState.lv === 6 && reloadInit.rpgState.gold === 610 && reloadInit.rpgShards.fire === 3, 'mmg_rpg_ready sends persisted rpgState & fire shard back to iframe');
+
+const mergedRpgProf = mainSandbox.mergeProgressProfiles(
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 100, rpgState: { lv: 5, exp: 40, gold: 300, hp: 150, mp: 50, potHp: 1, potMp: 1, wpnLv: 2, armLv: 1, uAt: 1000 } },
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 200, rpgState: { lv: 4, exp: 10, gold: 480, hp: 140, mp: 45, potHp: 4, potMp: 2, wpnLv: 1, armLv: 3, uAt: 2000 } }
+);
+assert(mergedRpgProf.rpgState.lv === 5 && mergedRpgProf.rpgState.wpnLv === 2 && mergedRpgProf.rpgState.armLv === 3 && mergedRpgProf.rpgState.gold === 480 && mergedRpgProf.rpgState.potHp === 4, 'mergeProgressProfiles keeps non-regressing lv/gear & latest uAt wallet/potions');
+assert(mainSandbox.profilesProgressDiffer(
+  { gold: 100, expPacks: 0, ownedMonsters: [], rpgState: { lv: 4, gold: 100, wpnLv: 1, uAt: 1000 } },
+  { gold: 100, expPacks: 0, ownedMonsters: [], rpgState: { lv: 4, gold: 250, wpnLv: 1, uAt: 2000 } }
+), 'profilesProgressDiffer detects rpgState change');
+assert(Boolean(mainSandbox.profileForCloud(syncedUser).rpgState), 'profileForCloud serializes rpgState');
+
+// 學習回饋：答對推進每日答題任務、答錯收入 WrongNote 錯題本
+const prevCorrect = (getMainCurrentUser().dailyMissions.progress.correct || 0);
+dispatchMainMessage({ type: 'mmg_rpg_quiz_result', correct: true, grade: 6, topic: '分數混合' });
+assert(getMainCurrentUser().dailyMissions.progress.correct === prevCorrect + 1, 'mmg_rpg_quiz_result(correct: true) increments dailyMissions.progress.correct');
+
+dispatchMainMessage({
+  type: 'mmg_rpg_quiz_result',
+  correct: false,
+  grade: 6,
+  prompt: '測試火怪分數題：1/2 + 1/3 = ?',
+  userAnswer: '2/5',
+  correctAnswer: '5/6',
+  options: ['5/6', '2/5', '1/6', '2/3'],
+  steps: ['通分分母 6', '3/6 + 2/6 = 5/6'],
+  source: '黃金荒漠 RPG（熾炎火山）'
+});
+const notesAfterWrong = mainSandbox.window.WrongNote.loadNotebook('測試火系勇者');
+assert(notesAfterWrong.length >= 1 && notesAfterWrong[0].prompt.includes('1/2 + 1/3') && notesAfterWrong[0].steps[0] === '通分分母 6', 'mmg_rpg_quiz_result(correct: false) records entry & steps into WrongNote');
+
 // =========================================================================
-// 4. Apps Script 雲端合併 rpgDaily 測試
+// 4. Apps Script 雲端合併 rpgDaily & rpgState 測試
 // =========================================================================
 const gsCtx = {
   console, Date, Math, JSON, Number, String, Boolean, Object, Array, isFinite, RegExp
@@ -565,6 +783,22 @@ const nextDayMerge = gsCtx.reconcileSavedProfileDetailed_(
   'user_rpg1'
 );
 assert(nextDayMerge.profile.rpgDaily.date === '2026-12-10' && nextDayMerge.profile.rpgDaily.total === 0 && nextDayMerge.profile.rpgDaily.universal === 0, 'server resets rpgDaily on new HK date');
+
+// 4.2 雲端合併 rpgState 限幅與防倒退測試
+const rpgStateMerge = gsCtx.reconcileSavedProfileDetailed_(
+  { gold: 100, expPacks: 0, rpgState: { lv: 6, exp: 40, gold: 300, hp: 180, mp: 60, potHp: 2, potMp: 1, wpnLv: 3, armLv: 1, uAt: 1000 } },
+  { gold: 100, expPacks: 0, rpgState: { lv: 4, exp: 10, gold: 999999, hp: 200, mp: 80, potHp: 99, potMp: 2, wpnLv: 99, armLv: 2, uAt: 2000 } },
+  day1,
+  'user_rpg1'
+);
+assert(
+  rpgStateMerge.profile.rpgState.lv === 6 &&
+  rpgStateMerge.profile.rpgState.wpnLv === 4 &&
+  rpgStateMerge.profile.rpgState.armLv === 2 &&
+  rpgStateMerge.profile.rpgState.potHp === 5 &&
+  rpgStateMerge.profile.rpgState.gold === 300 + gsCtx.MAX_SAVE_GOLD_DELTA_,
+  'server reconciles rpgState without level regression and clamps potHp <= 5, gear <= 4, gold delta <= 5000'
+);
 
 if (failed > 0) {
   console.error('desert-rpg-test failed:', failed);
