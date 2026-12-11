@@ -89,6 +89,7 @@ function sanitizeRpgState_(raw) {
     potMp: Math.max(0, Math.min(5, Math.floor(Number(raw.potMp) || 0))),
     wpnLv: Math.max(0, Math.min(4, Math.floor(Number(raw.wpnLv) || 0))),
     armLv: armLv,
+    gender: raw.gender === 'girl' ? 'girl' : (raw.gender === 'boy' ? 'boy' : ''),
     uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
   };
 }
@@ -111,6 +112,7 @@ function mergeRpgState_(storedRaw, incomingRaw) {
     potMp: primary.potMp,
     wpnLv: Math.max(b.wpnLv, n.wpnLv),
     armLv: Math.max(b.armLv, n.armLv),
+    gender: primary.gender || n.gender || b.gender || '',
     uAt: Math.max(b.uAt, n.uAt)
   };
   return sanitizeRpgState_(out);

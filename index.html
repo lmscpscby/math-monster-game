@@ -3805,6 +3805,7 @@
                 potMp: Math.max(0, Math.min(5, Math.floor(Number(raw.potMp) || 0))),
                 wpnLv: Math.max(0, Math.min(4, Math.floor(Number(raw.wpnLv) || 0))),
                 armLv: armLv,
+                gender: raw.gender === 'girl' ? 'girl' : (raw.gender === 'boy' ? 'boy' : ''),
                 uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
             };
         }
@@ -3827,6 +3828,7 @@
                 potMp: primary.potMp,
                 wpnLv: Math.max(l.wpnLv, c.wpnLv),
                 armLv: Math.max(l.armLv, c.armLv),
+                gender: primary.gender || l.gender || c.gender || '',
                 uAt: Math.max(l.uAt, c.uAt)
             });
         }
@@ -3834,7 +3836,7 @@
         function rpgStateFingerprint(p) {
             var n = normalizeRpgState(p && p.rpgState);
             if (!n) return '';
-            return [n.lv, n.exp, n.gold, n.hp, n.mp, n.potHp, n.potMp, n.wpnLv, n.armLv].join(':');
+            return [n.lv, n.exp, n.gold, n.hp, n.mp, n.potHp, n.potMp, n.wpnLv, n.armLv, n.gender || ''].join(':');
         }
         var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
         var dailyMissionsServerManaged = false;
@@ -9073,10 +9075,25 @@
                 const daily = ensureUserRpgDaily(currentUser);
                 const gradeNum = getDesertRpgUserGrade(currentUser);
                 const savedRpgState = normalizeRpgState(currentUser.rpgState);
+                const rs = (currentUser.ranchState && typeof currentUser.ranchState === 'object') ? currentUser.ranchState : {};
+                const ranchGender = rs.gender === 'f' ? 'f' : 'm';
+                const ranchOutfitId = Math.max(0, Math.min(7, Math.floor(Number(rs.outfitId) || 0)));
+                const ranchUnlocked = (Array.isArray(rs.unlockedOutfits) && rs.unlockedOutfits.length)
+                    ? rs.unlockedOutfits.map(function (n) { return Math.max(0, Math.min(7, Math.floor(Number(n) || 0))); })
+                    : [0];
+                if (ranchUnlocked.indexOf(0) === -1) ranchUnlocked.unshift(0);
                 desertFrame.contentWindow.postMessage({
                     type: 'mmg_rpg_init_shards',
                     rpgShards: rpgShardsFromMain(currentUser.ssrShards),
                     rpgState: savedRpgState,
+                    gold: Math.max(0, Math.floor(Number(currentUser.gold) || 0)),
+                    expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)),
+                    ranchAvatar: {
+                        gender: ranchGender,
+                        outfitId: ranchOutfitId,
+                        unlockedOutfits: ranchUnlocked,
+                        isAdmin: currentUser.isAdmin === true
+                    },
                     grade: gradeNum,
                     dailyQuota: {
                         date: daily.date,
@@ -9179,7 +9196,7 @@
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.type !== 'mmg_rpg_ready' && msg.type !== 'mmg_rpg_bank_loot' && msg.type !== 'mmg_rpg_sync_state' && msg.type !== 'mmg_rpg_quiz_result' && msg.type !== 'mmg_rpg_shard_gain') return;
+                if (msg.type !== 'mmg_rpg_ready' && msg.type !== 'mmg_rpg_bank_loot' && msg.type !== 'mmg_rpg_sync_state' && msg.type !== 'mmg_rpg_quiz_result' && msg.type !== 'mmg_rpg_shard_gain' && msg.type !== 'mmg_rpg_spend_gold' && msg.type !== 'mmg_rpg_sync_avatar') return;
                 if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin && ev.origin !== location.origin) return;
                 const desertFrame = document.getElementById('rpg-desert-frame');
                 if (desertFrame && desertFrame.contentWindow && ev.source && ev.source !== desertFrame.contentWindow) return;
@@ -9214,6 +9231,49 @@
                     return;
                 }
 
+                if (msg.type === 'mmg_rpg_sync_avatar') {
+                    const gender = msg.gender === 'f' ? 'f' : 'm';
+                    const reqOutfit = Math.max(0, Math.min(7, Math.floor(Number(msg.outfitId) || 0)));
+                    currentUser.ranchState = (currentUser.ranchState && typeof currentUser.ranchState === 'object') ? currentUser.ranchState : {};
+                    const unlocked = Array.isArray(currentUser.ranchState.unlockedOutfits) ? currentUser.ranchState.unlockedOutfits : [0];
+                    const curOutfit = Math.max(0, Math.min(7, Math.floor(Number(currentUser.ranchState.outfitId) || 0)));
+                    const nextOutfit = (reqOutfit === 0 || currentUser.isAdmin === true || unlocked.indexOf(reqOutfit) !== -1) ? reqOutfit : curOutfit;
+                    currentUser.ranchState.gender = gender;
+                    currentUser.ranchState.outfitId = nextOutfit;
+                    currentUser.ranchState.updatedAt = Date.now();
+                    currentUser.updatedAt = Date.now();
+                    saveCurrentUserData();
+                    return;
+                }
+
+                if (msg.type === 'mmg_rpg_spend_gold') {
+                    const cost = Math.max(0, Math.min(1000, Math.floor(Number(msg.cost) || 0)));
+                    const curGold = Math.max(0, Math.floor(Number(currentUser.gold) || 0));
+                    let ok = false;
+                    if (cost > 0 && curGold >= cost) {
+                        currentUser.gold = curGold - cost;
+                        if (msg.rpgState && typeof msg.rpgState === 'object') {
+                            handleDesertRpgSyncState(msg.rpgState);
+                        }
+                        currentUser.updatedAt = Date.now();
+                        saveCurrentUserData();
+                        if (typeof updateUserDashboardUI === 'function') updateUserDashboardUI();
+                        ok = true;
+                    }
+                    const ackWin = (desertFrame && desertFrame.contentWindow) || ev.source;
+                    if (ackWin && typeof ackWin.postMessage === 'function') {
+                        try {
+                            ackWin.postMessage({
+                                type: 'mmg_rpg_gold_ack',
+                                ok: ok,
+                                gold: Math.max(0, Math.floor(Number(currentUser.gold) || 0)),
+                                expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0))
+                            }, '*');
+                        } catch (e) {}
+                    }
+                    return;
+                }
+
                 if (msg.type === 'mmg_rpg_quiz_result') {
                     handleDesertRpgQuizResult(msg);
                     return;
@@ -9225,14 +9285,29 @@
                         return { shardType: k, amount: shardMap[k] };
                     });
                     const res = creditDesertRpgShards(entries);
+                    const deltaGold = Math.max(0, Math.min(500, Math.floor(Number(msg.gold) || 0)));
+                    const deltaExpPacks = Math.max(0, Math.min(10, Math.floor(Number(msg.expPacks) || 0)));
+                    if (deltaGold > 0) {
+                        currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + deltaGold;
+                    }
+                    if (deltaExpPacks > 0) {
+                        currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + deltaExpPacks;
+                    }
                     if (msg.rpgState && typeof msg.rpgState === 'object') {
                         handleDesertRpgSyncState(msg.rpgState);
                     }
-                    if (res.grantedTotal > 0) {
+                    if (deltaGold > 0 || deltaExpPacks > 0) {
+                        currentUser.updatedAt = Date.now();
+                        saveCurrentUserData();
+                        if (typeof updateUserDashboardUI === 'function') updateUserDashboardUI();
+                    }
+                    if (res.grantedTotal > 0 || deltaGold > 0 || deltaExpPacks > 0) {
                         const parts = Object.keys(res.grantedByMain).map(function (mk) {
                             const meta = SSR_SHARD_META[mk] || { label: mk };
                             return meta.label + ' +' + res.grantedByMain[mk];
                         });
+                        if (deltaGold > 0) parts.push('+' + deltaGold + '金');
+                        if (deltaExpPacks > 0) parts.push('+' + deltaExpPacks + '經驗包');
                         const monCount = Math.max(0, Math.floor(Number(msg.monstersDefeated) || 0));
                         const mimicCount = Math.max(0, Math.floor(Number(msg.mimicsDefeated) || 0));
                         try {
@@ -9240,7 +9315,8 @@
                                 mode: '黃金荒漠RPG',
                                 grade: 'G' + gradeNum,
                                 unit: '城堡聖光水晶結算（擊敗' + monCount + '怪' + (mimicCount ? '/寶箱怪' + mimicCount : '') + '）',
-                                result: '結算獲得 ' + parts.join('、') + '（今日 ' + res.daily.total + '/' + RPG_DAILY_SHARD_CAP + '）'
+                                result: '結算獲得 ' + parts.join('、') + '（今日 ' + res.daily.total + '/' + RPG_DAILY_SHARD_CAP + '）',
+                                goldDelta: deltaGold
                             }));
                         } catch (e) {}
                     }
@@ -9253,6 +9329,10 @@
                                 grantedTotal: res.grantedTotal,
                                 cappedTotal: res.cappedTotal,
                                 grantedByMain: res.grantedByMain,
+                                gold: Math.max(0, Math.floor(Number(currentUser.gold) || 0)),
+                                expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)),
+                                grantedGold: deltaGold,
+                                grantedExpPacks: deltaExpPacks,
                                 dailyQuota: {
                                     date: res.daily.date,
                                     usedTotal: res.daily.total,
