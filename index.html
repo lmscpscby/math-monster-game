@@ -9632,7 +9632,7 @@
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.type !== 'ranch:ready' && msg.type !== 'ranch:sync' && msg.type !== 'ranch:close' && msg.type !== 'ranch:reload' && msg.type !== 'ranch:visitInteract') return;
+                if (msg.type !== 'ranch:ready' && msg.type !== 'ranch:sync' && msg.type !== 'ranch:close' && msg.type !== 'ranch:reload' && msg.type !== 'ranch:visitInteract' && msg.type !== 'ranch:openDesert') return;
                 const rf = document.getElementById('ranch-frame');
                 if (!rf || !rf.contentWindow) return;
                 if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
@@ -9650,6 +9650,11 @@
                     const target = (ranchReturnView === 'desert') ? 'desert' : 'home';
                     ranchReturnView = 'home';
                     switchView(target);
+                    return;
+                }
+                if (msg.type === 'ranch:openDesert') {
+                    ranchReturnView = 'home';
+                    switchView('desert');
                     return;
                 }
                 if (msg.type === 'ranch:visitInteract') {
