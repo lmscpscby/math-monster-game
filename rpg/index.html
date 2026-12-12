@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>王國冒險記：八大秘境與數學決鬥（v4.3）</title>
+  <title>王國冒險記：八大秘境與數學決鬥（v4.4）</title>
   <link rel="icon" href="data:,">
   <style>
     * {
@@ -807,34 +807,182 @@
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
     }
 
-    .mutu-header {
+    .mutu-meta-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 6px;
       margin-bottom: 10px;
+    }
+
+    .mutu-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px 6px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: radial-gradient(ellipse at 50% 85%, rgba(255, 211, 105, 0.14), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(255, 211, 105, 0.25);
+    }
+
+    .mutu-actor {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
+    }
+
+    .mutu-actor.is-speaking {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.05);
+    }
+
+    .mutu-actor.is-listening {
+      opacity: 0.48;
+      transform: scale(0.93);
+      filter: brightness(0.72) saturate(0.75);
     }
 
     .mutu-portrait {
-      width: 78px;
-      height: 92px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 50% 45%, rgba(255, 211, 105, 0.25), rgba(15, 23, 42, 0.92));
-      border: 2px solid #ffd369;
+      width: 112px;
+      height: 136px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 211, 105, 0.26), rgba(15, 23, 42, 0.92));
+      border: 2.5px solid rgba(148, 163, 184, 0.45);
       object-fit: contain;
-      padding: 3px;
+      padding: 4px;
       flex-shrink: 0;
     }
 
+    .mutu-actor--mutu.is-speaking .mutu-portrait {
+      border-color: #ffd369;
+      box-shadow: 0 0 18px rgba(255, 211, 105, 0.55);
+    }
+
+    .mutu-actor--player.is-speaking .mutu-portrait {
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+      background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.24), rgba(15, 23, 42, 0.92));
+    }
+
+    .mutu-actor-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .mutu-actor--mutu.is-speaking .mutu-actor-name {
+      border-color: #ffd369;
+      color: #fef08a;
+    }
+
+    .mutu-actor--player.is-speaking .mutu-actor-name {
+      border-color: #38bdf8;
+      color: #bae6fd;
+    }
+
+    .mutu-dialog.is-quiz-mode .mutu-stage {
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+
+    .mutu-dialog.is-quiz-mode .mutu-portrait {
+      width: 64px;
+      height: 76px;
+    }
+
     .mutu-dialogue-box {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1.5px solid rgba(255, 211, 105, 0.45);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #f1f5f9;
-      white-space: pre-line;
+      position: relative;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid rgba(255, 211, 105, 0.55);
+      border-radius: 14px;
+      padding: 12px 15px 14px;
       margin-bottom: 10px;
+      cursor: pointer;
+      min-height: 98px;
+    }
+
+    .mutu-dialogue-box.is-player-turn {
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+
+    .mutu-box-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mutu-speaker-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid #ffd369;
+      color: #fef08a;
+    }
+
+    .mutu-speaker-tag.is-player {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #bae6fd;
+    }
+
+    .mutu-line-counter {
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .mutu-dialogue-text {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #f8fafc;
+      white-space: pre-line;
+      min-height: 46px;
+      padding-right: 16px;
+    }
+
+    .mutu-tip-banner {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: none;
+    }
+
+    @keyframes mutuCaretBlink {
+      0%, 100% { opacity: 1; transform: translateY(0); }
+      50% { opacity: 0.25; transform: translateY(3px); }
+    }
+
+    .mutu-next-caret {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 13px;
+      color: #ffd369;
+      animation: mutuCaretBlink 0.9s infinite;
+      display: none;
     }
 
     .mutu-choice-grid {
@@ -849,6 +997,9 @@
       .battle-cluster-player { bottom: 6px; left: 6px; }
       .battle-nameplate { width: clamp(175px, 44vw, 240px); }
       .mutu-choice-grid { grid-template-columns: 1fr; }
+      .mutu-portrait { width: 82px; height: 100px; }
+      .mutu-stage { gap: 8px; padding: 8px; }
+      .mutu-dialogue-text { font-size: 13px; }
     }
 
     .battle-e-badges {
@@ -1418,21 +1569,36 @@
       </div>
     </div>
 
-    <!-- 神秘人物：木土老師（每日一次、不扣血挑戰） -->
+    <!-- 神秘人物：木土老師（每日一次、RPG 雙立繪輪替對話＆不扣血挑戰） -->
     <div id="mutu-overlay" role="dialog" aria-modal="true" aria-labelledby="mutu-speaker">
-      <div class="mutu-dialog">
+      <div class="mutu-dialog" id="mutu-dialog-card">
         <div class="help-dialog__header">
           <h3 class="hero-dialog__title" id="mutu-speaker" style="margin-bottom:0;">🧑‍🏫 木土老師</h3>
           <button type="button" class="help-dialog__close-x" id="btn-mutu-close-x" aria-label="關閉對話">✕</button>
         </div>
-        <div class="mutu-header">
-          <img id="mutu-portrait" class="mutu-portrait" src="fixed_assets/sprites/mutu_teacher.webp" alt="木土老師">
-          <div style="flex:1;min-width:0;">
-            <div id="mutu-style-tag" class="battle-tag" style="margin-bottom:6px;">🎓 每日秘境腦力特訓（答錯不扣 HP）</div>
-            <div id="mutu-progress" style="font-size:13px;font-weight:800;color:#ffd369;">連續答對 2 題即贈：💰100金 · 📘3經驗包 · ⚡1萬用碎片</div>
+        <div class="mutu-meta-bar">
+          <div id="mutu-style-tag" class="battle-tag">🎓 每日秘境腦力特訓（答錯不扣 HP）</div>
+          <div id="mutu-progress" style="font-size:12.5px;font-weight:800;color:#ffd369;">連續答對 2 題即贈：💰100金 · 📘3經驗包 · ⚡1萬用碎片</div>
+        </div>
+        <div class="mutu-stage">
+          <div class="mutu-actor mutu-actor--player" id="mutu-actor-player">
+            <img id="mutu-player-portrait" class="mutu-portrait" src="../ranch/assets/summoner_0.webp" alt="玩家召喚師">
+            <div class="mutu-actor-name" id="mutu-player-name">🧙 召喚師</div>
+          </div>
+          <div class="mutu-actor mutu-actor--mutu is-speaking" id="mutu-actor-mutu">
+            <img id="mutu-portrait" class="mutu-portrait" src="fixed_assets/sprites/mutu_teacher.webp" alt="木土老師">
+            <div class="mutu-actor-name">🧑‍🏫 木土老師</div>
           </div>
         </div>
-        <div class="mutu-dialogue-box" id="mutu-dialogue-text"></div>
+        <div class="mutu-dialogue-box" id="mutu-dialogue-box" title="點擊對話框或按空白鍵／Enter 繼續">
+          <div class="mutu-box-meta">
+            <span class="mutu-speaker-tag" id="mutu-speaker-tag">🧑‍🏫 木土老師</span>
+            <span class="mutu-line-counter" id="mutu-line-counter">1 / 4</span>
+          </div>
+          <div class="mutu-dialogue-text" id="mutu-dialogue-text"></div>
+          <div class="mutu-tip-banner" id="mutu-tip-banner"></div>
+          <span class="mutu-next-caret" id="mutu-next-caret">▼</span>
+        </div>
         <div id="mutu-quiz-area" style="display:none;">
           <div class="math-q-card">
             <div class="math-q-topic" id="mutu-q-topic">木土老師特訓題庫</div>
@@ -1446,8 +1612,10 @@
           </div>
         </div>
         <div class="help-dialog__footer" id="mutu-actions" style="margin-top:10px;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="shop-buy-btn" id="btn-mutu-decline" style="min-width:128px;">👋 下次先挑戰</button>
-          <button type="button" class="help-dialog__ok" id="btn-mutu-accept">🧮 接受挑戰</button>
+          <button type="button" class="shop-buy-btn" id="btn-mutu-skip" style="min-width:110px;min-height:44px;display:none;">⏭ 跳過對話</button>
+          <button type="button" class="help-dialog__ok" id="btn-mutu-next" style="min-width:140px;min-height:44px;display:none;">▶ 下一句</button>
+          <button type="button" class="shop-buy-btn" id="btn-mutu-decline" style="min-width:128px;min-height:44px;">👋 下次先挑戰</button>
+          <button type="button" class="help-dialog__ok" id="btn-mutu-accept" style="min-height:44px;">🧮 接受挑戰</button>
         </div>
       </div>
     </div>
@@ -2144,8 +2312,20 @@
     let isRpgDebugMode = urlParams.get('debug') === '1' || autoShowRoads || Boolean(mutuSceneOverride);
 
     window.addEventListener('keydown', (e) => {
+      const openMutuEl = document.getElementById('mutu-overlay');
+      if (
+        openMutuEl &&
+        openMutuEl.classList.contains('is-open') &&
+        mutuSession.phase !== 'quiz' &&
+        (e.code === 'Space' || e.code === 'Enter') &&
+        (mutuSession.isTyping || mutuSession.lineIndex < mutuSession.lines.length - 1)
+      ) {
+        e.preventDefault();
+        if (!e.repeat) advanceMutuDialogue();
+        return;
+      }
       if (e.code === 'Escape') {
-        const mutuEl = document.getElementById('mutu-overlay');
+        const mutuEl = openMutuEl;
         if (mutuEl && mutuEl.classList.contains('is-open')) {
           if (typeof closeMutuOverlay === 'function') closeMutuOverlay(true);
           else mutuEl.classList.remove('is-open');
@@ -4675,38 +4855,101 @@
     }
 
     const MUTU_SPAWN_SPOTS = [
-      { sceneKey: 'VOLCANO',    x: 715, y: 545, title: '山焰島' },
-      { sceneKey: 'UNDERWATER', x: 555, y: 548, title: '深海水底' },
-      { sceneKey: 'LIGHTNING',  x: 685, y: 622, title: '雷電荒野' },
-      { sceneKey: 'UNIVERSE',   x: 965, y: 505, title: '宇宙深空' },
-      { sceneKey: 'FOREST',     x: 845, y: 635, title: '精靈森林' },
-      { sceneKey: 'DOCK',       x: 405, y: 590, title: '格鬥武館' },
-      { sceneKey: 'CAVE',       x: 325, y: 575, title: '晶石岩洞' }
+      { sceneKey: 'VOLCANO',    x: 805,  y: 315, title: '山焰島' },
+      { sceneKey: 'UNDERWATER', x: 342,  y: 325, title: '深海水底' },
+      { sceneKey: 'LIGHTNING',  x: 312,  y: 370, title: '雷電荒野' },
+      { sceneKey: 'UNIVERSE',   x: 414,  y: 198, title: '宇宙深空' },
+      { sceneKey: 'FOREST',     x: 402,  y: 318, title: '精靈森林' },
+      { sceneKey: 'DOCK',       x: 894,  y: 270, title: '格鬥武館' },
+      { sceneKey: 'CAVE',       x: 1014, y: 294, title: '晶石岩洞' }
     ];
 
     const MUTU_DIALOGUES = {
       hero: {
         label: '🔥 熱血冒險風',
-        intro: '木土老師：「喂，前面位勇者！睇你行路有風、眼神又有火，啱啱一定刷咗唔少經驗值啦喎？」\n玩家：「哈哈，算係咁啦！啱啱先搞掂幾隻史萊姆，準備去下一個地圖。」\n木土老師：「醒目！不過喺呢個世界闖蕩，淨係識揮劍同放魔法係唔夠㗎，個腦嘅『算力值』都要一齊升呢先得！嚟，木土老師免費送場腦力特訓畀你——準備好未？數學挑戰，即刻開始！」\n玩家：「嚟就嚟，邊個怕邊個！出題啦！」',
-        fail: '玩家：「哎呀，計錯咗添！爭少少就中㗎喇！」\n木土老師：「冇事冇事！喺 RPG 嘅世界入面，邊個神射手唔係由『Miss』開始練起㗎？今次只係個腦未暖好機啫！呢份貼士你袋穩先，下次返嚟，你實可以一題秒殺佢！」\n玩家：「多謝老師！我返去諗清楚，一陣再嚟挑戰過！」',
-        win: '玩家：「搞掂！答案係咪呢個？」\n木土老師：「靚仔！直頭係教科書級別嘅完美通關！你個腦轉得咁快，我睇連最終大魔王都要驚你三分呀！攞好呢份通關獎勵，帶住呢股氣勢繼續衝，前面冇任何難題難得到你！」\n玩家：「多謝老師！感覺成個人充滿力量呀！」',
-        decline: '玩家：「唔好意思呀老師，我而家趕住去做主線任務，今次唔挑戰住喇。」\n木土老師：「完全冇問題！真正嘅勇者識得分配體力，唔打冇準備嘅仗，呢個都係一種高明嘅戰術！地圖仲好大，你去探索下其他風景先，邊日手痕想練級，木土老師隨時喺原地等你！」\n玩家：「一言為定！得閒我一定返嚟搵你！」'
+        introLines: [
+          { speaker: 'mutu', text: '「喂，前面位勇者！睇你行路有風、眼神又有火，啱啱一定刷咗唔少經驗值啦喎？」' },
+          { speaker: 'player', text: '「哈哈，算係咁啦！一路衝到呢度秘境深處，準備向更強嘅關卡進發。」' },
+          { speaker: 'mutu', text: '「醒目！不過喺呢個世界闖蕩，淨係識揮劍同放魔法係唔夠㗎，個腦嘅『算力值』都要一齊升呢先得！嚟，木土老師免費送場腦力特訓畀你！」' },
+          { speaker: 'player', text: '「嚟就嚟，邊個怕邊個！老師你出題啦！」' }
+        ],
+        midCorrectLine: '「靚仔！咁快就搞掂第 1 題，保持住呢股衝勁，接埋最後呢題就過關領大獎喇！」',
+        failLines: [
+          { speaker: 'player', text: '「哎呀，計錯咗添！爭少少就中㗎喇！」' },
+          { speaker: 'mutu', text: '「冇事冇事！喺 RPG 嘅世界入面，邊個神射手唔係由『Miss』開始練起㗎？呢份解題貼士你袋穩先！」' },
+          { speaker: 'player', text: '「多謝老師！我睇清楚貼士再嚟挑戰過！」' }
+        ],
+        winLines: [
+          { speaker: 'player', text: '「搞掂！兩題全中——呢個答案一定啱晒啦？」' },
+          { speaker: 'mutu', text: '「靚仔！直頭係教科書級別嘅完美通關！你個腦轉得咁快，連大魔王都要驚你三分！攞好呢份獎勵繼續衝啦！」' },
+          { speaker: 'player', text: '「多謝老師！感覺成個人充滿力量呀！」' }
+        ],
+        declineLines: [
+          { speaker: 'player', text: '「唔好意思呀老師，我而家趕住去收集碎片，今次唔挑戰住喇。」' },
+          { speaker: 'mutu', text: '「完全冇問題！真正嘅勇者識得分配體力，唔打冇準備嘅仗都係高明戰術！我會喺秘境深處等你返嚟搵我！」' },
+          { speaker: 'player', text: '「一言為定！得閒我一定返嚟搵你切磋！」' }
+        ]
       },
       pun: {
         label: '😄 諧音幽默風',
-        intro: '木土老師：「企喺度、望過嚟！唔好見我個名叫『木土』，就以為我教書好『木訥』呀，我包保教到你腳踏實『土』、穩陣變強！」\n玩家：「木土老師？個名又幾特別喎，咁你喺度做咩呀？」\n木土老師：「梗係做『腦力補給站』啦！冒險路上成日要計裝備價錢同扣血數，唔識計數好易蝕底㗎。當做個熱身運動，接招啦——題目嚟喇！」\n玩家：「好呀，就睇下我有幾多斤兩！」',
-        fail: '玩家：「唔係掛……呢題有啲難度喎，我個腦好似輕咗機咁。」\n木土老師：「哈哈，睇嚟呢題真係有啲『硬淨』，連木土老師都差啲畀佢絆親！不過唔使灰心，計錯數只係通往正確答案嘅『前置任務』嚟啫。拍拍身上面嘅塵，你嘅潛力值已經偷偷地升咗㗎喇，隨時歡迎返嚟再戰！」\n玩家：「聽你咁講個心即刻舒服晒，等我陣間再嚟報仇！」',
-        win: '玩家：「嘿嘿，好似畀我計到出嚟喎！」\n木土老師：「嘩，咁犀利嘅！本來我仲想留你喺度吹多兩句水，點知你三兩下手勢就破解咗，搞到木土老師連畀貼士嘅機會都冇埋！果然係文武雙全嘅勇者，呢個智慧光環頒畀你，繼續發光發亮啦！」\n玩家：「哈哈，都係老師你出題出得好啫！」',
-        decline: '玩家：「呃……計數呀？我今日想輕鬆下，都係唔玩住喇，哈哈。」\n木土老師：「哈哈，絕對理解！出得嚟冒險都係想放鬆下，無端端見到算術題係好容易令人想撳『逃跑』掣嘅。木土老師唔會強人所難，祝你旅途愉快——不過如果陣間買裝備計唔掂數，記得掛住我呀！」\n玩家：「哈哈，到時一定返嚟向你求救！」'
+        introLines: [
+          { speaker: 'mutu', text: '「企喺度、望過嚟！唔好見我個名叫『木土』，就以為我教書好『木訥』呀，我包保教到你腳踏實『土』、穩陣變強！」' },
+          { speaker: 'player', text: '「木土老師？行到地圖咁入竟然撞到你，咁你喺度做咩呀？」' },
+          { speaker: 'mutu', text: '「梗係做『秘密腦力補給站』啦！買裝備同扣血計唔準好易蝕底㗎。免費連答兩題仲有禮物拎，接招未？」' },
+          { speaker: 'player', text: '「哈哈，又幾抵玩喎！好呀，就睇下我有幾多斤兩！」' }
+        ],
+        midCorrectLine: '「嘩！第一題三兩下手勢就破解咗，差啲連畀貼士嘅機會都冇埋！接埋最後一題啦！」',
+        failLines: [
+          { speaker: 'player', text: '「唔係掛……呢題有啲『硬淨』喎，我個腦好似輕咗機咁。」' },
+          { speaker: 'mutu', text: '「哈哈，連木土老師都差啲畀佢絆親！計錯只係通往滿分嘅『前置任務』，睇完下面貼士，隨時歡迎返嚟再戰！」' },
+          { speaker: 'player', text: '「聽你咁講個心即刻舒服晒，等我即刻再嚟報仇！」' }
+        ],
+        winLines: [
+          { speaker: 'player', text: '「嘿嘿，搞掂晒！睇嚟今日算力狀態大勇喎！」' },
+          { speaker: 'mutu', text: '「嘩，果然係文武雙全嘅勇者，竟然輕鬆連過兩關！呢個智慧光環連同補給大禮一齊頒畀你！」' },
+          { speaker: 'player', text: '「哈哈，多謝老師贈禮，我繼續去掃場先！」' }
+        ],
+        declineLines: [
+          { speaker: 'player', text: '「呃……計數呀？我今日想睇下風景輕鬆下，都係唔玩住喇，哈哈。」' },
+          { speaker: 'mutu', text: '「絕對理解！冒險見到算術題有時係好想撳『逃跑』掣嘅。不過如果陣間買裝備計唔掂數，記得掛住我呀！」' },
+          { speaker: 'player', text: '「哈哈，到時一定返嚟向你求救！」' }
+        ]
       },
       warm: {
         label: '💛 暖心前輩風',
-        intro: '木土老師：「哈囉，旅行者！見你行到身水身汗，不如停低唞一唞先？」\n玩家：「唔該晒呀！呢段路真係行到有啲攰。」\n木土老師：「我呢個人冇乜特別嗜好，最鍾意就係幫路過嘅冒險者出下題、派下福利。放心，答啱有獎，答錯都絕對唔會扣你 HP 嘅！嚟啦，一齊郁下個腦，數學挑戰正式啟動！」\n玩家：「唔扣血咁著數？好，我試下！」',
-        fail: '玩家：「唉，對唔住呀老師，都係計唔到……」\n木土老師：「傻啦，講咩對唔住啫！個腦間唔中打下結，代表佢好努力咁生緊新嘅腦細胞出嚟呀！你肯停低腳步接受挑戰，呢份勇氣本身就已經攞滿分啦。去飲啖藥水休息下先，木土老師永遠喺度幫你打氣！」\n玩家：「多謝你呀木土老師，我唔會放棄㗎！」',
-        win: '玩家：「呼——終於計啱喇！好彩冇放棄！」\n木土老師：「好嘢，我就知你一定得嘅！你睇，只要定一定神慢慢諗，幾複雜嘅謎題都可以迎刃而解。畀啲掌聲自己先啦，你而家個狀態好到不得了，祝你接下來嘅冒險一路順風！」\n玩家：「多謝木土老師，我會繼續加油！」',
-        decline: '玩家：「老師，我個腦今日有啲攰，可唔可以下次先再挑戰？」\n木土老師：「梗係可以啦，跟住自己嘅節奏行最緊要！而家唔想用腦就唔好用住，好好享受眼前嘅冒險時光啦。無論你挑唔挑戰，你都係最棒嘅旅人，隨時想搵人傾下計或者郁下腦，儘管返嚟搵我！」\n玩家：「好暖心呀，多謝老師，遲啲見！」'
+        introLines: [
+          { speaker: 'mutu', text: '「哈囉，勇敢嘅旅行者！行到秘境咁深處，身水身汗，不如停低唞一唞先？」' },
+          { speaker: 'player', text: '「唔該晒呀！呢段路真係行到有啲攰，估唔到呢度仲會遇到老師你。」' },
+          { speaker: 'mutu', text: '「我就係專登揀個靜啲嘅角落幫路過嘅冒險者派福利！放心，答啱兩題有大獎，答錯絕對唔會扣任何 HP 㗎，試下好唔好？」' },
+          { speaker: 'player', text: '「唔扣血又可以熱身？好呀，我試下！」' }
+        ],
+        midCorrectLine: '「做得好好呀！第 1 題輕鬆過關，定一定神睇埋最後呢題就可以拎禮物喇！」',
+        failLines: [
+          { speaker: 'player', text: '「唉，對唔住呀老師，都係計唔到呢題……」' },
+          { speaker: 'mutu', text: '「傻啦，講咩對唔住啫！肯行到嚟呢度嘗試本身就已經攞滿分，你睇下張解題貼士，飲啖水再慢慢試過！」' },
+          { speaker: 'player', text: '「多謝你呀木土老師，聽完真係安心晒！」' }
+        ],
+        winLines: [
+          { speaker: 'player', text: '「呼——終於連啱兩題喇！好彩冇放棄！」' },
+          { speaker: 'mutu', text: '「我就知你一定得嘅！只要定一定神慢慢諗，再深奧嘅謎題都難唔到你。袋好份獎勵，祝你冒險一路順風！」' },
+          { speaker: 'player', text: '「多謝木土老師，我會繼續加油㗎！」' }
+        ],
+        declineLines: [
+          { speaker: 'player', text: '「老師，我個腦今日有啲攰，可唔可以下次先再挑戰？」' },
+          { speaker: 'mutu', text: '「梗係可以啦，跟住自己節奏行最緊要！隨時想搵人傾下計或者免費練下腦，我都喺度幫你打氣！」' },
+          { speaker: 'player', text: '「好暖心呀，多謝老師，遲啲見！」' }
+        ]
       }
     };
+
+    Object.keys(MUTU_DIALOGUES).forEach((k) => {
+      const d = MUTU_DIALOGUES[k];
+      const join = (arr) => arr.map((l) => `${l.speaker === 'mutu' ? '木土老師' : '玩家'}：${l.text}`).join('\n');
+      d.intro = join(d.introLines);
+      d.fail = join(d.failLines);
+      d.win = join(d.winLines);
+      d.decline = join(d.declineLines);
+    });
 
     const MUTU_STYLE_KEYS = ['hero', 'pun', 'warm'];
 
@@ -4732,8 +4975,8 @@
     const mutuState = {
       dateKey: '',
       sceneKey: 'VOLCANO',
-      x: 715,
-      y: 545,
+      x: 805,
+      y: 315,
       claimedToday: false,
       cooldown: 0,
       styleKey: null
@@ -4781,28 +5024,256 @@
     refreshMutuDailyAnchor(getHkDateKey());
 
     const mutuOverlay = document.getElementById('mutu-overlay');
-    const mutuSession = { active: false, phase: 'intro', streak: 0, styleKey: 'hero', qObj: null };
+    const mutuSession = {
+      active: false,
+      phase: 'intro',
+      streak: 0,
+      styleKey: 'hero',
+      qObj: null,
+      lines: [],
+      lineIndex: 0,
+      isTyping: false,
+      fullText: '',
+      tipText: '',
+      showTipAlways: false,
+      typeTimer: null,
+      typeRunId: 0
+    };
 
-    function renderMutuQuestion() {
-      const qObj = generateGradeMathQuestion(playerGrade);
-      mutuSession.qObj = qObj;
+    function clearMutuTypeTimer() {
+      mutuSession.typeRunId += 1;
+      if (mutuSession.typeTimer) {
+        clearTimeout(mutuSession.typeTimer);
+        mutuSession.typeTimer = null;
+      }
+      mutuSession.isTyping = false;
+    }
+
+    function syncMutuPlayerAvatar() {
+      const pImg = document.getElementById('mutu-player-portrait');
+      const pName = document.getElementById('mutu-player-name');
+      if (pImg) {
+        const frames = (typeof getActiveAvatarFrames === 'function') ? getActiveAvatarFrames() : null;
+        const idleSrc = (frames && frames.idle && frames.idle.img && frames.idle.img.src) || '';
+        if (idleSrc) pImg.src = idleSrc;
+      }
+      if (pName) {
+        const cleanName = String((player && player.name) || '召喚師').replace(/（.*?）$/, '').trim() || '召喚師';
+        pName.innerText = `🧙 ${cleanName.slice(0, 14)}`;
+      }
+    }
+
+    function applyMutuSpeakerVisual(speaker, idxStr) {
+      const actorPlayer = document.getElementById('mutu-actor-player');
+      const actorMutu = document.getElementById('mutu-actor-mutu');
+      const spkTag = document.getElementById('mutu-speaker-tag');
+      const boxEl = document.getElementById('mutu-dialogue-box');
+      const cntEl = document.getElementById('mutu-line-counter');
+      const isPlayer = speaker === 'player';
+
+      if (actorPlayer) {
+        actorPlayer.classList.toggle('is-speaking', isPlayer);
+        actorPlayer.classList.toggle('is-listening', !isPlayer);
+      }
+      if (actorMutu) {
+        actorMutu.classList.toggle('is-speaking', !isPlayer);
+        actorMutu.classList.toggle('is-listening', isPlayer);
+      }
+      if (boxEl) boxEl.classList.toggle('is-player-turn', isPlayer);
+      if (spkTag) {
+        spkTag.classList.toggle('is-player', isPlayer);
+        const cleanName = String((player && player.name) || '召喚師').replace(/（.*?）$/, '').trim() || '召喚師';
+        spkTag.innerText = isPlayer ? `🧙 ${cleanName.slice(0, 12)}（你）` : '🧑‍🏫 木土老師';
+      }
+      if (cntEl && idxStr !== undefined) cntEl.innerText = idxStr;
+    }
+
+    function updateMutuDialogueButtons() {
+      const dialogCard = document.getElementById('mutu-dialog-card');
       const quizArea = document.getElementById('mutu-quiz-area');
-      const topicEl = document.getElementById('mutu-q-topic');
-      const textEl = document.getElementById('mutu-q-text');
+      const nextBtn = document.getElementById('btn-mutu-next');
+      const skipBtn = document.getElementById('btn-mutu-skip');
       const acceptBtn = document.getElementById('btn-mutu-accept');
       const declineBtn = document.getElementById('btn-mutu-decline');
+      const caretEl = document.getElementById('mutu-next-caret');
+      const tipEl = document.getElementById('mutu-tip-banner');
+
+      const inQuiz = mutuSession.phase === 'quiz';
+      if (dialogCard) dialogCard.classList.toggle('is-quiz-mode', inQuiz);
+      if (quizArea) quizArea.style.display = inQuiz ? 'block' : 'none';
+
+      if (inQuiz) {
+        if (tipEl) tipEl.style.display = 'none';
+        if (caretEl) caretEl.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
+        if (skipBtn) skipBtn.style.display = 'none';
+        if (acceptBtn) acceptBtn.style.display = 'none';
+        if (declineBtn) {
+          declineBtn.style.display = 'inline-flex';
+          declineBtn.innerText = '👋 休息一陣先';
+        }
+        return;
+      }
+
+      const atLastLine = !mutuSession.lines.length || mutuSession.lineIndex >= mutuSession.lines.length - 1;
+      const showTurnBtns = mutuSession.isTyping || !atLastLine;
+
+      if (tipEl) {
+        const showTip = Boolean(mutuSession.tipText && (mutuSession.showTipAlways || (!mutuSession.isTyping && atLastLine)));
+        tipEl.style.display = showTip ? 'block' : 'none';
+        if (showTip) tipEl.innerText = mutuSession.tipText;
+      }
+      if (caretEl) caretEl.style.display = showTurnBtns && !mutuSession.isTyping ? 'inline' : 'none';
+      if (nextBtn) {
+        nextBtn.style.display = showTurnBtns ? 'inline-flex' : 'none';
+        nextBtn.innerText = '▶ 下一句';
+      }
+      if (skipBtn) skipBtn.style.display = showTurnBtns ? 'inline-flex' : 'none';
+
+      if (showTurnBtns) {
+        if (acceptBtn) acceptBtn.style.display = 'none';
+        if (declineBtn) declineBtn.style.display = 'none';
+      } else if (mutuSession.phase === 'intro') {
+        if (declineBtn) {
+          declineBtn.style.display = 'inline-flex';
+          declineBtn.innerText = '👋 下次先挑戰';
+        }
+        if (acceptBtn) {
+          acceptBtn.style.display = 'inline-flex';
+          acceptBtn.innerText = '🧮 接受挑戰';
+        }
+      } else if (mutuSession.phase === 'fail') {
+        if (declineBtn) {
+          declineBtn.style.display = 'inline-flex';
+          declineBtn.innerText = '👋 下次先挑戰';
+        }
+        if (acceptBtn) {
+          acceptBtn.style.display = 'inline-flex';
+          acceptBtn.innerText = '🔁 再接再厲';
+        }
+      } else if (mutuSession.phase === 'win') {
+        if (acceptBtn) acceptBtn.style.display = 'none';
+        if (declineBtn) {
+          declineBtn.style.display = 'inline-flex';
+          declineBtn.innerText = '🎉 收下禮物繼續冒險';
+        }
+      } else if (mutuSession.phase === 'decline') {
+        if (acceptBtn) acceptBtn.style.display = 'none';
+        if (declineBtn) {
+          declineBtn.style.display = 'inline-flex';
+          declineBtn.innerText = '👋 繼續冒險';
+        }
+      }
+    }
+
+    function renderMutuDialogueTurn(opts) {
+      clearMutuTypeTimer();
+      syncMutuPlayerAvatar();
+      const lines = Array.isArray(mutuSession.lines) ? mutuSession.lines : [];
+      if (!lines.length) {
+        updateMutuDialogueButtons();
+        return;
+      }
+      const idx = Math.max(0, Math.min(lines.length - 1, mutuSession.lineIndex));
+      mutuSession.lineIndex = idx;
+      const line = lines[idx];
+      const speaker = line.speaker === 'player' ? 'player' : 'mutu';
+      const text = String(line.text || '');
+      mutuSession.fullText = text;
+
+      applyMutuSpeakerVisual(speaker, `${idx + 1} / ${lines.length}`);
+
+      const txtEl = document.getElementById('mutu-dialogue-text');
+      if (txtEl) txtEl.dataset.fullText = text;
+
+      const instant = Boolean(opts && opts.instant) || text.length <= 2;
+      if (instant) {
+        if (txtEl) txtEl.innerText = text;
+        mutuSession.isTyping = false;
+        updateMutuDialogueButtons();
+        return;
+      }
+
+      mutuSession.isTyping = true;
+      let shown = 0;
+      const runId = mutuSession.typeRunId;
+      sound.playTone(speaker === 'mutu' ? 420 : 560, 'triangle', 0.04, 0.045);
+      updateMutuDialogueButtons();
+
+      const stepChars = text.length > 48 ? 2 : 1;
+      const tickType = () => {
+        if (!mutuSession.active || !mutuSession.isTyping || mutuSession.typeRunId !== runId) return;
+        shown = Math.min(text.length, shown + stepChars);
+        if (txtEl) txtEl.innerText = text.slice(0, shown);
+        if (shown >= text.length) {
+          mutuSession.isTyping = false;
+          mutuSession.typeTimer = null;
+          updateMutuDialogueButtons();
+        } else {
+          mutuSession.typeTimer = setTimeout(tickType, 22);
+        }
+      };
+      tickType();
+    }
+
+    function startMutuScript(lines, phase, opts) {
+      clearMutuTypeTimer();
+      mutuSession.phase = phase;
+      mutuSession.lines = Array.isArray(lines) ? lines : [];
+      mutuSession.lineIndex = 0;
+      mutuSession.tipText = (opts && opts.tipText) ? String(opts.tipText) : '';
+      mutuSession.showTipAlways = Boolean(opts && opts.showTipAlways);
+      renderMutuDialogueTurn(opts);
+    }
+
+    function advanceMutuDialogue() {
+      if (!mutuSession.active || mutuSession.phase === 'quiz') return false;
+      if (mutuSession.isTyping) {
+        clearMutuTypeTimer();
+        const txtEl = document.getElementById('mutu-dialogue-text');
+        if (txtEl) txtEl.innerText = mutuSession.fullText;
+        updateMutuDialogueButtons();
+        return 'revealed';
+      }
+      if (mutuSession.lineIndex < mutuSession.lines.length - 1) {
+        mutuSession.lineIndex += 1;
+        renderMutuDialogueTurn();
+        return 'advanced';
+      }
+      return 'end';
+    }
+
+    function skipMutuDialogue() {
+      if (!mutuSession.active || mutuSession.phase === 'quiz' || !mutuSession.lines.length) return false;
+      mutuSession.lineIndex = mutuSession.lines.length - 1;
+      renderMutuDialogueTurn({ instant: true });
+      return true;
+    }
+
+    function renderMutuQuestion() {
+      clearMutuTypeTimer();
+      syncMutuPlayerAvatar();
+      const qObj = generateGradeMathQuestion(playerGrade);
+      mutuSession.qObj = qObj;
+      const topicEl = document.getElementById('mutu-q-topic');
+      const textEl = document.getElementById('mutu-q-text');
       const progEl = document.getElementById('mutu-progress');
       if (progEl) {
         progEl.innerText = `第 ${mutuSession.streak + 1} / 2 題（小${qObj.grade}題庫 · 答錯不扣 HP）`;
       }
       if (topicEl) topicEl.innerText = `🎓 小${qObj.grade} · ${qObj.topic || '腦力特訓'}（第 ${mutuSession.streak + 1}/2 題）`;
       if (textEl) textEl.innerText = qObj.question;
-      if (quizArea) quizArea.style.display = 'block';
-      if (acceptBtn) acceptBtn.style.display = 'none';
-      if (declineBtn) {
-        declineBtn.style.display = 'inline-flex';
-        declineBtn.innerText = '👋 休息一陣先';
+
+      const dlg = MUTU_DIALOGUES[mutuSession.styleKey] || MUTU_DIALOGUES.hero;
+      const txtEl = document.getElementById('mutu-dialogue-text');
+      if (txtEl) {
+        txtEl.innerText = mutuSession.streak >= 1
+          ? (dlg.midCorrectLine || '「做得好好！接埋最後呢題就過關領大獎喇！」')
+          : '「準備好未？第 1 題正式出題，慢慢計，答錯唔會扣血！」';
       }
+      applyMutuSpeakerVisual('mutu', `第 ${mutuSession.streak + 1}/2 題`);
+      updateMutuDialogueButtons();
+
       const opts = Array.isArray(qObj.options) ? qObj.options.slice(0, 4) : [];
       for (let i = 0; i < 4; i++) {
         const btn = document.getElementById(`mutu-choice-${i}`);
@@ -4822,25 +5293,17 @@
 
     function completeMutuDailyWin() {
       sound.playVictory();
-      mutuSession.phase = 'win';
       mutuState.claimedToday = true;
       try {
         localStorage.setItem('mmg_rpg_mutu_claimed_date', mutuState.dateKey || getHkDateKey());
       } catch (e) {}
       const dlg = MUTU_DIALOGUES[mutuSession.styleKey] || MUTU_DIALOGUES.hero;
-      const txtEl = document.getElementById('mutu-dialogue-text');
       const progEl = document.getElementById('mutu-progress');
-      const quizArea = document.getElementById('mutu-quiz-area');
-      const acceptBtn = document.getElementById('btn-mutu-accept');
-      const declineBtn = document.getElementById('btn-mutu-decline');
-      if (quizArea) quizArea.style.display = 'none';
-      if (acceptBtn) acceptBtn.style.display = 'none';
-      if (declineBtn) {
-        declineBtn.style.display = 'inline-flex';
-        declineBtn.innerText = '🎉 收下禮物繼續冒險';
-      }
       if (progEl) progEl.innerText = '🏆 挑戰完成！今日禮物已入帳：💰+100金 · 📘+3經驗包 · ⚡+1萬用碎片';
-      if (txtEl) txtEl.innerText = `${dlg.win}\n\n🎁 今日木土老師通關獎勵：💰 金幣 +100、📘 經驗包 +3、⚡ 萬用碎片 +1！`;
+      startMutuScript(dlg.winLines, 'win', {
+        tipText: '🎁 今日木土老師通關獎勵：💰 金幣 +100、📘 經驗包 +3、⚡ 萬用碎片 +1！',
+        showTipAlways: true
+      });
 
       if (window.parent && window.parent !== window) {
         try {
@@ -4873,11 +5336,7 @@
       const ans = String(qObj.answer).trim();
       const chosen = String(chosenVal).trim();
       const dlg = MUTU_DIALOGUES[mutuSession.styleKey] || MUTU_DIALOGUES.hero;
-      const txtEl = document.getElementById('mutu-dialogue-text');
       const progEl = document.getElementById('mutu-progress');
-      const quizArea = document.getElementById('mutu-quiz-area');
-      const acceptBtn = document.getElementById('btn-mutu-accept');
-      const declineBtn = document.getElementById('btn-mutu-decline');
 
       if (chosen === ans) {
         sound.playAttack();
@@ -4886,13 +5345,12 @@
           completeMutuDailyWin();
         } else {
           if (progEl) progEl.innerText = '✨ 答啱第 1 / 2 題！仲差最後 1 題就領到禮物！';
-          if (txtEl) txtEl.innerText = '木土老師拍手讚好：「靚仔！咁快就搞掂第一題，接埋最後呢題就過關領大獎喇！」';
           renderMutuQuestion();
         }
       } else {
         sound.playTone(150, 'sawtooth', 0.25, 0.2);
         const stepsList = Array.isArray(qObj.steps) ? qObj.steps.slice(0, 4).map((s) => String(s)) : [];
-        const hintLine = stepsList.length > 0 ? `\n💡 解題貼士：${stepsList[0]}` : `\n💡 正確答案為 ${ans}`;
+        const hintLine = stepsList.length > 0 ? `💡 解題貼士：${stepsList[0]}` : `💡 正確答案為 ${ans}`;
         try {
           if (window.parent && window.parent !== window) {
             window.parent.postMessage({
@@ -4909,18 +5367,8 @@
           }
         } catch (e) {}
         mutuSession.streak = 0;
-        mutuSession.phase = 'fail';
-        if (quizArea) quizArea.style.display = 'none';
         if (progEl) progEl.innerText = '🛡️ 放心！答錯絕不扣減任何隊員 HP，調整思緒再試！';
-        if (txtEl) txtEl.innerText = `${dlg.fail}${hintLine}`;
-        if (acceptBtn) {
-          acceptBtn.style.display = 'inline-flex';
-          acceptBtn.innerText = '🔁 再接再厲';
-        }
-        if (declineBtn) {
-          declineBtn.style.display = 'inline-flex';
-          declineBtn.innerText = '👋 下次先挑戰';
-        }
+        startMutuScript(dlg.failLines, 'fail', { tipText: hintLine, showTipAlways: true });
       }
     }
 
@@ -4929,7 +5377,6 @@
       clearAllInputKeys();
       const sKey = mutuState.styleKey || MUTU_STYLE_KEYS[0] || 'hero';
       mutuSession.active = true;
-      mutuSession.phase = 'intro';
       mutuSession.streak = 0;
       mutuSession.styleKey = sKey;
       mutuSession.qObj = null;
@@ -4937,43 +5384,20 @@
       const dlg = MUTU_DIALOGUES[sKey] || MUTU_DIALOGUES.hero;
       const tagEl = document.getElementById('mutu-style-tag');
       const progEl = document.getElementById('mutu-progress');
-      const txtEl = document.getElementById('mutu-dialogue-text');
-      const quizArea = document.getElementById('mutu-quiz-area');
-      const acceptBtn = document.getElementById('btn-mutu-accept');
-      const declineBtn = document.getElementById('btn-mutu-decline');
       if (tagEl) tagEl.innerText = `🎓 ${dlg.label} · 今日限時遭遇（答錯不扣 HP）`;
       if (progEl) progEl.innerText = '連續答對 2 題即贈：💰100金 · 📘3經驗包 · ⚡1萬用碎片';
-      if (txtEl) txtEl.innerText = dlg.intro;
-      if (quizArea) quizArea.style.display = 'none';
-      if (acceptBtn) {
-        acceptBtn.style.display = 'inline-flex';
-        acceptBtn.innerText = '🧮 接受挑戰';
-      }
-      if (declineBtn) {
-        declineBtn.style.display = 'inline-flex';
-        declineBtn.innerText = '👋 下次先挑戰';
-      }
+      startMutuScript(dlg.introLines, 'intro');
       if (mutuOverlay) mutuOverlay.classList.add('is-open');
       return true;
     }
 
     function closeMutuOverlay(showDeclineDialogue = false) {
       if (showDeclineDialogue && mutuSession.phase !== 'win' && mutuSession.phase !== 'decline') {
-        mutuSession.phase = 'decline';
         const dlg = MUTU_DIALOGUES[mutuSession.styleKey] || MUTU_DIALOGUES.hero;
-        const txtEl = document.getElementById('mutu-dialogue-text');
-        const quizArea = document.getElementById('mutu-quiz-area');
-        const acceptBtn = document.getElementById('btn-mutu-accept');
-        const declineBtn = document.getElementById('btn-mutu-decline');
-        if (quizArea) quizArea.style.display = 'none';
-        if (acceptBtn) acceptBtn.style.display = 'none';
-        if (declineBtn) {
-          declineBtn.style.display = 'inline-flex';
-          declineBtn.innerText = '👋 繼續冒險';
-        }
-        if (txtEl) txtEl.innerText = dlg.decline;
+        startMutuScript(dlg.declineLines, 'decline');
         return;
       }
+      clearMutuTypeTimer();
       mutuSession.active = false;
       mutuState.cooldown = 5.0;
       if (mutuOverlay) mutuOverlay.classList.remove('is-open');
@@ -4981,13 +5405,23 @@
 
     const btnMutuAccept = document.getElementById('btn-mutu-accept');
     const btnMutuDecline = document.getElementById('btn-mutu-decline');
+    const btnMutuNext = document.getElementById('btn-mutu-next');
+    const btnMutuSkip = document.getElementById('btn-mutu-skip');
+    const mutuDialogueBox = document.getElementById('mutu-dialogue-box');
     const btnMutuCloseX = document.getElementById('btn-mutu-close-x');
+    if (btnMutuNext) {
+      btnMutuNext.addEventListener('click', () => advanceMutuDialogue());
+    }
+    if (btnMutuSkip) {
+      btnMutuSkip.addEventListener('click', () => skipMutuDialogue());
+    }
+    if (mutuDialogueBox) {
+      mutuDialogueBox.addEventListener('click', () => advanceMutuDialogue());
+    }
     if (btnMutuAccept) {
       btnMutuAccept.addEventListener('click', () => {
         mutuSession.phase = 'quiz';
         mutuSession.streak = 0;
-        const txtEl = document.getElementById('mutu-dialogue-text');
-        if (txtEl) txtEl.innerText = `木土老師笑住話：「好！第 1 題準備好未？慢慢計，答錯唔會扣血！」`;
         renderMutuQuestion();
       });
     }
@@ -5013,33 +5447,64 @@
       if (!currentScene || currentScene.id !== mutuState.sceneKey || mutuState.claimedToday) return;
       const sx = mutuState.x - cameraX;
       const sy = mutuState.y - cameraY;
-      const bob = Math.sin(Date.now() * 0.004) * 3;
+      const t = Date.now() * 0.004;
+      const bob = Math.sin(t) * 3;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.4);
+
       ctx.save();
+      const glow = ctx.createRadialGradient(sx, sy - 26, 8, sx, sy - 10, 52);
+      glow.addColorStop(0, 'rgba(253, 224, 71, 0.35)');
+      glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.ellipse(sx, sy + 20, 22, 9, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 211, 105, 0.35)';
+      ctx.arc(sx, sy - 18, 52, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 20, 32, 11, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 20, 36, 13, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.55 + pulse * 0.35})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const dh = 94;
       if (images.mutuTeacher && images.mutuTeacher.loaded) {
         const iw = images.mutuTeacher.img.naturalWidth || 214;
         const ih = images.mutuTeacher.img.naturalHeight || 280;
-        const dh = 62;
         const dw = Math.round(dh * (iw / ih));
-        ctx.drawImage(images.mutuTeacher.img, sx - dw / 2, sy - dh + 20 + bob, dw, dh);
+        ctx.drawImage(images.mutuTeacher.img, sx - dw / 2, sy - dh + 24 + bob, dw, dh);
       } else {
         ctx.fillStyle = '#3b82f6';
         ctx.beginPath();
-        ctx.arc(sx, sy - 6 + bob, 18, 0, Math.PI * 2);
+        ctx.arc(sx, sy - 18 + bob, 24, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = '22px sans-serif';
+        ctx.font = '28px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('🧑‍🏫', sx, sy + 2 + bob);
+        ctx.fillText('🧑‍🏫', sx, sy - 8 + bob);
       }
+
+      const titleText = '🧑‍🏫 木土老師（每日禮遇）';
       ctx.font = 'bold 12px sans-serif';
+      const tw = ctx.measureText(titleText).width + 16;
+      const labelY = sy - dh + 10 + bob;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(sx - tw / 2, labelY - 14, tw, 20, 8);
+      else ctx.rect(sx - tw / 2, labelY - 14, tw, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#ffd369';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fef08a';
-      ctx.shadowColor = '#000';
-      ctx.shadowBlur = 4;
-      ctx.fillText('🧑‍🏫 木土老師（每日禮遇）', sx, sy - 46 + bob);
+      ctx.fillText(titleText, sx, labelY);
       ctx.restore();
     }
 
@@ -5052,7 +5517,7 @@
         const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
         const worldX = cx + Math.round(Math.max(0, Math.min(currentScene.width - canvas.width, camera.x)));
         const worldY = cy + Math.round(Math.max(0, Math.min(currentScene.height - canvas.height, camera.y)));
-        if (Math.hypot(worldX - mutuState.x, worldY - (mutuState.y - 12)) < 48) {
+        if (Math.hypot(worldX - mutuState.x, worldY - (mutuState.y - 24)) < 58) {
           openMutuEncounter();
         }
       });
@@ -5180,7 +5645,7 @@
 
         // 碰觸神秘人物「木土老師」
         if (currentScene.id === mutuState.sceneKey && !mutuState.claimedToday && mutuState.cooldown <= 0 && !inBattle) {
-          if (Math.hypot(player.x - mutuState.x, player.y - mutuState.y) < 50) {
+          if (Math.hypot(player.x - mutuState.x, player.y - mutuState.y) < 56) {
             openMutuEncounter();
           }
         }
@@ -5705,8 +6170,12 @@
       getHkDateKey,
       pickDailyMutuSpot,
       getMutuState: () => mutuState,
+      getMutuSession: () => mutuSession,
       setMutuSceneForTest,
       openMutuEncounter,
+      advanceMutuDialogue,
+      skipMutuDialogue,
+      drawMutuNpc,
       getPlayerTeam: () => playerTeam,
       getActiveTeamIndex: () => activeTeamIndex,
       applyBattleTeam,
