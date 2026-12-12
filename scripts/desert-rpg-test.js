@@ -88,7 +88,7 @@ function makeEl(id) {
           translate() {}, rotate() {},
           scale(sx, sy) { ctx.scales.push({ sx, sy }); },
           beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
-          quadraticCurveTo() {}, arc() {}, ellipse() {}, fill() {}, stroke() {},
+          quadraticCurveTo() {}, arc() {}, ellipse() {}, clip() {}, fill() {}, stroke() {},
           fillRect() {},
           fillText(txt) { ctx.drawnTexts.push(String(txt)); },
           setLineDash() {},
@@ -150,18 +150,30 @@ assert(mainHtml.includes("onclick=\"switchView('desert')\"") && mainHtml.include
 const switchDesertIdx = mainHtml.indexOf("if (viewName === 'desert')");
 const switchDesertSlice = mainHtml.slice(switchDesertIdx, switchDesertIdx + 600);
 const onloadPos = switchDesertSlice.indexOf('desertFrame.onload');
-const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.1'");
-assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.1 src');
+const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.2'");
+assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.2 src');
 
-// 1.5 輕量化 WebP 資源與 17 隻 Q 版像素怪獸檢查（無冰川、無舊版男女立繪）
+// 1.5 輕量化 WebP 資源與 18 隻 Q 版像素怪獸檢查（含寶箱怪與木土老師，無冰川）
 const expectedMaps = ['world', 'castle', 'universe', 'lightning', 'forest', 'underwater', 'dock', 'cave', 'volcano'];
-const expectedSprites = ['portal', 'chest'];
+const expectedSprites = ['portal', 'chest', 'mutu_teacher'];
 expectedMaps.forEach((m) => {
   assert(fs.existsSync(path.join(root, 'rpg/fixed_assets/maps', m + '.webp')), `map WebP exists: ${m}.webp`);
 });
 assert(!fs.existsSync(path.join(root, 'rpg/fixed_assets/maps/glacier.webp')), 'legacy glacier.webp removed cleanly');
 expectedSprites.forEach((s) => {
   assert(fs.existsSync(path.join(root, 'rpg/fixed_assets/sprites', s + '.webp')), `sprite WebP exists: ${s}.webp`);
+});
+[
+  'assets/bg/ui-battle-nameplate.png',
+  'assets/bg/ui-battle-avatar-frame.png',
+  'assets/bg/ui-battle-stage-bg-1920.jpg',
+  'assets/bg/ui-battle-stage-bg-volcano-1920.webp',
+  'assets/bg/ui-battle-stage-bg-forest-1920.webp',
+  'assets/bg/ui-battle-stage-bg-water-1920.jpg',
+  'assets/bg/ui-battle-stage-bg-thunder-1920.webp',
+  'assets/bg/ui-battle-stage-bg-arena-1920.webp'
+].forEach((rel) => {
+  assert(fs.existsSync(path.join(root, rel)), `training-ground battle asset exists: ${rel}`);
 });
 
 function walkDirFiles(dir) {
@@ -182,16 +194,23 @@ assert(legacyRaster.length === 0, 'zero legacy .jpg/.png files remain under rpg/
 const rpgTotalBytes = walkDirFiles(path.join(root, 'rpg')).reduce((s, f) => s + fs.statSync(f).size, 0);
 assert(rpgTotalBytes > 100000 && rpgTotalBytes < 3 * 1024 * 1024, `total rpg/ size under 3.0 MB (${(rpgTotalBytes / 1024 / 1024).toFixed(2)} MB)`);
 const monsterAssetFiles = walkDirFiles(path.join(root, 'rpg/fixed_assets/monsters')).filter((f) => /^mon_.*\.webp$/.test(path.basename(f)));
-assert(monsterAssetFiles.length === 17, `17 Q-version monster WebPs exist under rpg/fixed_assets/monsters/ (${monsterAssetFiles.length})`);
+assert(monsterAssetFiles.length === 18 && monsterAssetFiles.some((f) => path.basename(f) === 'mon_mimic.webp'), `18 Q-version monster WebPs exist under rpg/fixed_assets/monsters/ including mon_mimic.webp (${monsterAssetFiles.length})`);
 assert(rpgHtml.includes('images[m.imgKey]') && rpgHtml.includes('images[currentEnemy.imgKey]'), 'drawSceneMonster & drawBattleSprites use Q-version monster WebP sprites');
-assert(rpgHtml.includes('!currentEnemy.isMimic') && rpgHtml.includes('eCtx.fillText(currentEnemy.icon'), 'Mimic battle keeps Emoji fallback');
+assert(rpgHtml.includes("imgKey: 'monMimic'") && rpgHtml.includes('eCtx.fillText((currentEnemy && currentEnemy.icon)'), 'Mimic uses Q-version monMimic sprite with Emoji fallback');
 assert(
   rpgHtml.includes('DEFAULT_DEMO_TEAM') &&
   rpgHtml.includes('battle-team-strip') &&
   rpgHtml.includes('hud-team-pill') &&
   rpgHtml.includes('isFootprintWalkable') &&
-  rpgHtml.includes('debugRoads'),
-  'rpg/index.html contains v4.1 6-card relay UI, isFootprintWalkable & debugRoads'
+  rpgHtml.includes('debugRoads') &&
+  rpgHtml.includes('battle-stage') &&
+  rpgHtml.includes('SCENE_BATTLE_BG_MAP') &&
+  rpgHtml.includes('ui-battle-nameplate.png') &&
+  rpgHtml.includes('ui-battle-avatar-frame.png') &&
+  rpgHtml.includes('ranch-portal-overlay') &&
+  rpgHtml.includes('mutu-overlay') &&
+  rpgHtml.includes('MUTU_SPAWN_SPOTS'),
+  'rpg/index.html contains v4.2 training battle stage, Ranch portal, Mutu Teacher NPC, 6-card relay UI, isFootprintWalkable & debugRoads'
 );
 [
   'assets/monsters/classic/火寶寶.png',
@@ -277,7 +296,9 @@ dbg.RANCH_OUTFITS.forEach((o) => {
   });
 });
 
-assert(dbg.isInsideWalkableRoads(1728, 1170, dbg.SCENES.WORLD), 'WORLD start is walkable');
+assert(dbg.SCENES.WORLD.width === 2688 && dbg.SCENES.WORLD.height === 1512, 'WORLD map updated to 2688x1512 pixel edition');
+assert(dbg.SCENES.WORLD.portals.length === 9 && dbg.SCENES.WORLD.portals.some((p) => p.target === 'RANCH'), 'WORLD has 9 portals including protagonist farm RANCH gate');
+assert(dbg.isInsideWalkableRoads(1560, 885, dbg.SCENES.WORLD) && dbg.isFootprintWalkable(1560, 885, dbg.SCENES.WORLD, 8), 'WORLD spawn (1560, 885) is walkable');
 assert(dbg.isInsideWalkableRoads(dbg.SAFE_CRYSTAL.x, dbg.SAFE_CRYSTAL.y, dbg.SCENES.CASTLE), 'SAFE_CRYSTAL is on walkable CASTLE road');
 assert(dbg.isInCastleSafeZone(dbg.SAFE_CRYSTAL.x, dbg.SAFE_CRYSTAL.y, dbg.SCENES.CASTLE), 'SAFE_CRYSTAL is inside Castle safe zone');
 assert(dbg.isInsideWalkableRoads(dbg.SUPPLY_SHOP.x, dbg.SUPPLY_SHOP.y, dbg.SCENES.CASTLE), 'SUPPLY_SHOP is on walkable CASTLE road');
@@ -296,7 +317,8 @@ const volcanoMonsters = dbg.allMonsters.filter((m) => m.sceneKey === 'VOLCANO');
 assert(volcanoMonsters.length === 2 && volcanoMonsters.some((m) => m.name === '熾炎黑甲騎士') && volcanoMonsters.some((m) => m.name === '熔岩烈焰魔龍'), 'VOLCANO has expected 2 monsters');
 assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VOLCANO monsters spawn > 180px from arrival (775, 595)');
 
-// 12px 網格含人物腳底防夾 (pad=8) BFS 全連通檢查（所有傳送門、寶箱、怪獸、聖光水晶、商店皆可從登場點走到）
+// 12px 網格含人物腳底防夾 (pad=8) BFS 全連通檢查（所有傳送門、寶箱、怪獸、木土老師、聖光水晶、商店皆可從登場點走到）
+assert(dbg.MUTU_SPAWN_SPOTS.length === 7, 'MUTU_SPAWN_SPOTS covers all 7 adventure realms');
 (function assertAllScenesBfsConnected() {
   const STEP = 12;
   Object.entries(dbg.SCENES).forEach(([key, sc]) => {
@@ -328,7 +350,7 @@ assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VO
       }
       return best;
     };
-    const startPt = key === 'WORLD' ? [1728, 1170] : [sc.portals[0].x, sc.portals[0].y];
+    const startPt = sc.spawn ? [sc.spawn.x, sc.spawn.y] : [sc.portals[0].x, sc.portals[0].y];
     const startCell = findCell(startPt[0], startPt[1]);
     assert(Boolean(startCell), `${key} arrival point is footprint-walkable on 12px grid`);
     const visited = new Uint8Array(cols * rows);
@@ -359,10 +381,18 @@ assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VO
     };
     sc.portals.forEach((p) => {
       checkReachable(`portal->${p.target}`, p.x, p.y);
-      assert(dbg.isFootprintWalkable(p.destX, p.destY, dbg.SCENES[p.target], 8), `${key}->${p.target} dest footprint-walkable (pad=8)`);
+      const destScene = p.target === 'RANCH' ? dbg.SCENES.WORLD : dbg.SCENES[p.target];
+      assert(Boolean(destScene) && dbg.isFootprintWalkable(p.destX, p.destY, destScene, 8), `${key}->${p.target} dest footprint-walkable (pad=8)`);
     });
     dbg.chests.filter((c) => c.sceneKey === key).forEach((c) => checkReachable(`chest ${c.id}`, c.x, c.y));
     dbg.allMonsters.filter((m) => m.sceneKey === key).forEach((m) => checkReachable(`monster ${m.name}`, m.x, m.y));
+    dbg.MUTU_SPAWN_SPOTS.filter((sp) => sp.sceneKey === key).forEach((sp) => {
+      checkReachable('MUTU_NPC', sp.x, sp.y);
+      dbg.allMonsters.filter((m) => m.sceneKey === key).forEach((m) => {
+        const dist = Math.hypot(m.x - sp.x, m.y - sp.y);
+        assert(dist > 180, `${key} Mutu spot (${sp.x},${sp.y}) is > 180px from ${m.name} (${dist.toFixed(1)})`);
+      });
+    });
     if (dbg.SAFE_CRYSTAL.sceneKey === key) checkReachable('SAFE_CRYSTAL', dbg.SAFE_CRYSTAL.x, dbg.SAFE_CRYSTAL.y);
     if (dbg.SUPPLY_SHOP.sceneKey === key) checkReachable('SUPPLY_SHOP', dbg.SUPPLY_SHOP.x, dbg.SUPPLY_SHOP.y);
   });
@@ -370,6 +400,7 @@ assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VO
 
 assert(dbg.isFootprintWalkable(255, 380, dbg.SCENES.FOREST, 8), 'FOREST chest c5 clearing (255,380) is footprint-walkable (pad=8)');
 [
+  ['WORLD', 1315, 725, 'WORLD farmhouse interior'],
   ['VOLCANO', 528, 432, 'VOLCANO house'],
   ['VOLCANO', 340, 290, 'VOLCANO shop/inn roof'],
   ['UNIVERSE', 332, 280, 'UNIVERSE table'],
@@ -745,6 +776,130 @@ try {
   dbg.setQuestionPool([]);
 }
 
+// 2.9 v4.2 訓練場風格戰鬥背景、Q版寶箱怪、農莊傳送門與木土老師每日遭遇
+assert(dbg.images.monMimic && dbg.images.mutuTeacher, 'images registry includes monMimic and mutuTeacher');
+assert(mimicRes && mimicRes.enemy && mimicRes.enemy.imgKey === 'monMimic', 'Mimic ambush uses Q-version monMimic imgKey');
+
+dbg.healFullTeam();
+dbg.switchScene('VOLCANO', 775, 595, 'v42 stage volcano');
+dbg.player.battleCooldown = 0;
+fireBoss.respawn();
+dbg.triggerBattle(fireBoss);
+assert(
+  String(getRpgEl('battle-stage').style.backgroundImage || '').includes('ui-battle-stage-bg-volcano-1920.webp'),
+  'VOLCANO battle sets #battle-stage backgroundImage to training-ground volcano backdrop'
+);
+dbg.nextRunForceSuccess = true;
+getRpgEl('act-run').dispatch('click');
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+
+const castleTestMob = dbg.allMonsters.find((m) => m.sceneKey === 'CASTLE');
+assert(Boolean(castleTestMob), 'found CASTLE monster for #battle-stage swap test');
+dbg.switchScene('CASTLE', 600, 470, 'v42 stage castle');
+dbg.player.battleCooldown = 0;
+castleTestMob.respawn();
+dbg.triggerBattle(castleTestMob);
+assert(
+  String(getRpgEl('battle-stage').style.backgroundImage || '').includes('ui-battle-stage-bg-1920.jpg'),
+  'CASTLE battle swaps #battle-stage backgroundImage to ui-battle-stage-bg-1920.jpg'
+);
+dbg.nextRunForceSuccess = true;
+getRpgEl('act-run').dispatch('click');
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+assert(dbg.getBattleState().inBattle === false, 'cleanly exited battle before testing Ranch portal & Mutu NPC');
+
+// 主角農莊 -> 小小休憩區傳送彈窗與未存戰利品警示
+dbg.switchScene('WORLD', 1560, 885, 'back to world farm');
+dbg.pendingBag.shards.fire = 2;
+dbg.pendingBag.gold = 90;
+dbg.openRanchPortalModal();
+assert(getRpgEl('ranch-portal-overlay').classList.contains('is-open'), 'openRanchPortalModal opens #ranch-portal-overlay');
+assert(getRpgEl('ranch-portal-warn').style.display === 'block' && getRpgEl('ranch-portal-warn').innerText.includes('未存戰利品'), 'Ranch portal warns player when pendingBag has unbanked loot');
+rpgPosted.length = 0;
+getRpgEl('btn-ranch-enter').dispatch('click');
+assert(rpgPosted.some((m) => m && m.type === 'mmg_rpg_open_ranch'), '#btn-ranch-enter posts mmg_rpg_open_ranch to parent');
+dbg.openRanchPortalModal();
+dbg.closeRanchPortalModal(true);
+assert(!getRpgEl('ranch-portal-overlay').classList.contains('is-open'), 'closeRanchPortalModal closes #ranch-portal-overlay');
+Object.keys(dbg.pendingBag.shards).forEach((k) => { dbg.pendingBag.shards[k] = 0; });
+dbg.pendingBag.gold = 0;
+dbg.pendingBag.expPacks = 0;
+
+// 木土老師：3 種粵語對話、同一HK日決定性落點、拒絕不領獎、答錯 0 扣血、連對 2 題發送 claim 與 ack 同步
+assert(
+  dbg.MUTU_DIALOGUES && dbg.MUTU_DIALOGUES.hero && dbg.MUTU_DIALOGUES.pun && dbg.MUTU_DIALOGUES.warm,
+  'MUTU_DIALOGUES provides hero, pun & warm Cantonese dialogue sets'
+);
+const spotA = dbg.pickDailyMutuSpot('2026-12-12');
+const spotB = dbg.pickDailyMutuSpot('2026-12-12');
+assert(spotA && spotB && spotA.sceneKey === spotB.sceneKey && spotA.x === spotB.x, 'pickDailyMutuSpot is deterministic for a given HK dateKey');
+
+dbg.setMutuSceneForTest('VOLCANO', false);
+assert(dbg.openMutuEncounter() === true && getRpgEl('mutu-overlay').classList.contains('is-open'), 'openMutuEncounter opens #mutu-overlay');
+getRpgEl('btn-mutu-decline').dispatch('click');
+assert(getRpgEl('mutu-overlay').classList.contains('is-open') && dbg.getMutuState().claimedToday === false, 'first decline click shows farewell dialogue without claiming');
+getRpgEl('btn-mutu-decline').dispatch('click');
+assert(!getRpgEl('mutu-overlay').classList.contains('is-open') && dbg.getMutuState().claimedToday === false, 'second decline click closes #mutu-overlay cleanly');
+
+const randOrigMutu = Math.random;
+Math.random = () => 0.1;
+try {
+  dbg.setQuestionPool([{
+    id: 'q_mutu_test', grade: 6, topic: '分數挑戰', question: '1/2 + 1/4 = ?',
+    options: ['3/4', '1/3', '2/6', '1/6'], answer: '3/4',
+    steps: ['先通分為分母 4：2/4 + 1/4', '分子相加得 3/4']
+  }]);
+  dbg.setMutuSceneForTest('VOLCANO', false);
+  dbg.openMutuEncounter();
+  const teamHpBeforeWrong = dbg.getPlayerTeam().map((c) => c.hp);
+  getRpgEl('btn-mutu-accept').dispatch('click');
+  let mWrongBtn = null;
+  let mRightBtn = null;
+  for (let ci = 0; ci < 4; ci++) {
+    const b = getRpgEl('mutu-choice-' + ci);
+    if (b.style.display !== 'none') {
+      if (String(b.innerText).trim() === '3/4') mRightBtn = b;
+      else if (!mWrongBtn) mWrongBtn = b;
+    }
+  }
+  assert(Boolean(mWrongBtn) && Boolean(mRightBtn), 'Mutu challenge rendered right and wrong option buttons');
+  mWrongBtn.onclick();
+  const teamHpAfterWrong = dbg.getPlayerTeam().map((c) => c.hp);
+  assert(teamHpAfterWrong.every((hp, idx) => hp === teamHpBeforeWrong[idx]), 'Mutu wrong answer deals 0 HP damage to all 6 team cards');
+  assert(dbg.getMutuState().claimedToday === false && Object.values(dbg.MUTU_DIALOGUES).some((d) => getRpgEl('mutu-dialogue-text').innerText.includes(d.fail)), 'Mutu wrong answer shows fail encouragement & keeps claimedToday=false');
+
+  rpgPosted.length = 0;
+  getRpgEl('btn-mutu-accept').dispatch('click');
+  mRightBtn.onclick();
+  assert(dbg.getMutuState().claimedToday === false, 'Mutu question 1/2 right leaves claimedToday=false until 2nd question');
+  let mRightBtn2 = null;
+  for (let ci = 0; ci < 4; ci++) {
+    const b = getRpgEl('mutu-choice-' + ci);
+    if (b.style.display !== 'none' && String(b.innerText).trim() === '3/4') { mRightBtn2 = b; break; }
+  }
+  assert(Boolean(mRightBtn2), 'Mutu question 2/2 rendered right option');
+  mRightBtn2.onclick();
+  assert(dbg.getMutuState().claimedToday === true, '2 consecutive correct answers mark Mutu claimedToday=true');
+  assert(rpgPosted.some((m) => m && m.type === 'mmg_rpg_mutu_claim'), 'Mutu completion posts mmg_rpg_mutu_claim to parent');
+  assert(getRpgEl('mutu-dialogue-text').innerText.includes('木土老師'), 'Mutu completion shows win dialogue & reward summary');
+  getRpgEl('btn-mutu-close-x').dispatch('click');
+
+  dbg.applyMutuAck({
+    claimed: true,
+    gold: 1500,
+    expPacks: 10,
+    rpgShards: { lightning: 4 },
+    dailyQuota: { date: '2026-12-12', usedTotal: 0, maxTotal: 10, usedUniversal: 0, maxUniversal: 2, mutuClaimed: true }
+  });
+  assert(
+    dbg.player.gold === 1500 && dbg.player.expPacks === 10 && dbg.player.shards.lightning === 4 && dbg.getMutuState().claimedToday === true,
+    'applyMutuAck syncs main-site gold, expPacks, universal shards & claimedToday'
+  );
+} finally {
+  Math.random = randOrigMutu;
+  dbg.setQuestionPool([]);
+}
+
 // =========================================================================
 // 3. 主站 index.html 橋接、年級鎖定與每日上限測試
 // =========================================================================
@@ -763,6 +918,11 @@ const mainFrameObj = getMainEl('rpg-desert-frame');
 mainFrameObj.contentWindow = {
   focus() {},
   postMessage(payload) { parentRecvFromMain.push(payload); }
+};
+const mainRanchFrameObj = getMainEl('ranch-frame');
+mainRanchFrameObj.contentWindow = {
+  focus() {},
+  postMessage() {}
 };
 
 const mainSandbox = {
@@ -939,10 +1099,55 @@ assert(getMainCurrentUser().ssrShards.rock === 0, 'legacy mmg_rpg_shard_gain can
 // 3.4 mergeProgressProfiles 合併 rpgDaily（同日取 max 並限幅 10/2）
 const todayStr = mainSandbox.getRpgTodayKey();
 const mergedProfile = mainSandbox.mergeProgressProfiles(
-  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 200, rpgDaily: { date: todayStr, total: 7, universal: 1 } },
-  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 100, rpgDaily: { date: todayStr, total: 9, universal: 2 } }
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 200, rpgDaily: { date: todayStr, total: 7, universal: 1, mutuClaimed: true } },
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 100, rpgDaily: { date: todayStr, total: 9, universal: 2, mutuClaimed: false } }
 );
-assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2, 'client mergeProgressProfiles keeps max rpgDaily on same HK date');
+assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2 && mergedProfile.rpgDaily.mutuClaimed === true, 'client mergeProgressProfiles keeps max rpgDaily and mutuClaimed=true on same HK date');
+
+// 3.4b v4.2 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
+mainSandbox.switchView('desert');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.2' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.2');
+
+dispatchMainMessage({ type: 'mmg_rpg_open_ranch', rpgState: { lv: 1, gold: 30, wpnLv: 0, armLv: 0, potHp: 1, potMp: 0, gender: 'm', uAt: 4000 } });
+assert(mainRanchFrameObj.src === 'ranch/index.html' && mainFrameObj.src === 'about:blank', 'mmg_rpg_open_ranch switches to ranch view and unloads desert iframe');
+
+dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
+assert(mainFrameObj.src === 'rpg/index.html?v=4.2' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
+
+// 從主站大廳直接進入小小休憩區再關閉，仍應回到主站大廳 (home) 而非沙漠
+mainSandbox.switchView('ranch');
+assert(mainRanchFrameObj.src === 'ranch/index.html', 'direct switchView(ranch) loads ranch/index.html');
+dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
+assert(mainRanchFrameObj.src === 'about:blank' && mainFrameObj.src === 'about:blank', 'ranch:close after direct switchView(ranch) returns home cleanly (not desert)');
+
+// 木土老師每日領獎 1 次（+100金 +3經驗包 +1萬用碎片 + 1筆教師報表），同日重複領取拒絕
+const mutuGoldBefore = getMainCurrentUser().gold;
+const mutuPacksBefore = getMainCurrentUser().expPacks;
+const mutuUnivBefore = getMainCurrentUser().ssrShards.universal;
+const mutuReportsBefore = teacherReports.length;
+
+dispatchMainMessage({ type: 'mmg_rpg_mutu_claim', rpgState: { lv: 1, gold: mutuGoldBefore, gender: 'f', uAt: 5000 } });
+const mutuAck1 = parentRecvFromMain.pop();
+assert(
+  mutuAck1 && mutuAck1.type === 'mmg_rpg_mutu_ack' && mutuAck1.claimed === true && mutuAck1.alreadyClaimed === false &&
+  getMainCurrentUser().gold === mutuGoldBefore + 100 &&
+  getMainCurrentUser().expPacks === mutuPacksBefore + 3 &&
+  getMainCurrentUser().ssrShards.universal === mutuUnivBefore + 1 &&
+  getMainCurrentUser().rpgDaily.mutuClaimed === true &&
+  teacherReports.length === mutuReportsBefore + 1,
+  'first daily mmg_rpg_mutu_claim grants +100 gold, +3 expPacks, +1 universal shard & logs teacher sheet'
+);
+
+dispatchMainMessage({ type: 'mmg_rpg_mutu_claim' });
+const mutuAck2 = parentRecvFromMain.pop();
+assert(
+  mutuAck2 && mutuAck2.type === 'mmg_rpg_mutu_ack' && mutuAck2.claimed === false && mutuAck2.alreadyClaimed === true &&
+  getMainCurrentUser().gold === mutuGoldBefore + 100 &&
+  getMainCurrentUser().expPacks === mutuPacksBefore + 3 &&
+  getMainCurrentUser().ssrShards.universal === mutuUnivBefore + 1 &&
+  teacherReports.length === mutuReportsBefore + 1,
+  'duplicate same-day mmg_rpg_mutu_claim is rejected with zero extra rewards or teacher logs'
+);
 
 // 3.5 熾炎碎片結算、rpgState 持久同步/還原、每日任務 & 錯題本聯動
 setMainCurrentUser({
@@ -1019,20 +1224,20 @@ vm.runInContext(gsCode, gsCtx, { filename: 'sheets-bridge-Code.gs' });
 const day1 = new Date('2026-12-09T10:00:00Z'); // 18:00 HKT Dec 9
 const day2 = new Date('2026-12-10T10:00:00Z'); // 18:00 HKT Dec 10
 const sameDayMerge = gsCtx.reconcileSavedProfileDetailed_(
-  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 6, universal: 2 } },
-  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 9, universal: 5 } },
+  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 6, universal: 2, mutuClaimed: false } },
+  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 9, universal: 5, mutuClaimed: true } },
   day1,
   'user_rpg1'
 );
-assert(sameDayMerge.profile.rpgDaily.date === '2026-12-09' && sameDayMerge.profile.rpgDaily.total === 9 && sameDayMerge.profile.rpgDaily.universal === 2, 'server reconciles rpgDaily same-day max and clamps universal <= 2');
+assert(sameDayMerge.profile.rpgDaily.date === '2026-12-09' && sameDayMerge.profile.rpgDaily.total === 9 && sameDayMerge.profile.rpgDaily.universal === 2 && sameDayMerge.profile.rpgDaily.mutuClaimed === true, 'server reconciles rpgDaily same-day max, clamps universal <= 2 & preserves mutuClaimed=true');
 
 const nextDayMerge = gsCtx.reconcileSavedProfileDetailed_(
   sameDayMerge.profile,
-  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 10, universal: 2 } },
+  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 10, universal: 2, mutuClaimed: true } },
   day2,
   'user_rpg1'
 );
-assert(nextDayMerge.profile.rpgDaily.date === '2026-12-10' && nextDayMerge.profile.rpgDaily.total === 0 && nextDayMerge.profile.rpgDaily.universal === 0, 'server resets rpgDaily on new HK date');
+assert(nextDayMerge.profile.rpgDaily.date === '2026-12-10' && nextDayMerge.profile.rpgDaily.total === 0 && nextDayMerge.profile.rpgDaily.universal === 0 && nextDayMerge.profile.rpgDaily.mutuClaimed === false, 'server resets rpgDaily and mutuClaimed on new HK date');
 
 // 4.2 雲端合併 rpgState 限幅與防倒退測試
 const rpgStateMerge = gsCtx.reconcileSavedProfileDetailed_(
