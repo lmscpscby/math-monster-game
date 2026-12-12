@@ -1109,14 +1109,14 @@ mainSandbox.switchView('desert');
 assert(mainFrameObj.src === 'rpg/index.html?v=4.2' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.2');
 
 dispatchMainMessage({ type: 'mmg_rpg_open_ranch', rpgState: { lv: 1, gold: 30, wpnLv: 0, armLv: 0, potHp: 1, potMp: 0, gender: 'm', uAt: 4000 } });
-assert(mainRanchFrameObj.src === 'ranch/index.html' && mainFrameObj.src === 'about:blank', 'mmg_rpg_open_ranch switches to ranch view and unloads desert iframe');
+assert(mainRanchFrameObj.src === 'ranch/index.html?v=4.1' && mainFrameObj.src === 'about:blank', 'mmg_rpg_open_ranch switches to ranch view and unloads desert iframe');
 
 dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
 assert(mainFrameObj.src === 'rpg/index.html?v=4.2' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
 
 // 從主站大廳直接進入小小休憩區再關閉，仍應回到主站大廳 (home) 而非沙漠
 mainSandbox.switchView('ranch');
-assert(mainRanchFrameObj.src === 'ranch/index.html', 'direct switchView(ranch) loads ranch/index.html');
+assert(mainRanchFrameObj.src === 'ranch/index.html?v=4.1', 'direct switchView(ranch) loads ranch/index.html?v=4.1');
 dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
 assert(mainRanchFrameObj.src === 'about:blank' && mainFrameObj.src === 'about:blank', 'ranch:close after direct switchView(ranch) returns home cleanly (not desert)');
 

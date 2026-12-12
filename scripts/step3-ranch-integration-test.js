@@ -528,7 +528,7 @@ domCtx.__t.setUser(mainStudent);
 // 切換入小小休憩區 -> iframe lazy mount -> ranch:ready 觸發 ranch:init
 domCtx.switchView('ranch');
 const rf = domCtx.document.getElementById('ranch-frame');
-assert(rf.getAttribute('data-loaded') === '1' && rf.src === 'ranch/index.html', 'switchView(ranch) mounts ranch iframe');
+assert(rf.getAttribute('data-loaded') === '1' && rf.src === 'ranch/index.html?v=4.1', 'switchView(ranch) mounts ranch iframe with ?v=4.1');
 assert(domCtx.document.body.classList.contains('ranch-open') === true, 'body gets ranch-open class');
 
 domCtx.dispatchWindowMessage({ type: 'ranch:ready', version: '3.1' });
