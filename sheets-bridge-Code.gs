@@ -64,11 +64,12 @@ var RPG_DAILY_UNIVERSAL_CAP_ = 2;
 function sanitizeRpgDaily_(raw, todayHK) {
   var today = String(todayHK || '');
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || String(raw.date || '') !== today) {
-    return { date: today, total: 0, universal: 0 };
+    return { date: today, total: 0, universal: 0, mutuClaimed: false };
   }
   var universal = Math.max(0, Math.min(RPG_DAILY_UNIVERSAL_CAP_, Math.floor(Number(raw.universal) || 0)));
   var total = Math.max(universal, Math.min(RPG_DAILY_SHARD_CAP_, Math.floor(Number(raw.total) || 0)));
-  return { date: today, total: total, universal: universal };
+  var mutuClaimed = Boolean(raw.mutuClaimed);
+  return { date: today, total: total, universal: universal, mutuClaimed: mutuClaimed };
 }
 
 function sanitizeRpgState_(raw) {
@@ -1704,7 +1705,8 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
     var rNext = sanitizeRpgDaily_(next.rpgDaily, today);
     var rUniv = Math.min(RPG_DAILY_UNIVERSAL_CAP_, Math.max(rBase.universal, rNext.universal));
     var rTotal = Math.min(RPG_DAILY_SHARD_CAP_, Math.max(rBase.total, rNext.total, rUniv));
-    next.rpgDaily = { date: today, total: rTotal, universal: rUniv };
+    var rMutu = Boolean(rBase.mutuClaimed || rNext.mutuClaimed);
+    next.rpgDaily = { date: today, total: rTotal, universal: rUniv, mutuClaimed: rMutu };
   }
   if (Object.prototype.hasOwnProperty.call(base, 'rpgState') || Object.prototype.hasOwnProperty.call(next, 'rpgState')) {
     var mergedRpgState = mergeRpgState_(base.rpgState, next.rpgState);

@@ -257,18 +257,18 @@
       transform: translateX(-50%) translateY(-5px);
     }
 
-    /* 戰鬥畫面 UI */
+    /* 戰鬥畫面 UI（訓練場舞台風格） */
     #battle-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(8, 12, 20, 0.96);
+      background: rgba(14, 10, 6, 0.96);
       z-index: 20;
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: 14px 24px;
+      padding: 10px 16px;
       animation: fadeIn 0.28s ease;
-      border: 4px solid #4a90e2;
+      border: 3px solid rgba(212, 168, 74, 0.72);
     }
 
     .btn-hud--debug {
@@ -279,7 +279,9 @@
     #crystal-overlay,
     #shop-overlay,
     #hero-select-overlay,
-    #team-overlay {
+    #team-overlay,
+    #ranch-portal-overlay,
+    #mutu-overlay {
       position: absolute;
       inset: 0;
       background: rgba(8, 12, 20, 0.78);
@@ -290,6 +292,10 @@
       justify-content: center;
       padding: 20px;
       animation: fadeIn 0.2s ease;
+    }
+    #ranch-portal-overlay.is-open,
+    #mutu-overlay.is-open {
+      display: flex;
     }
 
     #hero-select-overlay {
@@ -603,49 +609,211 @@
       to { opacity: 1; }
     }
 
-    .battle-arena {
+    .battle-arena,
+    .battle-stage {
       flex: 1;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
+      min-height: 230px;
       position: relative;
-      min-height: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      background-color: #f6e2c4;
+      background-image: url('../assets/bg/ui-battle-stage-bg-1920.jpg');
+      background-size: cover;
+      background-position: center 72%;
+      background-repeat: no-repeat;
+      box-shadow: 0 0 0 3px rgba(141, 90, 40, 0.72), 0 10px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .battle-char-box {
+    .battle-stage::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16, 12, 8, 0.14) 0%, rgba(16, 12, 8, 0.02) 48%, rgba(16, 12, 8, 0.2) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .battle-stage-badges {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 14;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: 44%;
+    }
+
+    .battle-cluster-enemy {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      z-index: 12;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .battle-cluster-player {
+      position: absolute;
+      bottom: 8px;
+      left: 14px;
+      z-index: 12;
+      display: flex;
+      align-items: flex-end;
       gap: 6px;
     }
 
     .char-sprite-wrap {
-      width: 124px;
-      height: 124px;
-      background: radial-gradient(circle, rgba(74, 144, 226, 0.25) 0%, rgba(0,0,0,0) 70%);
+      width: clamp(104px, 14vw, 146px);
+      height: clamp(104px, 14vw, 146px);
+      position: relative;
+      border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
+      flex-shrink: 0;
+    }
+
+    .char-sprite-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -4%;
+      background: url('../assets/bg/ui-battle-avatar-frame.png') center / contain no-repeat;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 8px rgba(70, 42, 16, 0.35));
+    }
+
+    .battle-foot-glow {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 74%;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 211, 105, 0.6) 0%, rgba(0, 0, 0, 0) 74%);
+      pointer-events: none;
+      z-index: 2;
     }
 
     .char-sprite-wrap canvas {
-      width: 116px;
-      height: 116px;
+      width: 86%;
+      height: 86%;
+      border-radius: 50%;
+      position: relative;
+      z-index: 4;
     }
 
-    .char-info {
-      background: rgba(22, 32, 48, 0.92);
-      border: 2px solid #4a90e2;
-      border-radius: 8px;
-      padding: 7px 14px;
-      text-align: center;
-      min-width: 175px;
+    .battle-nameplate {
+      position: relative;
+      background: url('../assets/bg/ui-battle-nameplate.png') center / 100% 100% no-repeat;
+      width: clamp(220px, 34vw, 310px);
+      aspect-ratio: 480 / 156;
+      color: #3a2412;
+      flex-shrink: 0;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.38));
     }
 
-    .char-info h3 {
-      font-size: 14px;
-      margin-bottom: 4px;
-      color: #ffd369;
+    .battle-nameplate__inner {
+      position: absolute;
+      left: 13%;
+      right: 15%;
+      top: 21%;
+      bottom: 15%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .battle-nameplate h3 {
+      font-size: 13px;
+      font-weight: 900;
+      color: #3a2412;
+      text-shadow: 0 1px 0 rgba(255, 248, 236, 0.72);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .battle-stat-bar {
+      flex: 1;
+      width: auto;
+      min-width: 56px;
+      height: 9px;
+      background: rgba(90, 52, 24, 0.24);
+      border: 1px solid rgba(90, 52, 24, 0.42);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .battle-fill-player {
+      background: linear-gradient(90deg, #6eae45, #e2b15a) !important;
+    }
+
+    .battle-fill-enemy {
+      background: linear-gradient(90deg, #d4533a, #e6a04a) !important;
+    }
+
+    .mutu-dialog {
+      width: min(640px, 100%);
+      max-height: calc(100vh - 20px);
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(24, 26, 38, 0.98), rgba(14, 16, 26, 0.98));
+      border: 2.5px solid #ffd369;
+      border-radius: 16px;
+      padding: 16px 18px;
+      color: #f8fafc;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+    }
+
+    .mutu-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .mutu-portrait {
+      width: 78px;
+      height: 92px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 211, 105, 0.25), rgba(15, 23, 42, 0.92));
+      border: 2px solid #ffd369;
+      object-fit: contain;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .mutu-dialogue-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(255, 211, 105, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #f1f5f9;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+
+    .mutu-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .battle-cluster-enemy { top: 6px; right: 6px; }
+      .battle-cluster-player { bottom: 6px; left: 6px; }
+      .battle-nameplate { width: clamp(175px, 44vw, 240px); }
+      .mutu-choice-grid { grid-template-columns: 1fr; }
     }
 
     .battle-e-badges {
@@ -669,6 +837,19 @@
 
     .battle-tag--mimic {
       background: rgba(245, 158, 11, 0.25);
+      border-color: #fbbf24;
+      color: #fef08a;
+    }
+
+    .battle-stage-badges .battle-tag {
+      background: rgba(15, 23, 42, 0.82);
+      border-color: rgba(255, 211, 105, 0.55);
+      color: #f8fafc;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .battle-stage-badges .battle-tag--mimic {
+      background: rgba(120, 53, 15, 0.9);
       border-color: #fbbf24;
       color: #fef08a;
     }
@@ -1142,44 +1323,103 @@
       </div>
     </div>
 
-    <!-- 回合制數學戰鬥彈窗 -->
-    <div id="battle-overlay">
-      <div class="battle-arena">
-        <div class="battle-char-box">
-          <div class="char-sprite-wrap" id="player-sprite-wrap">
-            <canvas id="battlePlayerCanvas" width="140" height="140"></canvas>
+    <!-- 主角農莊（前進小小休憩區確認視窗） -->
+    <div id="ranch-portal-overlay" role="dialog" aria-modal="true" aria-labelledby="ranch-portal-title">
+      <div class="hero-dialog" style="max-width:440px;">
+        <div class="help-dialog__header">
+          <h3 class="hero-dialog__title" id="ranch-portal-title" style="margin-bottom:0;">🏡 進入主角農莊（小小休憩區）</h3>
+          <button type="button" class="help-dialog__close-x" id="btn-ranch-close-x" aria-label="關閉農莊提示">✕</button>
+        </div>
+        <p class="hero-dialog__sub" style="margin-top:8px;">農莊與主站「小小休憩區」相通，可在牧場換裝與領取金幣後自動返回黃金荒漠。</p>
+        <div class="crystal-quota-note" id="ranch-portal-warn" style="display:none;margin:10px 0;"></div>
+        <div class="help-dialog__footer" style="margin-top:12px;gap:10px;">
+          <button type="button" class="shop-buy-btn" id="btn-ranch-cancel" style="min-width:100px;">先留喺度</button>
+          <button type="button" class="help-dialog__ok" id="btn-ranch-enter">前往小小休憩區</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 神秘人物：木土老師（每日一次、不扣血挑戰） -->
+    <div id="mutu-overlay" role="dialog" aria-modal="true" aria-labelledby="mutu-speaker">
+      <div class="mutu-dialog">
+        <div class="help-dialog__header">
+          <h3 class="hero-dialog__title" id="mutu-speaker" style="margin-bottom:0;">🧑‍🏫 木土老師</h3>
+          <button type="button" class="help-dialog__close-x" id="btn-mutu-close-x" aria-label="關閉對話">✕</button>
+        </div>
+        <div class="mutu-header">
+          <img id="mutu-portrait" class="mutu-portrait" src="fixed_assets/sprites/mutu_teacher.webp" alt="木土老師">
+          <div style="flex:1;min-width:0;">
+            <div id="mutu-style-tag" class="battle-tag" style="margin-bottom:6px;">🎓 每日秘境腦力特訓（答錯不扣 HP）</div>
+            <div id="mutu-progress" style="font-size:13px;font-weight:800;color:#ffd369;">連續答對 2 題即贈：💰100金 · 📘3經驗包 · ⚡1萬用碎片</div>
           </div>
-          <div class="char-info">
-            <h3 id="battle-p-name">🔥 火寶寶 Lv.1</h3>
-            <div id="battle-p-trainer" style="font-size: 10.5px; color: #fde68a; margin-bottom: 3px;">召喚師：見習法袍（男）</div>
-            <div class="bar-wrap" style="justify-content:center; margin-bottom: 4px;">
-              <span>HP</span>
-              <div class="stat-bar"><div id="battle-p-hp-bar" class="stat-fill-hp"></div></div>
-              <span id="battle-p-hp">120/120</span>
+        </div>
+        <div class="mutu-dialogue-box" id="mutu-dialogue-text"></div>
+        <div id="mutu-quiz-area" style="display:none;">
+          <div class="math-q-card">
+            <div class="math-q-topic" id="mutu-q-topic">木土老師特訓題庫</div>
+            <div class="math-q-text" id="mutu-q-text">題目載入中…</div>
+          </div>
+          <div class="mutu-choice-grid">
+            <button type="button" class="btn-action math-choice-btn" id="mutu-choice-0">A</button>
+            <button type="button" class="btn-action math-choice-btn" id="mutu-choice-1">B</button>
+            <button type="button" class="btn-action math-choice-btn" id="mutu-choice-2">C</button>
+            <button type="button" class="btn-action math-choice-btn" id="mutu-choice-3">D</button>
+          </div>
+        </div>
+        <div class="help-dialog__footer" id="mutu-actions" style="margin-top:10px;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="shop-buy-btn" id="btn-mutu-decline" style="min-width:128px;">👋 下次先挑戰</button>
+          <button type="button" class="help-dialog__ok" id="btn-mutu-accept">🧮 接受挑戰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 回合制數學戰鬥彈窗（訓練場舞台風格＋沙漠 6 卡接力玩法） -->
+    <div id="battle-overlay">
+      <div class="battle-arena battle-stage" id="battle-stage">
+        <div class="battle-stage-badges battle-e-badges" id="battle-e-badges"></div>
+
+        <!-- 敵方右上：名牌在左、金色圓框大圖在右 -->
+        <div class="battle-cluster-enemy">
+          <div class="battle-nameplate battle-nameplate--enemy">
+            <div class="battle-nameplate__inner">
+              <h3 id="battle-e-name">野生魔物</h3>
+              <div class="bar-wrap" style="gap:6px;">
+                <span style="font-size:11px;font-weight:800;color:#6b4424;">HP</span>
+                <div class="stat-bar battle-stat-bar"><div id="battle-e-hp-bar" class="stat-fill-hp battle-fill-enemy"></div></div>
+                <span id="battle-e-hp" style="font-size:11px;font-weight:900;color:#6b4424;white-space:nowrap;">60/60</span>
+              </div>
+              <div id="battle-e-type" style="font-size:10px;font-weight:700;color:#6b3a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">屬性魔物</div>
             </div>
-            <div class="bar-wrap" style="justify-content:center;">
-              <span>MP</span>
-              <div class="stat-bar"><div id="battle-p-mp-bar" class="stat-fill-mp"></div></div>
-              <span id="battle-p-mp">40/40</span>
-            </div>
+          </div>
+          <div class="char-sprite-wrap" id="enemy-sprite-wrap">
+            <div class="battle-foot-glow"></div>
+            <canvas id="battleEnemyCanvas" width="130" height="130"></canvas>
           </div>
         </div>
 
-        <div style="font-size: 28px; font-weight: bold; color: #ffd369; text-shadow: 0 0 10px #ff9900;">VS</div>
-
-        <div class="battle-char-box">
-          <div class="char-sprite-wrap" id="enemy-sprite-wrap">
-            <canvas id="battleEnemyCanvas" width="130" height="130"></canvas>
+        <!-- 我方左下：金色圓框出戰卡在左、羊皮紙名牌在右 -->
+        <div class="battle-cluster-player">
+          <div class="char-sprite-wrap" id="player-sprite-wrap">
+            <div class="battle-foot-glow"></div>
+            <canvas id="battlePlayerCanvas" width="140" height="140"></canvas>
           </div>
-          <div class="char-info">
-            <h3 id="battle-e-name">野生魔物</h3>
-            <div class="bar-wrap" style="justify-content:center;">
-              <span>HP</span>
-              <div class="stat-bar"><div id="battle-e-hp-bar" class="stat-fill-hp"></div></div>
-              <span id="battle-e-hp">60/60</span>
+          <div class="battle-nameplate battle-nameplate--player">
+            <div class="battle-nameplate__inner">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px;">
+                <h3 id="battle-p-name">🔥 火寶寶 Lv.1</h3>
+                <span id="battle-p-trainer" style="font-size:9.5px;font-weight:800;color:#78350f;white-space:nowrap;flex-shrink:0;">見習法袍</span>
+              </div>
+              <div class="bar-wrap" style="gap:5px;">
+                <span style="font-size:10.5px;font-weight:800;color:#6b4424;">HP</span>
+                <div class="stat-bar battle-stat-bar"><div id="battle-p-hp-bar" class="stat-fill-hp battle-fill-player"></div></div>
+                <span id="battle-p-hp" style="font-size:10.5px;font-weight:900;color:#6b4424;white-space:nowrap;">120/120</span>
+              </div>
+              <div class="bar-wrap" style="gap:5px;">
+                <span style="font-size:10.5px;font-weight:800;color:#1e3a8a;">MP</span>
+                <div class="stat-bar battle-stat-bar"><div id="battle-p-mp-bar" class="stat-fill-mp"></div></div>
+                <span id="battle-p-mp" style="font-size:10.5px;font-weight:900;color:#1e3a8a;white-space:nowrap;">40/40</span>
+              </div>
             </div>
-            <div style="font-size: 11.5px; color: #a4c7e8; margin-top: 4px;" id="battle-e-type">屬性魔物</div>
-            <div class="battle-e-badges" id="battle-e-badges"></div>
           </div>
         </div>
       </div>
@@ -1312,10 +1552,35 @@
       monCaveGolem:        { img: new Image(), loaded: false, src: 'fixed_assets/monsters/mon_cave_golem.webp' },
       monCastlePriest:     { img: new Image(), loaded: false, src: 'fixed_assets/monsters/mon_castle_priest.webp' },
       monCastleKnight:     { img: new Image(), loaded: false, src: 'fixed_assets/monsters/mon_castle_knight.webp' },
+      monMimic:            { img: new Image(), loaded: false, src: 'fixed_assets/monsters/mon_mimic.webp' },
 
-      portal: { img: new Image(), loaded: false, src: 'fixed_assets/sprites/portal.webp' },
-      chest:  { img: new Image(), loaded: false, src: 'fixed_assets/sprites/chest.webp' }
+      portal:      { img: new Image(), loaded: false, src: 'fixed_assets/sprites/portal.webp' },
+      chest:       { img: new Image(), loaded: false, src: 'fixed_assets/sprites/chest.webp' },
+      mutuTeacher: { img: new Image(), loaded: false, src: 'fixed_assets/sprites/mutu_teacher.webp' }
     };
+
+    const SCENE_BATTLE_BG_MAP = {
+      VOLCANO: '../assets/bg/ui-battle-stage-bg-volcano-1920.webp',
+      FOREST: '../assets/bg/ui-battle-stage-bg-forest-1920.webp',
+      UNDERWATER: '../assets/bg/ui-battle-stage-bg-water-1920.jpg',
+      LIGHTNING: '../assets/bg/ui-battle-stage-bg-thunder-1920.webp',
+      DOCK: '../assets/bg/ui-battle-stage-bg-arena-1920.webp',
+      CASTLE: '../assets/bg/ui-battle-stage-bg-1920.jpg',
+      UNIVERSE: '../assets/bg/ui-battle-stage-bg-1920.jpg',
+      CAVE: '../assets/bg/ui-battle-stage-bg-1920.jpg',
+      WORLD: '../assets/bg/ui-battle-stage-bg-1920.jpg'
+    };
+
+    const BATTLE_STAGE_UI_ASSETS = Array.from(new Set([
+      '../assets/bg/ui-battle-nameplate.png',
+      '../assets/bg/ui-battle-avatar-frame.png',
+      ...Object.values(SCENE_BATTLE_BG_MAP)
+    ]));
+    const battleStagePreloadImages = BATTLE_STAGE_UI_ASSETS.map((src) => {
+      const im = new Image();
+      im.src = src;
+      return im;
+    });
 
     Object.keys(images).forEach(k => {
       images[k].img.onload = () => {
@@ -1442,60 +1707,51 @@
       WORLD: {
         id: 'WORLD',
         title: '大地圖',
-        width: 3456,
-        height: 1944,
+        width: 2688,
+        height: 1512,
         imgKey: 'world',
+        spawn: { x: 1560, y: 885 },
         portals: [
-          { target: 'CASTLE', x: 1728, y: 936, radius: 64, portalSize: 72, label: '🏰 進入城堡', color: '#ffd369', destX: 385, destY: 575, msg: '🏰 進入了【王國城堡大殿】！' },
-          { target: 'FOREST', x: 360, y: 1080, radius: 64, portalSize: 72, label: '🌲 進入精靈森林', color: '#2ecc71', destX: 865, destY: 645, msg: '🌲 踏入了幽靜神秘的【精靈森林】！' },
-          { target: 'UNIVERSE', x: 1728, y: 216, radius: 80, portalSize: 90, label: '🌀 前往宇宙', color: '#a855f7', destX: 855, destY: 575, msg: '🌀 進入了【宇宙空間站】！' },
-          { target: 'LIGHTNING', x: 540, y: 360, radius: 80, portalSize: 90, label: '⚡ 前往雷電域', color: '#f39c12', destX: 695, destY: 625, msg: '⚡ 進入了【雷電荒野秘境】！' },
-          { target: 'UNDERWATER', x: 3150, y: 1260, radius: 80, portalSize: 90, label: '💧 探索水底', color: '#3498db', destX: 520, destY: 580, msg: '🌊 潛入了奇幻清澈的【深海水底】！' },
-          { target: 'DOCK', x: 2664, y: 1530, radius: 80, portalSize: 90, label: '🥊 前往格鬥武館', color: '#e67e22', destX: 345, destY: 595, msg: '🥊 抵達了熱血沸騰的【格鬥武館】！' },
-          { target: 'CAVE', x: 1440, y: 1710, radius: 80, portalSize: 90, label: '🪨 進入岩洞', color: '#7f8c8d', destX: 265, destY: 615, msg: '🪨 進入了閃耀結晶的【晶石岩洞】！' },
-          { target: 'VOLCANO', x: 2060, y: 1685, radius: 80, portalSize: 90, label: '🌋 前往山焰島', color: '#ff5722', destX: 775, destY: 595, msg: '🌋 踏入了炙熱沸騰的【山焰島】！' }
+          { target: 'RANCH', x: 1490, y: 825, radius: 48, portalSize: 64, label: '🏡 主角農莊（休憩區）', color: '#4ade80', destX: 1560, destY: 885, msg: '' },
+          { target: 'CASTLE', x: 1475, y: 455, radius: 64, portalSize: 74, label: '🏰 進入聖堂', color: '#ffd369', destX: 385, destY: 575, msg: '🏰 進入了【王國聖堂大殿】！' },
+          { target: 'UNIVERSE', x: 2290, y: 315, radius: 68, portalSize: 80, label: '🌀 進入宇宙入口', color: '#a855f7', destX: 855, destY: 575, msg: '🌀 進入了【宇宙空間站】！' },
+          { target: 'DOCK', x: 2160, y: 775, radius: 68, portalSize: 80, label: '🥊 進入訓練格鬥場', color: '#e67e22', destX: 345, destY: 595, msg: '🥊 抵達了熱血沸騰的【格鬥武館】！' },
+          { target: 'VOLCANO', x: 2115, y: 1185, radius: 68, portalSize: 80, label: '🌋 進入火焰島', color: '#ff5722', destX: 775, destY: 595, msg: '🌋 踏入了炙熱沸騰的【山焰島】！' },
+          { target: 'UNDERWATER', x: 1265, y: 1175, radius: 68, portalSize: 80, label: '💧 進入海底城', color: '#3498db', destX: 520, destY: 580, msg: '🌊 潛入了奇幻清澈的【深海水底】！' },
+          { target: 'CAVE', x: 360, y: 1270, radius: 68, portalSize: 80, label: '🪨 進入地底城', color: '#7f8c8d', destX: 265, destY: 615, msg: '🪨 進入了閃耀結晶的【地底岩洞城】！' },
+          { target: 'FOREST', x: 380, y: 780, radius: 64, portalSize: 76, label: '🌲 進入森林', color: '#2ecc71', destX: 865, destY: 645, msg: '🌲 踏入了幽靜神秘的【精靈森林】！' },
+          { target: 'LIGHTNING', x: 665, y: 315, radius: 66, portalSize: 78, label: '⚡ 進入雷電山脈', color: '#f39c12', destX: 695, destY: 625, msg: '⚡ 進入了【雷電荒野秘境】！' }
         ],
         walkableShapes: [
-          { type: 'path', width: 125, pts: [[1728, 936], [1728, 1170]] },
-          { type: 'path', width: 105, pts: [[1728, 1110], [1560, 1100], [1420, 975], [1230, 975], [965, 975]] },
-          { type: 'path', width: 105, pts: [[1728, 1110], [1900, 1100], [2040, 975], [2280, 975], [2470, 975]] },
-          { type: 'path', width: 115, pts: [
-            [965, 975], [965, 650], [1110, 500], [1340, 405], [1728, 385],
-            [2060, 415], [2290, 560], [2410, 740], [2470, 975],
-            [2470, 1210], [2380, 1410], [2180, 1510], [1910, 1500], [1728, 1485], [1600, 1485]
-          ] },
-          { type: 'path', width: 115, pts: [[1728, 1140], [1728, 1495], [1630, 1620], [1440, 1710]] },
-          { type: 'poly', pts: [
-            [790, 1435], [1380, 1455], [1728, 1480], [2120, 1525], [2255, 1650],
-            [2125, 1765], [1940, 1815], [1710, 1715], [1400, 1735], [1260, 1620],
-            [1020, 1625], [950, 1815], [760, 1825], [700, 1665]
-          ] },
-          { type: 'path', width: 110, pts: [[1910, 1500], [2060, 1685]] },
-          { type: 'path', width: 110, pts: [[965, 975], [680, 980], [540, 1020], [360, 1080]] },
-          { type: 'poly', pts: [[220, 900], [500, 915], [510, 1135], [220, 1135]] },
-          { type: 'path', width: 100, pts: [[965, 975], [965, 1240], [920, 1345], [760, 1345]] },
-          { type: 'path', width: 115, pts: [[965, 650], [965, 440], [830, 415], [690, 405], [540, 360]] },
-          { type: 'path', width: 140, pts: [[1728, 395], [1728, 216]] },
-          { type: 'path', width: 115, pts: [[2470, 975], [2640, 975], [2720, 1030]] },
-          { type: 'path', width: 115, pts: [[2470, 1140], [2590, 1270], [2590, 1460], [2664, 1530]] },
-          { type: 'path', width: 110, pts: [[2400, 1480], [2560, 1525], [2664, 1530]] },
-          { type: 'path', width: 95, pts: [[2664, 1530], [2845, 1650], [3050, 1585], [3165, 1435], [3150, 1260]] },
-          { type: 'circle', x: 1728, y: 936, r: 72 },
-          { type: 'circle', x: 1728, y: 216, r: 90 },
-          { type: 'circle', x: 540, y: 360, r: 90 },
-          { type: 'circle', x: 360, y: 1080, r: 85 },
-          { type: 'circle', x: 1440, y: 1710, r: 90 },
-          { type: 'circle', x: 2664, y: 1530, r: 90 },
-          { type: 'circle', x: 3150, y: 1260, r: 90 },
-          { type: 'circle', x: 2060, y: 1685, r: 90 }
+          { type: 'path', width: 96, pts: [[1000, 765], [1165, 860], [1345, 905], [1500, 865], [1560, 885], [1645, 775], [1645, 675]] },
+          { type: 'path', width: 96, pts: [[1560, 885], [1530, 865], [1490, 825]] },
+          { type: 'path', width: 92, pts: [[1000, 765], [1055, 645], [1220, 560], [1360, 565], [1555, 595], [1645, 675]] },
+          { type: 'path', width: 94, pts: [[1360, 565], [1355, 510], [1415, 470], [1475, 455]] },
+          { type: 'circle', x: 1475, y: 455, r: 70 },
+          { type: 'path', width: 92, pts: [[1555, 595], [1740, 585], [1940, 540], [2120, 415], [2215, 365], [2290, 315]] },
+          { type: 'circle', x: 2290, y: 315, r: 76 },
+          { type: 'path', width: 96, pts: [[1645, 775], [1820, 745], [1995, 795], [2110, 815], [2160, 775]] },
+          { type: 'circle', x: 2160, y: 775, r: 76 },
+          { type: 'path', width: 92, pts: [[1500, 865], [1670, 975], [1845, 1060], [1885, 1085], [2025, 1140], [2115, 1185]] },
+          { type: 'circle', x: 2115, y: 1185, r: 76 },
+          { type: 'path', width: 96, pts: [[1165, 860], [1085, 965], [1150, 1065], [1160, 1110], [1235, 1145], [1265, 1175]] },
+          { type: 'path', width: 88, pts: [[1345, 905], [1245, 1015], [1160, 1110]] },
+          { type: 'circle', x: 1265, y: 1175, r: 76 },
+          { type: 'path', width: 92, pts: [[1085, 965], [955, 1020], [790, 1105], [630, 1195], [545, 1265], [445, 1275], [360, 1270]] },
+          { type: 'circle', x: 360, y: 1270, r: 76 },
+          { type: 'path', width: 90, pts: [[1000, 765], [825, 765], [665, 795], [615, 795], [550, 765], [495, 735], [415, 755], [380, 780]] },
+          { type: 'circle', x: 380, y: 780, r: 72 },
+          { type: 'path', width: 88, pts: [[825, 765], [860, 685], [945, 610], [910, 535], [765, 495], [740, 485], [655, 445], [725, 395], [640, 355], [665, 315]] },
+          { type: 'circle', x: 665, y: 315, r: 74 },
+          { type: 'circle', x: 1490, y: 825, r: 54 }
         ],
         blockedShapes: [
-          { type: 'circle', x: 1170, y: 1740, r: 105 }
+          { type: 'poly', pts: [[1075, 755], [1315, 605], [1565, 695], [1385, 845]] }
         ]
       },
       CASTLE: {
         id: 'CASTLE', title: '王國城堡', width: 1366, height: 768, imgKey: 'castle',
-        portals: [{ target: 'WORLD', x: 295, y: 620, radius: 56, portalSize: 72, label: '🚪 離開城堡', color: '#ffd369', destX: 1728, destY: 1120, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 295, y: 620, radius: 56, portalSize: 72, label: '🚪 離開聖堂', color: '#ffd369', destX: 1360, destY: 565, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 44, pts: [[292, 620], [385, 575], [515, 515], [645, 455], [765, 395], [845, 355]] },
           { type: 'path', width: 42, pts: [[810, 415], [915, 465], [1015, 515], [1055, 520]] },
@@ -1512,7 +1768,7 @@
       },
       UNIVERSE: {
         id: 'UNIVERSE', title: '宇宙深空', width: 1366, height: 768, imgKey: 'universe',
-        portals: [{ target: 'WORLD', x: 750, y: 665, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#a855f7', destX: 1728, destY: 378, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 750, y: 665, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#a855f7', destX: 2120, destY: 415, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 44, pts: [[750, 665], [805, 618], [860, 575]] },
           { type: 'poly', pts: [[822, 545], [1152, 368], [1225, 412], [892, 595]] },
@@ -1534,7 +1790,7 @@
       },
       LIGHTNING: {
         id: 'LIGHTNING', title: '雷電荒野', width: 1366, height: 768, imgKey: 'lightning',
-        portals: [{ target: 'WORLD', x: 795, y: 700, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#f39c12', destX: 690, destY: 410, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 795, y: 700, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#f39c12', destX: 740, destY: 485, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 46, pts: [[795, 700], [745, 650], [685, 622], [610, 610], [565, 565]] },
           { type: 'path', width: 40, pts: [[565, 565], [482, 578], [385, 625], [285, 665], [265, 672]] },
@@ -1551,7 +1807,7 @@
       },
       FOREST: {
         id: 'FOREST', title: '精靈森林', width: 1366, height: 768, imgKey: 'forest',
-        portals: [{ target: 'WORLD', x: 935, y: 710, radius: 58, portalSize: 75, label: '🚪 離開森林', color: '#2ecc71', destX: 520, destY: 1025, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 935, y: 710, radius: 58, portalSize: 75, label: '🚪 離開森林', color: '#2ecc71', destX: 615, destY: 795, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 48, pts: [[935, 712], [910, 665], [845, 635], [785, 600], [725, 560], [670, 520], [715, 465]] },
           { type: 'path', width: 46, pts: [[670, 520], [575, 545], [490, 575], [385, 605], [305, 550], [295, 465], [275, 395], [365, 345], [445, 275]] },
@@ -1565,7 +1821,7 @@
       },
       UNDERWATER: {
         id: 'UNDERWATER', title: '深海水底', width: 1366, height: 768, imgKey: 'underwater',
-        portals: [{ target: 'WORLD', x: 455, y: 650, radius: 60, portalSize: 78, label: '🚪 返回世界', color: '#3498db', destX: 3155, destY: 1385, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 455, y: 650, radius: 60, portalSize: 78, label: '🚪 返回世界', color: '#3498db', destX: 1160, destY: 1110, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 52, pts: [[455, 650], [505, 595], [560, 545], [615, 518]] },
           { type: 'path', width: 48, pts: [[615, 518], [685, 535], [755, 525], [805, 495], [848, 468], [910, 430], [955, 438]] },
@@ -1580,7 +1836,7 @@
       },
       DOCK: {
         id: 'DOCK', title: '格鬥武館', width: 1366, height: 768, imgKey: 'dock',
-        portals: [{ target: 'WORLD', x: 240, y: 665, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#e67e22', destX: 2540, destY: 1510, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 240, y: 665, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#e67e22', destX: 1995, destY: 795, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 50, pts: [[235, 675], [305, 605], [405, 590], [495, 555], [545, 535]] },
           { type: 'path', width: 42, pts: [[545, 535], [598, 492], [655, 456], [692, 438]] },
@@ -1594,7 +1850,7 @@
       },
       CAVE: {
         id: 'CAVE', title: '晶石岩洞', width: 1366, height: 768, imgKey: 'cave',
-        portals: [{ target: 'WORLD', x: 185, y: 675, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#7f8c8d', destX: 1440, destY: 1548, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 185, y: 675, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#7f8c8d', destX: 545, destY: 1265, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 48, pts: [[185, 680], [240, 630], [325, 575], [420, 540], [515, 495], [575, 465]] },
           { type: 'poly', pts: [[535, 415], [695, 325], [845, 415], [685, 505]] },
@@ -1614,7 +1870,7 @@
       },
       VOLCANO: {
         id: 'VOLCANO', title: '山焰島', width: 1366, height: 768, imgKey: 'volcano',
-        portals: [{ target: 'WORLD', x: 830, y: 655, radius: 60, portalSize: 78, label: '🚪 返回世界', color: '#ff5722', destX: 1950, destY: 1620, msg: '🌿 返回了【世界大地圖】！' }],
+        portals: [{ target: 'WORLD', x: 830, y: 655, radius: 60, portalSize: 78, label: '🚪 返回世界', color: '#ff5722', destX: 1885, destY: 1085, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
           { type: 'path', width: 50, pts: [[830, 655], [775, 595], [735, 550]] },
           { type: 'path', width: 50, pts: [[735, 550], [670, 540], [615, 505], [555, 488], [505, 472], [442, 438], [405, 405], [350, 355]] },
@@ -1679,7 +1935,7 @@
 
     // 速度單位改為 px/秒（乘 deltaTime，避免 120Hz iPad 過快）
     const player = {
-      x: 1728, y: 1170, radius: 14, speed: 270,
+      x: 1560, y: 885, radius: 14, speed: 270,
       gender: 'boy',
       outfitId: 0,
       unlockedOutfits: [0],
@@ -1798,10 +2054,23 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const autoShowRoads = urlParams.get('debugRoads') === '1';
-    let isRpgDebugMode = urlParams.get('debug') === '1' || autoShowRoads;
+    const mutuSceneOverride = urlParams.get('mutuScene') || '';
+    let isRpgDebugMode = urlParams.get('debug') === '1' || autoShowRoads || Boolean(mutuSceneOverride);
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape') {
+        const mutuEl = document.getElementById('mutu-overlay');
+        if (mutuEl && mutuEl.classList.contains('is-open')) {
+          if (typeof closeMutuOverlay === 'function') closeMutuOverlay(true);
+          else mutuEl.classList.remove('is-open');
+          return;
+        }
+        const ranchEl = document.getElementById('ranch-portal-overlay');
+        if (ranchEl && ranchEl.classList.contains('is-open')) {
+          if (typeof closeRanchPortalModal === 'function') closeRanchPortalModal(true);
+          else ranchEl.classList.remove('is-open');
+          return;
+        }
         const teamEl = document.getElementById('team-overlay');
         if (teamEl && teamEl.classList.contains('is-open')) {
           teamEl.classList.remove('is-open');
@@ -2245,7 +2514,10 @@
       camera.y = Math.max(0, Math.min(currentScene.height - canvas.height, player.y - canvas.height / 2));
 
       document.getElementById('hud-scene-name').innerText = currentScene.title;
-      showNotification(msg);
+      const mutuHint = (targetKey === 'WORLD' && typeof mutuState !== 'undefined' && mutuState && !mutuState.claimedToday)
+        ? ' ｜ ✨ 聽聞「木土老師」今日現身於某個秘境！'
+        : '';
+      showNotification((msg || '') + mutuHint);
     }
 
     let notifTimeout = null;
@@ -2802,6 +3074,7 @@
           shardType: c.shardType,
           shardLabel: c.shardLabel,
           shardAmount: 2,
+          imgKey: 'monMimic',
           x: c.x,
           y: c.y,
           color: '#f59e0b',
@@ -3156,6 +3429,11 @@
       sound.playEncounter();
 
       document.getElementById('battle-overlay').style.display = 'flex';
+      const stageEl = document.getElementById('battle-stage');
+      if (stageEl) {
+        const bgUrl = SCENE_BATTLE_BG_MAP[currentScene && currentScene.id] || SCENE_BATTLE_BG_MAP.CASTLE;
+        stageEl.style.backgroundImage = `url('${bgUrl}')`;
+      }
       document.getElementById('battle-e-name').innerText = monster.name;
       const dropAmt = monster.shardAmount || 1;
       document.getElementById('battle-e-type').innerText = `${monster.desc} • 掉落:${monster.shardLabel} x${dropAmt}`;
@@ -3655,7 +3933,7 @@
       }
       const pTrainerEl = document.getElementById('battle-p-trainer');
       if (pTrainerEl) {
-        pTrainerEl.innerText = `召喚師：${player.name}`;
+        pTrainerEl.innerText = `召喚師：${String(player.name || '').replace(/（.*?）$/, '')}`;
       }
 
       const eCan = document.getElementById('battleEnemyCanvas');
@@ -3663,15 +3941,27 @@
       eCtx.clearRect(0, 0, 130, 130);
 
       const enemyImg = currentEnemy && currentEnemy.imgKey ? images[currentEnemy.imgKey] : null;
-      if (enemyImg && enemyImg.loaded && !currentEnemy.isMimic) {
-        eCtx.drawImage(enemyImg.img, 7, 7, 116, 116);
+      if (enemyImg && enemyImg.loaded) {
+        eCtx.save();
+        eCtx.beginPath();
+        eCtx.arc(65, 65, 58, 0, Math.PI * 2);
+        eCtx.fillStyle = 'rgba(24, 16, 10, 0.72)';
+        eCtx.fill();
+        eCtx.clip();
+        const natW = enemyImg.img.naturalWidth || 120;
+        const natH = enemyImg.img.naturalHeight || 120;
+        const scale = Math.min(110 / natW, 110 / natH);
+        const dw = Math.round(natW * scale);
+        const dh = Math.round(natH * scale);
+        eCtx.drawImage(enemyImg.img, Math.round(65 - dw / 2), Math.round(65 - dh / 2), dw, dh);
+        eCtx.restore();
       } else {
-        eCtx.fillStyle = currentEnemy.color;
-        eCtx.beginPath(); eCtx.arc(65, 65, 45, 0, Math.PI * 2); eCtx.fill();
+        eCtx.fillStyle = (currentEnemy && currentEnemy.color) || '#f59e0b';
+        eCtx.beginPath(); eCtx.arc(65, 65, 52, 0, Math.PI * 2); eCtx.fill();
 
-        eCtx.font = '36px sans-serif';
+        eCtx.font = '38px sans-serif';
         eCtx.textAlign = 'center';
-        eCtx.fillText(currentEnemy.icon, 65, 78);
+        eCtx.fillText((currentEnemy && currentEnemy.icon) || '👾', 65, 78);
       }
     }
 
@@ -3974,6 +4264,442 @@
     }
 
     /* =======================================================================
+       8b. 主角農莊（小小休憩區雙向互通）＋ 神秘人物「木土老師」每日挑戰
+       ======================================================================= */
+    const ranchPortalOverlay = document.getElementById('ranch-portal-overlay');
+    function openRanchPortalModal() {
+      clearAllInputKeys();
+      const warnEl = document.getElementById('ranch-portal-warn');
+      const shTotal = getPendingBagShardTotal();
+      if (warnEl) {
+        if (shTotal > 0 || pendingBag.gold > 0 || pendingBag.expPacks > 0) {
+          warnEl.style.display = 'block';
+          warnEl.innerText = `⚠️ 注意：背包目前尚有未存戰利品（${shTotal} 片碎片 · 💰${pendingBag.gold} · 📘${pendingBag.expPacks} 經驗包），建議先走進上方「聖堂」水晶儲存，以免切換畫面時遺失！`;
+        } else {
+          warnEl.style.display = 'none';
+        }
+      }
+      if (ranchPortalOverlay) ranchPortalOverlay.classList.add('is-open');
+    }
+
+    function closeRanchPortalModal(nudgeBack = false) {
+      if (ranchPortalOverlay) ranchPortalOverlay.classList.remove('is-open');
+      player.portalCooldown = 1.6;
+      if (nudgeBack && currentScene && currentScene.id === 'WORLD' && Math.hypot(player.x - 1490, player.y - 825) < 58) {
+        player.x = 1560;
+        player.y = 885;
+        ensureValidPosition(player, currentScene);
+      }
+    }
+
+    function enterMainRanchFromFarm() {
+      syncRpgStateToParent();
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({
+            type: 'mmg_rpg_open_ranch',
+            rpgState: buildCompactRpgState()
+          }, '*');
+        } catch (e) {}
+        closeRanchPortalModal(false);
+        return true;
+      }
+      closeRanchPortalModal(true);
+      showNotification('🏡 獨立預覽模式：於主站登入遊玩時可由此農莊直接傳送進入「小小休憩區」！');
+      return false;
+    }
+
+    const btnRanchEnter = document.getElementById('btn-ranch-enter');
+    const btnRanchCancel = document.getElementById('btn-ranch-cancel');
+    const btnRanchCloseX = document.getElementById('btn-ranch-close-x');
+    if (btnRanchEnter) btnRanchEnter.addEventListener('click', enterMainRanchFromFarm);
+    if (btnRanchCancel) btnRanchCancel.addEventListener('click', () => closeRanchPortalModal(true));
+    if (btnRanchCloseX) btnRanchCloseX.addEventListener('click', () => closeRanchPortalModal(true));
+    if (ranchPortalOverlay) {
+      ranchPortalOverlay.addEventListener('click', (e) => {
+        if (e.target === ranchPortalOverlay) closeRanchPortalModal(true);
+      });
+    }
+
+    const MUTU_SPAWN_SPOTS = [
+      { sceneKey: 'VOLCANO',    x: 715, y: 545, title: '山焰島' },
+      { sceneKey: 'UNDERWATER', x: 555, y: 548, title: '深海水底' },
+      { sceneKey: 'LIGHTNING',  x: 685, y: 622, title: '雷電荒野' },
+      { sceneKey: 'UNIVERSE',   x: 965, y: 505, title: '宇宙深空' },
+      { sceneKey: 'FOREST',     x: 845, y: 635, title: '精靈森林' },
+      { sceneKey: 'DOCK',       x: 405, y: 590, title: '格鬥武館' },
+      { sceneKey: 'CAVE',       x: 325, y: 575, title: '晶石岩洞' }
+    ];
+
+    const MUTU_DIALOGUES = {
+      hero: {
+        label: '🔥 熱血冒險風',
+        intro: '木土老師：「喂，前面位勇者！睇你行路有風、眼神又有火，啱啱一定刷咗唔少經驗值啦喎？」\n玩家：「哈哈，算係咁啦！啱啱先搞掂幾隻史萊姆，準備去下一個地圖。」\n木土老師：「醒目！不過喺呢個世界闖蕩，淨係識揮劍同放魔法係唔夠㗎，個腦嘅『算力值』都要一齊升呢先得！嚟，木土老師免費送場腦力特訓畀你——準備好未？數學挑戰，即刻開始！」\n玩家：「嚟就嚟，邊個怕邊個！出題啦！」',
+        fail: '玩家：「哎呀，計錯咗添！爭少少就中㗎喇！」\n木土老師：「冇事冇事！喺 RPG 嘅世界入面，邊個神射手唔係由『Miss』開始練起㗎？今次只係個腦未暖好機啫！呢份貼士你袋穩先，下次返嚟，你實可以一題秒殺佢！」\n玩家：「多謝老師！我返去諗清楚，一陣再嚟挑戰過！」',
+        win: '玩家：「搞掂！答案係咪呢個？」\n木土老師：「靚仔！直頭係教科書級別嘅完美通關！你個腦轉得咁快，我睇連最終大魔王都要驚你三分呀！攞好呢份通關獎勵，帶住呢股氣勢繼續衝，前面冇任何難題難得到你！」\n玩家：「多謝老師！感覺成個人充滿力量呀！」',
+        decline: '玩家：「唔好意思呀老師，我而家趕住去做主線任務，今次唔挑戰住喇。」\n木土老師：「完全冇問題！真正嘅勇者識得分配體力，唔打冇準備嘅仗，呢個都係一種高明嘅戰術！地圖仲好大，你去探索下其他風景先，邊日手痕想練級，木土老師隨時喺原地等你！」\n玩家：「一言為定！得閒我一定返嚟搵你！」'
+      },
+      pun: {
+        label: '😄 諧音幽默風',
+        intro: '木土老師：「企喺度、望過嚟！唔好見我個名叫『木土』，就以為我教書好『木訥』呀，我包保教到你腳踏實『土』、穩陣變強！」\n玩家：「木土老師？個名又幾特別喎，咁你喺度做咩呀？」\n木土老師：「梗係做『腦力補給站』啦！冒險路上成日要計裝備價錢同扣血數，唔識計數好易蝕底㗎。當做個熱身運動，接招啦——題目嚟喇！」\n玩家：「好呀，就睇下我有幾多斤兩！」',
+        fail: '玩家：「唔係掛……呢題有啲難度喎，我個腦好似輕咗機咁。」\n木土老師：「哈哈，睇嚟呢題真係有啲『硬淨』，連木土老師都差啲畀佢絆親！不過唔使灰心，計錯數只係通往正確答案嘅『前置任務』嚟啫。拍拍身上面嘅塵，你嘅潛力值已經偷偷地升咗㗎喇，隨時歡迎返嚟再戰！」\n玩家：「聽你咁講個心即刻舒服晒，等我陣間再嚟報仇！」',
+        win: '玩家：「嘿嘿，好似畀我計到出嚟喎！」\n木土老師：「嘩，咁犀利嘅！本來我仲想留你喺度吹多兩句水，點知你三兩下手勢就破解咗，搞到木土老師連畀貼士嘅機會都冇埋！果然係文武雙全嘅勇者，呢個智慧光環頒畀你，繼續發光發亮啦！」\n玩家：「哈哈，都係老師你出題出得好啫！」',
+        decline: '玩家：「呃……計數呀？我今日想輕鬆下，都係唔玩住喇，哈哈。」\n木土老師：「哈哈，絕對理解！出得嚟冒險都係想放鬆下，無端端見到算術題係好容易令人想撳『逃跑』掣嘅。木土老師唔會強人所難，祝你旅途愉快——不過如果陣間買裝備計唔掂數，記得掛住我呀！」\n玩家：「哈哈，到時一定返嚟向你求救！」'
+      },
+      warm: {
+        label: '💛 暖心前輩風',
+        intro: '木土老師：「哈囉，旅行者！見你行到身水身汗，不如停低唞一唞先？」\n玩家：「唔該晒呀！呢段路真係行到有啲攰。」\n木土老師：「我呢個人冇乜特別嗜好，最鍾意就係幫路過嘅冒險者出下題、派下福利。放心，答啱有獎，答錯都絕對唔會扣你 HP 嘅！嚟啦，一齊郁下個腦，數學挑戰正式啟動！」\n玩家：「唔扣血咁著數？好，我試下！」',
+        fail: '玩家：「唉，對唔住呀老師，都係計唔到……」\n木土老師：「傻啦，講咩對唔住啫！個腦間唔中打下結，代表佢好努力咁生緊新嘅腦細胞出嚟呀！你肯停低腳步接受挑戰，呢份勇氣本身就已經攞滿分啦。去飲啖藥水休息下先，木土老師永遠喺度幫你打氣！」\n玩家：「多謝你呀木土老師，我唔會放棄㗎！」',
+        win: '玩家：「呼——終於計啱喇！好彩冇放棄！」\n木土老師：「好嘢，我就知你一定得嘅！你睇，只要定一定神慢慢諗，幾複雜嘅謎題都可以迎刃而解。畀啲掌聲自己先啦，你而家個狀態好到不得了，祝你接下來嘅冒險一路順風！」\n玩家：「多謝木土老師，我會繼續加油！」',
+        decline: '玩家：「老師，我個腦今日有啲攰，可唔可以下次先再挑戰？」\n木土老師：「梗係可以啦，跟住自己嘅節奏行最緊要！而家唔想用腦就唔好用住，好好享受眼前嘅冒險時光啦。無論你挑唔挑戰，你都係最棒嘅旅人，隨時想搵人傾下計或者郁下腦，儘管返嚟搵我！」\n玩家：「好暖心呀，多謝老師，遲啲見！」'
+      }
+    };
+
+    const MUTU_STYLE_KEYS = ['hero', 'pun', 'warm'];
+
+    function getHkDateKey(nowMs) {
+      const dt = new Date((nowMs || Date.now()) + 8 * 3600 * 1000);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function pickDailyMutuSpot(dateKey) {
+      const s = String(dateKey || getHkDateKey());
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const idx = Math.abs(h) % MUTU_SPAWN_SPOTS.length;
+      return MUTU_SPAWN_SPOTS[idx];
+    }
+
+    const mutuState = {
+      dateKey: '',
+      sceneKey: 'VOLCANO',
+      x: 715,
+      y: 545,
+      claimedToday: false,
+      cooldown: 0,
+      styleKey: null
+    };
+
+    function setMutuSceneForTest(sceneKey, claimedFlag) {
+      const spot = MUTU_SPAWN_SPOTS.find((sp) => sp.sceneKey === sceneKey) || MUTU_SPAWN_SPOTS[0];
+      mutuState.sceneKey = spot.sceneKey;
+      mutuState.x = spot.x;
+      mutuState.y = spot.y;
+      if (typeof claimedFlag === 'boolean') mutuState.claimedToday = claimedFlag;
+      mutuState.cooldown = 0;
+      return spot;
+    }
+
+    function refreshMutuDailyAnchor(dateKey, hostClaimed) {
+      const dk = String(dateKey || getHkDateKey());
+      mutuState.dateKey = dk;
+      let spot = pickDailyMutuSpot(dk);
+      if (isRpgDebugMode && mutuSceneOverride) {
+        const matched = MUTU_SPAWN_SPOTS.find((sp) => sp.sceneKey === mutuSceneOverride);
+        if (matched) spot = matched;
+      }
+      mutuState.sceneKey = spot.sceneKey;
+      mutuState.x = spot.x;
+      mutuState.y = spot.y;
+      let lsClaimed = false;
+      try {
+        lsClaimed = localStorage.getItem('mmg_rpg_mutu_claimed_date') === dk;
+      } catch (e) {}
+      if (typeof hostClaimed === 'boolean') {
+        mutuState.claimedToday = hostClaimed;
+      } else {
+        mutuState.claimedToday = lsClaimed;
+      }
+    }
+    refreshMutuDailyAnchor(getHkDateKey());
+
+    const mutuOverlay = document.getElementById('mutu-overlay');
+    const mutuSession = { active: false, phase: 'intro', streak: 0, styleKey: 'hero', qObj: null };
+
+    function renderMutuQuestion() {
+      const qObj = generateGradeMathQuestion(playerGrade);
+      mutuSession.qObj = qObj;
+      const quizArea = document.getElementById('mutu-quiz-area');
+      const topicEl = document.getElementById('mutu-q-topic');
+      const textEl = document.getElementById('mutu-q-text');
+      const acceptBtn = document.getElementById('btn-mutu-accept');
+      const declineBtn = document.getElementById('btn-mutu-decline');
+      const progEl = document.getElementById('mutu-progress');
+      if (progEl) {
+        progEl.innerText = `第 ${mutuSession.streak + 1} / 2 題（小${qObj.grade}題庫 · 答錯不扣 HP）`;
+      }
+      if (topicEl) topicEl.innerText = `🎓 小${qObj.grade} · ${qObj.topic || '腦力特訓'}（第 ${mutuSession.streak + 1}/2 題）`;
+      if (textEl) textEl.innerText = qObj.question;
+      if (quizArea) quizArea.style.display = 'block';
+      if (acceptBtn) acceptBtn.style.display = 'none';
+      if (declineBtn) {
+        declineBtn.style.display = 'inline-flex';
+        declineBtn.innerText = '👋 休息一陣先';
+      }
+      const opts = Array.isArray(qObj.options) ? qObj.options.slice(0, 4) : [];
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`mutu-choice-${i}`);
+        if (!btn) continue;
+        if (i < opts.length) {
+          const valStr = String(opts[i]);
+          btn.style.display = 'inline-block';
+          btn.disabled = false;
+          btn.innerText = valStr;
+          btn.onclick = () => checkMutuAnswer(valStr);
+        } else {
+          btn.style.display = 'none';
+          btn.onclick = null;
+        }
+      }
+    }
+
+    function completeMutuDailyWin() {
+      sound.playVictory();
+      mutuSession.phase = 'win';
+      mutuState.claimedToday = true;
+      try {
+        localStorage.setItem('mmg_rpg_mutu_claimed_date', mutuState.dateKey || getHkDateKey());
+      } catch (e) {}
+      const dlg = MUTU_DIALOGUES[mutuSession.styleKey] || MUTU_DIALOGUES.hero;
+      const txtEl = document.getElementById('mutu-dialogue-text');
+      const progEl = document.getElementById('mutu-progress');
+      const quizArea = document.getElementById('mutu-quiz-area');
+      const acceptBtn = document.getElementById('btn-mutu-accept');
+      const declineBtn = document.getElementById('btn-mutu-decline');
+      if (quizArea) quizArea.style.display = 'none';
+      if (acceptBtn) acceptBtn.style.display = 'none';
+      if (declineBtn) {
+        declineBtn.style.display = 'inline-flex';
+        declineBtn.innerText = '🎉 收下禮物繼續冒險';
+      }
+      if (progEl) progEl.innerText = '🏆 挑戰完成！今日禮物已入帳：💰+100金 · 📘+3經驗包 · ⚡+1萬用碎片';
+      if (txtEl) txtEl.innerText = `${dlg.win}\n\n🎁 今日木土老師通關獎勵：💰 金幣 +100、📘 經驗包 +3、⚡ 萬用碎片 +1！`;
+
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({
+            type: 'mmg_rpg_mutu_claim',
+            rpgState: buildCompactRpgState()
+          }, '*');
+        } catch (e) {}
+      } else {
+        player.gold += 100;
+        player.expPacks += 3;
+        player.shards.lightning = (player.shards.lightning || 0) + 1;
+        updateTopHUD();
+      }
+      showNotification('🧑‍🏫 通過木土老師腦力特訓！獲得 💰+100金、📘+3經驗包、⚡+1萬用碎片！');
+    }
+
+    function checkMutuAnswer(chosenVal) {
+      if (!mutuSession.active || !mutuSession.qObj || mutuSession.phase !== 'quiz') return;
+      const qObj = mutuSession.qObj;
+      const ans = String(qObj.answer).trim();
+      const chosen = String(chosenVal).trim();
+      const dlg = MUTU_DIALOGUES[mutuSession.styleKey] || MUTU_DIALOGUES.hero;
+      const txtEl = document.getElementById('mutu-dialogue-text');
+      const progEl = document.getElementById('mutu-progress');
+      const quizArea = document.getElementById('mutu-quiz-area');
+      const acceptBtn = document.getElementById('btn-mutu-accept');
+      const declineBtn = document.getElementById('btn-mutu-decline');
+
+      if (chosen === ans) {
+        sound.playAttack();
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'mmg_rpg_quiz_result',
+              correct: true,
+              grade: playerGrade,
+              topic: (qObj && qObj.topic) || '木土老師特訓',
+              source: '黃金荒漠 RPG（木土老師特訓）'
+            }, '*');
+          }
+        } catch (e) {}
+        mutuSession.streak += 1;
+        if (mutuSession.streak >= 2) {
+          completeMutuDailyWin();
+        } else {
+          if (progEl) progEl.innerText = '✨ 答啱第 1 / 2 題！仲差最後 1 題就領到禮物！';
+          if (txtEl) txtEl.innerText = '木土老師拍手讚好：「靚仔！咁快就搞掂第一題，接埋最後呢題就過關領大獎喇！」';
+          renderMutuQuestion();
+        }
+      } else {
+        sound.playTone(150, 'sawtooth', 0.25, 0.2);
+        const stepsList = Array.isArray(qObj.steps) ? qObj.steps.slice(0, 4).map((s) => String(s)) : [];
+        const hintLine = stepsList.length > 0 ? `\n💡 解題貼士：${stepsList[0]}` : `\n💡 正確答案為 ${ans}`;
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'mmg_rpg_quiz_result',
+              correct: false,
+              grade: playerGrade,
+              prompt: String(qObj.question || ''),
+              userAnswer: chosen,
+              correctAnswer: ans,
+              options: Array.isArray(qObj.options) ? qObj.options.slice(0, 4) : [],
+              steps: stepsList,
+              source: '黃金荒漠 RPG（木土老師特訓）'
+            }, '*');
+          }
+        } catch (e) {}
+        mutuSession.streak = 0;
+        mutuSession.phase = 'fail';
+        if (quizArea) quizArea.style.display = 'none';
+        if (progEl) progEl.innerText = '🛡️ 放心！答錯絕不扣減任何隊員 HP，調整思緒再試！';
+        if (txtEl) txtEl.innerText = `${dlg.fail}${hintLine}`;
+        if (acceptBtn) {
+          acceptBtn.style.display = 'inline-flex';
+          acceptBtn.innerText = '🔁 再接再厲';
+        }
+        if (declineBtn) {
+          declineBtn.style.display = 'inline-flex';
+          declineBtn.innerText = '👋 下次先挑戰';
+        }
+      }
+    }
+
+    function openMutuEncounter() {
+      if (mutuState.claimedToday || inBattle) return false;
+      clearAllInputKeys();
+      const sKey = MUTU_STYLE_KEYS[Math.floor(Math.random() * MUTU_STYLE_KEYS.length)] || 'hero';
+      mutuSession.active = true;
+      mutuSession.phase = 'intro';
+      mutuSession.streak = 0;
+      mutuSession.styleKey = sKey;
+      mutuSession.qObj = null;
+
+      const dlg = MUTU_DIALOGUES[sKey] || MUTU_DIALOGUES.hero;
+      const tagEl = document.getElementById('mutu-style-tag');
+      const progEl = document.getElementById('mutu-progress');
+      const txtEl = document.getElementById('mutu-dialogue-text');
+      const quizArea = document.getElementById('mutu-quiz-area');
+      const acceptBtn = document.getElementById('btn-mutu-accept');
+      const declineBtn = document.getElementById('btn-mutu-decline');
+      if (tagEl) tagEl.innerText = `🎓 ${dlg.label} · 今日限時遭遇（答錯不扣 HP）`;
+      if (progEl) progEl.innerText = '連續答對 2 題即贈：💰100金 · 📘3經驗包 · ⚡1萬用碎片';
+      if (txtEl) txtEl.innerText = dlg.intro;
+      if (quizArea) quizArea.style.display = 'none';
+      if (acceptBtn) {
+        acceptBtn.style.display = 'inline-flex';
+        acceptBtn.innerText = '🧮 接受挑戰';
+      }
+      if (declineBtn) {
+        declineBtn.style.display = 'inline-flex';
+        declineBtn.innerText = '👋 下次先挑戰';
+      }
+      if (mutuOverlay) mutuOverlay.classList.add('is-open');
+      return true;
+    }
+
+    function closeMutuOverlay(showDeclineDialogue = false) {
+      if (showDeclineDialogue && mutuSession.phase !== 'win' && mutuSession.phase !== 'decline') {
+        mutuSession.phase = 'decline';
+        const dlg = MUTU_DIALOGUES[mutuSession.styleKey] || MUTU_DIALOGUES.hero;
+        const txtEl = document.getElementById('mutu-dialogue-text');
+        const quizArea = document.getElementById('mutu-quiz-area');
+        const acceptBtn = document.getElementById('btn-mutu-accept');
+        const declineBtn = document.getElementById('btn-mutu-decline');
+        if (quizArea) quizArea.style.display = 'none';
+        if (acceptBtn) acceptBtn.style.display = 'none';
+        if (declineBtn) {
+          declineBtn.style.display = 'inline-flex';
+          declineBtn.innerText = '👋 繼續冒險';
+        }
+        if (txtEl) txtEl.innerText = dlg.decline;
+        return;
+      }
+      mutuSession.active = false;
+      mutuState.cooldown = 5.0;
+      if (mutuOverlay) mutuOverlay.classList.remove('is-open');
+    }
+
+    const btnMutuAccept = document.getElementById('btn-mutu-accept');
+    const btnMutuDecline = document.getElementById('btn-mutu-decline');
+    const btnMutuCloseX = document.getElementById('btn-mutu-close-x');
+    if (btnMutuAccept) {
+      btnMutuAccept.addEventListener('click', () => {
+        mutuSession.phase = 'quiz';
+        mutuSession.streak = 0;
+        const txtEl = document.getElementById('mutu-dialogue-text');
+        if (txtEl) txtEl.innerText = `木土老師笑住話：「好！第 1 題準備好未？慢慢計，答錯唔會扣血！」`;
+        renderMutuQuestion();
+      });
+    }
+    if (btnMutuDecline) {
+      btnMutuDecline.addEventListener('click', () => {
+        if (mutuSession.phase === 'win' || mutuSession.phase === 'decline') {
+          closeMutuOverlay(false);
+        } else {
+          closeMutuOverlay(true);
+        }
+      });
+    }
+    if (btnMutuCloseX) {
+      btnMutuCloseX.addEventListener('click', () => closeMutuOverlay(false));
+    }
+    if (mutuOverlay) {
+      mutuOverlay.addEventListener('click', (e) => {
+        if (e.target === mutuOverlay) closeMutuOverlay(false);
+      });
+    }
+
+    function drawMutuNpc(cameraX, cameraY) {
+      if (!currentScene || currentScene.id !== mutuState.sceneKey || mutuState.claimedToday) return;
+      const sx = mutuState.x - cameraX;
+      const sy = mutuState.y - cameraY;
+      const bob = Math.sin(Date.now() * 0.004) * 3;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 20, 22, 9, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 211, 105, 0.35)';
+      ctx.fill();
+      if (images.mutuTeacher && images.mutuTeacher.loaded) {
+        const iw = images.mutuTeacher.img.naturalWidth || 214;
+        const ih = images.mutuTeacher.img.naturalHeight || 280;
+        const dh = 62;
+        const dw = Math.round(dh * (iw / ih));
+        ctx.drawImage(images.mutuTeacher.img, sx - dw / 2, sy - dh + 20 + bob, dw, dh);
+      } else {
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(sx, sy - 6 + bob, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🧑‍🏫', sx, sy + 2 + bob);
+      }
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fef08a';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 4;
+      ctx.fillText('🧑‍🏫 木土老師（每日禮遇）', sx, sy - 46 + bob);
+      ctx.restore();
+    }
+
+    if (canvas && canvas.addEventListener) {
+      canvas.addEventListener('click', (e) => {
+        if (inBattle || !currentScene || currentScene.id !== mutuState.sceneKey || mutuState.claimedToday) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect || !rect.width || !rect.height) return;
+        const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        const worldX = cx + Math.round(Math.max(0, Math.min(currentScene.width - canvas.width, camera.x)));
+        const worldY = cy + Math.round(Math.max(0, Math.min(currentScene.height - canvas.height, camera.y)));
+        if (Math.hypot(worldX - mutuState.x, worldY - (mutuState.y - 12)) < 48) {
+          openMutuEncounter();
+        }
+      });
+    }
+
+    /* =======================================================================
        9. 遊戲核心主循環 (deltaTime 幀率無關 + 平滑鏡頭跟隨 + 水晶結算)
        ======================================================================= */
     let lastTime = performance.now();
@@ -3986,6 +4712,7 @@
       if (player.battleCooldown > 0) player.battleCooldown = Math.max(0, player.battleCooldown - deltaTime);
       if (player.crystalCooldown > 0) player.crystalCooldown = Math.max(0, player.crystalCooldown - deltaTime);
       if (player.shopCooldown > 0) player.shopCooldown = Math.max(0, player.shopCooldown - deltaTime);
+      if (mutuState.cooldown > 0) mutuState.cooldown = Math.max(0, mutuState.cooldown - deltaTime);
 
       const helpEl = document.getElementById('help-overlay');
       const crystalEl = document.getElementById('crystal-overlay');
@@ -3997,7 +4724,9 @@
         (crystalEl && crystalEl.classList.contains('is-open')) ||
         (shopEl && shopEl.classList.contains('is-open')) ||
         (heroEl && heroEl.classList.contains('is-open')) ||
-        (teamEl && teamEl.classList.contains('is-open'))
+        (teamEl && teamEl.classList.contains('is-open')) ||
+        (ranchPortalOverlay && ranchPortalOverlay.classList.contains('is-open')) ||
+        (mutuOverlay && mutuOverlay.classList.contains('is-open'))
       );
 
       if (!inBattle && !modalOpen) {
@@ -4043,11 +4772,16 @@
           moveWithSlide(player, dx, dy, step, currentScene);
         }
 
-        // 碰觸傳送門
+        // 碰觸傳送門（主角農莊彈出前往小小休憩區確認，其餘切入各場景）
         if (currentScene.portals && player.portalCooldown <= 0) {
           for (const p of currentScene.portals) {
             if (Math.hypot(player.x - p.x, player.y - p.y) < p.radius) {
-              switchScene(p.target, p.destX, p.destY, p.msg);
+              if (p.target === 'RANCH') {
+                player.portalCooldown = 1.5;
+                openRanchPortalModal();
+              } else {
+                switchScene(p.target, p.destX, p.destY, p.msg);
+              }
               break;
             }
           }
@@ -4082,6 +4816,13 @@
           if (Math.hypot(player.x - SUPPLY_SHOP.x, player.y - SUPPLY_SHOP.y) < SUPPLY_SHOP.radius) {
             player.shopCooldown = 2.5;
             openShopModal();
+          }
+        }
+
+        // 碰觸神秘人物「木土老師」
+        if (currentScene.id === mutuState.sceneKey && !mutuState.claimedToday && mutuState.cooldown <= 0 && !inBattle) {
+          if (Math.hypot(player.x - mutuState.x, player.y - mutuState.y) < 50) {
+            openMutuEncounter();
           }
         }
 
@@ -4132,7 +4873,7 @@
         currentScene.portals.forEach(p => {
           let label = p.label;
           if (currentScene.id === 'WORLD' && p.target === 'CASTLE' && (bagTotal > 0 || pendingBag.gold > 0 || pendingBag.expPacks > 0)) {
-            label = `✨ 進城堡儲存 (${bagTotal}片)`;
+            label = `✨ 進聖堂儲存 (${bagTotal}片)`;
           }
           drawPortalMarker(p.x - cameraX, p.y - cameraY, label, p.color, p.portalSize || 90);
         });
@@ -4140,6 +4881,7 @@
       drawSafeCrystal(cameraX, cameraY);
       drawSupplyShop(cameraX, cameraY);
       drawChests(cameraX, cameraY);
+      drawMutuNpc(cameraX, cameraY);
       allMonsters.forEach(m => {
         if (m.sceneKey === currentScene.id) drawSceneMonster(m, cameraX, cameraY);
       });
@@ -4163,6 +4905,18 @@
         dailyQuota.maxTotal = Math.max(1, Math.floor(Number(msg.dailyQuota.maxTotal) || RPG_DAILY_TOTAL_CAP));
         dailyQuota.usedUniversal = Math.max(0, Math.floor(Number(msg.dailyQuota.usedUniversal) || 0));
         dailyQuota.maxUniversal = Math.max(1, Math.floor(Number(msg.dailyQuota.maxUniversal) || RPG_DAILY_UNIVERSAL_CAP));
+      }
+      const syncDateKey = String(msg.todayKey || (msg.dailyQuota && msg.dailyQuota.date) || '').trim();
+      const rawMutuClaimed = msg.mutuClaimed != null
+        ? msg.mutuClaimed
+        : (msg.dailyQuota && msg.dailyQuota.mutuClaimed != null ? msg.dailyQuota.mutuClaimed : undefined);
+      if (syncDateKey || typeof rawMutuClaimed === 'boolean') {
+        const effectiveDateKey = syncDateKey || mutuState.dateKey || getHkDateKey();
+        const hostFlag = typeof rawMutuClaimed === 'boolean'
+          ? rawMutuClaimed
+          : ((effectiveDateKey === mutuState.dateKey && mutuState.claimedToday) ? true : undefined);
+        refreshMutuDailyAnchor(effectiveDateKey, hostFlag);
+        dailyQuota.mutuClaimed = mutuState.claimedToday;
       }
       if (Array.isArray(msg.questionPool)) {
         gradeWordPool = msg.questionPool.slice();
@@ -4239,6 +4993,34 @@
       if (shopEl && shopEl.classList.contains('is-open')) renderShopModal();
     }
 
+    function applyMutuAck(msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.rpgShards && typeof msg.rpgShards === 'object') {
+        Object.keys(player.shards).forEach((k) => {
+          if (Object.prototype.hasOwnProperty.call(msg.rpgShards, k)) {
+            player.shards[k] = Math.max(0, Math.floor(Number(msg.rpgShards[k]) || 0));
+          }
+        });
+      }
+      if (msg.gold != null && isFinite(Number(msg.gold))) {
+        player.gold = Math.max(0, Math.floor(Number(msg.gold)));
+      }
+      if (msg.expPacks != null && isFinite(Number(msg.expPacks))) {
+        player.expPacks = Math.max(0, Math.floor(Number(msg.expPacks)));
+      }
+      if (msg.claimed === true || msg.mutuClaimed === true) {
+        mutuState.claimedToday = true;
+        dailyQuota.mutuClaimed = true;
+        try {
+          localStorage.setItem('mmg_rpg_mutu_claimed_date', mutuState.dateKey || getHkDateKey());
+        } catch (e) {}
+      }
+      if (msg.dailyQuota && typeof msg.dailyQuota === 'object') {
+        applyInitMeta({ dailyQuota: msg.dailyQuota, todayKey: msg.todayKey, mutuClaimed: msg.mutuClaimed });
+      }
+      updateTopHUD();
+    }
+
     window.addEventListener('message', (e) => {
       const msg = e && e.data;
       if (!msg || typeof msg !== 'object') return;
@@ -4248,6 +5030,10 @@
       }
       if (msg.type === 'mmg_rpg_gold_ack') {
         applyGoldAck(msg);
+        return;
+      }
+      if (msg.type === 'mmg_rpg_mutu_ack') {
+        applyMutuAck(msg);
         return;
       }
       if (msg.type !== 'mmg_rpg_init_shards' || !msg.rpgShards) return;
@@ -4523,12 +5309,23 @@
       applyInitMeta,
       applyBankAck,
       applyGoldAck,
+      applyMutuAck,
       buySupplyItem,
       openShopModal,
       closeShopModal,
+      openRanchPortalModal,
+      closeRanchPortalModal,
       selectHeroGender,
       selectRanchAvatar,
       drawPlayerSprite,
+      SCENE_BATTLE_BG_MAP,
+      MUTU_SPAWN_SPOTS,
+      MUTU_DIALOGUES,
+      getHkDateKey,
+      pickDailyMutuSpot,
+      getMutuState: () => mutuState,
+      setMutuSceneForTest,
+      openMutuEncounter,
       getPlayerTeam: () => playerTeam,
       getActiveTeamIndex: () => activeTeamIndex,
       applyBattleTeam,
