@@ -756,6 +756,23 @@
       border-color: #FFF4D4;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
+    .scene-nav-btn--desert {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.36) 0%, rgba(180, 83, 9, 0.56) 100%);
+      color: #FFF3C4;
+      border-color: rgba(251, 191, 36, 0.85);
+      box-shadow: 0 1px 6px rgba(217, 119, 6, 0.32);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .scene-nav-btn--desert:hover {
+        background: linear-gradient(180deg, rgba(251, 191, 36, 0.58) 0%, rgba(217, 119, 6, 0.72) 100%);
+        border-color: #FEF08A;
+      }
+    }
+    .portal-hotspot[data-portal-id="to_desert"] .portal-ring {
+      border-color: rgba(251, 191, 36, 0.92);
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.42) 0%, rgba(245, 158, 11, 0.16) 65%, transparent 100%);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.72), inset 0 0 8px rgba(254, 240, 138, 0.6);
+    }
 
     .speech-bubble {
       position: absolute;
@@ -2338,11 +2355,12 @@
         <div class="weather-layer" id="weatherLayer"></div>
         <div id="sceneFade"></div>
 
-        <div class="scene-nav-bar" id="sceneNavBar" role="navigation" aria-label="牧場四大分區切換">
+        <div class="scene-nav-bar" id="sceneNavBar" role="navigation" aria-label="牧場分區與黃金荒漠切換">
           <button class="scene-nav-btn active" data-nav="hub" type="button">🌿 主牧場</button>
           <button class="scene-nav-btn" data-nav="house" type="button">🏠 小屋</button>
           <button class="scene-nav-btn" data-nav="cafe" type="button">☕ 書屋</button>
           <button class="scene-nav-btn" data-nav="training" type="button">⚔️ 訓練場</button>
+          <button class="scene-nav-btn scene-nav-btn--desert" data-nav="desert" type="button">🏜️ 黃金荒漠</button>
         </div>
 
         <div class="dpad-wrap" id="dpadWrap">
@@ -3344,22 +3362,24 @@
         hub: {
           bgKey: 'bg',
           title: '🌱 小小休憩區 · 星靈像素牧場',
-          hint: '<strong>牧場日常：</strong><br />• 行近建築門口或點擊<strong>小屋／書屋／訓練場</strong>無縫切換場景<br />• 每日可用<strong>數理甘露</strong>答 3 題催熟、牧場放養 3 隻神獸（升Lv.2圍欄可放 4 隻）',
+          hint: '<strong>牧場日常：</strong><br />• 行近建築門口或點擊<strong>小屋／書屋／訓練場</strong>無縫切換場景；行過下方<strong>南門木橋</strong>可直通<strong>黃金荒漠</strong><br />• 每日可用<strong>數理甘露</strong>答 3 題催熟、牧場放養 3 隻神獸（升Lv.2圍欄可放 4 隻）',
           dockHint: '',
           showPlots: true,
           monsterZone: 'pasture',
-          walkBounds: { minX: 16, maxX: 88, minY: 42, maxY: 88 },
+          walkBounds: { minX: 16, maxX: 88, minY: 42, maxY: 92 },
           defaultSpawn: { x: 56.5, y: 55.5 },
           portals: [
             { id: 'to_house',    x: 22.5, y: 47.0, r: 4.0, targetScene: 'house',    targetSpawn: { x: 39.0, y: 74.0 }, label: '進入主角小屋' },
             { id: 'to_cafe',     x: 51.5, y: 45.5, r: 4.0, targetScene: 'cafe',     targetSpawn: { x: 43.0, y: 69.0 }, label: '進入星軌書屋' },
-            { id: 'to_training', x: 65.0, y: 41.5, r: 4.0, targetScene: 'training', targetSpawn: { x: 54.0, y: 73.5 }, label: '進入訓練場' }
+            { id: 'to_training', x: 65.0, y: 41.5, r: 4.0, targetScene: 'training', targetSpawn: { x: 54.0, y: 73.5 }, label: '進入訓練場' },
+            { id: 'to_desert',   x: 42.5, y: 90.0, r: 4.5, targetScene: 'desert',   label: '前往黃金荒漠' }
           ],
           hotspots: [
             { id: 'hs_house',    x: 18.5, y: 34.5, w: 16, h: 28, walkX: 22.5, walkY: 47.0, badge: '🏠 進入小屋', type: 'portal', targetScene: 'house' },
             { id: 'hs_cafe',     x: 45.5, y: 31.5, w: 18, h: 30, walkX: 51.5, walkY: 45.5, badge: '☕ 星軌書屋', type: 'portal', targetScene: 'cafe' },
             { id: 'hs_training', x: 75.0, y: 27.5, w: 26, h: 28, walkX: 65.0, walkY: 41.5, badge: '⚔️ 訓練場', type: 'portal', targetScene: 'training' },
-            { id: 'hs_pond',     x: 17.5, y: 75.5, w: 24, h: 22, walkX: 28.0, walkY: 73.0, badge: '💧 許願池畔', type: 'toast', msg: '💧 清澈池水映照星辰微光，旁邊的神獸們精神百倍♪' }
+            { id: 'hs_pond',     x: 17.5, y: 75.5, w: 24, h: 22, walkX: 28.0, walkY: 73.0, badge: '💧 許願池畔', type: 'toast', msg: '💧 清澈池水映照星辰微光，旁邊的神獸們精神百倍♪' },
+            { id: 'hs_desert',   x: 45.0, y: 88.0, w: 16, h: 13, walkX: 42.5, walkY: 90.0, badge: '🏜️ 前往黃金荒漠', type: 'action', action: 'openDesert' }
           ]
         },
         house: {
@@ -5689,6 +5709,8 @@
                 } else if (hs.id === 'hs_pond') {
                   spawnFx(17.5, 75.5, '✨', 5);
                   showToast(`🪷 【${visitingPeer.nickname}】嘅星願池塘波光粼粼～`);
+                } else if (hs.id === 'hs_desert') {
+                  showToast(`🏜️ 正在參觀【${visitingPeer.nickname}】嘅牧場，先返回自己牧場再出發去黃金荒漠喔～`);
                 } else {
                   showToast(`🏡 正在參觀【${visitingPeer.nickname}】嘅牧場，先返回自己牧場再進入室內區喔～`);
                 }
@@ -5702,6 +5724,7 @@
                 if (hs.action === 'wardrobe') openWardrobe();
                 else if (hs.action === 'missions') { renderMissions(); missionsModal.classList.add('open'); }
                 else if (hs.action === 'trainMath') openTrainingQuiz();
+                else if (hs.action === 'openDesert') openGoldenDesert();
                 else if (hs.action === 'shuffleCafe') {
                   buildCafeActivities();
                   spawnFx(45, 58, '☕', 4);
@@ -5738,7 +5761,47 @@
       }
 
       let isTransitioning = false;
+      function openGoldenDesert() {
+        if (isTransitioning) return;
+        if (visitingPeer) {
+          showToast('🏜️ 請先返回自己牧場先可以前往黃金荒漠喔！');
+          return;
+        }
+        if (isEditLayoutMode) {
+          exitEditLayoutMode(true);
+        }
+        if (window.StudyTools && typeof window.StudyTools.stopSpeech === 'function') {
+          window.StudyTools.stopSpeech();
+        }
+        portalCooldownUntil = performance.now() + 2000;
+        player.tx = null;
+        player.ty = null;
+        player.pending = null;
+        player.walking = false;
+        saveState();
+        syncToParent();
+        spawnFx(43.0, 88.0, '🏜️', 5);
+        if (isEmbedded) {
+          const fadeEl = document.getElementById('sceneFade');
+          isTransitioning = true;
+          if (fadeEl) fadeEl.classList.add('active');
+          setTimeout(() => {
+            try { window.parent.postMessage({ type: 'ranch:openDesert' }, '*'); } catch {}
+            setTimeout(() => {
+              if (fadeEl) fadeEl.classList.remove('active');
+              isTransitioning = false;
+            }, 1200);
+          }, 210);
+        } else {
+          showToast('🏜️ 已到達南門木橋路口！正式嵌入主站後會無縫傳送至《黃金荒漠 RPG》～');
+        }
+      }
+
       function enterScene(targetScene, spawnOverride = null, instant = false) {
+        if (targetScene === 'desert') {
+          openGoldenDesert();
+          return;
+        }
         const nextCfg = SCENE_CONFIG[targetScene];
         if (!nextCfg || isTransitioning) return;
         if (visitingPeer && targetScene !== 'hub') {
@@ -7838,7 +7901,8 @@
           if (visitingPeer || isEditLayoutMode) return;
           const nav = btn.dataset.nav;
           if (!nav || nav === currentScene) return;
-          if (nav === 'hub') returnToHubScene();
+          if (nav === 'desert') openGoldenDesert();
+          else if (nav === 'hub') returnToHubScene();
           else enterScene(nav);
         });
       });

@@ -105,11 +105,16 @@ assert(!/gradeBoards|staffLeaderboard/.test(gsSrc), 'sheets-bridge-Code.gs stays
   'tryAwardCatchupSeasonalStamp',
   'monster-thunder',
   'correctAnswer:',
+  'to_desert',
+  'hs_desert',
+  'openGoldenDesert',
+  'ranch:openDesert',
   '@media (hover: hover) and (pointer: fine)',
   '@media (pointer: coarse)'
 ].forEach(function (token) {
   assert(ranchHtml.includes(token), 'ranch/index.html contains ' + token);
 });
+assert(html.includes("'ranch:openDesert'"), 'index.html handles ranch:openDesert message');
 
 // hero_caesar 嚴禁進入主站抽卡 SSR 池
 const gachaSection = html.slice(html.indexOf('GACHA_BASE_POOL'), html.indexOf('function updateGachaAltarHud'));
@@ -490,6 +495,8 @@ vm.runInContext(mainScript + `
     getUser: function () { return currentUser; },
     setUser: function (u) { currentUser = u; activeUserKey = u ? ('user_' + u.nickname) : null; activePassword = u ? (u.password || 'pw') : null; },
     isDemo: function () { return isClassroomDemoMode; },
+    getRanchReturnView: function () { return ranchReturnView; },
+    setRanchReturnView: function (v) { ranchReturnView = v; },
     mergeProfiles: function (a, b, ln) { return mergeProgressProfiles(a, b, ln); }
   };
 `, domCtx, { filename: 'index.html' });
@@ -554,7 +561,18 @@ domCtx.dispatchWindowMessage({
 const peerAfterVisit = JSON.parse(storage['math_monster_users']).user_peer;
 assert(usersDbWrites >= 1 && peerAfterVisit.ranchState.likesCount === 1 && peerAfterVisit.ranchState.guestbook[0].stickerId === 'pretty', 'ranch:visitInteract updates local same-class peer likes & guestbook');
 
-// ranch:close 回到大廳並卸載 iframe
+// ranch:openDesert 由南門木橋直通黃金荒漠 RPG：重置 ranchReturnView='home'、卸載牧場 iframe 並載入荒漠視圖
+domCtx.__t.setRanchReturnView('desert');
+domCtx.dispatchWindowMessage({ type: 'ranch:openDesert' });
+const desertFrame = domCtx.document.getElementById('rpg-desert-frame');
+assert(domCtx.__t.getRanchReturnView() === 'home', 'ranch:openDesert resets ranchReturnView to home');
+assert(rf.src === 'about:blank' && !rf.getAttribute('data-loaded'), 'ranch:openDesert unloads ranch iframe');
+assert(domCtx.document.body.classList.contains('ranch-open') === false, 'ranch:openDesert removes body ranch-open class');
+assert(domCtx.document.getElementById('view-desert').classList.contains('hidden') === false, 'ranch:openDesert opens #view-desert');
+assert(typeof desertFrame.src === 'string' && desertFrame.src.indexOf('rpg/index.html') !== -1, 'ranch:openDesert mounts rpg-desert-frame (' + desertFrame.src + ')');
+
+// 重新開啟牧場再測 ranch:close 回到大廳並卸載 iframe
+domCtx.switchView('ranch');
 domCtx.dispatchWindowMessage({ type: 'ranch:close' });
 assert(rf.src === 'about:blank' && !rf.getAttribute('data-loaded'), 'ranch:close returns home and unloads ranch iframe');
 
