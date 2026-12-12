@@ -583,9 +583,11 @@
       pointer-events: auto;
       cursor: pointer;
     }
-    .monster-entity.monster-grass { height: 9.6%; }
-    .monster-entity.monster-water { height: 6.8%; }
+    .monster-entity.monster-grass { height: 10.2%; }
+    .monster-entity.monster-water { height: 8.4%; }
     .monster-entity.monster-shanhai { height: 13.0%; }
+    .monster-entity.monster-sh_bifang { height: 14.6%; }
+    .monster-entity.monster-sh_jiuwei { height: 11.4%; }
     .monster-entity .sprite-wrap,
     .npc-hero-entity .sprite-wrap {
       height: 100%;
@@ -602,17 +604,19 @@
       cursor: pointer;
     }
     .ranch-stage[data-scene="house"] .player-entity { height: 22.0%; }
-    .ranch-stage[data-scene="cafe"] .player-entity { height: 19.5%; }
-    .ranch-stage[data-scene="cafe"] .npc-hero-entity { height: 17.5%; }
+    .ranch-stage[data-scene="cafe"] .player-entity { height: 18.2%; }
+    .ranch-stage[data-scene="cafe"] .npc-hero-entity { height: 18.0%; }
     .ranch-stage[data-scene="cafe"] .npc-hero-entity.is-sitting { height: 14.2%; }
     .npc-hero-entity.is-sitting .entity-shadow { display: none; }
     .npc-hero-entity.is-sitting .sprite-wrap { animation: sitSip 3.2s ease-in-out infinite; }
 
     .ranch-stage[data-scene="training"] .player-entity { height: 15.5%; }
     .ranch-stage[data-scene="training"] .monster-entity { height: 12.0%; }
-    .ranch-stage[data-scene="training"] .monster-entity.monster-grass { height: 10.6%; }
-    .ranch-stage[data-scene="training"] .monster-entity.monster-water { height: 8.2%; }
+    .ranch-stage[data-scene="training"] .monster-entity.monster-grass { height: 11.2%; }
+    .ranch-stage[data-scene="training"] .monster-entity.monster-water { height: 9.8%; }
     .ranch-stage[data-scene="training"] .monster-entity.monster-shanhai { height: 14.5%; }
+    .ranch-stage[data-scene="training"] .monster-entity.monster-sh_bifang { height: 16.0%; }
+    .ranch-stage[data-scene="training"] .monster-entity.monster-sh_jiuwei { height: 12.8%; }
 
     .activity-pill {
       position: absolute;
@@ -793,7 +797,6 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .ranch-stage[data-scene="cafe"] .speech-bubble,
     .ranch-stage[data-scene="training"] .speech-bubble {
       bottom: 124%;
     }
@@ -1663,20 +1666,16 @@
       .scene-nav-bar {
         top: 6px;
         right: 6px;
-        left: auto;
         max-width: calc(100% - 12px);
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 3px;
         padding: 3px;
-        border-radius: 10px;
       }
-      .scene-nav-bar::-webkit-scrollbar { display: none; }
       .scene-nav-btn {
+        font-size: 10.5px;
         padding: 3px 6px;
-        font-size: 11px;
-        flex-shrink: 0;
+        border-radius: 6px;
       }
     }
 
@@ -3432,7 +3431,8 @@
             { id: 'cafe_exit', x: 34.5, y: 79.5, r: 5.5, targetScene: 'hub', targetSpawn: { x: 54.0, y: 53.0 }, label: '返回主牧場' }
           ],
           hotspots: [
-            { id: 'hs_bookshelf', x: 30.0, y: 35.0, w: 34, h: 30, walkX: 34.0, walkY: 54.0, badge: '📚 換一輪話題', type: 'action', action: 'shuffleCafe' },
+            // 暫時停用「換一輪話題」書架熱點（日後如需重開可取消註解）
+            // { id: 'hs_bookshelf', x: 30.0, y: 35.0, w: 34, h: 30, walkX: 34.0, walkY: 54.0, badge: '📚 換一輪話題', type: 'action', action: 'shuffleCafe' },
             { id: 'hs_counter',   x: 68.5, y: 42.5, w: 23, h: 24, walkX: 60.0, walkY: 58.0, badge: '☕ 星塵吧台', type: 'toast', msg: '☕ 特調「星軌伯爵奶茶」香氣撲鼻，英雄們每次入屋都會隨機聚會♪' }
           ]
         },
@@ -3462,6 +3462,8 @@
         { id: 'dew',   title: '數理魔法：施展數理甘露 1 次', target: 1, rewardCoins: 40, rewardExp: 1, rewardText: '+40 金幣 · +1 EXP包' }
       ];
 
+      const MAX_DAILY_PET_BONUS = 4;
+
       function defaultDaily() {
         return {
           day: getHktDateStr(),
@@ -3471,6 +3473,7 @@
           trainClaimedExp: 0,
           waterCount: 0,
           petCount: 0,
+          petBonusCount: 0,
           claimed: {},
           wateredFriends: [],
           pickedFriends: [],
@@ -4602,7 +4605,7 @@
           const sWardrobe = document.getElementById('btnSubWardrobe');
           if (sWardrobe) sWardrobe.hidden = effectiveScene !== 'house';
           const sCafeShuffle = document.getElementById('btnSubCafeShuffle');
-          if (sCafeShuffle) sCafeShuffle.hidden = effectiveScene !== 'cafe';
+          if (sCafeShuffle) sCafeShuffle.hidden = true; // 暫時停用「換一輪話題／互動情景」
           const sCafeStatus = document.getElementById('uiSubCafeStatus');
           if (sCafeStatus) {
             sCafeStatus.hidden = effectiveScene !== 'cafe';
@@ -5379,7 +5382,6 @@
           el.className = 'entity npc-hero-entity' + (h.sitting ? ' is-sitting' : '');
           el.innerHTML = `
             <div class="speech-bubble"></div>
-            ${h.badge ? `<div class="activity-pill">${h.badge}</div>` : ''}
             <div class="entity-shadow"></div>
             <div class="sprite-wrap"><img src="${h.idleImg}" alt="${cfg.name}" draggable="false" /></div>
           `;
@@ -5685,12 +5687,21 @@
         if (mStat.lastBonusDay !== today) {
           mStat.lastBonusDay = today;
           mStat.affection += 1;
-          state.coins += 10;
-          state.exp += 1;
-          showToast(`❤️ 摸咗【${cfg.name}】！今日親密獎勵 +10 金幣、+1 EXP包（親密度 Lv.${mStat.affection}）`);
-          updateHud();
-          saveState();
-          syncToParent({ coins: 10, exp: 1 });
+          const usedBonus = Math.max(0, Math.floor(Number(state.daily.petBonusCount) || 0));
+          if (usedBonus < MAX_DAILY_PET_BONUS) {
+            state.daily.petBonusCount = usedBonus + 1;
+            state.coins += 10;
+            state.exp += 1;
+            showToast(`❤️ 摸咗【${cfg.name}】！今日親密獎勵 +10 金幣、+1 EXP包（親密度 Lv.${mStat.affection} · 今日獎勵 ${state.daily.petBonusCount}/${MAX_DAILY_PET_BONUS}）`);
+            updateHud();
+            saveState();
+            syncToParent({ coins: 10, exp: 1 });
+          } else {
+            showToast(`❤️ 摸咗【${cfg.name}】！親密度升至 Lv.${mStat.affection}（今日摸寵獎勵已達 ${MAX_DAILY_PET_BONUS}/${MAX_DAILY_PET_BONUS} 上限）`);
+            updateHud();
+            saveState();
+            syncToParent();
+          }
         } else {
           showToast(`❤️ 【${cfg.name}】好開心咁跳起！（親密度 Lv.${mStat.affection}）`);
           updateHud();
