@@ -199,7 +199,7 @@ const merged = RB.mergeRanchStates(
     likesCount: 5,
     lastReadGuestbookAt: 1000,
     guestbook: [{ from: '小雅', className: '4A', kind: 'sticker', stickerId: 'pretty', at: 1800 }],
-    daily: { day: RB.getHktDateStr(), dewUsed: 1, trainUsed: 1, cafeChats: 2, trainClaimedExp: 1, waterCount: 4, petCount: 2, claimed: { water: true }, wateredFriends: ['小明'], pickedFriends: ['小雅'], likedFriends: [], visitPetCount: 1, catchupUsed: false },
+    daily: { day: RB.getHktDateStr(), dewUsed: 1, trainUsed: 1, cafeChats: 2, trainClaimedExp: 1, waterCount: 4, petCount: 2, petBonusCount: 2, claimed: { water: true }, wateredFriends: ['小明'], pickedFriends: ['小雅'], likedFriends: [], visitPetCount: 1, catchupUsed: false },
     coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 2, dews: 1, waters: 1, claimedTiers: [10] },
     plots: [{ c: 'wheat', t: 1000, w: 1 }],
     updatedAt: 2000
@@ -216,7 +216,7 @@ const merged = RB.mergeRanchStates(
     likesCount: 9,
     lastReadGuestbookAt: 1500,
     guestbook: [{ from: '阿豪', className: '4A', kind: 'water', stickerId: 'watered', at: 1900 }],
-    daily: { day: RB.getHktDateStr(), dewUsed: 2, trainUsed: 2, cafeChats: 3, trainClaimedExp: 2, waterCount: 1, petCount: 3, claimed: { pet: true }, wateredFriends: ['小花'], pickedFriends: ['阿豪'], likedFriends: ['詩詩'], visitPetCount: 3, catchupUsed: true },
+    daily: { day: RB.getHktDateStr(), dewUsed: 2, trainUsed: 2, cafeChats: 3, trainClaimedExp: 2, waterCount: 1, petCount: 3, petBonusCount: 4, claimed: { pet: true }, wateredFriends: ['小花'], pickedFriends: ['阿豪'], likedFriends: ['詩詩'], visitPetCount: 3, catchupUsed: true },
     coopWeek: { weekKey: RB.getHktWeekKey(), harvests: 5, dews: 0, waters: 3, claimedTiers: [] },
     plots: [{ c: 'berry', t: 999, w: 0 }],
     updatedAt: 1500
@@ -228,7 +228,7 @@ assert(merged.xmasStamps.length === 2 && merged.cnyStamps.length === 2, 'mergeRa
 assert(merged.monsterStats.thunder.affection === 5, 'mergeRanchStates takes max monster affection');
 assert(merged.heroStats.hero_elden.bond === 4 && merged.heroStats.hero_elden.lastChatDay === '2026-12-08' && merged.heroStats.hero_fey.bond === 3, 'mergeRanchStates merges heroStats max bond and latest chat day');
 assert(merged.training && merged.training.monsterIds.includes('sh_baihu') && merged.training.memberExp.sh_qinglong === 60 && merged.training.memberExp.hero_fey === 25 && merged.training.pendingExpPacks === 2 && merged.training.lastTickAt === 4000, 'mergeRanchStates merges training roster, memberExp, and lastTickAt');
-assert(merged.daily.dewUsed === 2 && merged.daily.trainUsed === 2 && merged.daily.cafeChats === 3 && merged.daily.trainClaimedExp === 2 && merged.daily.waterCount === 4 && merged.daily.claimed.water && merged.daily.claimed.pet && merged.daily.catchupUsed === true && merged.daily.wateredFriends.length === 2, 'mergeRanchStates unions daily progress, v4.0 training/cafe counters, & wateredFriends');
+assert(merged.daily.dewUsed === 2 && merged.daily.trainUsed === 2 && merged.daily.cafeChats === 3 && merged.daily.trainClaimedExp === 2 && merged.daily.waterCount === 4 && merged.daily.petBonusCount === 4 && merged.daily.claimed.water && merged.daily.claimed.pet && merged.daily.catchupUsed === true && merged.daily.wateredFriends.length === 2, 'mergeRanchStates unions daily progress, v4.1 petBonusCount/training/cafe counters, & wateredFriends');
 assert(merged.daily.pickedFriends.length === 2 && merged.daily.likedFriends.length === 1 && merged.daily.visitPetCount === 3, 'mergeRanchStates unions visit daily progress');
 assert(merged.coopWeek.harvests === 5 && merged.coopWeek.waters === 3 && merged.coopWeek.claimedTiers.includes(10), 'mergeRanchStates maxes coopWeek & unions tiers');
 assert(merged.plots[0].c === 'wheat', 'mergeRanchStates keeps newer plots');
