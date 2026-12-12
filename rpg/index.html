@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>王國冒險記：八大秘境與數學決鬥（v4.0）</title>
+  <title>王國冒險記：八大秘境與數學決鬥（v4.2）</title>
   <link rel="icon" href="data:,">
   <style>
     * {
@@ -404,6 +404,41 @@
 
     @media (max-width: 520px) {
       .outfit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .top-hud {
+        top: 4px;
+        left: 4px;
+        right: 4px;
+        gap: 3px;
+      }
+      .hud-top-row,
+      .hud-sub-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 4px;
+        pointer-events: auto;
+      }
+      .hud-top-row::-webkit-scrollbar,
+      .hud-sub-row::-webkit-scrollbar { display: none; }
+      .player-stats,
+      .shards-panel,
+      .bag-pill,
+      .quota-pill {
+        flex-shrink: 0;
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+      .hud-right {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        gap: 4px;
+      }
+      .shards-panel { max-width: none; flex-wrap: nowrap; }
+      .stat-bar { width: 28px; height: 6px; }
     }
 
     .outfit-card {

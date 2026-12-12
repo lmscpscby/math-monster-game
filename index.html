@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>無限召喚：數理之王</title>
+    <link rel="icon" href="data:,">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -9827,7 +9828,7 @@
                     if (!ranchFrame.getAttribute('data-loaded')) {
                         ranchInitSentForFrame = false;
                         ranchFrame.setAttribute('data-loaded', '1');
-                        ranchFrame.src = 'ranch/index.html';
+                        ranchFrame.src = 'ranch/index.html?v=4.1';
                         ranchFrame.onload = function () {
                             if (!ranchInitSentForFrame) sendRanchInitToFrame(ranchFrame);
                             try { ranchFrame.contentWindow && ranchFrame.contentWindow.focus(); } catch (e) {}
