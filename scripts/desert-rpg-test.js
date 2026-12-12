@@ -151,8 +151,8 @@ assert(mainHtml.includes("onclick=\"switchView('desert')\"") && mainHtml.include
 const switchDesertIdx = mainHtml.indexOf("if (viewName === 'desert')");
 const switchDesertSlice = mainHtml.slice(switchDesertIdx, switchDesertIdx + 600);
 const onloadPos = switchDesertSlice.indexOf('desertFrame.onload');
-const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.3'");
-assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.3 src');
+const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.4'");
+assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.4 src');
 
 // 1.5 輕量化 WebP 資源與 18 隻 Q 版像素怪獸檢查（含寶箱怪、聖光水晶與木土老師，無冰川）
 const expectedMaps = ['world', 'castle', 'universe', 'lightning', 'forest', 'underwater', 'dock', 'cave', 'volcano'];
@@ -362,9 +362,12 @@ assert(dbg.MUTU_SPAWN_SPOTS.length === 7, 'MUTU_SPAWN_SPOTS covers all 7 adventu
     const startCell = findCell(startPt[0], startPt[1]);
     assert(Boolean(startCell), `${key} arrival point is footprint-walkable on 12px grid`);
     const visited = new Uint8Array(cols * rows);
+    const bfsDist = new Int32Array(cols * rows).fill(-1);
+    let maxBfs = 0;
     if (startCell) {
       const q = [startCell[1] * cols + startCell[0]];
       visited[q[0]] = 1;
+      bfsDist[q[0]] = 0;
       for (let head = 0; head < q.length; head++) {
         const idx = q[head];
         const cr = Math.floor(idx / cols);
@@ -376,6 +379,8 @@ assert(dbg.MUTU_SPAWN_SPOTS.length === 7, 'MUTU_SPAWN_SPOTS covers all 7 adventu
             const nidx = nr * cols + nc;
             if (walk[nidx] && !visited[nidx]) {
               visited[nidx] = 1;
+              bfsDist[nidx] = bfsDist[idx] + 1;
+              if (bfsDist[nidx] > maxBfs) maxBfs = bfsDist[nidx];
               q.push(nidx);
             }
           }
@@ -396,9 +401,19 @@ assert(dbg.MUTU_SPAWN_SPOTS.length === 7, 'MUTU_SPAWN_SPOTS covers all 7 adventu
     dbg.allMonsters.filter((m) => m.sceneKey === key).forEach((m) => checkReachable(`monster ${m.name}`, m.x, m.y));
     dbg.MUTU_SPAWN_SPOTS.filter((sp) => sp.sceneKey === key).forEach((sp) => {
       checkReachable('MUTU_NPC', sp.x, sp.y);
+      const wp = dbg.SCENES.WORLD.portals.find((p) => p.target === key);
+      const dStart = wp ? Math.hypot(sp.x - wp.destX, sp.y - wp.destY) : 0;
+      const mCell = findCell(sp.x, sp.y);
+      const mDepth = mCell ? bfsDist[mCell[1] * cols + mCell[0]] : -1;
+      const depthPct = maxBfs > 0 ? Math.round((mDepth / maxBfs) * 100) : 0;
+      assert(dStart >= 260 && maxBfs > 0 && (mDepth / maxBfs) >= 0.50, `${key} Mutu spot (${sp.x},${sp.y}) is deep inside realm (dStart=${dStart.toFixed(0)}px >= 260, BFS=${mDepth}/${maxBfs} ${depthPct}% >= 50%)`);
       dbg.allMonsters.filter((m) => m.sceneKey === key).forEach((m) => {
         const dist = Math.hypot(m.x - sp.x, m.y - sp.y);
         assert(dist > 180, `${key} Mutu spot (${sp.x},${sp.y}) is > 180px from ${m.name} (${dist.toFixed(1)})`);
+      });
+      dbg.chests.filter((c) => c.sceneKey === key).forEach((ch) => {
+        const distChest = Math.hypot(ch.x - sp.x, ch.y - sp.y);
+        assert(distChest >= 65, `${key} Mutu spot (${sp.x},${sp.y}) clears chest ${ch.id} (${distChest.toFixed(1)}px >= 65)`);
       });
     });
     if (dbg.SAFE_CRYSTAL.sceneKey === key) checkReachable('SAFE_CRYSTAL', dbg.SAFE_CRYSTAL.x, dbg.SAFE_CRYSTAL.y);
@@ -833,21 +848,82 @@ Object.keys(dbg.pendingBag.shards).forEach((k) => { dbg.pendingBag.shards[k] = 0
 dbg.pendingBag.gold = 0;
 dbg.pendingBag.expPacks = 0;
 
-// 木土老師：3 種粵語對話、同一HK日決定性落點、拒絕不領獎、答錯 0 扣血、連對 2 題發送 claim 與 ack 同步
+// 木土老師：3 種粵語 RPG 輪替劇本、放大繪製 (dh=94)、同一HK日決定性落點、你一句我一句切換、跳過/拒絕不領獎、答錯 0 扣血、連對 2 題發送 claim 與 ack 同步
 assert(
-  dbg.MUTU_DIALOGUES && dbg.MUTU_DIALOGUES.hero && dbg.MUTU_DIALOGUES.pun && dbg.MUTU_DIALOGUES.warm,
-  'MUTU_DIALOGUES provides hero, pun & warm Cantonese dialogue sets'
+  dbg.MUTU_DIALOGUES &&
+  ['hero', 'pun', 'warm'].every((k) => {
+    const d = dbg.MUTU_DIALOGUES[k];
+    return d && Array.isArray(d.introLines) && d.introLines.length >= 4 && Array.isArray(d.failLines) && Array.isArray(d.winLines) && Array.isArray(d.declineLines);
+  }),
+  'MUTU_DIALOGUES provides hero, pun & warm alternating intro/fail/win/decline script arrays'
 );
+assert(rpgHtml.includes('const dh = 94;') && rpgHtml.includes('.mutu-portrait {\n      width: 112px;'), 'Mutu NPC sprite enlarged to dh=94 on map and 112x136 in dialogue stage');
+
 const spotA = dbg.pickDailyMutuSpot('2026-12-12');
 const spotB = dbg.pickDailyMutuSpot('2026-12-12');
 assert(spotA && spotB && spotA.sceneKey === spotB.sceneKey && spotA.x === spotB.x, 'pickDailyMutuSpot is deterministic for a given HK dateKey');
 
 dbg.setMutuSceneForTest('VOLCANO', false);
+dbg.switchScene('VOLCANO', 775, 595, 'draw mutu smoke');
+dbg.drawMutuNpc(0, 0);
+assert(
+  getRpgEl('gameCanvas')._ctx.drawnTexts.some((t) => t.includes('木土老師（每日禮遇）')),
+  'drawMutuNpc renders enlarged Mutu sprite & pill nameplate on map'
+);
+
 assert(dbg.openMutuEncounter() === true && getRpgEl('mutu-overlay').classList.contains('is-open'), 'openMutuEncounter opens #mutu-overlay');
+assert(
+  dbg.getMutuSession().lineIndex === 0 &&
+  dbg.getMutuSession().isTyping === true &&
+  getRpgEl('mutu-actor-mutu').classList.contains('is-speaking') &&
+  getRpgEl('mutu-actor-player').classList.contains('is-listening') &&
+  getRpgEl('mutu-line-counter').innerText === '1 / 4' &&
+  getRpgEl('btn-mutu-next').style.display === 'inline-flex' &&
+  getRpgEl('btn-mutu-accept').style.display === 'none',
+  'Mutu intro opens on turn 1/4 with Mutu spotlighted, typing active & Next/Skip controls shown'
+);
+
+// 第一次按「▶ 下一句」先完整展開打字機內容，第二次才換玩家接話（2 / 4）
+getRpgEl('btn-mutu-next').dispatch('click');
+assert(
+  dbg.getMutuSession().isTyping === false &&
+  dbg.getMutuSession().lineIndex === 0 &&
+  Object.values(dbg.MUTU_DIALOGUES).some((d) => getRpgEl('mutu-dialogue-text').innerText === d.introLines[0].text),
+  'first Next click reveals full line 1/4 immediately without skipping turn'
+);
+
+getRpgEl('btn-mutu-next').dispatch('click');
+assert(
+  dbg.getMutuSession().lineIndex === 1 &&
+  getRpgEl('mutu-actor-player').classList.contains('is-speaking') &&
+  getRpgEl('mutu-actor-mutu').classList.contains('is-listening') &&
+  getRpgEl('mutu-speaker-tag').classList.contains('is-player') &&
+  getRpgEl('mutu-dialogue-box').classList.contains('is-player-turn') &&
+  getRpgEl('mutu-line-counter').innerText === '2 / 4',
+  'second Next click swaps turn 2/4 to player speaker spotlight & sky-blue tag'
+);
+
+getRpgEl('btn-mutu-skip').dispatch('click');
+assert(
+  dbg.getMutuSession().lineIndex === 3 &&
+  getRpgEl('mutu-line-counter').innerText === '4 / 4' &&
+  getRpgEl('btn-mutu-accept').style.display === 'inline-flex' &&
+  getRpgEl('btn-mutu-decline').style.display === 'inline-flex' &&
+  getRpgEl('btn-mutu-next').style.display === 'none',
+  'Skip dialogue jumps to final turn 4/4 and reveals Accept/Decline action buttons'
+);
+
 getRpgEl('btn-mutu-decline').dispatch('click');
-assert(getRpgEl('mutu-overlay').classList.contains('is-open') && dbg.getMutuState().claimedToday === false, 'first decline click shows farewell dialogue without claiming');
+assert(
+  getRpgEl('mutu-overlay').classList.contains('is-open') &&
+  dbg.getMutuSession().phase === 'decline' &&
+  dbg.getMutuState().claimedToday === false,
+  'first decline click enters multi-turn farewell dialogue without claiming'
+);
+dbg.skipMutuDialogue();
+assert(getRpgEl('btn-mutu-decline').innerText.includes('繼續冒險'), 'final decline turn shows Continue Adventure button');
 getRpgEl('btn-mutu-decline').dispatch('click');
-assert(!getRpgEl('mutu-overlay').classList.contains('is-open') && dbg.getMutuState().claimedToday === false, 'second decline click closes #mutu-overlay cleanly');
+assert(!getRpgEl('mutu-overlay').classList.contains('is-open') && dbg.getMutuState().claimedToday === false, 'confirming final decline button closes #mutu-overlay cleanly');
 
 const randOrigMutu = Math.random;
 Math.random = () => 0.1;
@@ -859,8 +935,10 @@ try {
   }]);
   dbg.setMutuSceneForTest('VOLCANO', false);
   dbg.openMutuEncounter();
+  dbg.skipMutuDialogue();
   const teamHpBeforeWrong = dbg.getPlayerTeam().map((c) => c.hp);
   getRpgEl('btn-mutu-accept').dispatch('click');
+  assert(getRpgEl('mutu-dialog-card').classList.contains('is-quiz-mode') && dbg.getMutuSession().phase === 'quiz', 'accepting Mutu challenge enters compact quiz mode');
   let mWrongBtn = null;
   let mRightBtn = null;
   for (let ci = 0; ci < 4; ci++) {
@@ -874,7 +952,15 @@ try {
   mWrongBtn.onclick();
   const teamHpAfterWrong = dbg.getPlayerTeam().map((c) => c.hp);
   assert(teamHpAfterWrong.every((hp, idx) => hp === teamHpBeforeWrong[idx]), 'Mutu wrong answer deals 0 HP damage to all 6 team cards');
-  assert(dbg.getMutuState().claimedToday === false && Object.values(dbg.MUTU_DIALOGUES).some((d) => getRpgEl('mutu-dialogue-text').innerText.includes(d.fail)), 'Mutu wrong answer shows fail encouragement & keeps claimedToday=false');
+  dbg.skipMutuDialogue();
+  assert(
+    dbg.getMutuState().claimedToday === false &&
+    dbg.getMutuSession().phase === 'fail' &&
+    getRpgEl('mutu-tip-banner').innerText.includes('💡') &&
+    getRpgEl('btn-mutu-accept').innerText.includes('再接再厲') &&
+    Object.values(dbg.MUTU_DIALOGUES).some((d) => getRpgEl('mutu-dialogue-text').innerText === d.failLines[d.failLines.length - 1].text),
+    'Mutu wrong answer plays fail lines, displays hint banner & reveals Retry button'
+  );
 
   rpgPosted.length = 0;
   getRpgEl('btn-mutu-accept').dispatch('click');
@@ -887,9 +973,14 @@ try {
   }
   assert(Boolean(mRightBtn2), 'Mutu question 2/2 rendered right option');
   mRightBtn2.onclick();
-  assert(dbg.getMutuState().claimedToday === true, '2 consecutive correct answers mark Mutu claimedToday=true');
+  dbg.skipMutuDialogue();
+  assert(dbg.getMutuState().claimedToday === true && dbg.getMutuSession().phase === 'win', '2 consecutive correct answers mark Mutu claimedToday=true and enter win dialogue');
   assert(rpgPosted.some((m) => m && m.type === 'mmg_rpg_mutu_claim'), 'Mutu completion posts mmg_rpg_mutu_claim to parent');
-  assert(getRpgEl('mutu-dialogue-text').innerText.includes('木土老師'), 'Mutu completion shows win dialogue & reward summary');
+  assert(
+    getRpgEl('mutu-tip-banner').innerText.includes('100') &&
+    Object.values(dbg.MUTU_DIALOGUES).some((d) => getRpgEl('mutu-dialogue-text').innerText === d.winLines[d.winLines.length - 1].text),
+    'Mutu completion shows win final turn & reward tip banner'
+  );
   getRpgEl('btn-mutu-close-x').dispatch('click');
 
   dbg.applyMutuAck({
@@ -1078,6 +1169,7 @@ try {
     options: ['3/4', '1/3', '2/6', '1/6'], answer: '3/4', steps: ['2/4 + 1/4 = 3/4']
   }]);
   dbg.openMutuEncounter();
+  dbg.skipMutuDialogue();
   rpgPosted.length = 0;
   getRpgEl('btn-mutu-accept').dispatch('click');
   let m210Right1 = null;
@@ -1098,6 +1190,7 @@ try {
     rpgPosted.some((m) => m && m.type === 'mmg_rpg_mutu_claim'),
     'Mutu Q2 completion emits mmg_rpg_quiz_result(correct:true) and mmg_rpg_mutu_claim'
   );
+  dbg.skipMutuDialogue();
   getRpgEl('btn-mutu-close-x').dispatch('click');
 } finally {
   Math.random = randOrigM210;
@@ -1405,15 +1498,15 @@ const mergedProfile = mainSandbox.mergeProgressProfiles(
 );
 assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2 && mergedProfile.rpgDaily.gold === 450 && mergedProfile.rpgDaily.expPacks === 6 && mergedProfile.rpgDaily.mutuClaimed === true, 'client mergeProgressProfiles keeps max rpgDaily shards/gold/expPacks and mutuClaimed=true on same HK date');
 
-// 3.4b v4.3 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
+// 3.4b v4.4 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
 mainSandbox.switchView('desert');
-assert(mainFrameObj.src === 'rpg/index.html?v=4.3' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.3');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.4' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.4');
 
 dispatchMainMessage({ type: 'mmg_rpg_open_ranch', rpgState: { lv: 1, gold: 30, wpnLv: 0, armLv: 0, potHp: 1, potMp: 0, gender: 'm', uAt: 4000 } });
 assert(mainRanchFrameObj.src === 'ranch/index.html?v=4.1' && mainFrameObj.src === 'about:blank', 'mmg_rpg_open_ranch switches to ranch view and unloads desert iframe');
 
 dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
-assert(mainFrameObj.src === 'rpg/index.html?v=4.3' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.4' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
 
 // 從主站大廳直接進入小小休憩區再關閉，仍應回到主站大廳 (home) 而非沙漠
 mainSandbox.switchView('ranch');
