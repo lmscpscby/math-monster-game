@@ -3751,6 +3751,8 @@
         }
         var RPG_DAILY_SHARD_CAP = 10;
         var RPG_DAILY_UNIVERSAL_CAP = 2;
+        var RPG_DAILY_GOLD_CAP = 600;
+        var RPG_DAILY_EXP_PACKS_CAP = 10;
 
         function getRpgTodayKey() {
             if (typeof dailyMissionToday === 'function') return dailyMissionToday();
@@ -3760,12 +3762,14 @@
         function normalizeRpgDaily(raw, todayKey) {
             var today = String(todayKey || getRpgTodayKey() || '');
             if (!raw || typeof raw !== 'object' || Array.isArray(raw) || String(raw.date || '') !== today) {
-                return { date: today, total: 0, universal: 0, mutuClaimed: false };
+                return { date: today, total: 0, universal: 0, gold: 0, expPacks: 0, mutuClaimed: false };
             }
             var universal = Math.max(0, Math.min(RPG_DAILY_UNIVERSAL_CAP, Math.floor(Number(raw.universal) || 0)));
             var total = Math.max(universal, Math.min(RPG_DAILY_SHARD_CAP, Math.floor(Number(raw.total) || 0)));
+            var gold = Math.max(0, Math.min(RPG_DAILY_GOLD_CAP, Math.floor(Number(raw.gold) || 0)));
+            var expPacks = Math.max(0, Math.min(RPG_DAILY_EXP_PACKS_CAP, Math.floor(Number(raw.expPacks) || 0)));
             var mutuClaimed = Boolean(raw.mutuClaimed);
-            return { date: today, total: total, universal: universal, mutuClaimed: mutuClaimed };
+            return { date: today, total: total, universal: universal, gold: gold, expPacks: expPacks, mutuClaimed: mutuClaimed };
         }
 
         function ensureUserRpgDaily(user, todayKey) {
@@ -3782,12 +3786,30 @@
             var c = normalizeRpgDaily(cloudRaw, today);
             var universal = Math.min(RPG_DAILY_UNIVERSAL_CAP, Math.max(l.universal, c.universal));
             var total = Math.min(RPG_DAILY_SHARD_CAP, Math.max(l.total, c.total, universal));
+            var gold = Math.min(RPG_DAILY_GOLD_CAP, Math.max(l.gold, c.gold));
+            var expPacks = Math.min(RPG_DAILY_EXP_PACKS_CAP, Math.max(l.expPacks, c.expPacks));
             var mutuClaimed = Boolean(l.mutuClaimed || c.mutuClaimed);
-            return { date: today, total: total, universal: universal, mutuClaimed: mutuClaimed };
+            return { date: today, total: total, universal: universal, gold: gold, expPacks: expPacks, mutuClaimed: mutuClaimed };
         }
 
         function rpgDailyFingerprint(p) {
             return JSON.stringify(normalizeRpgDaily(p && p.rpgDaily));
+        }
+
+        function sanitizeRpgTeamHp(raw) {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+            var keys = Object.keys(raw).slice(0, 6).sort();
+            var out = {};
+            var cnt = 0;
+            for (var i = 0; i < keys.length; i++) {
+                var k = String(keys[i] || '').trim().slice(0, 40);
+                if (!k) continue;
+                var val = Math.floor(Number(raw[keys[i]]));
+                if (!isFinite(val)) continue;
+                out[k] = Math.max(0, Math.min(500, val));
+                cnt++;
+            }
+            return cnt > 0 ? out : null;
         }
 
         function normalizeRpgState(raw) {
@@ -3798,7 +3820,7 @@
             var defMaxMp = 40 + (lv - 1) * 10;
             var hp = raw.hp == null ? defMaxHp : Math.max(0, Math.min(99999, Math.floor(Number(raw.hp) || 0)));
             var mp = raw.mp == null ? defMaxMp : Math.max(0, Math.min(9999, Math.floor(Number(raw.mp) || 0)));
-            return {
+            var out = {
                 lv: lv,
                 exp: Math.max(0, Math.min(999999, Math.floor(Number(raw.exp) || 0))),
                 gold: Math.max(0, Math.min(9999999, Math.floor(Number(raw.gold != null ? raw.gold : 50) || 0))),
@@ -3811,6 +3833,9 @@
                 gender: raw.gender === 'girl' ? 'girl' : (raw.gender === 'boy' ? 'boy' : ''),
                 uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
             };
+            var cleanTeamHp = sanitizeRpgTeamHp(raw.teamHp);
+            if (cleanTeamHp) out.teamHp = cleanTeamHp;
+            return out;
         }
 
         function mergeRpgState(localRaw, cloudRaw, localNewer) {
@@ -3821,7 +3846,7 @@
             if (!c) return l;
             var primary = (l.uAt !== c.uAt) ? (l.uAt > c.uAt ? l : c) : (localNewer ? l : c);
             var progBest = (l.lv !== c.lv) ? (l.lv > c.lv ? l : c) : (l.exp >= c.exp ? l : c);
-            return normalizeRpgState({
+            var merged = {
                 lv: progBest.lv,
                 exp: progBest.exp,
                 gold: primary.gold,
@@ -3833,13 +3858,16 @@
                 armLv: Math.max(l.armLv, c.armLv),
                 gender: primary.gender || l.gender || c.gender || '',
                 uAt: Math.max(l.uAt, c.uAt)
-            });
+            };
+            if (primary.teamHp) merged.teamHp = primary.teamHp;
+            else if (l.teamHp || c.teamHp) merged.teamHp = l.teamHp || c.teamHp;
+            return normalizeRpgState(merged);
         }
 
         function rpgStateFingerprint(p) {
             var n = normalizeRpgState(p && p.rpgState);
             if (!n) return '';
-            return [n.lv, n.exp, n.gold, n.hp, n.mp, n.potHp, n.potMp, n.wpnLv, n.armLv, n.gender || ''].join(':');
+            return [n.lv, n.exp, n.gold, n.hp, n.mp, n.potHp, n.potMp, n.wpnLv, n.armLv, n.gender || '', n.teamHp ? JSON.stringify(n.teamHp) : ''].join(':');
         }
         var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
         var dailyMissionsServerManaged = false;
@@ -9147,6 +9175,10 @@
                         maxTotal: RPG_DAILY_SHARD_CAP,
                         usedUniversal: daily.universal,
                         maxUniversal: RPG_DAILY_UNIVERSAL_CAP,
+                        usedGold: daily.gold,
+                        maxGold: RPG_DAILY_GOLD_CAP,
+                        usedExpPacks: daily.expPacks,
+                        maxExpPacks: RPG_DAILY_EXP_PACKS_CAP,
                         mutuClaimed: Boolean(daily.mutuClaimed)
                     },
                     questionPool: buildDesertRpgQuestionPool(gradeNum),
@@ -9157,7 +9189,7 @@
         }
 
         function handleDesertRpgSyncState(rawState) {
-            if (!currentUser || !rawState || typeof rawState !== 'object') return false;
+            if (!currentUser || (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) || !rawState || typeof rawState !== 'object') return false;
             const clean = normalizeRpgState(rawState);
             if (!clean) return false;
             if (!clean.uAt) clean.uAt = Date.now();
@@ -9171,7 +9203,7 @@
         }
 
         function handleDesertRpgQuizResult(msg) {
-            if (!currentUser || !msg || typeof msg !== 'object') return false;
+            if (!currentUser || (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) || !msg || typeof msg !== 'object') return false;
             if (msg.correct === true) {
                 try { noteDailyMission('correct', 1); } catch (e) {}
                 return true;
@@ -9240,11 +9272,18 @@
             };
         }
 
+        var RPG_SHOP_PRICES = {
+            potHp: 40,
+            potMp: 35,
+            wpn: [80, 140, 220, 320],
+            arm: [80, 140, 220, 320]
+        };
+
         if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.type !== 'mmg_rpg_ready' && msg.type !== 'mmg_rpg_bank_loot' && msg.type !== 'mmg_rpg_sync_state' && msg.type !== 'mmg_rpg_quiz_result' && msg.type !== 'mmg_rpg_open_ranch' && msg.type !== 'mmg_rpg_mutu_claim' && msg.type !== 'mmg_rpg_shard_gain' && msg.type !== 'mmg_rpg_spend_gold' && msg.type !== 'mmg_rpg_sync_avatar') return;
+                if (msg.type !== 'mmg_rpg_ready' && msg.type !== 'mmg_rpg_bank_loot' && msg.type !== 'mmg_rpg_sync_state' && msg.type !== 'mmg_rpg_quiz_result' && msg.type !== 'mmg_rpg_open_ranch' && msg.type !== 'mmg_rpg_mutu_claim' && msg.type !== 'mmg_rpg_spend_gold' && msg.type !== 'mmg_rpg_sync_avatar' && msg.type !== 'mmg_rpg_shard_gain') return;
                 if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin && ev.origin !== location.origin) return;
                 const desertFrame = document.getElementById('rpg-desert-frame');
                 if (desertFrame && desertFrame.contentWindow && ev.source && ev.source !== desertFrame.contentWindow) return;
@@ -9254,9 +9293,10 @@
                     return;
                 }
                 if (!currentUser) return;
+                const inDemo = (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode);
 
-                const gradeNum = getDesertRpgUserGrade(currentUser);
                 if (msg.type === 'mmg_rpg_shard_gain') {
+                    if (inDemo) return;
                     const amount = Math.min(5, Math.max(1, Math.floor(Number(msg.amount) || 1)));
                     const res = creditDesertRpgShards([{ shardType: msg.shardType, amount: amount }]);
                     if (res.grantedTotal > 0) {
@@ -9265,7 +9305,7 @@
                         try {
                             reportToTeacherSheet(buildStudentReportExtra({
                                 mode: '黃金荒漠RPG',
-                                grade: 'G' + gradeNum,
+                                grade: 'G' + getDesertRpgUserGrade(currentUser),
                                 unit: String(msg.monsterName || '秘境戰鬥'),
                                 result: '獲得' + meta.label + ' +' + res.grantedTotal + '（今日 ' + res.daily.total + '/' + RPG_DAILY_SHARD_CAP + '）'
                             }));
@@ -9273,13 +9313,15 @@
                     }
                     return;
                 }
+                const gradeNum = getDesertRpgUserGrade(currentUser);
 
                 if (msg.type === 'mmg_rpg_sync_state') {
-                    handleDesertRpgSyncState(msg.rpgState);
+                    if (!inDemo) handleDesertRpgSyncState(msg.rpgState);
                     return;
                 }
 
                 if (msg.type === 'mmg_rpg_sync_avatar') {
+                    if (inDemo) return;
                     const gender = msg.gender === 'f' ? 'f' : 'm';
                     const reqOutfit = Math.max(0, Math.min(7, Math.floor(Number(msg.outfitId) || 0)));
                     currentUser.ranchState = (currentUser.ranchState && typeof currentUser.ranchState === 'object') ? currentUser.ranchState : {};
@@ -9295,14 +9337,40 @@
                 }
 
                 if (msg.type === 'mmg_rpg_spend_gold') {
-                    const cost = Math.max(0, Math.min(1000, Math.floor(Number(msg.cost) || 0)));
+                    const itemId = String(msg.itemId || '');
                     const curGold = Math.max(0, Math.floor(Number(currentUser.gold) || 0));
+                    let curState = normalizeRpgState(currentUser.rpgState) || {
+                        lv: 1, exp: 0, gold: curGold, hp: 120, mp: 40, potHp: 0, potMp: 0, wpnLv: 0, armLv: 0, gender: '', uAt: Date.now()
+                    };
+                    let expectedCost = null;
+                    if (itemId === 'potHp' && curState.potHp < 5) expectedCost = RPG_SHOP_PRICES.potHp;
+                    else if (itemId === 'potMp' && curState.potMp < 5) expectedCost = RPG_SHOP_PRICES.potMp;
+                    else if (itemId === 'wpn' && curState.wpnLv < 4) expectedCost = RPG_SHOP_PRICES.wpn[curState.wpnLv];
+                    else if (itemId === 'arm' && curState.armLv < 4) expectedCost = RPG_SHOP_PRICES.arm[curState.armLv];
                     let ok = false;
-                    if (cost > 0 && curGold >= cost) {
-                        currentUser.gold = curGold - cost;
+                    if (!inDemo && expectedCost !== null && curGold >= expectedCost) {
+                        currentUser.gold = curGold - expectedCost;
+                        const nextRaw = Object.assign({}, curState);
                         if (msg.rpgState && typeof msg.rpgState === 'object') {
-                            handleDesertRpgSyncState(msg.rpgState);
+                            const incoming = normalizeRpgState(msg.rpgState);
+                            if (incoming) {
+                                nextRaw.hp = incoming.hp;
+                                nextRaw.mp = incoming.mp;
+                                if (incoming.gender) nextRaw.gender = incoming.gender;
+                                if (incoming.teamHp) nextRaw.teamHp = incoming.teamHp;
+                            }
                         }
+                        if (itemId === 'potHp') nextRaw.potHp = Math.min(5, curState.potHp + 1);
+                        else if (itemId === 'potMp') nextRaw.potMp = Math.min(5, curState.potMp + 1);
+                        else if (itemId === 'wpn') nextRaw.wpnLv = Math.min(4, curState.wpnLv + 1);
+                        else if (itemId === 'arm') {
+                            nextRaw.armLv = Math.min(4, curState.armLv + 1);
+                            nextRaw.hp = Math.min(nextRaw.hp + 15, 120 + nextRaw.armLv * 15);
+                        }
+                        nextRaw.gold = currentUser.gold;
+                        nextRaw.uAt = Date.now();
+                        curState = normalizeRpgState(nextRaw);
+                        currentUser.rpgState = curState;
                         currentUser.updatedAt = Date.now();
                         saveCurrentUserData();
                         if (typeof updateUserDashboardUI === 'function') updateUserDashboardUI();
@@ -9315,7 +9383,8 @@
                                 type: 'mmg_rpg_gold_ack',
                                 ok: ok,
                                 gold: Math.max(0, Math.floor(Number(currentUser.gold) || 0)),
-                                expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0))
+                                expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)),
+                                rpgState: curState
                             }, '*');
                         } catch (e) {}
                     }
@@ -9328,17 +9397,55 @@
                 }
 
                 if (msg.type === 'mmg_rpg_bank_loot') {
+                    if (inDemo) {
+                        const demoAckWin = (desertFrame && desertFrame.contentWindow) || ev.source;
+                        if (demoAckWin && typeof demoAckWin.postMessage === 'function') {
+                            try {
+                                demoAckWin.postMessage({
+                                    type: 'mmg_rpg_bank_ack',
+                                    demo: true,
+                                    rpgShards: rpgShardsFromMain(currentUser.ssrShards),
+                                    grantedTotal: 0,
+                                    cappedTotal: 0,
+                                    grantedByMain: {},
+                                    gold: Math.max(0, Math.floor(Number(currentUser.gold) || 0)),
+                                    expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)),
+                                    grantedGold: 0,
+                                    grantedExpPacks: 0,
+                                    cappedGold: 0,
+                                    cappedExpPacks: 0,
+                                    dailyQuota: {
+                                        date: getRpgTodayKey(),
+                                        usedTotal: 0, maxTotal: RPG_DAILY_SHARD_CAP,
+                                        usedUniversal: 0, maxUniversal: RPG_DAILY_UNIVERSAL_CAP,
+                                        usedGold: 0, maxGold: RPG_DAILY_GOLD_CAP,
+                                        usedExpPacks: 0, maxExpPacks: RPG_DAILY_EXP_PACKS_CAP,
+                                        mutuClaimed: false
+                                    }
+                                }, '*');
+                            } catch (e) {}
+                        }
+                        return;
+                    }
                     const shardMap = (msg.shards && typeof msg.shards === 'object') ? msg.shards : {};
                     const entries = Object.keys(shardMap).map(function (k) {
                         return { shardType: k, amount: shardMap[k] };
                     });
                     const res = creditDesertRpgShards(entries);
-                    const deltaGold = Math.max(0, Math.min(500, Math.floor(Number(msg.gold) || 0)));
-                    const deltaExpPacks = Math.max(0, Math.min(10, Math.floor(Number(msg.expPacks) || 0)));
+                    const reqGold = Math.max(0, Math.min(500, Math.floor(Number(msg.gold) || 0)));
+                    const reqExpPacks = Math.max(0, Math.min(10, Math.floor(Number(msg.expPacks) || 0)));
+                    const remDailyGold = Math.max(0, RPG_DAILY_GOLD_CAP - res.daily.gold);
+                    const remDailyExpPacks = Math.max(0, RPG_DAILY_EXP_PACKS_CAP - res.daily.expPacks);
+                    const deltaGold = Math.min(reqGold, remDailyGold);
+                    const deltaExpPacks = Math.min(reqExpPacks, remDailyExpPacks);
+                    const cappedGold = reqGold - deltaGold;
+                    const cappedExpPacks = reqExpPacks - deltaExpPacks;
                     if (deltaGold > 0) {
+                        res.daily.gold += deltaGold;
                         currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + deltaGold;
                     }
                     if (deltaExpPacks > 0) {
+                        res.daily.expPacks += deltaExpPacks;
                         currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + deltaExpPacks;
                     }
                     if (msg.rpgState && typeof msg.rpgState === 'object') {
@@ -9381,12 +9488,18 @@
                                 expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)),
                                 grantedGold: deltaGold,
                                 grantedExpPacks: deltaExpPacks,
+                                cappedGold: cappedGold,
+                                cappedExpPacks: cappedExpPacks,
                                 dailyQuota: {
                                     date: res.daily.date,
                                     usedTotal: res.daily.total,
                                     maxTotal: RPG_DAILY_SHARD_CAP,
                                     usedUniversal: res.daily.universal,
                                     maxUniversal: RPG_DAILY_UNIVERSAL_CAP,
+                                    usedGold: res.daily.gold,
+                                    maxGold: RPG_DAILY_GOLD_CAP,
+                                    usedExpPacks: res.daily.expPacks,
+                                    maxExpPacks: RPG_DAILY_EXP_PACKS_CAP,
                                     mutuClaimed: Boolean(res.daily.mutuClaimed)
                                 }
                             }, '*');
@@ -9396,7 +9509,7 @@
                 }
 
                 if (msg.type === 'mmg_rpg_open_ranch') {
-                    if (msg.rpgState && typeof msg.rpgState === 'object') {
+                    if (!inDemo && msg.rpgState && typeof msg.rpgState === 'object') {
                         handleDesertRpgSyncState(msg.rpgState);
                     }
                     if (typeof switchView === 'function') {
@@ -9407,6 +9520,31 @@
                 }
 
                 if (msg.type === 'mmg_rpg_mutu_claim') {
+                    if (inDemo) {
+                        const demoMutuWin = (desertFrame && desertFrame.contentWindow) || ev.source;
+                        if (demoMutuWin && typeof demoMutuWin.postMessage === 'function') {
+                            try {
+                                demoMutuWin.postMessage({
+                                    type: 'mmg_rpg_mutu_ack',
+                                    demo: true,
+                                    claimed: false,
+                                    alreadyClaimed: true,
+                                    gold: Math.max(0, Math.floor(Number(currentUser.gold) || 0)),
+                                    expPacks: Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)),
+                                    rpgShards: rpgShardsFromMain(currentUser.ssrShards),
+                                    dailyQuota: {
+                                        date: getRpgTodayKey(),
+                                        usedTotal: 0, maxTotal: RPG_DAILY_SHARD_CAP,
+                                        usedUniversal: 0, maxUniversal: RPG_DAILY_UNIVERSAL_CAP,
+                                        usedGold: 0, maxGold: RPG_DAILY_GOLD_CAP,
+                                        usedExpPacks: 0, maxExpPacks: RPG_DAILY_EXP_PACKS_CAP,
+                                        mutuClaimed: true
+                                    }
+                                }, '*');
+                            } catch (e) {}
+                        }
+                        return;
+                    }
                     const daily = ensureUserRpgDaily(currentUser);
                     ensureUserSsrShards(currentUser);
                     let claimed = false;
@@ -9452,6 +9590,10 @@
                                     maxTotal: RPG_DAILY_SHARD_CAP,
                                     usedUniversal: daily.universal,
                                     maxUniversal: RPG_DAILY_UNIVERSAL_CAP,
+                                    usedGold: daily.gold,
+                                    maxGold: RPG_DAILY_GOLD_CAP,
+                                    usedExpPacks: daily.expPacks,
+                                    maxExpPacks: RPG_DAILY_EXP_PACKS_CAP,
                                     mutuClaimed: Boolean(daily.mutuClaimed)
                                 }
                             }, '*');
@@ -9812,7 +9954,7 @@
                             syncDesertRpgShards(desertFrame);
                             try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
                         };
-                        desertFrame.src = 'rpg/index.html?v=4.2';
+                        desertFrame.src = 'rpg/index.html?v=4.3';
                     } else {
                         syncDesertRpgShards(desertFrame);
                     }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>王國冒險記：八大秘境與數學決鬥（v4.2）</title>
+  <title>王國冒險記：八大秘境與數學決鬥（v4.3）</title>
   <link rel="icon" href="data:,">
   <style>
     * {
@@ -888,6 +888,38 @@
       border-color: #fbbf24;
       color: #fef08a;
     }
+    @keyframes battleDmgFloat {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+      18% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(0.96); }
+    }
+    .battle-dmg-float {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 30;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92), 0 0 2px #000;
+      white-space: nowrap;
+      animation: battleDmgFloat 0.95s ease-out forwards;
+    }
+    .battle-dmg-float.is-adv {
+      color: #86efac;
+      font-size: 16px;
+    }
+    .battle-dmg-float.is-crit {
+      color: #fb923c;
+      font-size: 17px;
+      text-shadow: 0 2px 8px rgba(124, 45, 18, 0.95), 0 0 3px #000;
+    }
+    .battle-dmg-float.is-enemy-hit {
+      color: #fda4af;
+      font-size: 15px;
+    }
 
     .battle-log {
       min-height: 44px;
@@ -1102,7 +1134,19 @@
       font-size: 16px;
     }
     .team-chip__info { flex: 1; min-width: 0; }
-    .team-chip__name { font-size: 10.5px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+    .team-chip__name { font-size: 10.5px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; line-height: 1.3; }
+    .team-chip__adv {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(22, 163, 74, 0.28);
+      border: 1px solid #4ade80;
+      color: #bbf7d0;
+      font-size: 9px;
+      font-weight: 900;
+      vertical-align: middle;
+    }
     .team-chip__bar { width: 100%; height: 4px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 2px 0; }
     .team-chip__bar span { display: block; height: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); }
     .team-chip__hp { font-size: 9.5px; color: #93c5fd; white-space: nowrap; }
@@ -1591,6 +1635,7 @@
 
       portal:      { img: new Image(), loaded: false, src: 'fixed_assets/sprites/portal.webp' },
       chest:       { img: new Image(), loaded: false, src: 'fixed_assets/sprites/chest.webp' },
+      crystal:     { img: new Image(), loaded: false, src: 'fixed_assets/sprites/crystal.webp' },
       mutuTeacher: { img: new Image(), loaded: false, src: 'fixed_assets/sprites/mutu_teacher.webp' }
     };
 
@@ -1929,6 +1974,8 @@
     const MIMIC_CHANCE = 0.30;
     const RPG_DAILY_TOTAL_CAP = 10;
     const RPG_DAILY_UNIVERSAL_CAP = 2;
+    const RPG_DAILY_GOLD_CAP = 600;
+    const RPG_DAILY_EXP_PACKS_CAP = 10;
     const SHARD_KEYS = ['fire', 'light', 'psychic', 'lightning', 'grass', 'water', 'fight', 'rock'];
     const SHARD_LABELS = {
       fire: '🔥 熾炎卡碎片',
@@ -2013,17 +2060,21 @@
       usedTotal: 0,
       maxTotal: RPG_DAILY_TOTAL_CAP,
       usedUniversal: 0,
-      maxUniversal: RPG_DAILY_UNIVERSAL_CAP
+      maxUniversal: RPG_DAILY_UNIVERSAL_CAP,
+      usedGold: 0,
+      maxGold: RPG_DAILY_GOLD_CAP,
+      usedExpPacks: 0,
+      maxExpPacks: RPG_DAILY_EXP_PACKS_CAP
     };
 
     const camera = {
-      x: 1728 - 960 / 2,
-      y: 1170 - 600 / 2
+      x: 1560 - 960 / 2,
+      y: 885 - 600 / 2
     };
 
     const chests = [
       { id: 'c1', sceneKey: 'VOLCANO', x: 405, y: 205, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'fire', shardLabel: '🔥 熾炎卡碎片' },
-      { id: 'c2', sceneKey: 'CASTLE', x: 215, y: 465, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'light', shardLabel: '✨ 聖光卡碎片' },
+      { id: 'c2', sceneKey: 'CASTLE', x: 585, y: 340, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'light', shardLabel: '✨ 聖光卡碎片' },
       { id: 'c3', sceneKey: 'UNIVERSE', x: 305, y: 240, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'psychic', shardLabel: '🌀 念力卡碎片' },
       { id: 'c4', sceneKey: 'LIGHTNING', x: 275, y: 295, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片' },
       { id: 'c5', sceneKey: 'FOREST', x: 255, y: 380, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'grass', shardLabel: '🍃 草木卡碎片' },
@@ -2539,6 +2590,12 @@
        ======================================================================= */
     function switchScene(targetKey, targetX, targetY, msg) {
       sound.playTransition();
+      if (typeof mutuState !== 'undefined' && typeof getHkDateKey === 'function' && !mutuManualOverride && !mutuSceneOverride) {
+        const nowHk = getHkDateKey();
+        if (nowHk !== mutuState.dateKey) {
+          refreshMutuDailyAnchor(nowHk);
+        }
+      }
       currentScene = SCENES[targetKey];
       player.x = targetX;
       player.y = targetY;
@@ -2710,9 +2767,14 @@
       if (!target || target.hp <= 0) return false;
       activeTeamIndex = idx;
       syncActiveCardToPlayer();
+      if (typeof inBattle !== 'undefined' && inBattle && typeof updateBattleAffinityBadges === 'function') {
+        updateBattleAffinityBadges();
+      }
       updateTopHUD();
       return true;
     }
+
+    let pendingSavedTeamHp = null;
 
     function applyBattleTeam(rawList) {
       const incoming = Array.isArray(rawList) && rawList.length > 0 ? rawList.slice(0, 6) : DEFAULT_DEMO_TEAM;
@@ -2722,15 +2784,23 @@
       });
       const prevAnyAlive = getAliveTeamCount() > 0;
       const prevActiveId = (playerTeam[activeTeamIndex] && playerTeam[activeTeamIndex].id) || '';
+      const savedHp = (pendingSavedTeamHp && typeof pendingSavedTeamHp === 'object') ? pendingSavedTeamHp : null;
+      const savedHasAlive = Boolean(savedHp && incoming.some((r, idx) => {
+        const cid = String((r && r.id) || (DEFAULT_DEMO_TEAM[idx % DEFAULT_DEMO_TEAM.length] && DEFAULT_DEMO_TEAM[idx % DEFAULT_DEMO_TEAM.length].id) || '');
+        return Object.prototype.hasOwnProperty.call(savedHp, cid) && Number(savedHp[cid]) > 0;
+      }));
 
       playerTeam = incoming.map((raw, i) => {
         const card = normalizeTeamCard(raw, i);
-        if (prevHpById[card.id] && prevAnyAlive) {
+        if (savedHasAlive && Object.prototype.hasOwnProperty.call(savedHp, card.id)) {
+          card.hp = Math.max(0, Math.min(card.maxHp, Math.floor(Number(savedHp[card.id]) || 0)));
+        } else if (prevHpById[card.id] && prevAnyAlive) {
           card.hp = Math.max(0, Math.min(card.maxHp, prevHpById[card.id].hp));
         }
         if (card.img) getTeamCardSpriteObj(card.img);
         return card;
       });
+      if (savedHasAlive) pendingSavedTeamHp = null;
 
       const keepIdx = prevActiveId ? playerTeam.findIndex((c) => c.id === prevActiveId && c.hp > 0) : -1;
       if (keepIdx !== -1) activeTeamIndex = keepIdx;
@@ -2776,6 +2846,10 @@
     }
 
     function buildCompactRpgState() {
+      const teamHp = {};
+      playerTeam.slice(0, 6).forEach((c) => {
+        if (c && c.id) teamHp[c.id] = Math.max(0, Math.min(500, Math.floor(Number(c.hp) || 0)));
+      });
       return {
         lv: 1,
         exp: 0,
@@ -2787,6 +2861,7 @@
         wpnLv: Math.max(0, Math.min(4, Math.floor(Number(player.wpnLv) || 0))),
         armLv: Math.max(0, Math.min(4, Math.floor(Number(player.armLv) || 0))),
         gender: player.gender === 'girl' ? 'girl' : 'boy',
+        teamHp,
         uAt: Date.now()
       };
     }
@@ -2818,6 +2893,28 @@
       const rawHp = raw.hp == null ? player.maxHp : Math.floor(Number(raw.hp) || 0);
       player.hp = rawHp > 0 ? Math.max(1, Math.min(player.maxHp, rawHp)) : player.maxHp;
       syncPlayerHpToActiveCard();
+      if (raw.teamHp && typeof raw.teamHp === 'object' && !Array.isArray(raw.teamHp)) {
+        const cleanHp = {};
+        Object.keys(raw.teamHp).slice(0, 6).forEach((k) => {
+          const val = Math.floor(Number(raw.teamHp[k]));
+          if (isFinite(val)) cleanHp[String(k)] = Math.max(0, Math.min(500, val));
+        });
+        if (Object.keys(cleanHp).length > 0 && Object.keys(cleanHp).some((k) => cleanHp[k] > 0)) {
+          pendingSavedTeamHp = cleanHp;
+          if (playerTeam.some((c) => c && Object.prototype.hasOwnProperty.call(cleanHp, c.id) && cleanHp[c.id] > 0)) {
+            playerTeam.forEach((c) => {
+              if (c && Object.prototype.hasOwnProperty.call(cleanHp, c.id)) {
+                c.hp = Math.max(0, Math.min(c.maxHp, cleanHp[c.id]));
+              }
+            });
+            if (playerTeam[activeTeamIndex] && playerTeam[activeTeamIndex].hp <= 0) {
+              const aliveIdx = findNextAliveCardIndex(-1);
+              if (aliveIdx !== -1) activeTeamIndex = aliveIdx;
+            }
+            syncActiveCardToPlayer();
+          }
+        }
+      }
       const rawMp = raw.mp == null ? player.maxMp : Math.floor(Number(raw.mp) || 0);
       player.mp = Math.max(0, Math.min(player.maxMp, rawMp));
       updateTopHUD();
@@ -2971,7 +3068,11 @@
     }
 
     function formatCrystalQuotaText() {
-      return `今日主站已結算：${dailyQuota.usedTotal} / ${dailyQuota.maxTotal} 片（萬用碎片：${dailyQuota.usedUniversal} / ${dailyQuota.maxUniversal} 片）`;
+      const gUsed = dailyQuota.usedGold || 0;
+      const gMax = dailyQuota.maxGold || RPG_DAILY_GOLD_CAP;
+      const eUsed = dailyQuota.usedExpPacks || 0;
+      const eMax = dailyQuota.maxExpPacks || RPG_DAILY_EXP_PACKS_CAP;
+      return `今日主站已結算：碎片 ${dailyQuota.usedTotal}/${dailyQuota.maxTotal}（萬用 ${dailyQuota.usedUniversal}/${dailyQuota.maxUniversal}）· 金幣 ${gUsed}/${gMax} · 經驗包 ${eUsed}/${eMax}`;
     }
 
     function openCrystalModal(summary) {
@@ -2986,15 +3087,17 @@
         const shardParts = grantedKeys.map((k) => `${SHARD_LABELS[k] || k} ×${summary.grantedByKey[k]}`);
         items.push(`<li><b>🧩 本趟成功入庫碎片：</b>${shardParts.join('、')}</li>`);
       } else if (summary.cappedTotal > 0) {
-        items.push(`<li><b>🧩 本趟碎片已達每日上限：</b>因今日結算已達上限，共 ${summary.cappedTotal} 片未記入主站（金幣與經驗包仍可正常同步入帳）。</li>`);
+        items.push(`<li><b>🧩 本趟碎片已達每日上限：</b>因今日碎片配額已滿，共 ${summary.cappedTotal} 片未記入主站。</li>`);
       } else {
         items.push(`<li><b>🧩 本趟結算碎片：</b>0 片（背包內未帶回碎片）。</li>`);
       }
       if (summary.cappedTotal > 0 && grantedKeys.length > 0) {
-        items.push(`<li><b>⚠️ 超出今日配額：</b>另有 ${summary.cappedTotal} 片因超出每日上限未計入主站帳戶。</li>`);
+        items.push(`<li><b>⚠️ 超出每日碎片配額：</b>另有 ${summary.cappedTotal} 片因超出今日上限未計入主站帳戶。</li>`);
       }
-      items.push(`<li><b>💰 同步入袋主站金幣：</b>+${summary.bankedGold} 金幣（累計 ${player.gold} 金幣）</li>`);
-      items.push(`<li><b>📘 同步入袋經驗包：</b>+${summary.bankedExpPacks || 0} 包（累計 ${player.expPacks} 包）</li>`);
+      const goldCapNote = summary.cappedGold > 0 ? `（另有 ${summary.cappedGold} 金已達今日 ${dailyQuota.maxGold || RPG_DAILY_GOLD_CAP} 上限）` : '';
+      const expCapNote = summary.cappedExpPacks > 0 ? `（另有 ${summary.cappedExpPacks} 包已達今日 ${dailyQuota.maxExpPacks || RPG_DAILY_EXP_PACKS_CAP} 上限）` : '';
+      items.push(`<li><b>💰 同步入袋主站金幣：</b>+${summary.bankedGold} 金幣（累計 ${player.gold} 金幣）${goldCapNote}</li>`);
+      items.push(`<li><b>📘 同步入袋經驗包：</b>+${summary.bankedExpPacks || 0} 包（累計 ${player.expPacks} 包）${expCapNote}</li>`);
       items.push(`<li><b>💚 全隊休整：</b>出戰隊伍 ${playerTeam.length} 隻夥伴已全數滿血復活，八大秘境怪物與寶箱已刷新！</li>`);
 
       list.innerHTML = items.join('');
@@ -3046,8 +3149,17 @@
         cappedTotal += capped;
       });
 
-      player.gold += snapshotGold;
-      player.expPacks += snapshotExpPacks;
+      const remGold = Math.max(0, (dailyQuota.maxGold || RPG_DAILY_GOLD_CAP) - (dailyQuota.usedGold || 0));
+      const grantGold = Math.min(Math.max(0, snapshotGold), Math.min(500, remGold));
+      const cappedGold = Math.max(0, snapshotGold - grantGold);
+      const remExp = Math.max(0, (dailyQuota.maxExpPacks || RPG_DAILY_EXP_PACKS_CAP) - (dailyQuota.usedExpPacks || 0));
+      const grantExpPacks = Math.min(Math.max(0, snapshotExpPacks), Math.min(10, remExp));
+      const cappedExpPacks = Math.max(0, snapshotExpPacks - grantExpPacks);
+
+      dailyQuota.usedGold = (dailyQuota.usedGold || 0) + grantGold;
+      dailyQuota.usedExpPacks = (dailyQuota.usedExpPacks || 0) + grantExpPacks;
+      player.gold += grantGold;
+      player.expPacks += grantExpPacks;
       healFullTeam();
       clearPendingBag();
       resetExpeditionWorld();
@@ -3075,16 +3187,20 @@
         grantedByKey,
         grantedTotal,
         cappedTotal,
-        bankedGold: snapshotGold,
-        bankedExpPacks: snapshotExpPacks
+        bankedGold: grantGold,
+        bankedExpPacks: grantExpPacks,
+        cappedGold,
+        cappedExpPacks
       });
 
       return {
         grantedTotal,
         cappedTotal,
         grantedByKey,
-        bankedGold: snapshotGold,
-        bankedExpPacks: snapshotExpPacks
+        bankedGold: grantGold,
+        bankedExpPacks: grantExpPacks,
+        cappedGold,
+        cappedExpPacks
       };
     }
 
@@ -3137,13 +3253,59 @@
       return { mimic: false, gold: c.gold, expPacks: packs, shardType: c.shardType };
     }
 
-    function computePlayerAttackDamage(enemy) {
+    const TYPE_CHART = {
+      fire:    { grass: 1.5, water: 0.7, rock: 0.7, holy: 1.5 },
+      water:   { fire: 1.5, grass: 0.7, thunder: 0.7, rock: 1.5 },
+      grass:   { water: 1.5, thunder: 1.5, fire: 0.7, rock: 1.5 },
+      thunder: { water: 1.5, grass: 0.7, rock: 0.7, fight: 0.7 },
+      fight:   { rock: 1.5, thunder: 1.5, psy: 0.7, holy: 0.7 },
+      rock:    { fire: 1.5, thunder: 1.5, holy: 1.5, water: 0.7, grass: 0.7, fight: 0.7 },
+      psy:     { fight: 1.5, grass: 1.5, holy: 0.7, rock: 0.7 },
+      holy:    { psy: 1.5, fight: 1.5, fire: 0.7, rock: 0.7 }
+    };
+
+    function normalizeBattleElement(raw) {
+      const k = String(raw || '').toLowerCase().trim();
+      if (k === 'lightning') return 'thunder';
+      if (k === 'psychic') return 'psy';
+      if (k === 'light') return 'holy';
+      if (k === 'ice') return 'water';
+      return k;
+    }
+
+    function getElementMultiplier(atkEl, defEl) {
+      const a = normalizeBattleElement(atkEl);
+      const d = normalizeBattleElement(defEl);
+      const row = TYPE_CHART[a];
+      const rawMult = (row && typeof row[d] === 'number') ? row[d] : 1.0;
+      const dmgMult = rawMult > 1.0 ? 1.25 : (rawMult < 1.0 ? 0.85 : 1.0);
+      return { rawMult, dmgMult, label: rawMult > 1.0 ? '克制' : (rawMult < 1.0 ? '被克' : '') };
+    }
+
+    let battleCorrectStreak = 0;
+    let battleWrongStreak = 0;
+
+    function computePlayerAttackDamage(enemy, opts) {
       const eDef = enemy ? (enemy.defStat || 0) : 0;
       const eMax = enemy ? Math.max(1, enemy.maxHp || 60) : 60;
-      const raw = Math.max(15, player.atk + Math.floor(Math.random() * 12) - eDef) + 15;
+      const activeCard = getActiveCard();
+      const eff = (activeCard && enemy) ? getElementMultiplier(activeCard.element, enemy.shardType) : { rawMult: 1.0, dmgMult: 1.0 };
+      const streak = opts && opts.streak != null ? Number(opts.streak) : battleCorrectStreak;
+      const isStreakCrit = streak >= 2;
+      const baseRaw = Math.max(15, player.atk + Math.floor(Math.random() * 12) - eDef) + 15;
+      const scaledRaw = Math.max(1, Math.round(baseRaw * eff.dmgMult * (isStreakCrit ? 1.2 : 1.0)));
       const ratio = (enemy && (enemy.isMimic || eMax >= 100)) ? 0.40 : 0.50;
       const cap = Math.max(1, Math.floor(eMax * ratio));
-      return { damage: Math.min(raw, cap), capped: raw > cap, cap };
+      return {
+        damage: Math.min(scaledRaw, cap),
+        capped: scaledRaw > cap,
+        cap,
+        elemMult: eff.rawMult,
+        dmgMult: eff.dmgMult,
+        isAdvantage: eff.rawMult > 1.0,
+        isResisted: eff.rawMult < 1.0,
+        isStreakCrit
+      };
     }
 
     function randInt(min, max) {
@@ -3447,6 +3609,38 @@
       return generateProceduralQuestion(g);
     }
 
+    function showBattleFloatText(wrapId, text, extraClass) {
+      try {
+        if (typeof document.createElement !== 'function') return;
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || !wrap.appendChild) return;
+        const el = document.createElement('span');
+        el.className = 'battle-dmg-float' + (extraClass ? (' ' + extraClass) : '');
+        el.innerText = String(text || '');
+        wrap.appendChild(el);
+        setTimeout(() => {
+          try { if (el && el.remove) el.remove(); } catch (e) {}
+        }, 950);
+      } catch (e) {}
+    }
+
+    function updateBattleAffinityBadges() {
+      const badgesEl = document.getElementById('battle-e-badges');
+      if (!badgesEl || !currentEnemy) return;
+      const card = getActiveCard();
+      const capPct = (currentEnemy.isMimic || currentEnemy.maxHp >= 100) ? 40 : 50;
+      const tags = [`<span class="battle-tag">🎓 小${playerGrade}題庫</span>`];
+      tags.push(`<span class="battle-tag">🛡️ 單題上限 ${capPct}% HP</span>`);
+      const eff = card ? getElementMultiplier(card.element, currentEnemy.shardType) : { rawMult: 1.0, dmgMult: 1.0 };
+      if (eff.rawMult > 1.0) {
+        tags.push(`<span class="battle-tag" style="border-color:#4ade80;color:#bbf7d0;">✨ 屬性克制 (+25%)</span>`);
+      } else if (eff.rawMult < 1.0) {
+        tags.push(`<span class="battle-tag" style="border-color:#f87171;color:#fecaca;">⚠️ 屬性被克 (-15%)</span>`);
+      }
+      if (currentEnemy.isMimic) tags.push(`<span class="battle-tag battle-tag--mimic">🧰 寶箱怪 (x2碎片)</span>`);
+      badgesEl.innerHTML = tags.join('');
+    }
+
     function triggerBattle(monster) {
       if (inBattle || monster.isDead || player.battleCooldown > 0) return;
       clearAllInputKeys();
@@ -3461,6 +3655,8 @@
       inBattle = true;
       currentEnemy = monster;
       battleTurn = 'player';
+      battleCorrectStreak = 0;
+      battleWrongStreak = 0;
       sound.playEncounter();
 
       document.getElementById('battle-overlay').style.display = 'flex';
@@ -3472,19 +3668,13 @@
       document.getElementById('battle-e-name').innerText = monster.name;
       const dropAmt = monster.shardAmount || 1;
       document.getElementById('battle-e-type').innerText = `${monster.desc} • 掉落:${monster.shardLabel} x${dropAmt}`;
+      const eff = activeCard ? getElementMultiplier(activeCard.element, monster.shardType) : { rawMult: 1.0 };
+      const affTip = eff.rawMult > 1.0 ? '（✨ 屬性克制！）' : (eff.rawMult < 1.0 ? '（⚠️ 屬性被克，可考慮換夥伴）' : '');
       document.getElementById('battle-log').innerText = monster.isMimic
         ? `🧰 寶箱怪伏擊！派出「${activeCard ? activeCard.name : '出戰夥伴'}」迎戰，逃跑會遺落半數未存戰利品！`
-        : `遭遇「${monster.name}」！「${activeCard ? activeCard.name : '出戰夥伴'}」準備應戰，請下達指令！`;
+        : `遭遇「${monster.name}」！「${activeCard ? activeCard.name : '出戰夥伴'}」準備應戰${affTip}，請下達指令！`;
 
-      const badgesEl = document.getElementById('battle-e-badges');
-      if (badgesEl) {
-        const capPct = (monster.isMimic || monster.maxHp >= 100) ? 40 : 50;
-        const tags = [`<span class="battle-tag">🎓 小${playerGrade}題庫</span>`];
-        tags.push(`<span class="battle-tag">🛡️ 單題上限 ${capPct}% HP</span>`);
-        if (monster.isMimic) tags.push(`<span class="battle-tag battle-tag--mimic">🧰 寶箱怪 (x2碎片)</span>`);
-        badgesEl.innerHTML = tags.join('');
-      }
-
+      updateBattleAffinityBadges();
       resetBattleUIPanel();
       updateBattleHUD();
       drawBattleSprites();
@@ -3528,6 +3718,7 @@
         if (nextIdx === -1 || nextIdx === activeTeamIndex) return;
         switchActiveCard(nextIdx);
         document.getElementById('battle-log').innerText = `🔄 召喚師派出了「${playerTeam[nextIdx].name}」接力應戰！`;
+        updateBattleAffinityBadges();
         updateBattleHUD();
         drawBattleSprites();
         resetBattleUIPanel();
@@ -3568,12 +3759,15 @@
     }
 
     function checkAnswer(chosenVal) {
+      if (battleTurn !== 'player' || !inBattle || !currentEnemy) return;
       battleTurn = 'busy';
       document.getElementById('battle-math-question').style.display = 'none';
 
       if (String(chosenVal).trim() === String(currentCorrectAnswer).trim()) {
         sound.playAttack();
-        const atkRes = computePlayerAttackDamage(currentEnemy);
+        battleCorrectStreak += 1;
+        battleWrongStreak = 0;
+        const atkRes = computePlayerAttackDamage(currentEnemy, { streak: battleCorrectStreak });
         const damage = atkRes.damage;
         currentEnemy.hp = Math.max(0, currentEnemy.hp - damage);
 
@@ -3581,8 +3775,17 @@
         enemyWrap.classList.add('shake');
         setTimeout(() => enemyWrap.classList.remove('shake'), 400);
 
-        const capMsg = atkRes.capped ? '（觸發護盾減傷上限）' : '';
-        document.getElementById('battle-log').innerText = `🎉 答對了！對「${currentEnemy.name}」造成 ${damage} 點神聖數學傷害！${capMsg}`;
+        const floatTag = atkRes.isAdvantage ? ' 克制!' : (atkRes.isStreakCrit ? ' 連對會心!' : '');
+        const floatCls = atkRes.isAdvantage ? 'is-adv' : (atkRes.isStreakCrit ? 'is-crit' : '');
+        showBattleFloatText('enemy-sprite-wrap', `-${damage}${floatTag}`, floatCls);
+
+        const notes = [];
+        if (atkRes.isAdvantage) notes.push('✨ 屬性克制 +25%');
+        else if (atkRes.isResisted) notes.push('⚠️ 屬性被克 -15%');
+        if (atkRes.isStreakCrit) notes.push(`🔥 連對${battleCorrectStreak}題會心`);
+        if (atkRes.capped) notes.push('觸發護盾減傷上限');
+        const suffix = notes.length > 0 ? `（${notes.join(' · ')}）` : '';
+        document.getElementById('battle-log').innerText = `🎉 答對了！對「${currentEnemy.name}」造成 ${damage} 點神聖數學傷害！${suffix}`;
         updateBattleHUD();
 
         try {
@@ -3603,11 +3806,14 @@
         }, 1200);
       } else {
         sound.playTone(150, 'sawtooth', 0.3, 0.25);
+        battleWrongStreak += 1;
+        battleCorrectStreak = 0;
         const stepsList = (currentQuestionInfo && Array.isArray(currentQuestionInfo.steps))
           ? currentQuestionInfo.steps.slice(0, 4).map((s) => String(s))
           : [];
         const firstStep = stepsList.length > 0 ? ` 💡 ${stepsList[0]}` : '';
-        document.getElementById('battle-log').innerText = `❌ 計算失誤！(正確答案為 ${currentCorrectAnswer})${firstStep}`;
+        const critWarn = battleWrongStreak >= 2 ? ' ⚠️ 連錯將觸發敵人破綻暴擊！' : '';
+        document.getElementById('battle-log').innerText = `❌ 計算失誤！(正確答案為 ${currentCorrectAnswer})${firstStep}${critWarn}`;
 
         try {
           if (window.parent && window.parent !== window) {
@@ -3625,7 +3831,7 @@
           }
         } catch (e) {}
 
-        setTimeout(enemyTurn, 1200);
+        setTimeout(enemyTurn, stepsList.length > 0 ? 1800 : 1200);
       }
     }
 
@@ -3709,15 +3915,19 @@
         sound.playAttack();
         syncPlayerHpToActiveCard();
         const activeCard = getActiveCard();
-        const damage = Math.max(3, currentEnemy.atk + Math.floor(Math.random() * 5) - player.def);
+        const rawBaseDmg = Math.max(3, currentEnemy.atk + Math.floor(Math.random() * 5) - player.def);
+        const isCrit = battleWrongStreak >= 2;
+        const damage = isCrit ? Math.round(rawBaseDmg * 1.8) : rawBaseDmg;
         player.hp = Math.max(0, player.hp - damage);
         if (activeCard) activeCard.hp = player.hp;
 
         const playerWrap = document.getElementById('player-sprite-wrap');
         playerWrap.classList.add('shake');
         setTimeout(() => playerWrap.classList.remove('shake'), 400);
+        showBattleFloatText('player-sprite-wrap', isCrit ? `⚡ -${damage} 破綻暴擊!` : `-${damage}`, 'is-enemy-hit');
 
-        document.getElementById('battle-log').innerText = `💥「${currentEnemy.name}」對「${activeCard ? activeCard.name : '出戰夥伴'}」造成 ${damage} 點傷害！`;
+        const critHead = isCrit ? '⚡ 破綻暴擊！' : '💥';
+        document.getElementById('battle-log').innerText = `${critHead}「${currentEnemy.name}」對「${activeCard ? activeCard.name : '出戰夥伴'}」造成 ${damage} 點傷害！`;
         updateBattleHUD();
 
         if (player.hp <= 0) {
@@ -3729,6 +3939,7 @@
               if (!inBattle) return;
               switchActiveCard(nextIdx);
               battleTurn = 'player';
+              updateBattleAffinityBadges();
               updateBattleHUD();
               drawBattleSprites();
               resetBattleUIPanel();
@@ -3819,8 +4030,12 @@
 
       const quotaEl = document.getElementById('hud-quota-badge');
       if (quotaEl) {
-        quotaEl.innerText = `今日結算: ${dailyQuota.usedTotal}/${dailyQuota.maxTotal} · 萬用: ${dailyQuota.usedUniversal}/${dailyQuota.maxUniversal}`;
-        if (dailyQuota.usedTotal >= dailyQuota.maxTotal) quotaEl.classList.add('is-capped');
+        const gUsed = dailyQuota.usedGold || 0;
+        const gMax = dailyQuota.maxGold || RPG_DAILY_GOLD_CAP;
+        const eUsed = dailyQuota.usedExpPacks || 0;
+        const eMax = dailyQuota.maxExpPacks || RPG_DAILY_EXP_PACKS_CAP;
+        quotaEl.innerText = `今日結算: ${dailyQuota.usedTotal}/${dailyQuota.maxTotal}片 · 金${gUsed}/${gMax} · 經${eUsed}/${eMax}`;
+        if (dailyQuota.usedTotal >= dailyQuota.maxTotal && gUsed >= gMax && eUsed >= eMax) quotaEl.classList.add('is-capped');
         else quotaEl.classList.remove('is-capped');
       }
 
@@ -3883,15 +4098,15 @@
         const pct = Math.max(0, Math.round((c.hp / Math.max(1, c.maxHp)) * 100));
         const eIcon = ELEMENT_ICON_MAP[c.element] || '✨';
         const thumb = c.img ? `<img src="${c.img}" alt="${c.name}">` : `<span class="team-chip__emoji">${eIcon}</span>`;
-        const canSwitch = !ko && !active && battleTurn === 'player';
+        const eff = (!ko && currentEnemy) ? getElementMultiplier(c.element, currentEnemy.shardType) : { rawMult: 1.0 };
+        const advTag = eff.rawMult > 1.0 ? '<span class="team-chip__adv">▲克制</span>' : '';
         return `<button type="button" class="team-chip${active ? ' is-active' : ''}${ko ? ' is-ko' : ''}" data-team-idx="${idx}" ${ko ? 'disabled' : ''} title="${c.name} (${c.hp}/${c.maxHp} HP)">
           ${thumb}
           <div class="team-chip__info">
-            <div class="team-chip__name">${c.name}</div>
+            <div class="team-chip__name">${c.name}${advTag}</div>
             <div class="team-chip__bar"><span style="width:${pct}%"></span></div>
             <div class="team-chip__hp">${ko ? '陣亡' : `${c.hp}/${c.maxHp}`}</div>
           </div>
-          ${canSwitch ? '' : ''}
         </button>`;
       }).join('');
       strip.querySelectorAll('.team-chip').forEach((btn) => {
@@ -3901,6 +4116,7 @@
           if (idx === activeTeamIndex) return;
           if (switchActiveCard(idx)) {
             document.getElementById('battle-log').innerText = `🔄 召喚師換上了「${playerTeam[idx].name}」上場應戰！`;
+            updateBattleAffinityBadges();
             updateBattleHUD();
             drawBattleSprites();
             resetBattleUIPanel();
@@ -4098,61 +4314,163 @@
       const t = Date.now() * 0.003;
       const pulse = 0.5 + 0.5 * Math.sin(t);
       const hasLoot = getPendingBagShardTotal() > 0 || pendingBag.gold > 0 || pendingBag.expPacks > 0;
-      const bob = Math.sin(t * 1.4) * 5;
+      const bob = Math.sin(t * 1.35) * 3.5;
 
       ctx.save();
       ctx.translate(x, y);
 
-      // 安全結界光環
-      const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, SAFE_CRYSTAL.radius + 14);
-      grad.addColorStop(0, hasLoot ? 'rgba(250, 204, 21, 0.55)' : 'rgba(96, 165, 250, 0.45)');
+      // 安全結界光環＋神聖魔法陣
+      const grad = ctx.createRadialGradient(0, -10, 10, 0, 0, SAFE_CRYSTAL.radius + 18);
+      grad.addColorStop(0, hasLoot ? 'rgba(250, 204, 21, 0.55)' : 'rgba(96, 165, 250, 0.42)');
       grad.addColorStop(1, 'rgba(96, 165, 250, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 0, SAFE_CRYSTAL.radius + 14, 0, Math.PI * 2);
+      ctx.arc(0, 0, SAFE_CRYSTAL.radius + 18, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(0, 0, SAFE_CRYSTAL.radius, 0, Math.PI * 2);
+      ctx.ellipse(0, 12, SAFE_CRYSTAL.radius * 0.92, SAFE_CRYSTAL.radius * 0.42, 0, 0, Math.PI * 2);
       ctx.strokeStyle = hasLoot
-        ? `rgba(253, 224, 71, ${0.55 + pulse * 0.4})`
-        : `rgba(147, 197, 253, ${0.4 + pulse * 0.35})`;
+        ? `rgba(253, 224, 71, ${0.65 + pulse * 0.35})`
+        : `rgba(147, 197, 253, ${0.45 + pulse * 0.35})`;
       ctx.lineWidth = hasLoot ? 3 : 2;
       ctx.setLineDash([8, 6]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 懸浮菱形聖光水晶
-      ctx.save();
-      ctx.translate(0, bob - 8);
-      ctx.beginPath();
-      ctx.moveTo(0, -28);
-      ctx.lineTo(18, 0);
-      ctx.lineTo(0, 24);
-      ctx.lineTo(-18, 0);
-      ctx.closePath();
-      const cGrad = ctx.createLinearGradient(0, -28, 0, 24);
-      cGrad.addColorStop(0, '#fef9c3');
-      cGrad.addColorStop(0.5, hasLoot ? '#fbbf24' : '#60a5fa');
-      cGrad.addColorStop(1, '#1d4ed8');
-      ctx.fillStyle = cGrad;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-      ctx.restore();
+      // 飄浮聖光微粒
+      for (let i = 0; i < 5; i++) {
+        const phase = (t * 0.65 + i * 1.25) % (Math.PI * 2);
+        const mx = Math.sin(phase * 1.3 + i) * 28;
+        const my = 6 - ((phase / (Math.PI * 2)) * 74);
+        ctx.fillStyle = hasLoot ? 'rgba(254, 240, 138, 0.85)' : 'rgba(191, 219, 254, 0.8)';
+        ctx.beginPath();
+        ctx.arc(mx, my, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      ctx.font = 'bold 13px sans-serif';
+      // 聖堂哥德風底座與聖光儲存水晶
+      if (images.crystal && images.crystal.loaded) {
+        const iw = images.crystal.img.naturalWidth || 136;
+        const ih = images.crystal.img.naturalHeight || 256;
+        const dh = 102;
+        const dw = Math.round(dh * (iw / ih));
+        ctx.drawImage(images.crystal.img, -dw / 2, -dh + 22 + bob * 0.45, dw, dh);
+      } else {
+        ctx.save();
+        ctx.translate(0, bob - 8);
+        ctx.beginPath();
+        ctx.moveTo(0, -32);
+        ctx.lineTo(20, -2);
+        ctx.lineTo(0, 26);
+        ctx.lineTo(-20, -2);
+        ctx.closePath();
+        const cGrad = ctx.createLinearGradient(0, -32, 0, 26);
+        cGrad.addColorStop(0, '#fef9c3');
+        cGrad.addColorStop(0.5, hasLoot ? '#fbbf24' : '#60a5fa');
+        cGrad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = cGrad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 標題底板與清晰標籤
+      const labelY = (images.crystal && images.crystal.loaded) ? -86 : -48;
+      ctx.font = 'bold 12.5px sans-serif';
+      const titleText = '✨ 聖光儲存水晶';
+      const tw = ctx.measureText(titleText).width + 16;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(-tw / 2, labelY - 14, tw, 20, 8) : ctx.rect(-tw / 2, labelY - 14, tw, 20);
+      ctx.fill();
+      ctx.strokeStyle = hasLoot ? '#fbbf24' : '#93c5fd';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
       ctx.fillStyle = hasLoot ? '#fef08a' : '#e0f2fe';
-      ctx.shadowColor = '#000';
-      ctx.shadowBlur = 4;
       ctx.textAlign = 'center';
-      ctx.fillText('✨ 聖光儲存水晶', 0, -44);
+      ctx.fillText(titleText, 0, labelY);
 
       ctx.font = 'bold 11px sans-serif';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 4;
       ctx.fillStyle = hasLoot ? '#fde047' : '#bae6fd';
-      ctx.fillText(hasLoot ? '走近儲存戰利品並全隊回血！' : '安全點：全隊回血復活・刷新秘境', 0, 34);
+      ctx.fillText(hasLoot ? '走近儲存戰利品並全隊回血！' : '安全點：全隊回血復活・刷新秘境', 0, 36);
 
+      ctx.restore();
+    }
+
+    function drawCastleCompass(cameraX, cameraY) {
+      if (inBattle || !currentScene) return;
+      const bagShards = getPendingBagShardTotal();
+      const hasLoot = bagShards > 0 || pendingBag.gold > 0 || pendingBag.expPacks > 0;
+      if (!hasLoot) return;
+
+      let targetPt = null;
+      let targetLabel = '';
+      if (currentScene.id === 'WORLD') {
+        const cp = currentScene.portals && currentScene.portals.find((p) => p.target === 'CASTLE');
+        if (cp) {
+          targetPt = { x: cp.x, y: cp.y };
+          targetLabel = `🧭 聖堂儲存水晶 (${bagShards}片)`;
+        }
+      } else if (currentScene.id === 'CASTLE') {
+        targetPt = { x: SAFE_CRYSTAL.x, y: SAFE_CRYSTAL.y };
+        targetLabel = '🧭 聖光儲存水晶';
+      } else if (currentScene.portals && currentScene.portals.length > 0) {
+        const ret = currentScene.portals.find((p) => p.target === 'WORLD') || currentScene.portals[0];
+        if (ret) {
+          targetPt = { x: ret.x, y: ret.y };
+          targetLabel = '🧭 出傳送門回聖堂存貨';
+        }
+      }
+      if (!targetPt) return;
+
+      const sx = targetPt.x - cameraX;
+      const sy = targetPt.y - cameraY;
+      if (sx >= 40 && sx <= canvas.width - 40 && sy >= 54 && sy <= canvas.height - 40) return;
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const angle = Math.atan2(sy - cy, sx - cx);
+
+      ctx.save();
+      ctx.font = 'bold 11.5px sans-serif';
+      const pillW = Math.max(176, Math.ceil(ctx.measureText(targetLabel).width) + 42);
+      const pillH = 30;
+      const px = Math.max(pillW / 2 + 14, Math.min(canvas.width - pillW / 2 - 14, cx + Math.cos(angle) * (canvas.width * 0.41)));
+      const py = Math.max(76, Math.min(canvas.height - 56, cy + Math.sin(angle) * (canvas.height * 0.39)));
+      ctx.translate(px, py);
+      ctx.fillStyle = 'rgba(17, 24, 39, 0.9)';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 15);
+      else ctx.rect(-pillW / 2, -pillH / 2, pillW, pillH);
+      ctx.fill();
+      ctx.stroke();
+
+      // 方向箭頭
+      const ax = -pillW / 2 + 16;
+      ctx.save();
+      ctx.translate(ax, 0);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(-5, -5);
+      ctx.lineTo(-2, 0);
+      ctx.lineTo(-5, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.textAlign = 'left';
+      ctx.fillText(targetLabel, -pillW / 2 + 30, 4);
       ctx.restore();
     }
 
@@ -4420,6 +4738,7 @@
       cooldown: 0,
       styleKey: null
     };
+    let mutuManualOverride = false;
 
     function setMutuSceneForTest(sceneKey, claimedFlag) {
       const spot = MUTU_SPAWN_SPOTS.find((sp) => sp.sceneKey === sceneKey) || MUTU_SPAWN_SPOTS[0];
@@ -4428,6 +4747,7 @@
       mutuState.y = spot.y;
       if (typeof claimedFlag === 'boolean') mutuState.claimedToday = claimedFlag;
       mutuState.cooldown = 0;
+      mutuManualOverride = true;
       return spot;
     }
 
@@ -4442,6 +4762,12 @@
       mutuState.sceneKey = spot.sceneKey;
       mutuState.x = spot.x;
       mutuState.y = spot.y;
+      let styleHash = 2166136261;
+      for (let i = 0; i < dk.length; i++) {
+        styleHash ^= dk.charCodeAt(i);
+        styleHash = Math.imul(styleHash, 16777619);
+      }
+      mutuState.styleKey = MUTU_STYLE_KEYS[Math.abs(styleHash >>> 4) % MUTU_STYLE_KEYS.length] || 'hero';
       let lsClaimed = false;
       try {
         lsClaimed = localStorage.getItem('mmg_rpg_mutu_claimed_date') === dk;
@@ -4519,6 +4845,15 @@
       if (window.parent && window.parent !== window) {
         try {
           window.parent.postMessage({
+            type: 'mmg_rpg_quiz_result',
+            correct: true,
+            grade: playerGrade,
+            topic: (mutuSession.qObj && mutuSession.qObj.topic) || '木土老師特訓',
+            source: '黃金荒漠 RPG（木土老師特訓）'
+          }, '*');
+        } catch (e) {}
+        try {
+          window.parent.postMessage({
             type: 'mmg_rpg_mutu_claim',
             rpgState: buildCompactRpgState()
           }, '*');
@@ -4546,17 +4881,6 @@
 
       if (chosen === ans) {
         sound.playAttack();
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({
-              type: 'mmg_rpg_quiz_result',
-              correct: true,
-              grade: playerGrade,
-              topic: (qObj && qObj.topic) || '木土老師特訓',
-              source: '黃金荒漠 RPG（木土老師特訓）'
-            }, '*');
-          }
-        } catch (e) {}
         mutuSession.streak += 1;
         if (mutuSession.streak >= 2) {
           completeMutuDailyWin();
@@ -4603,7 +4927,7 @@
     function openMutuEncounter() {
       if (mutuState.claimedToday || inBattle) return false;
       clearAllInputKeys();
-      const sKey = MUTU_STYLE_KEYS[Math.floor(Math.random() * MUTU_STYLE_KEYS.length)] || 'hero';
+      const sKey = mutuState.styleKey || MUTU_STYLE_KEYS[0] || 'hero';
       mutuSession.active = true;
       mutuSession.phase = 'intro';
       mutuSession.streak = 0;
@@ -4922,6 +5246,7 @@
       });
       drawCollisionDebug(cameraX, cameraY);
       drawPlayerSprite(player.x - cameraX, player.y - cameraY);
+      drawCastleCompass(cameraX, cameraY);
 
       requestAnimationFrame(gameLoop);
     }
@@ -4940,6 +5265,10 @@
         dailyQuota.maxTotal = Math.max(1, Math.floor(Number(msg.dailyQuota.maxTotal) || RPG_DAILY_TOTAL_CAP));
         dailyQuota.usedUniversal = Math.max(0, Math.floor(Number(msg.dailyQuota.usedUniversal) || 0));
         dailyQuota.maxUniversal = Math.max(1, Math.floor(Number(msg.dailyQuota.maxUniversal) || RPG_DAILY_UNIVERSAL_CAP));
+        if (msg.dailyQuota.usedGold != null) dailyQuota.usedGold = Math.max(0, Math.floor(Number(msg.dailyQuota.usedGold) || 0));
+        if (msg.dailyQuota.maxGold != null) dailyQuota.maxGold = Math.max(1, Math.floor(Number(msg.dailyQuota.maxGold) || RPG_DAILY_GOLD_CAP));
+        if (msg.dailyQuota.usedExpPacks != null) dailyQuota.usedExpPacks = Math.max(0, Math.floor(Number(msg.dailyQuota.usedExpPacks) || 0));
+        if (msg.dailyQuota.maxExpPacks != null) dailyQuota.maxExpPacks = Math.max(1, Math.floor(Number(msg.dailyQuota.maxExpPacks) || RPG_DAILY_EXP_PACKS_CAP));
       }
       const syncDateKey = String(msg.todayKey || (msg.dailyQuota && msg.dailyQuota.date) || '').trim();
       const rawMutuClaimed = msg.mutuClaimed != null
@@ -5017,11 +5346,22 @@
 
     function applyGoldAck(msg) {
       if (!msg || typeof msg !== 'object') return;
+      if (msg.rpgState && typeof msg.rpgState === 'object') {
+        const rs = msg.rpgState;
+        if (rs.potHp != null) player.potHp = Math.max(0, Math.min(5, Math.floor(Number(rs.potHp) || 0)));
+        if (rs.potMp != null) player.potMp = Math.max(0, Math.min(5, Math.floor(Number(rs.potMp) || 0)));
+        if (rs.wpnLv != null) player.wpnLv = Math.max(0, Math.min(4, Math.floor(Number(rs.wpnLv) || 0)));
+        if (rs.armLv != null) player.armLv = Math.max(0, Math.min(4, Math.floor(Number(rs.armLv) || 0)));
+        recalcDerivedStats();
+      }
       if (msg.gold != null && isFinite(Number(msg.gold))) {
         player.gold = Math.max(0, Math.floor(Number(msg.gold)));
       }
       if (msg.expPacks != null && isFinite(Number(msg.expPacks))) {
         player.expPacks = Math.max(0, Math.floor(Number(msg.expPacks)));
+      }
+      if (msg.ok === false) {
+        showNotification('⚠️ 購買未完成：主站金幣不足或餘額已更新！');
       }
       updateTopHUD();
       const shopEl = document.getElementById('shop-overlay');
@@ -5332,11 +5672,17 @@
       switchScene,
       openChest,
       triggerBattle,
+      checkAnswer,
+      TYPE_CHART,
+      getElementMultiplier,
+      getBattleStreaks: () => ({ correct: battleCorrectStreak, wrong: battleWrongStreak }),
       computePlayerAttackDamage,
       generateGradeMathQuestion,
       applyEscapePenalty,
       bankExpeditionLoot,
       resetExpeditionWorld,
+      drawSafeCrystal,
+      drawCastleCompass,
       grantPlayerExp,
       recalcDerivedStats,
       buildCompactRpgState,

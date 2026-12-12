@@ -60,16 +60,36 @@ var MAX_SAVE_GOLD_DELTA_ = 5000;
 var MAX_SAVE_RANK_DELTA_ = 2000;
 var RPG_DAILY_SHARD_CAP_ = 10;
 var RPG_DAILY_UNIVERSAL_CAP_ = 2;
+var RPG_DAILY_GOLD_CAP_ = 600;
+var RPG_DAILY_EXP_PACKS_CAP_ = 10;
 
 function sanitizeRpgDaily_(raw, todayHK) {
   var today = String(todayHK || '');
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || String(raw.date || '') !== today) {
-    return { date: today, total: 0, universal: 0, mutuClaimed: false };
+    return { date: today, total: 0, universal: 0, gold: 0, expPacks: 0, mutuClaimed: false };
   }
   var universal = Math.max(0, Math.min(RPG_DAILY_UNIVERSAL_CAP_, Math.floor(Number(raw.universal) || 0)));
   var total = Math.max(universal, Math.min(RPG_DAILY_SHARD_CAP_, Math.floor(Number(raw.total) || 0)));
+  var gold = Math.max(0, Math.min(RPG_DAILY_GOLD_CAP_, Math.floor(Number(raw.gold) || 0)));
+  var expPacks = Math.max(0, Math.min(RPG_DAILY_EXP_PACKS_CAP_, Math.floor(Number(raw.expPacks) || 0)));
   var mutuClaimed = Boolean(raw.mutuClaimed);
-  return { date: today, total: total, universal: universal, mutuClaimed: mutuClaimed };
+  return { date: today, total: total, universal: universal, gold: gold, expPacks: expPacks, mutuClaimed: mutuClaimed };
+}
+
+function sanitizeRpgTeamHp_(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  var keys = Object.keys(raw).slice(0, 6).sort();
+  var out = {};
+  var cnt = 0;
+  for (var i = 0; i < keys.length; i++) {
+    var k = String(keys[i] || '').replace(/^\s+|\s+$/g, '').slice(0, 40);
+    if (!k) continue;
+    var val = Math.floor(Number(raw[keys[i]]));
+    if (!isFinite(val)) continue;
+    out[k] = Math.max(0, Math.min(500, val));
+    cnt++;
+  }
+  return cnt > 0 ? out : null;
 }
 
 function sanitizeRpgState_(raw) {
@@ -80,7 +100,7 @@ function sanitizeRpgState_(raw) {
   var defMaxMp = 40 + (lv - 1) * 10;
   var hp = raw.hp == null ? defMaxHp : Math.max(0, Math.min(99999, Math.floor(Number(raw.hp) || 0)));
   var mp = raw.mp == null ? defMaxMp : Math.max(0, Math.min(9999, Math.floor(Number(raw.mp) || 0)));
-  return {
+  var out = {
     lv: lv,
     exp: Math.max(0, Math.min(999999, Math.floor(Number(raw.exp) || 0))),
     gold: Math.max(0, Math.min(9999999, Math.floor(Number(raw.gold != null ? raw.gold : 50) || 0))),
@@ -93,6 +113,9 @@ function sanitizeRpgState_(raw) {
     gender: raw.gender === 'girl' ? 'girl' : (raw.gender === 'boy' ? 'boy' : ''),
     uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
   };
+  var cleanTeamHp = sanitizeRpgTeamHp_(raw.teamHp);
+  if (cleanTeamHp) out.teamHp = cleanTeamHp;
+  return out;
 }
 
 function mergeRpgState_(storedRaw, incomingRaw) {
@@ -116,6 +139,8 @@ function mergeRpgState_(storedRaw, incomingRaw) {
     gender: primary.gender || n.gender || b.gender || '',
     uAt: Math.max(b.uAt, n.uAt)
   };
+  if (primary.teamHp) out.teamHp = primary.teamHp;
+  else if (n.teamHp || b.teamHp) out.teamHp = n.teamHp || b.teamHp;
   return sanitizeRpgState_(out);
 }
 
@@ -1705,8 +1730,10 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
     var rNext = sanitizeRpgDaily_(next.rpgDaily, today);
     var rUniv = Math.min(RPG_DAILY_UNIVERSAL_CAP_, Math.max(rBase.universal, rNext.universal));
     var rTotal = Math.min(RPG_DAILY_SHARD_CAP_, Math.max(rBase.total, rNext.total, rUniv));
+    var rGold = Math.min(RPG_DAILY_GOLD_CAP_, Math.max(rBase.gold, rNext.gold));
+    var rExp = Math.min(RPG_DAILY_EXP_PACKS_CAP_, Math.max(rBase.expPacks, rNext.expPacks));
     var rMutu = Boolean(rBase.mutuClaimed || rNext.mutuClaimed);
-    next.rpgDaily = { date: today, total: rTotal, universal: rUniv, mutuClaimed: rMutu };
+    next.rpgDaily = { date: today, total: rTotal, universal: rUniv, gold: rGold, expPacks: rExp, mutuClaimed: rMutu };
   }
   if (Object.prototype.hasOwnProperty.call(base, 'rpgState') || Object.prototype.hasOwnProperty.call(next, 'rpgState')) {
     var mergedRpgState = mergeRpgState_(base.rpgState, next.rpgState);
