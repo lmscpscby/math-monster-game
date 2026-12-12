@@ -87,9 +87,10 @@ function makeEl(id) {
           save() {}, restore() {}, setTransform() {}, clearRect() {},
           translate() {}, rotate() {},
           scale(sx, sy) { ctx.scales.push({ sx, sy }); },
-          beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
+          beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, rect() {},
           quadraticCurveTo() {}, arc() {}, ellipse() {}, clip() {}, fill() {}, stroke() {},
           fillRect() {},
+          measureText(txt) { return { width: String(txt || '').length * 10 }; },
           fillText(txt) { ctx.drawnTexts.push(String(txt)); },
           setLineDash() {},
           createRadialGradient() { return { addColorStop() {} }; },
@@ -150,12 +151,12 @@ assert(mainHtml.includes("onclick=\"switchView('desert')\"") && mainHtml.include
 const switchDesertIdx = mainHtml.indexOf("if (viewName === 'desert')");
 const switchDesertSlice = mainHtml.slice(switchDesertIdx, switchDesertIdx + 600);
 const onloadPos = switchDesertSlice.indexOf('desertFrame.onload');
-const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.2'");
-assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.2 src');
+const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.3'");
+assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.3 src');
 
-// 1.5 輕量化 WebP 資源與 18 隻 Q 版像素怪獸檢查（含寶箱怪與木土老師，無冰川）
+// 1.5 輕量化 WebP 資源與 18 隻 Q 版像素怪獸檢查（含寶箱怪、聖光水晶與木土老師，無冰川）
 const expectedMaps = ['world', 'castle', 'universe', 'lightning', 'forest', 'underwater', 'dock', 'cave', 'volcano'];
-const expectedSprites = ['portal', 'chest', 'mutu_teacher'];
+const expectedSprites = ['portal', 'chest', 'crystal', 'mutu_teacher'];
 expectedMaps.forEach((m) => {
   assert(fs.existsSync(path.join(root, 'rpg/fixed_assets/maps', m + '.webp')), `map WebP exists: ${m}.webp`);
 });
@@ -304,8 +305,15 @@ assert(dbg.isInCastleSafeZone(dbg.SAFE_CRYSTAL.x, dbg.SAFE_CRYSTAL.y, dbg.SCENES
 assert(dbg.isInsideWalkableRoads(dbg.SUPPLY_SHOP.x, dbg.SUPPLY_SHOP.y, dbg.SCENES.CASTLE), 'SUPPLY_SHOP is on walkable CASTLE road');
 assert(dbg.isInCastleSafeZone(dbg.SUPPLY_SHOP.x, dbg.SUPPLY_SHOP.y, dbg.SCENES.CASTLE), 'SUPPLY_SHOP is inside Castle safe zone');
 
+assert(dbg.camera && dbg.camera.x === (1560 - 480) && dbg.camera.y === (885 - 300), 'initial WORLD camera centers on v4.2 spawn (1560, 885)');
 assert(dbg.chests.length === 8 && !dbg.chests.some((c) => c.shardType === 'ice'), 'chests has 8 entries (c1-c8) and zero ice chests');
 assert(dbg.chests.some((c) => c.id === 'c1' && c.sceneKey === 'VOLCANO' && c.shardType === 'fire' && c.expPacks === 1 && c.x === 405 && c.y === 205), 'VOLCANO chest c1 at (405, 205) drops fire shard + expPacks');
+const c2Chest = dbg.chests.find((c) => c.id === 'c2');
+assert(
+  Boolean(c2Chest && c2Chest.sceneKey === 'CASTLE' && c2Chest.x === 585 && c2Chest.y === 340 && !dbg.isInCastleSafeZone(c2Chest.x, c2Chest.y, dbg.SCENES.CASTLE)) &&
+  dbg.allMonsters.some((m) => m.sceneKey === 'CASTLE' && Math.hypot(m.x - c2Chest.x, m.y - c2Chest.y) < 180),
+  'CASTLE chest c2 moved to (585, 340) outside safe carpet and guarded (< 180px) by Castle monsters'
+);
 
 assert(dbg.allMonsters.length === 17 && !dbg.allMonsters.some((m) => m.sceneKey === 'GLACIER' || m.shardType === 'ice'), 'allMonsters has 17 monsters with zero GLACIER or ice');
 dbg.allMonsters.forEach((m) => {
@@ -900,6 +908,249 @@ try {
   dbg.setQuestionPool([]);
 }
 
+// 2.10 v4.3 聖堂水晶重設、雙擊鎖定、屬性相剋、防猜連錯暴擊、全隊血量持久與購買回滾
+assert(Boolean(dbg.images.crystal && dbg.images.crystal.src.includes('crystal.webp')), 'images registry includes crystal.webp sprite');
+
+// checkAnswer 連點防護鎖（busy 期間第二次點擊不重複扣血或上報答題）
+rpgTimers.length = 0;
+dbg.healFullTeam();
+dbg.switchScene('CASTLE', 600, 470, 'v43 checkAnswer lock');
+dbg.player.battleCooldown = 0;
+const lockTestMob = dbg.allMonsters.find((m) => m.sceneKey === 'CASTLE');
+lockTestMob.respawn();
+lockTestMob.hp = lockTestMob.maxHp;
+dbg.setQuestionPool([{
+  id: 'q_210_lock', grade: 6, topic: '鎖定測試', question: '1/2 + 1/2 = ?',
+  options: ['1', '2', '3', '4'], answer: '1', steps: ['通分得 2/2 = 1']
+}]);
+dbg.triggerBattle(lockTestMob);
+getRpgEl('act-math-atk').dispatch('click');
+const lockTargetAns = String(dbg.getBattleState().currentCorrectAnswer).trim();
+let lockRightBtn = null;
+for (let ci = 0; ci < 4; ci++) {
+  const b = getRpgEl('choice-' + ci);
+  if (b.style.display !== 'none' && String(b.innerText).trim() === lockTargetAns) { lockRightBtn = b; break; }
+}
+assert(Boolean(lockRightBtn), 'found right choice for checkAnswer lock test');
+const eHpBeforeLock = lockTestMob.hp;
+rpgPosted.length = 0;
+lockRightBtn.onclick();
+const eHpAfterFirstClick = lockTestMob.hp;
+lockRightBtn.onclick(); // 連點第二次應被 battleTurn !== 'player' 擋下
+assert(
+  eHpAfterFirstClick < eHpBeforeLock &&
+  lockTestMob.hp === eHpAfterFirstClick &&
+  rpgPosted.filter((m) => m && m.type === 'mmg_rpg_quiz_result').length === 1,
+  'checkAnswer ignores rapid second click during busy turn (single damage & single quiz report)'
+);
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+dbg.nextRunForceSuccess = true;
+getRpgEl('act-run').dispatch('click');
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+
+// 屬性相剋矩陣（水克火 +25%，火打水 -15%，光克超能 +25%）與場下克制標籤 ▲克制
+assert(
+  dbg.getElementMultiplier('water', 'fire').dmgMult === 1.25 &&
+  dbg.getElementMultiplier('fire', 'water').dmgMult === 0.85 &&
+  dbg.getElementMultiplier('light', 'psychic').dmgMult === 1.25,
+  'TYPE_CHART enforces +25% advantage and -15% resisted dmgMult multipliers'
+);
+dbg.healFullTeam();
+const teamCards = dbg.getPlayerTeam();
+const fireIdx = teamCards.findIndex((c) => c.element === 'fire');
+const waterIdx = teamCards.findIndex((c) => c.element === 'water');
+assert(fireIdx !== -1 && waterIdx !== -1, 'playerTeam contains fire and water cards for affinity test');
+dbg.switchActiveCard(fireIdx);
+dbg.switchScene('VOLCANO', 775, 595, 'v43 affinity stage');
+dbg.player.battleCooldown = 0;
+fireBoss.respawn();
+fireBoss.hp = fireBoss.maxHp;
+dbg.triggerBattle(fireBoss);
+assert(
+  getRpgEl('battle-team-strip').innerHTML.includes('team-chip__adv') &&
+  getRpgEl('battle-team-strip').innerHTML.includes('▲克制'),
+  'bench team strip marks counter water card with ▲克制 badge against fire boss'
+);
+dbg.nextRunForceSuccess = true;
+getRpgEl('act-run').dispatch('click');
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+
+// 切換水屬性水滴龜迎戰熔岩烈焰魔龍：驗證 +25% 徽章、單題上限保護與連對/連錯暴擊機制
+dbg.switchActiveCard(waterIdx);
+dbg.player.battleCooldown = 0;
+fireBoss.respawn();
+fireBoss.hp = fireBoss.maxHp;
+dbg.triggerBattle(fireBoss);
+dbg.player.def = 0;
+dbg.player.hp = 999;
+dbg.player.maxHp = 999;
+assert(getRpgEl('battle-e-badges').innerHTML.includes('+25%'), '#battle-e-badges displays +25% elemental advantage for water vs fire');
+const advDmgInfo = dbg.computePlayerAttackDamage(fireBoss, { streak: 1 });
+assert(advDmgInfo.isAdvantage === true && advDmgInfo.damage <= Math.floor(fireBoss.maxHp * 0.40), 'elemental advantage attack still respects <= 40% boss anti-one-shot cap');
+
+// 連對 2 題觸發連對會心、連錯 2 題保留 1800ms 解析並觸發 1.8x 敵人破綻暴擊
+const randOrigStreak = Math.random;
+Math.random = () => 0.1;
+try {
+  for (let k = 0; k < 2; k++) {
+    getRpgEl('act-math-atk').dispatch('click');
+    const ansR = String(dbg.getBattleState().currentCorrectAnswer).trim();
+    let rb = null;
+    for (let ci = 0; ci < 4; ci++) {
+      const b = getRpgEl('choice-' + ci);
+      if (b.style.display !== 'none' && String(b.innerText).trim() === ansR) { rb = b; break; }
+    }
+    rb.onclick();
+    if (k === 1) {
+      assert(dbg.getBattleStreaks().correct === 2 && getRpgEl('battle-log').innerText.includes('連對2題會心'), '2 consecutive right answers trigger streak crit');
+    }
+    while (rpgTimers.length > 0) rpgTimers.shift().fn();
+    fireBoss.hp = fireBoss.maxHp;
+    dbg.player.hp = 999;
+  }
+
+  for (let k = 0; k < 2; k++) {
+    getRpgEl('act-math-atk').dispatch('click');
+    const ansW = String(dbg.getBattleState().currentCorrectAnswer).trim();
+    let wb = null;
+    for (let ci = 0; ci < 4; ci++) {
+      const b = getRpgEl('choice-' + ci);
+      if (b.style.display !== 'none' && String(b.innerText).trim() !== ansW) { wb = b; break; }
+    }
+    wb.onclick();
+    if (k === 0) {
+      assert(rpgTimers.some((t) => t.ms === 1800), 'wrong answer with steps pauses 1800ms before enemy counterattack');
+    }
+    const hpBeforeEnemyTurn = dbg.player.hp;
+    while (rpgTimers.length > 0) rpgTimers.shift().fn();
+    const enemyDmgDealt = hpBeforeEnemyTurn - dbg.player.hp;
+    if (k === 1) {
+      const minCritExpected = Math.round(Math.max(3, fireBoss.atk) * 1.8);
+      assert(
+        dbg.getBattleStreaks().wrong === 2 &&
+        getRpgEl('battle-log').innerText.includes('破綻暴擊') &&
+        enemyDmgDealt >= minCritExpected,
+        `2 consecutive wrong answers trigger 1.8x enemy crit (${enemyDmgDealt} >= ${minCritExpected})`
+      );
+    }
+  }
+} finally {
+  Math.random = randOrigStreak;
+  dbg.healFullTeam();
+  dbg.nextRunForceSuccess = true;
+  getRpgEl('act-run').dispatch('click');
+  while (rpgTimers.length > 0) rpgTimers.shift().fn();
+  dbg.setQuestionPool([]);
+}
+
+// 全隊 6 卡 HP 跨越進出牧場 / 重新載入持久保留（陣亡卡片不可免費復活）
+dbg.healFullTeam();
+dbg.getPlayerTeam()[0].hp = 0;
+dbg.getPlayerTeam()[1].hp = 42;
+dbg.switchActiveCard(1);
+const teamSnap = dbg.buildCompactRpgState();
+assert(
+  teamSnap.teamHp &&
+  teamSnap.teamHp[dbg.getPlayerTeam()[0].id] === 0 &&
+  teamSnap.teamHp[dbg.getPlayerTeam()[1].id] === 42,
+  'buildCompactRpgState serializes all 6 card HPs into teamHp'
+);
+dbg.applySavedRpgState(teamSnap);
+dbg.applyBattleTeam(dbg.getPlayerTeam().map((c) => Object.assign({}, c, { hp: c.maxHp })));
+assert(
+  dbg.getPlayerTeam()[0].hp === 0 && dbg.getPlayerTeam()[1].hp === 42,
+  'applySavedRpgState + applyBattleTeam preserves KO (0 HP) and wounded (42 HP) cards across reload'
+);
+dbg.healFullTeam();
+
+// 木土老師同日確定性語氣風格 + 第 1 題答對不上報 mmg_rpg_quiz_result（僅第 2 題連對完賽才計入）
+dbg.setMutuSceneForTest('VOLCANO', false);
+const mutuStyle1 = dbg.getMutuState().styleKey;
+dbg.setMutuSceneForTest('VOLCANO', false);
+const mutuStyle2 = dbg.getMutuState().styleKey;
+assert(mutuStyle1 === mutuStyle2 && Boolean(dbg.MUTU_DIALOGUES[mutuStyle1]), `Mutu dialogue style is deterministic on same HK date (${mutuStyle1})`);
+
+const randOrigM210 = Math.random;
+Math.random = () => 0.1;
+try {
+  dbg.setQuestionPool([{
+    id: 'q_mutu_210', grade: 6, topic: '木土驗證', question: '1/2 + 1/4 = ?',
+    options: ['3/4', '1/3', '2/6', '1/6'], answer: '3/4', steps: ['2/4 + 1/4 = 3/4']
+  }]);
+  dbg.openMutuEncounter();
+  rpgPosted.length = 0;
+  getRpgEl('btn-mutu-accept').dispatch('click');
+  let m210Right1 = null;
+  for (let ci = 0; ci < 4; ci++) {
+    const b = getRpgEl('mutu-choice-' + ci);
+    if (b.style.display !== 'none' && String(b.innerText).trim() === '3/4') { m210Right1 = b; break; }
+  }
+  m210Right1.onclick();
+  assert(!rpgPosted.some((m) => m && m.type === 'mmg_rpg_quiz_result'), 'Mutu Q1 right does NOT emit mmg_rpg_quiz_result yet (prevents Q1 abandon farm)');
+  let m210Right2 = null;
+  for (let ci = 0; ci < 4; ci++) {
+    const b = getRpgEl('mutu-choice-' + ci);
+    if (b.style.display !== 'none' && String(b.innerText).trim() === '3/4') { m210Right2 = b; break; }
+  }
+  m210Right2.onclick();
+  assert(
+    rpgPosted.some((m) => m && m.type === 'mmg_rpg_quiz_result' && m.correct === true) &&
+    rpgPosted.some((m) => m && m.type === 'mmg_rpg_mutu_claim'),
+    'Mutu Q2 completion emits mmg_rpg_quiz_result(correct:true) and mmg_rpg_mutu_claim'
+  );
+  getRpgEl('btn-mutu-close-x').dispatch('click');
+} finally {
+  Math.random = randOrigM210;
+  dbg.setQuestionPool([]);
+}
+
+// 本機每日結算金幣 (600) 與經驗包 (10) 上限夾限
+dbg.dailyQuota.usedTotal = 0;
+dbg.dailyQuota.usedUniversal = 0;
+dbg.dailyQuota.usedGold = 550;
+dbg.dailyQuota.usedExpPacks = 9;
+dbg.pendingBag.gold = 100;
+dbg.pendingBag.expPacks = 3;
+const localCapBank = dbg.bankExpeditionLoot();
+assert(
+  localCapBank.bankedGold === 50 &&
+  localCapBank.cappedGold === 50 &&
+  localCapBank.bankedExpPacks === 1 &&
+  localCapBank.cappedExpPacks === 2 &&
+  dbg.dailyQuota.usedGold === 600 &&
+  dbg.dailyQuota.usedExpPacks === 10,
+  'bankExpeditionLoot clamps remaining local daily caps at 600 gold & 10 expPacks'
+);
+getRpgEl('btn-crystal-close').dispatch('click');
+dbg.dailyQuota.usedGold = 0;
+dbg.dailyQuota.usedExpPacks = 0;
+
+// 購買失敗時 applyGoldAck 依主站權威 rpgState 回滾武器/防具等級
+dbg.player.wpnLv = 3;
+dbg.player.gold = 999;
+dbg.applyGoldAck({
+  ok: false,
+  gold: 10,
+  expPacks: 0,
+  rpgState: { lv: 1, gold: 10, wpnLv: 0, armLv: 0, potHp: 0, potMp: 0 }
+});
+assert(dbg.player.wpnLv === 0 && dbg.player.gold === 10, 'applyGoldAck rolls back optimistic wpnLv/gold when parent returns ok=false');
+
+// 聖堂水晶與離線羅盤繪製煙霧測試
+dbg.switchScene('CASTLE', 770, 410, 'v43 crystal render smoke');
+dbg.drawSafeCrystal(0, 0);
+dbg.pendingBag.shards.fire = 2;
+dbg.pendingBag.gold = 60;
+dbg.switchScene('WORLD', 1560, 1280, 'v43 compass render smoke');
+dbg.drawCastleCompass(dbg.camera.x, dbg.camera.y);
+const canvasCtx = getRpgEl('gameCanvas')._ctx;
+assert(
+  canvasCtx && canvasCtx.drawnTexts.some((t) => t.includes('聖光儲存水晶')) && canvasCtx.drawnTexts.some((t) => t.includes('聖堂儲存水晶')),
+  'drawSafeCrystal & drawCastleCompass render Holy Crystal & off-screen wayfinder pill cleanly'
+);
+Object.keys(dbg.pendingBag.shards).forEach((k) => { dbg.pendingBag.shards[k] = 0; });
+dbg.pendingBag.gold = 0;
+
 // =========================================================================
 // 3. 主站 index.html 橋接、年級鎖定與每日上限測試
 // =========================================================================
@@ -1062,7 +1313,7 @@ assert(getMainCurrentUser().gold === 620 && getMainCurrentUser().expPacks === 5,
 assert(ack1 && ack1.type === 'mmg_rpg_bank_ack' && ack1.grantedTotal === 2 && ack1.cappedTotal === 1 && ack1.gold === 620 && ack1.expPacks === 5 && ack1.grantedGold === 120 && ack1.grantedExpPacks === 3, 'bank ack reports shards, gold & expPacks balances');
 assert(teacherReports.length === 1 && teacherReports[0].mode === '黃金荒漠RPG' && teacherReports[0].grade === 'G6', 'single consolidated teacher sheet log created on bank');
 
-// 再嘗試結算 9 片水系碎片與過量金幣/經驗包 -> 總量剩 8 片空間，金幣限幅 <= 500、經驗包限幅 <= 10
+// 再嘗試結算 9 片水系碎片與過量金幣/經驗包 -> 總量剩 8 片空間，每日金幣限幅 600（本趟剩 480）、每日經驗包限幅 10（本趟剩 7）
 dispatchMainMessage({
   type: 'mmg_rpg_bank_loot',
   shards: { water: 9 },
@@ -1073,18 +1324,68 @@ dispatchMainMessage({
 });
 const ack2 = parentRecvFromMain.pop();
 assert(getMainCurrentUser().ssrShards.water === 8 && getMainCurrentUser().rpgDaily.total === 10, 'total daily shards capped at 10 (2 univ + 8 water)');
-assert(ack2 && ack2.grantedTotal === 8 && ack2.cappedTotal === 1 && ack2.grantedGold === 500 && ack2.grantedExpPacks === 10 && getMainCurrentUser().gold === 1120 && getMainCurrentUser().expPacks === 15, 'second bank ack caps gold <= 500 & expPacks <= 10 per bank');
+assert(
+  ack2 &&
+  ack2.grantedTotal === 8 &&
+  ack2.cappedTotal === 1 &&
+  ack2.grantedGold === 480 &&
+  ack2.grantedExpPacks === 7 &&
+  ack2.cappedGold === 20 &&
+  ack2.cappedExpPacks === 3 &&
+  getMainCurrentUser().gold === 1100 &&
+  getMainCurrentUser().expPacks === 12,
+  'second bank ack enforces 600g / 10 expPacks daily cap (grants remaining 480g & 7 expPacks)'
+);
 assert(teacherReports.length === 2, 'second bank writes 1 consolidated teacher report (not per-monster spam)');
 
-// 主站金幣消費扣除 (mmg_rpg_spend_gold) 與不足額拒絕
-dispatchMainMessage({ type: 'mmg_rpg_spend_gold', cost: 80, itemId: 'wpn', rpgState: { lv: 1, gold: 1040, wpnLv: 1 } });
+// 第 3 次結算金幣與經驗包 -> 已達今日 600g / 10 包上限，全數攔截為 0
+dispatchMainMessage({
+  type: 'mmg_rpg_bank_loot',
+  shards: {},
+  gold: 100,
+  expPacks: 2,
+  monstersDefeated: 1,
+  mimicsDefeated: 0
+});
+const ack3 = parentRecvFromMain.pop();
+assert(
+  ack3 &&
+  ack3.grantedGold === 0 &&
+  ack3.grantedExpPacks === 0 &&
+  ack3.cappedGold === 100 &&
+  ack3.cappedExpPacks === 2 &&
+  getMainCurrentUser().gold === 1100 &&
+  getMainCurrentUser().expPacks === 12,
+  'third bank ack blocks gold & expPacks beyond 600/day & 10/day cap'
+);
+
+// 主站金幣消費扣除 (mmg_rpg_spend_gold) 採用權威定價（忽略偽造 cost:1）與不足額回滾
+dispatchMainMessage({ type: 'mmg_rpg_spend_gold', cost: 1, itemId: 'wpn', rpgState: { lv: 1, gold: 1099, wpnLv: 1 } });
 const spendAckOk = parentRecvFromMain.pop();
-assert(spendAckOk && spendAckOk.type === 'mmg_rpg_gold_ack' && spendAckOk.ok === true && spendAckOk.gold === 1040 && getMainCurrentUser().gold === 1040, 'mmg_rpg_spend_gold deducts currentUser.gold and returns gold_ack');
+assert(
+  spendAckOk &&
+  spendAckOk.type === 'mmg_rpg_gold_ack' &&
+  spendAckOk.ok === true &&
+  spendAckOk.gold === 1020 &&
+  spendAckOk.rpgState &&
+  spendAckOk.rpgState.wpnLv === 1 &&
+  getMainCurrentUser().gold === 1020,
+  'mmg_rpg_spend_gold enforces authoritative RPG_SHOP_PRICES.wpn[0]=80 instead of spoofed cost=1'
+);
 
 getMainCurrentUser().gold = 30;
-dispatchMainMessage({ type: 'mmg_rpg_spend_gold', cost: 80, itemId: 'wpn' });
+dispatchMainMessage({ type: 'mmg_rpg_spend_gold', cost: 1, itemId: 'wpn' });
 const spendAckFail = parentRecvFromMain.pop();
-assert(spendAckFail && spendAckFail.type === 'mmg_rpg_gold_ack' && spendAckFail.ok === false && spendAckFail.gold === 30 && getMainCurrentUser().gold === 30, 'mmg_rpg_spend_gold rejects insufficient main gold');
+assert(
+  spendAckFail &&
+  spendAckFail.type === 'mmg_rpg_gold_ack' &&
+  spendAckFail.ok === false &&
+  spendAckFail.gold === 30 &&
+  spendAckFail.rpgState &&
+  spendAckFail.rpgState.wpnLv === 1 &&
+  getMainCurrentUser().gold === 30,
+  'mmg_rpg_spend_gold rejects insufficient main gold and returns authoritative rpgState'
+);
 
 // 小小休憩區造型互通 (mmg_rpg_sync_avatar) 並阻擋未解鎖造型
 dispatchMainMessage({ type: 'mmg_rpg_sync_avatar', gender: 'f', outfitId: 6 });
@@ -1099,20 +1400,20 @@ assert(getMainCurrentUser().ssrShards.rock === 0, 'legacy mmg_rpg_shard_gain can
 // 3.4 mergeProgressProfiles 合併 rpgDaily（同日取 max 並限幅 10/2）
 const todayStr = mainSandbox.getRpgTodayKey();
 const mergedProfile = mainSandbox.mergeProgressProfiles(
-  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 200, rpgDaily: { date: todayStr, total: 7, universal: 1, mutuClaimed: true } },
-  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 100, rpgDaily: { date: todayStr, total: 9, universal: 2, mutuClaimed: false } }
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 200, rpgDaily: { date: todayStr, total: 7, universal: 1, gold: 300, expPacks: 4, mutuClaimed: true } },
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 100, rpgDaily: { date: todayStr, total: 9, universal: 2, gold: 450, expPacks: 6, mutuClaimed: false } }
 );
-assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2 && mergedProfile.rpgDaily.mutuClaimed === true, 'client mergeProgressProfiles keeps max rpgDaily and mutuClaimed=true on same HK date');
+assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2 && mergedProfile.rpgDaily.gold === 450 && mergedProfile.rpgDaily.expPacks === 6 && mergedProfile.rpgDaily.mutuClaimed === true, 'client mergeProgressProfiles keeps max rpgDaily shards/gold/expPacks and mutuClaimed=true on same HK date');
 
-// 3.4b v4.2 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
+// 3.4b v4.3 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
 mainSandbox.switchView('desert');
-assert(mainFrameObj.src === 'rpg/index.html?v=4.2' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.2');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.3' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.3');
 
 dispatchMainMessage({ type: 'mmg_rpg_open_ranch', rpgState: { lv: 1, gold: 30, wpnLv: 0, armLv: 0, potHp: 1, potMp: 0, gender: 'm', uAt: 4000 } });
 assert(mainRanchFrameObj.src === 'ranch/index.html?v=4.1' && mainFrameObj.src === 'about:blank', 'mmg_rpg_open_ranch switches to ranch view and unloads desert iframe');
 
 dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
-assert(mainFrameObj.src === 'rpg/index.html?v=4.2' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.3' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
 
 // 從主站大廳直接進入小小休憩區再關閉，仍應回到主站大廳 (home) 而非沙漠
 mainSandbox.switchView('ranch');
@@ -1173,20 +1474,20 @@ assert(fireUser.rpgState && fireUser.rpgState.lv === 4 && fireUser.rpgState.wpnL
 
 dispatchMainMessage({
   type: 'mmg_rpg_sync_state',
-  rpgState: { lv: 6, exp: 90, gold: 610, hp: 190, mp: 70, potHp: 5, potMp: 4, wpnLv: 3, armLv: 2, gender: 'girl', pendingBag: { gold: 999 }, uAt: 9000 }
+  rpgState: { lv: 6, exp: 90, gold: 610, hp: 190, mp: 70, potHp: 5, potMp: 4, wpnLv: 3, armLv: 2, gender: 'girl', teamHp: { fire_base: 0, water_base: 55 }, pendingBag: { gold: 999 }, uAt: 9000 }
 });
 const syncedUser = getMainCurrentUser();
-assert(syncedUser.rpgState.lv === 6 && syncedUser.rpgState.wpnLv === 3 && syncedUser.rpgState.gender === 'girl' && syncedUser.rpgState.pendingBag === undefined, 'mmg_rpg_sync_state persists hero state & gender and strips unbanked pendingBag');
+assert(syncedUser.rpgState.lv === 6 && syncedUser.rpgState.wpnLv === 3 && syncedUser.rpgState.gender === 'girl' && syncedUser.rpgState.teamHp && syncedUser.rpgState.teamHp.fire_base === 0 && syncedUser.rpgState.teamHp.water_base === 55 && syncedUser.rpgState.pendingBag === undefined, 'mmg_rpg_sync_state persists hero state, gender & teamHp and strips unbanked pendingBag');
 
 dispatchMainMessage({ type: 'mmg_rpg_ready' });
 const reloadInit = parentRecvFromMain.pop();
-assert(reloadInit && reloadInit.rpgState && reloadInit.rpgState.lv === 6 && reloadInit.rpgState.gold === 610 && reloadInit.rpgState.gender === 'girl' && reloadInit.rpgShards.fire === 3, 'mmg_rpg_ready sends persisted rpgState, gender & fire shard back to iframe');
+assert(reloadInit && reloadInit.rpgState && reloadInit.rpgState.lv === 6 && reloadInit.rpgState.gold === 610 && reloadInit.rpgState.gender === 'girl' && reloadInit.rpgState.teamHp && reloadInit.rpgState.teamHp.water_base === 55 && reloadInit.rpgShards.fire === 3, 'mmg_rpg_ready sends persisted rpgState, gender, teamHp & fire shard back to iframe');
 
 const mergedRpgProf = mainSandbox.mergeProgressProfiles(
-  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 100, rpgState: { lv: 5, exp: 40, gold: 300, hp: 150, mp: 50, potHp: 1, potMp: 1, wpnLv: 2, armLv: 1, gender: 'boy', uAt: 1000 } },
-  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 200, rpgState: { lv: 4, exp: 10, gold: 480, hp: 140, mp: 45, potHp: 4, potMp: 2, wpnLv: 1, armLv: 3, gender: 'girl', uAt: 2000 } }
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 100, rpgState: { lv: 5, exp: 40, gold: 300, hp: 150, mp: 50, potHp: 1, potMp: 1, wpnLv: 2, armLv: 1, gender: 'boy', teamHp: { fire_base: 90 }, uAt: 1000 } },
+  { gold: 100, expPacks: 0, ownedMonsters: [{ id: 'fire_base', level: 1, exp: 0 }], updatedAt: 200, rpgState: { lv: 4, exp: 10, gold: 480, hp: 140, mp: 45, potHp: 4, potMp: 2, wpnLv: 1, armLv: 3, gender: 'girl', teamHp: { fire_base: 0, water_base: 38 }, uAt: 2000 } }
 );
-assert(mergedRpgProf.rpgState.lv === 5 && mergedRpgProf.rpgState.wpnLv === 2 && mergedRpgProf.rpgState.armLv === 3 && mergedRpgProf.rpgState.gold === 480 && mergedRpgProf.rpgState.potHp === 4 && mergedRpgProf.rpgState.gender === 'girl', 'mergeProgressProfiles keeps non-regressing lv/gear & latest uAt wallet/potions/gender');
+assert(mergedRpgProf.rpgState.lv === 5 && mergedRpgProf.rpgState.wpnLv === 2 && mergedRpgProf.rpgState.armLv === 3 && mergedRpgProf.rpgState.gold === 480 && mergedRpgProf.rpgState.potHp === 4 && mergedRpgProf.rpgState.gender === 'girl' && mergedRpgProf.rpgState.teamHp && mergedRpgProf.rpgState.teamHp.fire_base === 0 && mergedRpgProf.rpgState.teamHp.water_base === 38, 'mergeProgressProfiles keeps non-regressing lv/gear & latest uAt wallet/potions/gender/teamHp');
 assert(mainSandbox.profilesProgressDiffer(
   { gold: 100, expPacks: 0, ownedMonsters: [], rpgState: { lv: 4, gold: 100, wpnLv: 1, gender: 'boy', uAt: 1000 } },
   { gold: 100, expPacks: 0, ownedMonsters: [], rpgState: { lv: 4, gold: 100, wpnLv: 1, gender: 'girl', uAt: 2000 } }
@@ -1212,6 +1513,42 @@ dispatchMainMessage({
 const notesAfterWrong = mainSandbox.window.WrongNote.loadNotebook('測試火系勇者');
 assert(notesAfterWrong.length >= 1 && notesAfterWrong[0].prompt.includes('1/2 + 1/3') && notesAfterWrong[0].steps[0] === '通分分母 6', 'mmg_rpg_quiz_result(correct: false) records entry & steps into WrongNote');
 
+// 課室 Demo 模式嚴格隔離：不修改 currentUser、錯題本、每日任務或老師報表，僅回傳 demo ack
+vm.runInContext('isClassroomDemoMode = true;', mainSandbox);
+try {
+  const demoUser = getMainCurrentUser();
+  demoUser.gold = 250;
+  demoUser.expPacks = 4;
+  const demoShardBefore = demoUser.ssrShards.rock || 0;
+  const demoCorrectBefore = demoUser.dailyMissions.progress.correct || 0;
+  const demoNotesBefore = mainSandbox.window.WrongNote.loadNotebook('測試火系勇者').length;
+  const demoReportsBefore = teacherReports.length;
+
+  dispatchMainMessage({ type: 'mmg_rpg_quiz_result', correct: true, grade: 6, topic: 'Demo分數' });
+  dispatchMainMessage({ type: 'mmg_rpg_quiz_result', correct: false, grade: 6, prompt: 'Demo錯題', userAnswer: '1', correctAnswer: '2', options: ['1', '2'], steps: ['x'] });
+  dispatchMainMessage({ type: 'mmg_rpg_bank_loot', shards: { rock: 3 }, gold: 200, expPacks: 4, rpgState: { lv: 9, gold: 999 } });
+  const demoBankAck = parentRecvFromMain.pop();
+  dispatchMainMessage({ type: 'mmg_rpg_spend_gold', cost: 80, itemId: 'wpn' });
+  const demoGoldAck = parentRecvFromMain.pop();
+  dispatchMainMessage({ type: 'mmg_rpg_mutu_claim' });
+  const demoMutuAck = parentRecvFromMain.pop();
+
+  assert(
+    demoUser.gold === 250 &&
+    demoUser.expPacks === 4 &&
+    (demoUser.ssrShards.rock || 0) === demoShardBefore &&
+    (demoUser.dailyMissions.progress.correct || 0) === demoCorrectBefore &&
+    mainSandbox.window.WrongNote.loadNotebook('測試火系勇者').length === demoNotesBefore &&
+    teacherReports.length === demoReportsBefore &&
+    demoBankAck && demoBankAck.demo === true &&
+    demoGoldAck && demoGoldAck.ok === false && demoGoldAck.gold === 250 &&
+    demoMutuAck && demoMutuAck.demo === true,
+    'isClassroomDemoMode blocks WrongNote, dailyMissions, user balances & teacher sheet mutations and returns demo acks'
+  );
+} finally {
+  vm.runInContext('isClassroomDemoMode = false;', mainSandbox);
+}
+
 // =========================================================================
 // 4. Apps Script 雲端合併 rpgDaily & rpgState 測試
 // =========================================================================
@@ -1224,25 +1561,41 @@ vm.runInContext(gsCode, gsCtx, { filename: 'sheets-bridge-Code.gs' });
 const day1 = new Date('2026-12-09T10:00:00Z'); // 18:00 HKT Dec 9
 const day2 = new Date('2026-12-10T10:00:00Z'); // 18:00 HKT Dec 10
 const sameDayMerge = gsCtx.reconcileSavedProfileDetailed_(
-  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 6, universal: 2, mutuClaimed: false } },
-  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 9, universal: 5, mutuClaimed: true } },
+  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 6, universal: 2, gold: 500, expPacks: 7, mutuClaimed: false } },
+  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 9, universal: 5, gold: 999, expPacks: 99, mutuClaimed: true } },
   day1,
   'user_rpg1'
 );
-assert(sameDayMerge.profile.rpgDaily.date === '2026-12-09' && sameDayMerge.profile.rpgDaily.total === 9 && sameDayMerge.profile.rpgDaily.universal === 2 && sameDayMerge.profile.rpgDaily.mutuClaimed === true, 'server reconciles rpgDaily same-day max, clamps universal <= 2 & preserves mutuClaimed=true');
+assert(
+  sameDayMerge.profile.rpgDaily.date === '2026-12-09' &&
+  sameDayMerge.profile.rpgDaily.total === 9 &&
+  sameDayMerge.profile.rpgDaily.universal === 2 &&
+  sameDayMerge.profile.rpgDaily.gold === 600 &&
+  sameDayMerge.profile.rpgDaily.expPacks === 10 &&
+  sameDayMerge.profile.rpgDaily.mutuClaimed === true,
+  'server reconciles rpgDaily same-day max, clamps universal <= 2, gold <= 600, expPacks <= 10 & preserves mutuClaimed=true'
+);
 
 const nextDayMerge = gsCtx.reconcileSavedProfileDetailed_(
   sameDayMerge.profile,
-  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 10, universal: 2, mutuClaimed: true } },
+  { gold: 100, expPacks: 0, rpgDaily: { date: '2026-12-09', total: 10, universal: 2, gold: 600, expPacks: 10, mutuClaimed: true } },
   day2,
   'user_rpg1'
 );
-assert(nextDayMerge.profile.rpgDaily.date === '2026-12-10' && nextDayMerge.profile.rpgDaily.total === 0 && nextDayMerge.profile.rpgDaily.universal === 0 && nextDayMerge.profile.rpgDaily.mutuClaimed === false, 'server resets rpgDaily and mutuClaimed on new HK date');
+assert(
+  nextDayMerge.profile.rpgDaily.date === '2026-12-10' &&
+  nextDayMerge.profile.rpgDaily.total === 0 &&
+  nextDayMerge.profile.rpgDaily.universal === 0 &&
+  nextDayMerge.profile.rpgDaily.gold === 0 &&
+  nextDayMerge.profile.rpgDaily.expPacks === 0 &&
+  nextDayMerge.profile.rpgDaily.mutuClaimed === false,
+  'server resets rpgDaily shards, gold, expPacks and mutuClaimed on new HK date'
+);
 
-// 4.2 雲端合併 rpgState 限幅與防倒退測試
+// 4.2 雲端合併 rpgState 限幅、teamHp 保留與防倒退測試
 const rpgStateMerge = gsCtx.reconcileSavedProfileDetailed_(
-  { gold: 100, expPacks: 0, rpgState: { lv: 6, exp: 40, gold: 300, hp: 180, mp: 60, potHp: 2, potMp: 1, wpnLv: 3, armLv: 1, gender: 'boy', uAt: 1000 } },
-  { gold: 100, expPacks: 0, rpgState: { lv: 4, exp: 10, gold: 999999, hp: 200, mp: 80, potHp: 99, potMp: 2, wpnLv: 99, armLv: 2, gender: 'girl', uAt: 2000 } },
+  { gold: 100, expPacks: 0, rpgState: { lv: 6, exp: 40, gold: 300, hp: 180, mp: 60, potHp: 2, potMp: 1, wpnLv: 3, armLv: 1, gender: 'boy', teamHp: { fire_base: 80, water_base: 60 }, uAt: 1000 } },
+  { gold: 100, expPacks: 0, rpgState: { lv: 4, exp: 10, gold: 999999, hp: 200, mp: 80, potHp: 99, potMp: 2, wpnLv: 99, armLv: 2, gender: 'girl', teamHp: { fire_base: 0, water_base: 42, hack: 99999 }, uAt: 2000 } },
   day1,
   'user_rpg1'
 );
@@ -1252,8 +1605,12 @@ assert(
   rpgStateMerge.profile.rpgState.armLv === 2 &&
   rpgStateMerge.profile.rpgState.potHp === 5 &&
   rpgStateMerge.profile.rpgState.gender === 'girl' &&
+  rpgStateMerge.profile.rpgState.teamHp &&
+  rpgStateMerge.profile.rpgState.teamHp.fire_base === 0 &&
+  rpgStateMerge.profile.rpgState.teamHp.water_base === 42 &&
+  rpgStateMerge.profile.rpgState.teamHp.hack < 99999 &&
   rpgStateMerge.profile.rpgState.gold === 300 + gsCtx.MAX_SAVE_GOLD_DELTA_,
-  'server reconciles rpgState without level regression and preserves latest gender, clamps potHp <= 5, gear <= 4, gold delta <= 5000'
+  'server reconciles rpgState without level regression, preserves latest gender & teamHp, clamps potHp <= 5, gear <= 4, gold delta <= 5000'
 );
 
 if (failed > 0) {
