@@ -150,8 +150,8 @@ assert(mainHtml.includes("onclick=\"switchView('desert')\"") && mainHtml.include
 const switchDesertIdx = mainHtml.indexOf("if (viewName === 'desert')");
 const switchDesertSlice = mainHtml.slice(switchDesertIdx, switchDesertIdx + 600);
 const onloadPos = switchDesertSlice.indexOf('desertFrame.onload');
-const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html'");
-assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before src');
+const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.1'");
+assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.1 src');
 
 // 1.5 輕量化 WebP 資源與 17 隻 Q 版像素怪獸檢查（無冰川、無舊版男女立繪）
 const expectedMaps = ['world', 'castle', 'universe', 'lightning', 'forest', 'underwater', 'dock', 'cave', 'volcano'];
@@ -185,6 +185,24 @@ const monsterAssetFiles = walkDirFiles(path.join(root, 'rpg/fixed_assets/monster
 assert(monsterAssetFiles.length === 17, `17 Q-version monster WebPs exist under rpg/fixed_assets/monsters/ (${monsterAssetFiles.length})`);
 assert(rpgHtml.includes('images[m.imgKey]') && rpgHtml.includes('images[currentEnemy.imgKey]'), 'drawSceneMonster & drawBattleSprites use Q-version monster WebP sprites');
 assert(rpgHtml.includes('!currentEnemy.isMimic') && rpgHtml.includes('eCtx.fillText(currentEnemy.icon'), 'Mimic battle keeps Emoji fallback');
+assert(
+  rpgHtml.includes('DEFAULT_DEMO_TEAM') &&
+  rpgHtml.includes('battle-team-strip') &&
+  rpgHtml.includes('hud-team-pill') &&
+  rpgHtml.includes('isFootprintWalkable') &&
+  rpgHtml.includes('debugRoads'),
+  'rpg/index.html contains v4.1 6-card relay UI, isFootprintWalkable & debugRoads'
+);
+[
+  'assets/monsters/classic/火寶寶.png',
+  'assets/monsters/classic/水滴龜.png',
+  'assets/monsters/classic/萌芽獸.png',
+  'assets/monsters/classic/雷電幼龍.jpeg',
+  'assets/monsters/fight/fight_rookie.png',
+  'assets/monsters/rock/rock_pebble.webp'
+].forEach((rel) => {
+  assert(fs.existsSync(path.join(root, rel)), `default demo team card asset exists: ${rel}`);
+});
 
 // =========================================================================
 // 2. RPG 獨立沙盒運行測試
@@ -278,7 +296,7 @@ const volcanoMonsters = dbg.allMonsters.filter((m) => m.sceneKey === 'VOLCANO');
 assert(volcanoMonsters.length === 2 && volcanoMonsters.some((m) => m.name === '熾炎黑甲騎士') && volcanoMonsters.some((m) => m.name === '熔岩烈焰魔龍'), 'VOLCANO has expected 2 monsters');
 assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VOLCANO monsters spawn > 180px from arrival (775, 595)');
 
-// 12px 網格 BFS 全連通檢查（所有傳送門、寶箱、怪獸、聖光水晶、商店皆可從登場點走到）
+// 12px 網格含人物腳底防夾 (pad=8) BFS 全連通檢查（所有傳送門、寶箱、怪獸、聖光水晶、商店皆可從登場點走到）
 (function assertAllScenesBfsConnected() {
   const STEP = 12;
   Object.entries(dbg.SCENES).forEach(([key, sc]) => {
@@ -287,7 +305,7 @@ assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VO
     const walk = new Uint8Array(cols * rows);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        if (dbg.isInsideWalkableRoads(c * STEP + STEP / 2, r * STEP + STEP / 2, sc)) {
+        if (dbg.isFootprintWalkable(c * STEP + STEP / 2, r * STEP + STEP / 2, sc, 8)) {
           walk[r * cols + c] = 1;
         }
       }
@@ -312,7 +330,7 @@ assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VO
     };
     const startPt = key === 'WORLD' ? [1728, 1170] : [sc.portals[0].x, sc.portals[0].y];
     const startCell = findCell(startPt[0], startPt[1]);
-    assert(Boolean(startCell), `${key} arrival point is walkable on 12px grid`);
+    assert(Boolean(startCell), `${key} arrival point is footprint-walkable on 12px grid`);
     const visited = new Uint8Array(cols * rows);
     if (startCell) {
       const q = [startCell[1] * cols + startCell[0]];
@@ -335,13 +353,13 @@ assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VO
       }
     }
     const checkReachable = (label, x, y) => {
-      assert(dbg.isInsideWalkableRoads(x, y, sc), `${key} ${label} (${x},${y}) walkable`);
+      assert(dbg.isFootprintWalkable(x, y, sc, 8), `${key} ${label} (${x},${y}) footprint-walkable (pad=8)`);
       const cell = findCell(x, y);
-      assert(Boolean(cell && visited[cell[1] * cols + cell[0]]), `${key} ${label} (${x},${y}) reachable via BFS`);
+      assert(Boolean(cell && visited[cell[1] * cols + cell[0]]), `${key} ${label} (${x},${y}) reachable via pad=8 BFS`);
     };
     sc.portals.forEach((p) => {
       checkReachable(`portal->${p.target}`, p.x, p.y);
-      assert(dbg.isInsideWalkableRoads(p.destX, p.destY, dbg.SCENES[p.target]), `${key}->${p.target} dest walkable`);
+      assert(dbg.isFootprintWalkable(p.destX, p.destY, dbg.SCENES[p.target], 8), `${key}->${p.target} dest footprint-walkable (pad=8)`);
     });
     dbg.chests.filter((c) => c.sceneKey === key).forEach((c) => checkReachable(`chest ${c.id}`, c.x, c.y));
     dbg.allMonsters.filter((m) => m.sceneKey === key).forEach((m) => checkReachable(`monster ${m.name}`, m.x, m.y));
@@ -349,6 +367,20 @@ assert(volcanoMonsters.every((m) => Math.hypot(m.x - 775, m.y - 595) > 180), 'VO
     if (dbg.SUPPLY_SHOP.sceneKey === key) checkReachable('SUPPLY_SHOP', dbg.SUPPLY_SHOP.x, dbg.SUPPLY_SHOP.y);
   });
 })();
+
+assert(dbg.isFootprintWalkable(255, 380, dbg.SCENES.FOREST, 8), 'FOREST chest c5 clearing (255,380) is footprint-walkable (pad=8)');
+[
+  ['VOLCANO', 528, 432, 'VOLCANO house'],
+  ['VOLCANO', 340, 290, 'VOLCANO shop/inn roof'],
+  ['UNIVERSE', 332, 280, 'UNIVERSE table'],
+  ['UNIVERSE', 310, 515, 'UNIVERSE rack'],
+  ['CAVE', 565, 392, 'CAVE pillar'],
+  ['CASTLE', 505, 558, 'CASTLE pillar'],
+  ['DOCK', 750, 340, 'DOCK octagonal wall']
+].forEach(([sceneKey, x, y, desc]) => {
+  const sc = dbg.SCENES[sceneKey];
+  assert(!dbg.isInsideWalkableRoads(x, y, sc) && !dbg.isFootprintWalkable(x, y, sc, 8), `obstacle blocked: ${desc} (${sceneKey} ${x},${y})`);
+});
 
 dbg.allMonsters.forEach((m) => {
   assert(m.maxHp >= 60, `monster ${m.name} maxHp >= 60`);
@@ -445,12 +477,11 @@ for (let k = 0; k < 15; k++) dbg.stepMonsters(0.2);
 const castleMonsters = dbg.allMonsters.filter((m) => m.sceneKey === 'CASTLE');
 assert(castleMonsters.every((m) => !m.isChasing && !dbg.isInCastleSafeZone(m.x, m.y, dbg.SCENES.CASTLE)), 'Castle monsters never chase inside safe zone or enter safe carpet');
 
-// 2.5c 戰敗清零 100% 未存戰利品並回城堡滿血
+// 2.5c 6 隻牌組倒下接力、手動換角、聖光水晶全隊補血與全滅清零撤回城堡
+dbg.healFullTeam();
 dbg.pendingBag.shards.rock = 3;
 dbg.pendingBag.gold = 250;
 dbg.pendingBag.expPacks = 3;
-dbg.player.hp = 1;
-dbg.player.def = 0;
 dbg.player.battleCooldown = 0;
 const defeatMob = {
   sceneKey: 'CAVE', name: '岩洞試煉怪', desc: 'test', shardType: 'rock', shardLabel: '🪨',
@@ -458,6 +489,7 @@ const defeatMob = {
 };
 dbg.triggerBattle(defeatMob);
 dbg.player.hp = 1;
+dbg.player.def = 0;
 dbg.player.mp = 0;
 getRpgEl('act-math-atk').dispatch('click');
 const curAns = String(dbg.getBattleState().currentCorrectAnswer).trim();
@@ -469,18 +501,57 @@ for (let ci = 0; ci < 4; ci++) {
     break;
   }
 }
-assert(Boolean(wrongBtn), 'found wrong answer choice button to simulate defeat');
+assert(Boolean(wrongBtn), 'found wrong answer choice button to simulate KO relay');
 wrongBtn.onclick();
-// Drain battle timers (1200ms enemyTurn -> 1000ms strike -> 1600ms revive)
 let guardTimers = 0;
 while (rpgTimers.length > 0 && guardTimers < 20) {
   guardTimers++;
   const t = rpgTimers.shift();
   t.fn();
 }
-assert(dbg.pendingBag.shards.rock === 0 && dbg.pendingBag.gold === 0 && dbg.pendingBag.expPacks === 0, 'defeat clears 100% of unbanked pendingBag shards, gold & expPacks');
-assert(dbg.player.shards.fire === startBankedFire && dbg.player.gold === startBankedGold && dbg.player.expPacks === startBankedExpPacks, 'defeat preserves already banked shards, gold & expPacks');
-assert(dbg.getCurrentScene() === 'CASTLE' && dbg.player.hp === dbg.player.maxHp, 'defeat returns player to CASTLE with full HP');
+assert(dbg.getPlayerTeam()[0].hp === 0 && dbg.getActiveTeamIndex() === 1 && dbg.getBattleState().inBattle === true, 'card 0 KO relays automatically to card 1 while staying in battle');
+assert(dbg.pendingBag.shards.rock === 3 && dbg.pendingBag.gold === 250 && dbg.pendingBag.expPacks === 3, 'mid-battle KO relay keeps unbanked pendingBag loot intact');
+
+// 手動切換出戰夥伴：陣亡卡 0 拒絕、存活卡 2 成功
+assert(dbg.switchActiveCard(0) === false, 'switchActiveCard rejects KO card 0');
+assert(dbg.switchActiveCard(2) === true && dbg.getActiveTeamIndex() === 2, 'switchActiveCard switches to living card 2');
+
+// 僅剩最後一張卡 2 時答錯戰敗 -> 100% 清零未存戰利品並回城堡全隊滿血復活
+dbg.getPlayerTeam().forEach((c, idx) => {
+  if (idx !== 2) c.hp = 0;
+});
+dbg.player.hp = 1;
+dbg.player.def = 0;
+dbg.player.mp = 0;
+getRpgEl('act-math-atk').dispatch('click');
+const curAns2 = String(dbg.getBattleState().currentCorrectAnswer).trim();
+let wrongBtn2 = null;
+for (let ci = 0; ci < 4; ci++) {
+  const b = getRpgEl('choice-' + ci);
+  if (b.style.display !== 'none' && String(b.innerText).trim() !== curAns2) {
+    wrongBtn2 = b;
+    break;
+  }
+}
+assert(Boolean(wrongBtn2), 'found wrong answer choice button to simulate full-wipe defeat');
+wrongBtn2.onclick();
+let guardTimers2 = 0;
+while (rpgTimers.length > 0 && guardTimers2 < 20) {
+  guardTimers2++;
+  const t = rpgTimers.shift();
+  t.fn();
+}
+assert(dbg.pendingBag.shards.rock === 0 && dbg.pendingBag.gold === 0 && dbg.pendingBag.expPacks === 0, 'full-wipe defeat clears 100% of unbanked pendingBag shards, gold & expPacks');
+assert(dbg.player.shards.fire === startBankedFire && dbg.player.gold === startBankedGold && dbg.player.expPacks === startBankedExpPacks, 'full-wipe defeat preserves already banked shards, gold & expPacks');
+assert(dbg.getCurrentScene() === 'CASTLE' && dbg.getActiveTeamIndex() === 0 && dbg.getPlayerTeam().every((c) => c.hp === c.maxHp), 'full-wipe defeat returns team to CASTLE with all 6 cards healed');
+
+// 探索途中返回聖光水晶呼叫 healFullTeam() 可救活倒下隊員並補滿全隊體力
+dbg.getPlayerTeam()[0].hp = 0;
+dbg.getPlayerTeam()[1].hp = 15;
+dbg.switchActiveCard(1);
+dbg.healFullTeam();
+assert(dbg.getActiveTeamIndex() === 0 && dbg.getPlayerTeam().every((c) => c.hp === c.maxHp) && dbg.player.hp === dbg.player.maxHp, 'healFullTeam revives KO teammates and heals all 6 cards mid-expedition');
+dbg.recalcDerivedStats({ fullHeal: true });
 
 // 2.6 聖光水晶結算（碎片、金幣、經驗包入帳主站）
 Object.keys(dbg.pendingBag.shards).forEach((k) => { dbg.pendingBag.shards[k] = 0; });
@@ -629,6 +700,7 @@ dbg.player.battleCooldown = 0;
 const fireBoss = dbg.allMonsters.find((m) => m.sceneKey === 'VOLCANO' && m.maxHp >= 120);
 fireBoss.respawn();
 dbg.player.hp = Math.max(10, dbg.player.maxHp - 80);
+dbg.getPlayerTeam()[dbg.getActiveTeamIndex()].hp = dbg.player.hp;
 dbg.player.mp = 5;
 const hpBeforePot = dbg.player.hp;
 const mpBeforePot = dbg.player.mp;
@@ -774,7 +846,7 @@ const blSet = mainSandbox.window.BATTLE_UNSOLVABLE_BLACKLIST_SET || {};
 assert(pool6.length > 0 && pool6.length <= 60, 'buildDesertRpgQuestionPool(6) returns bounded pool (' + pool6.length + ')');
 assert(pool6.every((q) => q.grade === 6 && !blSet[q.id] && Array.isArray(q.options) && q.options.includes(q.answer)), 'G6 question pool has zero blacklisted items and valid answers');
 
-// 3.3 每日上限 10 片 / 萬用 2 片 + 金幣/經驗包/休憩區角色互通 + 來源驗證 + 單筆彙整老師紀錄
+// 3.3 每日上限 10 片 / 萬用 2 片 + 金幣/經驗包/休憩區角色互通 + 6 卡牌組輸出 + 來源驗證 + 單筆彙整老師紀錄
 setMainCurrentUser({
   nickname: '測試生',
   className: '6B',
@@ -782,6 +854,16 @@ setMainCurrentUser({
   isAdmin: false,
   gold: 500,
   expPacks: 2,
+  ownedMonsters: [
+    { id: 'fire_base', level: 5, exp: 0 },
+    { id: 'water_base', level: 4, exp: 0 },
+    { id: 'grass_base', level: 3, exp: 0 },
+    { id: 'thunder_base', level: 2, exp: 0 },
+    { id: 'fight_base', level: 2, exp: 0 },
+    { id: 'rock_base', level: 1, exp: 0 },
+    { id: 'holy_base', level: 1, exp: 0 }
+  ],
+  battleDeck: ['water_base', 'fire_base', 'thunder_base', 'grass_base', 'fight_base', 'rock_base'],
   ranchState: { gender: 'm', outfitId: 0, unlockedOutfits: [0, 6] },
   ssrShards: { fire: 0, water: 0, grass: 0, rock: 0, holy: 0, fight: 0, psy: 0, universal: 0 }
 });
@@ -794,6 +876,11 @@ dispatchMainMessage({ type: 'mmg_rpg_ready' });
 const initMsg = parentRecvFromMain.pop();
 assert(initMsg && initMsg.type === 'mmg_rpg_init_shards' && initMsg.grade === 6 && initMsg.dailyQuota.maxTotal === 10 && initMsg.dailyQuota.maxUniversal === 2, 'mmg_rpg_ready triggers init with grade=6 and dailyQuota 10/2');
 assert(initMsg.gold === 500 && initMsg.expPacks === 2 && initMsg.ranchAvatar && initMsg.ranchAvatar.gender === 'm' && initMsg.ranchAvatar.outfitId === 0 && initMsg.ranchAvatar.unlockedOutfits.includes(6), 'mmg_rpg_ready sends main gold, expPacks & ranchAvatar');
+assert(Array.isArray(initMsg.battleTeam) && initMsg.battleTeam.length === 6 && initMsg.battleTeam[0].id === 'water_base', 'mmg_rpg_ready sends 6-card battleTeam respecting battleDeck lead');
+initMsg.battleTeam.forEach((c) => {
+  assert(c.maxHp >= 85 && c.maxHp <= 220 && c.atk >= 26 && c.atk <= 68 && c.def >= 8 && c.def <= 24, `battleTeam card ${c.id} has balanced Desert stats`);
+  assert(typeof c.img === 'string' && c.img.length > 0 && fs.existsSync(path.join(root, c.img)), `battleTeam card ${c.id} img asset exists: ${c.img}`);
+});
 assert(Array.isArray(initMsg.questionPool) && initMsg.questionPool.length > 0, 'init includes G6 questionPool');
 
 // 偽造來源視窗不可寫入碎片

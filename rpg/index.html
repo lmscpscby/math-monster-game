@@ -278,7 +278,8 @@
     #help-overlay,
     #crystal-overlay,
     #shop-overlay,
-    #hero-select-overlay {
+    #hero-select-overlay,
+    #team-overlay {
       position: absolute;
       inset: 0;
       background: rgba(8, 12, 20, 0.78);
@@ -299,7 +300,8 @@
     #help-overlay.is-open,
     #crystal-overlay.is-open,
     #shop-overlay.is-open,
-    #hero-select-overlay.is-open {
+    #hero-select-overlay.is-open,
+    #team-overlay.is-open {
       display: flex;
     }
 
@@ -756,6 +758,139 @@
       border-color: #555;
     }
 
+    .team-pill {
+      background: rgba(20, 34, 52, 0.94);
+      border: 1.5px solid #60a5fa;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #dbeafe;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      min-height: 26px;
+    }
+    .team-pill.is-low { border-color: #fbbf24; color: #fef08a; }
+    .team-pill.is-danger { border-color: #f87171; color: #fecaca; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .team-pill:hover {
+        background: rgba(37, 99, 235, 0.45);
+        border-color: #93c5fd;
+      }
+      .team-chip:hover:not(:disabled),
+      .team-modal-card:hover:not(:disabled) {
+        border-color: #ffd369;
+        transform: translateY(-1px);
+      }
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      text-align: left;
+    }
+    @media (max-width: 520px) {
+      .team-grid { grid-template-columns: 1fr; }
+    }
+    .team-modal-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f7eed9;
+      cursor: pointer;
+      min-height: 54px;
+      touch-action: manipulation;
+    }
+    .team-modal-card.is-active {
+      border-color: #ffd369;
+      background: rgba(212, 168, 74, 0.22);
+    }
+    .team-modal-card.is-ko {
+      opacity: 0.48;
+      filter: grayscale(0.9);
+      cursor: not-allowed;
+    }
+    .team-modal-card img,
+    .team-modal-fallback {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .team-modal-card__body { flex: 1; min-width: 0; }
+    .team-modal-card__title { font-size: 13px; font-weight: 800; color: #ffd369; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-modal-card__meta { font-size: 10.5px; color: #cbd5e1; margin: 2px 0; }
+    .team-modal-card__bar { width: 100%; height: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    .team-modal-card__bar span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .team-modal-card__hp { font-size: 10px; color: #93c5fd; margin-top: 2px; }
+
+    .battle-team-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin: 4px 0 6px;
+    }
+    .team-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1.5px solid #355375;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: left;
+      min-width: 0;
+    }
+    .team-chip.is-active {
+      border-color: #ffd369;
+      background: rgba(212, 168, 74, 0.2);
+      box-shadow: 0 0 10px rgba(255, 211, 105, 0.35);
+    }
+    .team-chip.is-ko {
+      opacity: 0.42;
+      filter: grayscale(0.95);
+      cursor: not-allowed;
+    }
+    .team-chip img,
+    .team-chip__emoji {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .team-chip__info { flex: 1; min-width: 0; }
+    .team-chip__name { font-size: 10.5px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+    .team-chip__bar { width: 100%; height: 4px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 2px 0; }
+    .team-chip__bar span { display: block; height: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); }
+    .team-chip__hp { font-size: 9.5px; color: #93c5fd; white-space: nowrap; }
+
     /* iPad／觸控裝置專用虛擬搖桿（電腦自動隱藏，繼續用方向鍵 / WASD） */
     .mobile-controls {
       position: absolute;
@@ -774,6 +909,7 @@
 
     @media (hover: none) and (pointer: coarse) {
       .mobile-controls { display: flex; }
+      .team-pill { min-height: 44px; padding: 6px 12px; }
     }
     body.is-touch-device .mobile-controls {
       display: flex;
@@ -877,6 +1013,7 @@
       </div>
 
       <div class="hud-sub-row">
+        <button type="button" class="team-pill" id="hud-team-pill" title="查看／切換主站 6 隻出戰怪獸">🐾 隊伍 6/6</button>
         <div class="bag-pill" id="hud-bag-pill">🎒 背包未存: 0片 / 💰0 / 📘0（回城堡水晶儲存）</div>
         <div class="quota-pill" id="hud-quota-badge">今日結算: 0/10 · 萬用: 0/2</div>
       </div>
@@ -901,10 +1038,10 @@
         </div>
         <ul class="help-dialog__list">
           <li><b>🎮 操作與牧場主角連動：</b>iPad／平板請拖曳左下角<b>金色虛擬搖桿</b>，電腦可用<b>方向鍵 (↑↓←→)</b> 或 <b>WASD</b>。主角性別與服飾<b>與「小小休憩區」完全相通</b>，可隨時點右上角按鈕更換已解鎖造型！</li>
+          <li><b>🐾 主站 6 卡接力出戰：</b>系統會自動帶入你在主站編組的最多 <b>6 隻出戰怪獸卡</b>，戰鬥中一隻陣亡會自動由下一隻接棒上場，也可手動換卡；中途隨時走回王國城堡「✨ 聖光儲存水晶」即可<b>全隊 6 隻滿血復活＋儲存戰利品</b>。</li>
           <li><b>🌋 八大秘境與安全結算：</b>包含全新<b>山焰島</b>（掉火系碎片）與<b>格鬥武館</b>在內的 8 大秘境，戰利品（碎片、主站金幣與經驗包）會先暫放「探險背包」，走進<b>王國城堡大殿「✨ 聖光儲存水晶」</b>即同步存入主站帳戶！</li>
           <li><b>🏪 城堡皇家補給商店：</b>大殿右側迴廊設有<b>補給商店</b>，可直接花費<b>主站共通金幣</b>購買戰鬥紅／藍藥水（各上限 5 瓶）及鍛造聖劍、強化護甲（各上限 Lv.4）。</li>
-          <li><b>🧰 30% 貪婪寶箱怪與警戒：</b>寶箱有 30% 機率化身為強敵「貪婪寶箱怪」（打贏 +2 碎片）；進入怪物 <b>180px 警戒圈</b>會被追擊。逃跑掉半數未存戰利品，戰敗則全失送回城堡。</li>
-          <li><b>📅 每日上限與錯題學習：</b>主站每日碎片結算上限 <b>10 片</b>（萬用碎片上限 <b>2 片/日</b>）。單題最多扣怪 <b>50% HP</b>（強敵 40%）；答對計入每日任務，答錯收入<b>錯題筆記本</b>。</li>
+          <li><b>🧰 30% 貪婪寶箱怪與每日上限：</b>寶箱有 30% 機率化身為貪婪寶箱怪；全隊全滅才算戰敗並清空未存背包送回城堡。每日碎片結算上限 <b>10 片</b>（萬用 <b>2 片</b>），單題最多扣怪 <b>50% HP</b>（強敵 40%）。</li>
         </ul>
         <div class="help-dialog__footer">
           <button type="button" class="help-dialog__ok" id="btn-help-ok">知道了</button>
@@ -990,6 +1127,21 @@
       </div>
     </div>
 
+    <!-- 主站 6 隻出戰怪獸編隊彈窗 -->
+    <div id="team-overlay" role="dialog" aria-modal="true" aria-labelledby="team-dialog-title">
+      <div class="hero-dialog">
+        <div class="help-dialog__header">
+          <h3 class="hero-dialog__title" id="team-dialog-title" style="margin-bottom:0;">🐾 我的出戰隊伍（主站 6 卡連動）</h3>
+          <button type="button" class="help-dialog__close-x" id="btn-team-close-x" aria-label="關閉隊伍列表">✕</button>
+        </div>
+        <p class="hero-dialog__sub" id="team-modal-status">陣亡或殘血夥伴可回王國城堡「✨ 聖光儲存水晶」一鍵滿血復活！</p>
+        <div class="team-grid" id="team-modal-grid"></div>
+        <div class="help-dialog__footer" style="margin-top:12px;">
+          <button type="button" class="help-dialog__ok" id="btn-team-ok">返回探險</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 回合制數學戰鬥彈窗 -->
     <div id="battle-overlay">
       <div class="battle-arena">
@@ -998,7 +1150,8 @@
             <canvas id="battlePlayerCanvas" width="140" height="140"></canvas>
           </div>
           <div class="char-info">
-            <h3 id="battle-p-name">見習法袍（男）</h3>
+            <h3 id="battle-p-name">🔥 火寶寶 Lv.1</h3>
+            <div id="battle-p-trainer" style="font-size: 10.5px; color: #fde68a; margin-bottom: 3px;">召喚師：見習法袍（男）</div>
             <div class="bar-wrap" style="justify-content:center; margin-bottom: 4px;">
               <span>HP</span>
               <div class="stat-bar"><div id="battle-p-hp-bar" class="stat-fill-hp"></div></div>
@@ -1031,6 +1184,8 @@
         </div>
       </div>
 
+      <div class="battle-team-strip" id="battle-team-strip" aria-label="6隻出戰怪獸切換列"></div>
+
       <div class="battle-log" id="battle-log">遭遇了強敵！請選擇應戰方式！</div>
 
       <!-- 數學決鬥控制面板 -->
@@ -1038,9 +1193,10 @@
         <div id="battle-main-actions" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%;">
           <button type="button" class="btn-action" id="act-math-atk">🧮 數學攻擊</button>
           <button type="button" class="btn-action" id="act-heal">🧪 聖光甘露 (5 MP)</button>
-          <button type="button" class="btn-action" id="act-run">🏃 嘗試撤退</button>
+          <button type="button" class="btn-action" id="act-switch">🔄 換下一隻</button>
           <button type="button" class="btn-action" id="act-potion-hp">💊 紅藥 (0)</button>
           <button type="button" class="btn-action" id="act-potion-mp">💠 藍藥 (0)</button>
+          <button type="button" class="btn-action" id="act-run">🏃 嘗試撤退</button>
         </div>
 
         <div id="battle-math-question" style="display: none; flex-direction: column; gap: 8px; width: 100%;">
@@ -1300,38 +1456,38 @@
           { target: 'VOLCANO', x: 2060, y: 1685, radius: 80, portalSize: 90, label: '🌋 前往山焰島', color: '#ff5722', destX: 775, destY: 595, msg: '🌋 踏入了炙熱沸騰的【山焰島】！' }
         ],
         walkableShapes: [
-          { type: 'path', width: 135, pts: [[1728, 936], [1728, 1170]] },
-          { type: 'path', width: 110, pts: [[1728, 1110], [1560, 1100], [1420, 975], [1230, 975], [965, 975]] },
-          { type: 'path', width: 110, pts: [[1728, 1110], [1900, 1100], [2040, 975], [2280, 975], [2470, 975]] },
-          { type: 'path', width: 125, pts: [
+          { type: 'path', width: 125, pts: [[1728, 936], [1728, 1170]] },
+          { type: 'path', width: 105, pts: [[1728, 1110], [1560, 1100], [1420, 975], [1230, 975], [965, 975]] },
+          { type: 'path', width: 105, pts: [[1728, 1110], [1900, 1100], [2040, 975], [2280, 975], [2470, 975]] },
+          { type: 'path', width: 115, pts: [
             [965, 975], [965, 650], [1110, 500], [1340, 405], [1728, 385],
             [2060, 415], [2290, 560], [2410, 740], [2470, 975],
             [2470, 1210], [2380, 1410], [2180, 1510], [1910, 1500], [1728, 1485], [1600, 1485]
           ] },
-          { type: 'path', width: 125, pts: [[1728, 1140], [1728, 1495], [1630, 1620], [1440, 1710]] },
+          { type: 'path', width: 115, pts: [[1728, 1140], [1728, 1495], [1630, 1620], [1440, 1710]] },
           { type: 'poly', pts: [
-            [760, 1420], [1380, 1450], [1728, 1475], [2140, 1515], [2290, 1650],
-            [2150, 1790], [1940, 1875], [1720, 1720], [1390, 1745], [1260, 1625],
-            [1020, 1630], [950, 1840], [720, 1850], [660, 1680]
+            [790, 1435], [1380, 1455], [1728, 1480], [2120, 1525], [2255, 1650],
+            [2125, 1765], [1940, 1815], [1710, 1715], [1400, 1735], [1260, 1620],
+            [1020, 1625], [950, 1815], [760, 1825], [700, 1665]
           ] },
-          { type: 'path', width: 120, pts: [[1910, 1500], [2060, 1685]] },
-          { type: 'path', width: 120, pts: [[965, 975], [680, 980], [540, 1020], [360, 1080]] },
-          { type: 'poly', pts: [[200, 880], [510, 900], [520, 1140], [200, 1140]] },
-          { type: 'path', width: 105, pts: [[965, 975], [965, 1240], [920, 1345], [760, 1345]] },
-          { type: 'path', width: 125, pts: [[965, 650], [965, 440], [830, 415], [690, 405], [540, 360]] },
-          { type: 'path', width: 150, pts: [[1728, 395], [1728, 216]] },
-          { type: 'path', width: 125, pts: [[2470, 975], [2640, 975], [2720, 1030]] },
-          { type: 'path', width: 125, pts: [[2470, 1140], [2590, 1270], [2590, 1460], [2664, 1530]] },
-          { type: 'path', width: 120, pts: [[2400, 1480], [2560, 1525], [2664, 1530]] },
-          { type: 'path', width: 125, pts: [[2664, 1530], [2830, 1615], [3030, 1555], [3160, 1420], [3150, 1260]] },
-          { type: 'circle', x: 1728, y: 936, r: 75 },
-          { type: 'circle', x: 1728, y: 216, r: 95 },
-          { type: 'circle', x: 540, y: 360, r: 95 },
-          { type: 'circle', x: 360, y: 1080, r: 90 },
-          { type: 'circle', x: 1440, y: 1710, r: 95 },
-          { type: 'circle', x: 2664, y: 1530, r: 95 },
-          { type: 'circle', x: 3150, y: 1260, r: 95 },
-          { type: 'circle', x: 2060, y: 1685, r: 95 }
+          { type: 'path', width: 110, pts: [[1910, 1500], [2060, 1685]] },
+          { type: 'path', width: 110, pts: [[965, 975], [680, 980], [540, 1020], [360, 1080]] },
+          { type: 'poly', pts: [[220, 900], [500, 915], [510, 1135], [220, 1135]] },
+          { type: 'path', width: 100, pts: [[965, 975], [965, 1240], [920, 1345], [760, 1345]] },
+          { type: 'path', width: 115, pts: [[965, 650], [965, 440], [830, 415], [690, 405], [540, 360]] },
+          { type: 'path', width: 140, pts: [[1728, 395], [1728, 216]] },
+          { type: 'path', width: 115, pts: [[2470, 975], [2640, 975], [2720, 1030]] },
+          { type: 'path', width: 115, pts: [[2470, 1140], [2590, 1270], [2590, 1460], [2664, 1530]] },
+          { type: 'path', width: 110, pts: [[2400, 1480], [2560, 1525], [2664, 1530]] },
+          { type: 'path', width: 95, pts: [[2664, 1530], [2845, 1650], [3050, 1585], [3165, 1435], [3150, 1260]] },
+          { type: 'circle', x: 1728, y: 936, r: 72 },
+          { type: 'circle', x: 1728, y: 216, r: 90 },
+          { type: 'circle', x: 540, y: 360, r: 90 },
+          { type: 'circle', x: 360, y: 1080, r: 85 },
+          { type: 'circle', x: 1440, y: 1710, r: 90 },
+          { type: 'circle', x: 2664, y: 1530, r: 90 },
+          { type: 'circle', x: 3150, y: 1260, r: 90 },
+          { type: 'circle', x: 2060, y: 1685, r: 90 }
         ],
         blockedShapes: [
           { type: 'circle', x: 1170, y: 1740, r: 105 }
@@ -1341,58 +1497,69 @@
         id: 'CASTLE', title: '王國城堡', width: 1366, height: 768, imgKey: 'castle',
         portals: [{ target: 'WORLD', x: 295, y: 620, radius: 56, portalSize: 72, label: '🚪 離開城堡', color: '#ffd369', destX: 1728, destY: 1120, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 58, pts: [[285, 625], [385, 575], [515, 515], [645, 455], [765, 395], [845, 355]] },
-          { type: 'path', width: 54, pts: [[810, 415], [915, 465], [1015, 515], [1095, 535]] },
-          { type: 'poly', pts: [[925, 445], [1065, 460], [1125, 540], [985, 565]] },
-          { type: 'path', width: 52, pts: [[340, 585], [270, 520], [215, 465]] },
-          { type: 'path', width: 52, pts: [[270, 520], [365, 450], [485, 385], [585, 340], [665, 305], [745, 365], [795, 380]] },
-          { type: 'path', width: 52, pts: [[445, 560], [525, 625], [635, 585], [740, 585], [790, 620]] }
+          { type: 'path', width: 44, pts: [[292, 620], [385, 575], [515, 515], [645, 455], [765, 395], [845, 355]] },
+          { type: 'path', width: 42, pts: [[810, 415], [915, 465], [1015, 515], [1055, 520]] },
+          { type: 'poly', pts: [[950, 462], [1042, 475], [1085, 528], [992, 545]] },
+          { type: 'path', width: 42, pts: [[340, 585], [270, 520], [215, 465]] },
+          { type: 'path', width: 38, pts: [[270, 520], [365, 450], [485, 385], [585, 340], [665, 305], [745, 365], [795, 380]] }
         ],
-        blockedShapes: []
+        blockedShapes: [
+          { type: 'circle', x: 505, y: 558, r: 16 },
+          { type: 'circle', x: 598, y: 512, r: 16 },
+          { type: 'circle', x: 692, y: 465, r: 16 },
+          { type: 'circle', x: 758, y: 430, r: 16 }
+        ]
       },
       UNIVERSE: {
         id: 'UNIVERSE', title: '宇宙深空', width: 1366, height: 768, imgKey: 'universe',
         portals: [{ target: 'WORLD', x: 750, y: 665, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#a855f7', destX: 1728, destY: 378, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 64, pts: [[750, 665], [805, 620], [865, 575]] },
-          { type: 'poly', pts: [[795, 540], [1165, 345], [1255, 410], [885, 610]] },
-          { type: 'path', width: 64, pts: [[960, 520], [855, 455], [790, 405]] },
-          { type: 'poly', pts: [[560, 365], [755, 250], [910, 345], [715, 470]] },
-          { type: 'poly', pts: [[760, 220], [895, 220], [955, 275], [840, 315]] },
-          { type: 'path', width: 62, pts: [[655, 365], [535, 295], [455, 260]] },
-          { type: 'poly', pts: [[245, 255], [405, 165], [530, 240], [365, 335]] },
-          { type: 'path', width: 58, pts: [[645, 395], [535, 435], [425, 505]] },
-          { type: 'poly', pts: [[180, 525], [345, 435], [485, 520], [315, 625]] }
+          { type: 'path', width: 44, pts: [[750, 665], [805, 618], [860, 575]] },
+          { type: 'poly', pts: [[822, 545], [1152, 368], [1225, 412], [892, 595]] },
+          { type: 'path', width: 40, pts: [[942, 508], [860, 458], [798, 418]] },
+          { type: 'poly', pts: [[585, 365], [750, 272], [885, 350], [720, 452]] },
+          { type: 'path', width: 42, pts: [[785, 332], [842, 272]] },
+          { type: 'poly', pts: [[775, 250], [872, 240], [920, 282], [835, 312]] },
+          { type: 'path', width: 40, pts: [[640, 355], [538, 296], [462, 265]] },
+          { type: 'poly', pts: [[250, 255], [405, 175], [518, 242], [365, 330]] },
+          { type: 'path', width: 40, pts: [[632, 398], [532, 438], [435, 498]] },
+          { type: 'poly', pts: [[198, 522], [348, 442], [472, 518], [322, 608]] }
         ],
         blockedShapes: [
-          { type: 'circle', x: 715, y: 360, r: 44 }
+          { type: 'circle', x: 715, y: 360, r: 46 },
+          { type: 'circle', x: 332, y: 280, r: 26 },
+          { type: 'circle', x: 392, y: 222, r: 24 },
+          { type: 'poly', pts: [[248, 520], [322, 480], [372, 512], [298, 554]] }
         ]
       },
       LIGHTNING: {
         id: 'LIGHTNING', title: '雷電荒野', width: 1366, height: 768, imgKey: 'lightning',
         portals: [{ target: 'WORLD', x: 795, y: 700, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#f39c12', destX: 690, destY: 410, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 54, pts: [[795, 705], [745, 650], [685, 625], [610, 615]] },
-          { type: 'path', width: 48, pts: [[610, 615], [525, 595], [465, 585], [385, 625], [295, 665], [215, 685]] },
-          { type: 'path', width: 48, pts: [[610, 615], [555, 565], [485, 545], [410, 520], [385, 475], [415, 440], [470, 425], [545, 430], [605, 405]] },
-          { type: 'path', width: 44, pts: [[555, 565], [555, 500], [545, 430]] },
-          { type: 'path', width: 44, pts: [[415, 440], [340, 405], [310, 375], [285, 345], [325, 320], [275, 295]] },
-          { type: 'path', width: 46, pts: [[605, 405], [665, 375], [735, 340], [775, 305]] },
-          { type: 'poly', pts: [[715, 295], [820, 275], [860, 330], [755, 360]] },
-          { type: 'path', width: 48, pts: [[685, 625], [770, 600], [835, 565], [905, 520], [975, 505], [1055, 515]] }
+          { type: 'path', width: 46, pts: [[795, 700], [745, 650], [685, 622], [610, 610], [565, 565]] },
+          { type: 'path', width: 40, pts: [[565, 565], [482, 578], [385, 625], [285, 665], [265, 672]] },
+          { type: 'path', width: 42, pts: [[565, 565], [558, 520], [548, 455], [545, 422]] },
+          { type: 'path', width: 42, pts: [[545, 422], [475, 425], [405, 442], [355, 405], [312, 370], [292, 338], [322, 315], [275, 295]] },
+          { type: 'path', width: 42, pts: [[545, 422], [615, 400], [680, 368], [740, 338], [785, 315]] },
+          { type: 'poly', pts: [[735, 312], [818, 286], [852, 326], [768, 355]] },
+          { type: 'path', width: 42, pts: [[685, 622], [770, 595], [840, 555], [908, 512], [978, 498], [1015, 502]] }
         ],
-        blockedShapes: []
+        blockedShapes: [
+          { type: 'rect', x: 422, y: 472, w: 94, h: 78 },
+          { type: 'rect', x: 492, y: 576, w: 74, h: 66 }
+        ]
       },
       FOREST: {
         id: 'FOREST', title: '精靈森林', width: 1366, height: 768, imgKey: 'forest',
         portals: [{ target: 'WORLD', x: 935, y: 710, radius: 58, portalSize: 75, label: '🚪 離開森林', color: '#2ecc71', destX: 520, destY: 1025, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 56, pts: [[935, 720], [910, 665], [845, 635], [785, 600], [725, 560], [670, 520], [715, 465]] },
-          { type: 'path', width: 54, pts: [[670, 520], [575, 545], [490, 575], [385, 605], [305, 550], [295, 465], [275, 395], [365, 345], [445, 275], [435, 210]] },
-          { type: 'path', width: 56, pts: [[715, 465], [685, 405], [685, 340]] },
-          { type: 'path', width: 46, pts: [[685, 340], [590, 315], [515, 280], [445, 275]] },
-          { type: 'path', width: 54, pts: [[910, 665], [1005, 645], [1070, 615], [1140, 545], [1185, 465], [1145, 385], [1085, 330], [1135, 270]] },
-          { type: 'poly', pts: [[1050, 265], [1140, 215], [1220, 265], [1125, 325]] }
+          { type: 'path', width: 48, pts: [[935, 712], [910, 665], [845, 635], [785, 600], [725, 560], [670, 520], [715, 465]] },
+          { type: 'path', width: 46, pts: [[670, 520], [575, 545], [490, 575], [385, 605], [305, 550], [295, 465], [275, 395], [365, 345], [445, 275]] },
+          { type: 'circle', x: 268, y: 382, r: 44 },
+          { type: 'path', width: 46, pts: [[715, 465], [685, 405], [685, 340]] },
+          { type: 'path', width: 44, pts: [[685, 340], [590, 315], [515, 280], [445, 275]] },
+          { type: 'path', width: 46, pts: [[910, 665], [1005, 645], [1070, 615], [1140, 545], [1185, 465], [1145, 385], [1085, 330], [1125, 265]] },
+          { type: 'poly', pts: [[1055, 262], [1135, 218], [1192, 255], [1115, 305]] }
         ],
         blockedShapes: []
       },
@@ -1400,27 +1567,28 @@
         id: 'UNDERWATER', title: '深海水底', width: 1366, height: 768, imgKey: 'underwater',
         portals: [{ target: 'WORLD', x: 455, y: 650, radius: 60, portalSize: 78, label: '🚪 返回世界', color: '#3498db', destX: 3155, destY: 1385, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 62, pts: [[455, 650], [500, 600], [545, 555], [595, 520]] },
-          { type: 'path', width: 56, pts: [[595, 520], [670, 540], [745, 530], [790, 505], [835, 475], [895, 435], [960, 445]] },
-          { type: 'path', width: 48, pts: [[795, 360], [845, 355], [895, 415]] },
-          { type: 'path', width: 52, pts: [[595, 520], [505, 455], [460, 405], [405, 370], [345, 340], [270, 345]] },
-          { type: 'path', width: 50, pts: [[345, 340], [360, 290], [315, 260]] },
-          { type: 'path', width: 48, pts: [[505, 455], [420, 485], [345, 525], [270, 525]] },
-          { type: 'path', width: 54, pts: [[460, 405], [515, 355], [565, 325], [645, 345], [735, 365], [795, 360]] }
+          { type: 'path', width: 52, pts: [[455, 650], [505, 595], [560, 545], [615, 518]] },
+          { type: 'path', width: 48, pts: [[615, 518], [685, 535], [755, 525], [805, 495], [848, 468], [910, 430], [955, 438]] },
+          { type: 'path', width: 44, pts: [[615, 518], [540, 495], [472, 445], [428, 398], [380, 358], [342, 325], [315, 265]] },
+          { type: 'path', width: 40, pts: [[472, 445], [405, 488], [340, 520]] },
+          { type: 'path', width: 44, pts: [[428, 398], [488, 365], [555, 355], [640, 368], [735, 385], [808, 378], [860, 395], [898, 428]] }
         ],
-        blockedShapes: []
+        blockedShapes: [
+          { type: 'rect', x: 500, y: 405, w: 168, h: 71 },
+          { type: 'circle', x: 468, y: 510, r: 34 }
+        ]
       },
       DOCK: {
         id: 'DOCK', title: '格鬥武館', width: 1366, height: 768, imgKey: 'dock',
         portals: [{ target: 'WORLD', x: 240, y: 665, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#e67e22', destX: 2540, destY: 1510, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 62, pts: [[235, 675], [305, 605], [405, 590], [495, 555], [565, 520]] },
-          { type: 'path', width: 56, pts: [[545, 535], [595, 490], [655, 455]] },
-          { type: 'circle', x: 750, y: 420, r: 105 },
-          { type: 'path', width: 58, pts: [[495, 555], [440, 465], [425, 375], [445, 325], [360, 295], [260, 255]] },
-          { type: 'poly', pts: [[135, 365], [320, 315], [420, 420], [220, 495]] },
-          { type: 'path', width: 54, pts: [[445, 325], [515, 295], [575, 265], [645, 250], [755, 250], [875, 255]] },
-          { type: 'path', width: 56, pts: [[875, 255], [955, 310], [1035, 365], [1135, 425], [1165, 480], [1140, 550], [1045, 610], [895, 665], [665, 665], [565, 625], [495, 555]] }
+          { type: 'path', width: 50, pts: [[235, 675], [305, 605], [405, 590], [495, 555], [545, 535]] },
+          { type: 'path', width: 42, pts: [[545, 535], [598, 492], [655, 456], [692, 438]] },
+          { type: 'circle', x: 750, y: 422, r: 72 },
+          { type: 'path', width: 46, pts: [[495, 555], [440, 465], [425, 375], [445, 325], [355, 295]] },
+          { type: 'poly', pts: [[225, 388], [322, 342], [405, 405], [308, 452]] },
+          { type: 'path', width: 44, pts: [[445, 325], [515, 295], [575, 265], [645, 250], [755, 250], [875, 255]] },
+          { type: 'path', width: 44, pts: [[875, 255], [955, 310], [1040, 365], [1128, 422], [1148, 482], [1075, 545], [965, 588], [845, 622], [670, 622], [568, 608], [495, 555]] }
         ],
         blockedShapes: []
       },
@@ -1428,30 +1596,37 @@
         id: 'CAVE', title: '晶石岩洞', width: 1366, height: 768, imgKey: 'cave',
         portals: [{ target: 'WORLD', x: 185, y: 675, radius: 58, portalSize: 75, label: '🚪 返回世界', color: '#7f8c8d', destX: 1440, destY: 1548, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 56, pts: [[185, 680], [240, 630], [325, 575], [420, 540], [515, 495], [575, 465]] },
+          { type: 'path', width: 48, pts: [[185, 680], [240, 630], [325, 575], [420, 540], [515, 495], [575, 465]] },
           { type: 'poly', pts: [[535, 415], [695, 325], [845, 415], [685, 505]] },
-          { type: 'path', width: 50, pts: [[445, 540], [545, 605], [620, 635]] },
-          { type: 'path', width: 52, pts: [[630, 385], [580, 345], [645, 295], [715, 235]] },
-          { type: 'poly', pts: [[645, 215], [770, 145], [910, 225], [785, 295]] },
-          { type: 'path', width: 52, pts: [[830, 245], [935, 305], [995, 330], [1045, 270], [1145, 220]] },
-          { type: 'poly', pts: [[1055, 215], [1165, 160], [1260, 215], [1155, 275]] },
-          { type: 'path', width: 54, pts: [[995, 330], [1055, 395], [1135, 465], [1185, 545], [1110, 605], [1015, 620], [925, 560], [820, 485], [765, 450]] }
+          { type: 'path', width: 42, pts: [[445, 540], [545, 605], [620, 635]] },
+          { type: 'path', width: 44, pts: [[630, 385], [580, 345], [645, 295], [715, 235]] },
+          { type: 'poly', pts: [[668, 215], [768, 162], [875, 222], [778, 278]] },
+          { type: 'path', width: 44, pts: [[830, 245], [935, 305], [995, 330], [1045, 270], [1145, 220]] },
+          { type: 'poly', pts: [[1082, 218], [1162, 175], [1230, 215], [1152, 258]] },
+          { type: 'path', width: 44, pts: [[995, 330], [1052, 395], [1128, 468], [1165, 538], [1095, 578], [1025, 590], [955, 558], [890, 515], [818, 472], [765, 442]] }
         ],
-        blockedShapes: []
+        blockedShapes: [
+          { type: 'circle', x: 565, y: 392, r: 16 },
+          { type: 'circle', x: 695, y: 345, r: 16 },
+          { type: 'circle', x: 685, y: 468, r: 16 },
+          { type: 'circle', x: 790, y: 412, r: 16 }
+        ]
       },
       VOLCANO: {
         id: 'VOLCANO', title: '山焰島', width: 1366, height: 768, imgKey: 'volcano',
         portals: [{ target: 'WORLD', x: 830, y: 655, radius: 60, portalSize: 78, label: '🚪 返回世界', color: '#ff5722', destX: 1950, destY: 1620, msg: '🌿 返回了【世界大地圖】！' }],
         walkableShapes: [
-          { type: 'path', width: 62, pts: [[835, 665], [775, 595], [735, 550]] },
-          { type: 'path', width: 56, pts: [[735, 550], [665, 538], [595, 495], [515, 460], [455, 425], [408, 395], [350, 350]] },
-          { type: 'path', width: 54, pts: [[350, 350], [388, 305], [398, 250], [405, 205]] },
-          { type: 'path', width: 52, pts: [[735, 550], [778, 518], [828, 472], [882, 428], [945, 385], [975, 360]] },
-          { type: 'poly', pts: [[945, 335], [1045, 290], [1110, 340], [1005, 395]] },
-          { type: 'path', width: 44, pts: [[882, 428], [868, 385], [842, 345], [808, 305]] }
+          { type: 'path', width: 50, pts: [[830, 655], [775, 595], [735, 550]] },
+          { type: 'path', width: 50, pts: [[735, 550], [670, 540], [615, 505], [555, 488], [505, 472], [442, 438], [405, 405], [350, 355]] },
+          { type: 'path', width: 44, pts: [[350, 355], [385, 305], [398, 250], [405, 205]] },
+          { type: 'path', width: 46, pts: [[735, 550], [790, 515], [840, 470], [890, 430], [955, 395]] },
+          { type: 'poly', pts: [[905, 380], [995, 330], [1075, 375], [985, 430]] },
+          { type: 'path', width: 40, pts: [[885, 430], [865, 385], [835, 345], [805, 315]] }
         ],
         blockedShapes: [
-          { type: 'rect', x: 642, y: 418, w: 86, h: 92 }
+          { type: 'rect', x: 488, y: 398, w: 78, h: 56 },
+          { type: 'rect', x: 640, y: 416, w: 88, h: 92 },
+          { type: 'rect', x: 425, y: 484, w: 66, h: 56 }
         ]
       }
     };
@@ -1558,7 +1733,7 @@
     const chests = [
       { id: 'c1', sceneKey: 'VOLCANO', x: 405, y: 205, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'fire', shardLabel: '🔥 熾炎卡碎片' },
       { id: 'c2', sceneKey: 'CASTLE', x: 215, y: 465, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'light', shardLabel: '✨ 聖光卡碎片' },
-      { id: 'c3', sceneKey: 'UNIVERSE', x: 315, y: 255, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'psychic', shardLabel: '🌀 念力卡碎片' },
+      { id: 'c3', sceneKey: 'UNIVERSE', x: 305, y: 240, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'psychic', shardLabel: '🌀 念力卡碎片' },
       { id: 'c4', sceneKey: 'LIGHTNING', x: 275, y: 295, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片' },
       { id: 'c5', sceneKey: 'FOREST', x: 255, y: 380, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'grass', shardLabel: '🍃 草木卡碎片' },
       { id: 'c6', sceneKey: 'UNDERWATER', x: 315, y: 260, radius: 25, opened: false, gold: 50, expPacks: 1, shardType: 'water', shardLabel: '💧 水華卡碎片' },
@@ -1621,10 +1796,17 @@
       resetJoystick();
     }
 
-    const isRpgDebugMode = new URLSearchParams(window.location.search).get('debug') === '1';
+    const urlParams = new URLSearchParams(window.location.search);
+    const autoShowRoads = urlParams.get('debugRoads') === '1';
+    let isRpgDebugMode = urlParams.get('debug') === '1' || autoShowRoads;
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape') {
+        const teamEl = document.getElementById('team-overlay');
+        if (teamEl && teamEl.classList.contains('is-open')) {
+          teamEl.classList.remove('is-open');
+          return;
+        }
         const heroEl = document.getElementById('hero-select-overlay');
         if (heroEl && heroEl.classList.contains('is-open')) {
           selectHeroGender(player.gender || 'boy', true);
@@ -1813,26 +1995,26 @@
     }
 
     const allMonsters = [
-      new SceneMonster({ sceneKey: 'VOLCANO', name: '熾炎黑甲騎士', desc: '手持烈焰巨劍的山焰島守護騎士', shardType: 'fire', shardLabel: '🔥 熾炎卡碎片', imgKey: 'monVolcanoKnight', x: 350, y: 345, color: '#fb923c', icon: '🔥', maxHp: 65, atk: 22, expPacks: 1, gold: 35 }),
-      new SceneMonster({ sceneKey: 'VOLCANO', name: '熔岩烈焰魔龍', desc: '盤踞火焰神殿前的岩漿巨龍', shardType: 'fire', shardLabel: '🔥 熾炎卡碎片', imgKey: 'monVolcanoDragon', x: 1025, y: 345, color: '#ef4444', icon: '🐉', maxHp: 125, atk: 30, def: 10, expPacks: 2, gold: 65 }),
+      new SceneMonster({ sceneKey: 'VOLCANO', name: '熾炎黑甲騎士', desc: '手持烈焰巨劍的山焰島守護騎士', shardType: 'fire', shardLabel: '🔥 熾炎卡碎片', imgKey: 'monVolcanoKnight', x: 350, y: 355, color: '#fb923c', icon: '🔥', maxHp: 65, atk: 22, expPacks: 1, gold: 35 }),
+      new SceneMonster({ sceneKey: 'VOLCANO', name: '熔岩烈焰魔龍', desc: '盤踞火焰神殿前的岩漿巨龍', shardType: 'fire', shardLabel: '🔥 熾炎卡碎片', imgKey: 'monVolcanoDragon', x: 990, y: 375, color: '#ef4444', icon: '🐉', maxHp: 125, atk: 30, def: 10, expPacks: 2, gold: 65 }),
 
-      new SceneMonster({ sceneKey: 'UNDERWATER', name: '珊瑚海騎士', desc: '揮舞海皇三叉戟的深海巡邏戰士', shardType: 'water', shardLabel: '💧 水華卡碎片', imgKey: 'monWaterKnight', x: 640, y: 345, color: '#93c5fd', icon: '🔱', maxHp: 60, expPacks: 1, gold: 35 }),
+      new SceneMonster({ sceneKey: 'UNDERWATER', name: '珊瑚海騎士', desc: '揮舞海皇三叉戟的深海巡邏戰士', shardType: 'water', shardLabel: '💧 水華卡碎片', imgKey: 'monWaterKnight', x: 640, y: 368, color: '#93c5fd', icon: '🔱', maxHp: 60, expPacks: 1, gold: 35 }),
       new SceneMonster({ sceneKey: 'UNDERWATER', name: '深海燈籠龍', desc: '潛伏於幽藍珊瑚群中的遠古海龍', shardType: 'water', shardLabel: '💧 水華卡碎片', imgKey: 'monWaterDragon', x: 925, y: 435, color: '#60a5fa', icon: '🌊', maxHp: 115, atk: 27, expPacks: 2, gold: 60 }),
 
       new SceneMonster({ sceneKey: 'LIGHTNING', name: '風暴雷鳴飛龍', desc: '在雷電神殿盤旋的狂雷巨龍', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', imgKey: 'monLightningDragon', x: 785, y: 315, color: '#fbbf24', icon: '⚡', maxHp: 120, atk: 30, expPacks: 2, gold: 65 }),
-      new SceneMonster({ sceneKey: 'LIGHTNING', name: '雷雲電擊巨蛇', desc: '纏繞高壓雷電的荒野電蛇', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', imgKey: 'monLightningSerpent', x: 995, y: 505, color: '#fde047', icon: '🐍', maxHp: 65, atk: 23, expPacks: 1, gold: 35 }),
+      new SceneMonster({ sceneKey: 'LIGHTNING', name: '雷雲電擊巨蛇', desc: '纏繞高壓雷電的荒野電蛇', shardType: 'lightning', shardLabel: '⚡ 雷震卡碎片', imgKey: 'monLightningSerpent', x: 975, y: 500, color: '#fde047', icon: '🐍', maxHp: 65, atk: 23, expPacks: 1, gold: 35 }),
 
-      new SceneMonster({ sceneKey: 'UNIVERSE', name: '星河紫晶靈龍', desc: '吸納太空站星辰之力的九尾星龍', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', imgKey: 'monUniverseDragon', x: 840, y: 265, color: '#c084fc', icon: '🔮', maxHp: 115, atk: 28, expPacks: 2, gold: 60 }),
-      new SceneMonster({ sceneKey: 'UNIVERSE', name: '虛空紫晶飛蟲', desc: '穿梭在失重艙室的發光蟲靈', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', imgKey: 'monUniverseBug', x: 340, y: 525, color: '#e9d5ff', icon: '👾', maxHp: 60, expPacks: 1, gold: 35 }),
+      new SceneMonster({ sceneKey: 'UNIVERSE', name: '星河紫晶靈龍', desc: '吸納太空站星辰之力的九尾星龍', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', imgKey: 'monUniverseDragon', x: 842, y: 272, color: '#c084fc', icon: '🔮', maxHp: 115, atk: 28, expPacks: 2, gold: 60 }),
+      new SceneMonster({ sceneKey: 'UNIVERSE', name: '虛空紫晶飛蟲', desc: '穿梭在失重艙室的發光蟲靈', shardType: 'psychic', shardLabel: '🌀 念力卡碎片', imgKey: 'monUniverseBug', x: 395, y: 528, color: '#e9d5ff', icon: '👾', maxHp: 60, expPacks: 1, gold: 35 }),
 
       new SceneMonster({ sceneKey: 'FOREST', name: '森林小樹人', desc: '被小鳥環繞的友善古樹守護靈', shardType: 'grass', shardLabel: '🍃 草木卡碎片', imgKey: 'monForestTreant', x: 685, y: 345, color: '#86efac', icon: '🌱', maxHp: 60, expPacks: 1, gold: 35 }),
       new SceneMonster({ sceneKey: 'FOREST', name: '翡翠森林弓箭手', desc: '穿梭於木橋村落的精靈獵手', shardType: 'grass', shardLabel: '🍃 草木卡碎片', imgKey: 'monForestArcher', x: 355, y: 585, color: '#4ade80', icon: '🏹', maxHp: 75, atk: 22, expPacks: 1, gold: 45 }),
-      new SceneMonster({ sceneKey: 'FOREST', name: '林間神目巨鷹', desc: '棲息於森林祭壇遺跡的迅捷飛鷹', shardType: 'grass', shardLabel: '🍃 草木卡碎片', imgKey: 'monForestOwl', x: 1135, y: 270, color: '#22c55e', icon: '🦉', maxHp: 110, atk: 25, expPacks: 2, gold: 60 }),
+      new SceneMonster({ sceneKey: 'FOREST', name: '林間神目巨鷹', desc: '棲息於森林祭壇遺跡的迅捷飛鷹', shardType: 'grass', shardLabel: '🍃 草木卡碎片', imgKey: 'monForestOwl', x: 1125, y: 262, color: '#22c55e', icon: '🦉', maxHp: 110, atk: 25, expPacks: 2, gold: 60 }),
 
       new SceneMonster({ sceneKey: 'DOCK', name: '少林拳法武僧', desc: '在格鬥演武場修煉的銅人拳僧', shardType: 'fight', shardLabel: '🥊 格鬥卡碎片', imgKey: 'monDojoMonk', x: 750, y: 420, color: '#fca5a5', icon: '🥋', maxHp: 65, expPacks: 1, gold: 40 }),
       new SceneMonster({ sceneKey: 'DOCK', name: '狂拳獅人宗師', desc: '鎮守演武廳前院的百戰獅王拳師', shardType: 'fight', shardLabel: '🥊 格鬥卡碎片', imgKey: 'monDojoLion', x: 1055, y: 375, color: '#f87171', icon: '🦁', maxHp: 120, atk: 32, expPacks: 2, gold: 65 }),
 
-      new SceneMonster({ sceneKey: 'CAVE', name: '晶礦探險小礦工', desc: '提著油燈挖掘寶藏礦脈的少年礦工', shardType: 'rock', shardLabel: '🪨 岩裂卡碎片', imgKey: 'monCaveMiner', x: 1135, y: 490, color: '#d6d3d1', icon: '⛏️', maxHp: 70, def: 12, expPacks: 1, gold: 40 }),
+      new SceneMonster({ sceneKey: 'CAVE', name: '晶礦探險小礦工', desc: '提著油燈挖掘寶藏礦脈的少年礦工', shardType: 'rock', shardLabel: '🪨 岩裂卡碎片', imgKey: 'monCaveMiner', x: 1128, y: 485, color: '#d6d3d1', icon: '⛏️', maxHp: 70, def: 12, expPacks: 1, gold: 40 }),
       new SceneMonster({ sceneKey: 'CAVE', name: '晶石岩洞巨傀儡', desc: '鑲滿魔法紫晶的地城守護巨像', shardType: 'rock', shardLabel: '🪨 岩裂卡碎片', imgKey: 'monCaveGolem', x: 765, y: 225, color: '#a8a29e', icon: '🪨', maxHp: 130, atk: 26, def: 18, expPacks: 2, gold: 70 }),
 
       new SceneMonster({ sceneKey: 'CASTLE', name: '大教堂祈光牧師', desc: '守護大教堂中殿聖典的慈祥牧師', shardType: 'light', shardLabel: '✨ 聖光卡碎片', imgKey: 'monCastlePriest', x: 485, y: 385, color: '#fef08a', icon: '📖', maxHp: 65, expPacks: 1, gold: 35 }),
@@ -1910,14 +2092,28 @@
       return true;
     }
 
+    function isFootprintWalkable(x, y, scene, pad = 8) {
+      if (!isInsideWalkableRoads(x, y, scene)) return false;
+      if (pad <= 0) return true;
+      return (
+        isInsideWalkableRoads(x + pad, y, scene) &&
+        isInsideWalkableRoads(x - pad, y, scene) &&
+        isInsideWalkableRoads(x, y + pad, scene) &&
+        isInsideWalkableRoads(x, y - pad, scene)
+      );
+    }
+
     function moveWithSlide(entity, dx, dy, step, scene) {
       if ((dx === 0 && dy === 0) || step <= 0) return;
-      const canStep = (nx, ny) => (
-        nx >= entity.radius && nx <= scene.width - entity.radius &&
-        ny >= entity.radius && ny <= scene.height - entity.radius &&
-        isInsideWalkableRoads(nx, ny, scene) &&
-        !(entity.isMonster && isInCastleSafeZone(nx, ny, scene))
-      );
+      const footPad = entity.isMonster ? 6 : 8;
+      const startClear = isFootprintWalkable(entity.x, entity.y, scene, footPad);
+      const canStep = (nx, ny) => {
+        if (nx < entity.radius || nx > scene.width - entity.radius || ny < entity.radius || ny > scene.height - entity.radius) return false;
+        if (entity.isMonster && isInCastleSafeZone(nx, ny, scene)) return false;
+        if (isFootprintWalkable(nx, ny, scene, footPad)) return true;
+        // 若目前正處於貼邊縫隙中，允許先滑回較寬敞路徑避免卡死
+        return !startClear && isInsideWalkableRoads(nx, ny, scene);
+      };
 
       if (canStep(entity.x + dx * step, entity.y + dy * step)) {
         entity.x += dx * step;
@@ -1949,13 +2145,14 @@
     }
 
     function ensureValidPosition(entity, scene) {
-      if (!scene || isInsideWalkableRoads(entity.x, entity.y, scene)) return;
-      for (let dist = 8; dist <= 240; dist += 8) {
+      const footPad = entity.isMonster ? 6 : 8;
+      if (!scene || isFootprintWalkable(entity.x, entity.y, scene, footPad)) return;
+      for (let dist = 6; dist <= 240; dist += 6) {
         for (let a = 0; a < 16; a++) {
           const ang = (a / 16) * Math.PI * 2;
           const tx = Math.max(entity.radius, Math.min(scene.width - entity.radius, entity.x + Math.cos(ang) * dist));
           const ty = Math.max(entity.radius, Math.min(scene.height - entity.radius, entity.y + Math.sin(ang) * dist));
-          if (isInsideWalkableRoads(tx, ty, scene)) {
+          if (isFootprintWalkable(tx, ty, scene, footPad)) {
             entity.x = tx;
             entity.y = ty;
             return;
@@ -2071,6 +2268,177 @@
     let currentCorrectAnswer = '';
     let currentQuestionInfo = null;
 
+    const ELEMENT_ICON_MAP = {
+      fire: '🔥', water: '💧', grass: '🍃', thunder: '⚡', lightning: '⚡',
+      rock: '🪨', holy: '✨', fight: '🥊', psy: '🌀', psychic: '🌀'
+    };
+
+    const DEFAULT_DEMO_TEAM = [
+      { id: 'fire_base', name: '火寶寶', element: 'fire', color: '#ef4444', level: 1, maxHp: 120, atk: 30, def: 10, img: '../assets/monsters/classic/火寶寶.png' },
+      { id: 'water_base', name: '水滴龜', element: 'water', color: '#3b82f6', level: 1, maxHp: 130, atk: 28, def: 13, img: '../assets/monsters/classic/水滴龜.png' },
+      { id: 'grass_base', name: '萌芽獸', element: 'grass', color: '#22c55e', level: 1, maxHp: 125, atk: 29, def: 12, img: '../assets/monsters/classic/萌芽獸.png' },
+      { id: 'thunder_base', name: '雷電幼龍', element: 'thunder', color: '#eab308', level: 1, maxHp: 118, atk: 33, def: 10, img: '../assets/monsters/classic/雷電幼龍.jpeg' },
+      { id: 'fight_base', name: '菜鳥鬥士', element: 'fight', color: '#f97316', level: 1, maxHp: 122, atk: 35, def: 9, img: '../assets/monsters/fight/fight_rookie.png' },
+      { id: 'rock_base', name: '礫石幼崽', element: 'rock', color: '#a8a29e', level: 1, maxHp: 140, atk: 26, def: 15, img: '../assets/monsters/rock/rock_pebble.webp' }
+    ];
+
+    const teamCardImgCache = Object.create(null);
+    let playerTeam = [];
+    let activeTeamIndex = 0;
+
+    function resolveCardImgSrc(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
+      return '../' + s.replace(/^\.\//, '');
+    }
+
+    function getTeamCardSpriteObj(src) {
+      const resolved = resolveCardImgSrc(src);
+      if (!resolved) return null;
+      if (!teamCardImgCache[resolved]) {
+        const entry = { img: new Image(), loaded: false, src: resolved };
+        entry.img.onload = () => {
+          entry.loaded = true;
+          if (typeof inBattle !== 'undefined' && inBattle && typeof drawBattleSprites === 'function') {
+            drawBattleSprites();
+          }
+        };
+        entry.img.onerror = () => {};
+        entry.img.src = resolved;
+        teamCardImgCache[resolved] = entry;
+      }
+      return teamCardImgCache[resolved];
+    }
+
+    function normalizeTeamCard(raw, idx) {
+      const fallback = DEFAULT_DEMO_TEAM[idx % DEFAULT_DEMO_TEAM.length];
+      const baseMaxHp = Math.max(70, Math.min(240, Math.floor(Number((raw && (raw.baseMaxHp != null ? raw.baseMaxHp : raw.maxHp)) || fallback.maxHp) || 120)));
+      const baseAtk = Math.max(20, Math.min(80, Math.floor(Number((raw && (raw.baseAtk != null ? raw.baseAtk : raw.atk)) || fallback.atk) || 30)));
+      const baseDef = Math.max(5, Math.min(35, Math.floor(Number((raw && (raw.baseDef != null ? raw.baseDef : raw.def)) || fallback.def) || 10)));
+      const img = resolveCardImgSrc((raw && raw.img) || fallback.img);
+      const maxHp = baseMaxHp + (player.armLv || 0) * 15;
+      const rawHp = raw && raw.hp != null ? Math.floor(Number(raw.hp)) : maxHp;
+      return {
+        id: String((raw && raw.id) || fallback.id || ('card_' + idx)),
+        name: String((raw && raw.name) || fallback.name || '冒險夥伴'),
+        element: String((raw && raw.element) || fallback.element || 'fire'),
+        color: String((raw && raw.color) || fallback.color || '#ffd369'),
+        rarity: String((raw && raw.rarity) || 'R'),
+        level: Math.max(1, Math.floor(Number((raw && raw.level) || 1) || 1)),
+        baseMaxHp,
+        baseAtk,
+        baseDef,
+        maxHp,
+        hp: Math.max(0, Math.min(maxHp, isFinite(rawHp) ? rawHp : maxHp)),
+        atk: baseAtk + (player.wpnLv || 0) * 6,
+        def: baseDef + (player.armLv || 0) * 4,
+        img
+      };
+    }
+
+    function getActiveCard() {
+      if (!playerTeam.length) playerTeam = DEFAULT_DEMO_TEAM.map((c, i) => normalizeTeamCard(c, i));
+      if (activeTeamIndex < 0 || activeTeamIndex >= playerTeam.length) activeTeamIndex = 0;
+      return playerTeam[activeTeamIndex] || playerTeam[0];
+    }
+
+    function syncActiveCardToPlayer() {
+      const card = getActiveCard();
+      if (!card) return;
+      player.maxHp = card.maxHp;
+      player.hp = Math.max(0, Math.min(card.maxHp, card.hp));
+      player.atk = card.atk;
+      player.def = card.def;
+    }
+
+    function syncPlayerHpToActiveCard() {
+      const card = getActiveCard();
+      if (!card) return;
+      card.hp = Math.max(0, Math.min(card.maxHp, Math.floor(Number(player.hp) || 0)));
+      player.hp = card.hp;
+    }
+
+    function applyTeamGearBonuses() {
+      const wpnLv = Math.max(0, Math.min(4, Math.floor(Number(player.wpnLv) || 0)));
+      const armLv = Math.max(0, Math.min(4, Math.floor(Number(player.armLv) || 0)));
+      if (!playerTeam.length) playerTeam = DEFAULT_DEMO_TEAM.map((c, i) => normalizeTeamCard(c, i));
+      playerTeam.forEach((c) => {
+        c.maxHp = c.baseMaxHp + armLv * 15;
+        c.atk = c.baseAtk + wpnLv * 6;
+        c.def = c.baseDef + armLv * 4;
+        c.hp = Math.max(0, Math.min(c.maxHp, c.hp));
+      });
+      syncActiveCardToPlayer();
+    }
+
+    function getAliveTeamCount() {
+      return playerTeam.filter((c) => c && c.hp > 0).length;
+    }
+
+    function findNextAliveCardIndex(excludeIdx = -1) {
+      if (!playerTeam.length) return -1;
+      for (let step = 1; step <= playerTeam.length; step++) {
+        const idx = ((Math.max(0, activeTeamIndex) + step) % playerTeam.length);
+        if (idx !== excludeIdx && playerTeam[idx] && playerTeam[idx].hp > 0) return idx;
+      }
+      for (let i = 0; i < playerTeam.length; i++) {
+        if (i !== excludeIdx && playerTeam[i] && playerTeam[i].hp > 0) return i;
+      }
+      return -1;
+    }
+
+    function healFullTeam() {
+      if (!playerTeam.length) playerTeam = DEFAULT_DEMO_TEAM.map((c, i) => normalizeTeamCard(c, i));
+      playerTeam.forEach((c) => { c.hp = c.maxHp; });
+      activeTeamIndex = 0;
+      player.mp = player.maxMp;
+      syncActiveCardToPlayer();
+    }
+
+    function switchActiveCard(nextIdx) {
+      const idx = Math.floor(Number(nextIdx));
+      if (!Number.isFinite(idx) || idx < 0 || idx >= playerTeam.length) return false;
+      const target = playerTeam[idx];
+      if (!target || target.hp <= 0) return false;
+      activeTeamIndex = idx;
+      syncActiveCardToPlayer();
+      updateTopHUD();
+      return true;
+    }
+
+    function applyBattleTeam(rawList) {
+      const incoming = Array.isArray(rawList) && rawList.length > 0 ? rawList.slice(0, 6) : DEFAULT_DEMO_TEAM;
+      const prevHpById = Object.create(null);
+      playerTeam.forEach((c) => {
+        if (c && c.id) prevHpById[c.id] = { hp: c.hp, maxHp: c.maxHp };
+      });
+      const prevAnyAlive = getAliveTeamCount() > 0;
+      const prevActiveId = (playerTeam[activeTeamIndex] && playerTeam[activeTeamIndex].id) || '';
+
+      playerTeam = incoming.map((raw, i) => {
+        const card = normalizeTeamCard(raw, i);
+        if (prevHpById[card.id] && prevAnyAlive) {
+          card.hp = Math.max(0, Math.min(card.maxHp, prevHpById[card.id].hp));
+        }
+        if (card.img) getTeamCardSpriteObj(card.img);
+        return card;
+      });
+
+      const keepIdx = prevActiveId ? playerTeam.findIndex((c) => c.id === prevActiveId && c.hp > 0) : -1;
+      if (keepIdx !== -1) activeTeamIndex = keepIdx;
+      else {
+        const firstAlive = findNextAliveCardIndex(-1);
+        if (firstAlive !== -1) activeTeamIndex = firstAlive;
+        else healFullTeam();
+      }
+      applyTeamGearBonuses();
+      updateTopHUD();
+      return playerTeam;
+    }
+
+    applyBattleTeam(DEFAULT_DEMO_TEAM);
+
     function getPendingBagShardTotal() {
       return SHARD_KEYS.reduce((sum, k) => sum + Math.max(0, Math.floor(Number(pendingBag.shards[k]) || 0)), 0);
     }
@@ -2090,13 +2458,10 @@
       player.level = 1;
       player.wpnLv = wpnLv;
       player.armLv = armLv;
-      player.maxHp = 120 + armLv * 15;
       player.maxMp = 40;
-      player.atk = 30 + wpnLv * 6;
-      player.def = 10 + armLv * 4;
+      applyTeamGearBonuses();
       if (opts && opts.fullHeal) {
-        player.hp = player.maxHp;
-        player.mp = player.maxMp;
+        healFullTeam();
       } else {
         player.hp = Math.max(0, Math.min(player.maxHp, Math.floor(Number(player.hp) || 0)));
         player.mp = Math.max(0, Math.min(player.maxMp, Math.floor(Number(player.mp) || 0)));
@@ -2145,6 +2510,7 @@
       recalcDerivedStats();
       const rawHp = raw.hp == null ? player.maxHp : Math.floor(Number(raw.hp) || 0);
       player.hp = rawHp > 0 ? Math.max(1, Math.min(player.maxHp, rawHp)) : player.maxHp;
+      syncPlayerHpToActiveCard();
       const rawMp = raw.mp == null ? player.maxMp : Math.floor(Number(raw.mp) || 0);
       player.mp = Math.max(0, Math.min(player.maxMp, rawMp));
       updateTopHUD();
@@ -2242,7 +2608,9 @@
       else if (itemId === 'arm') {
         player.armLv = Math.min(4, player.armLv + 1);
         recalcDerivedStats();
+        playerTeam.forEach((c) => { if (c.hp > 0) c.hp = Math.min(c.maxHp, c.hp + 15); });
         player.hp = Math.min(player.maxHp, player.hp + 15);
+        syncPlayerHpToActiveCard();
       }
       sound.playVictory();
       updateTopHUD();
@@ -2320,7 +2688,7 @@
       }
       items.push(`<li><b>💰 同步入袋主站金幣：</b>+${summary.bankedGold} 金幣（累計 ${player.gold} 金幣）</li>`);
       items.push(`<li><b>📘 同步入袋經驗包：</b>+${summary.bankedExpPacks || 0} 包（累計 ${player.expPacks} 包）</li>`);
-      items.push(`<li><b>💖 聖光庇護：</b>HP 與 MP 已全數恢復，八大秘境怪物與黃金寶箱已重新刷新！</li>`);
+      items.push(`<li><b>💚 全隊休整：</b>出戰隊伍 ${playerTeam.length} 隻夥伴已全數滿血復活，八大秘境怪物與寶箱已刷新！</li>`);
 
       list.innerHTML = items.join('');
       note.innerText = formatCrystalQuotaText();
@@ -2373,6 +2741,7 @@
 
       player.gold += snapshotGold;
       player.expPacks += snapshotExpPacks;
+      healFullTeam();
       clearPendingBag();
       resetExpeditionWorld();
       sound.playVictory();
@@ -2773,6 +3142,14 @@
     function triggerBattle(monster) {
       if (inBattle || monster.isDead || player.battleCooldown > 0) return;
       clearAllInputKeys();
+      const lead = getActiveCard();
+      if (!lead || lead.hp <= 0) {
+        const nextIdx = findNextAliveCardIndex(-1);
+        if (nextIdx !== -1) activeTeamIndex = nextIdx;
+        else healFullTeam();
+      }
+      syncActiveCardToPlayer();
+      const activeCard = getActiveCard();
       inBattle = true;
       currentEnemy = monster;
       battleTurn = 'player';
@@ -2783,8 +3160,8 @@
       const dropAmt = monster.shardAmount || 1;
       document.getElementById('battle-e-type').innerText = `${monster.desc} • 掉落:${monster.shardLabel} x${dropAmt}`;
       document.getElementById('battle-log').innerText = monster.isMimic
-        ? `🧰 寶箱怪伏擊！擊敗可奪 +${dropAmt} 碎片，逃跑會遺落半數未存戰利品！`
-        : `遭遇「${monster.name}」！請下達指令！`;
+        ? `🧰 寶箱怪伏擊！派出「${activeCard ? activeCard.name : '出戰夥伴'}」迎戰，逃跑會遺落半數未存戰利品！`
+        : `遭遇「${monster.name}」！「${activeCard ? activeCard.name : '出戰夥伴'}」準備應戰，請下達指令！`;
 
       const badgesEl = document.getElementById('battle-e-badges');
       if (badgesEl) {
@@ -2813,6 +3190,10 @@
         potMpBtn.innerText = `💠 藍藥 (${mpQty})`;
         potMpBtn.disabled = mpQty <= 0 || player.mp >= player.maxMp;
       }
+      const swBtn = document.getElementById('act-switch');
+      if (swBtn) {
+        swBtn.disabled = getAliveTeamCount() <= 1;
+      }
     }
 
     function resetBattleUIPanel() {
@@ -2824,6 +3205,20 @@
       refreshBattlePotionButtons();
       document.getElementById('battle-main-actions').style.display = 'grid';
       document.getElementById('battle-math-question').style.display = 'none';
+    }
+
+    const actSwitchBtn = document.getElementById('act-switch');
+    if (actSwitchBtn) {
+      actSwitchBtn.addEventListener('click', () => {
+        if (battleTurn !== 'player') return;
+        const nextIdx = findNextAliveCardIndex(activeTeamIndex);
+        if (nextIdx === -1 || nextIdx === activeTeamIndex) return;
+        switchActiveCard(nextIdx);
+        document.getElementById('battle-log').innerText = `🔄 召喚師派出了「${playerTeam[nextIdx].name}」接力應戰！`;
+        updateBattleHUD();
+        drawBattleSprites();
+        resetBattleUIPanel();
+      });
     }
 
     document.getElementById('act-math-atk').addEventListener('click', () => {
@@ -2928,8 +3323,11 @@
       sound.playTone(660, 'sine', 0.3, 0.2);
 
       const heal = 50;
+      syncPlayerHpToActiveCard();
+      const card = getActiveCard();
       player.hp = Math.min(player.maxHp, player.hp + heal);
-      document.getElementById('battle-log').innerText = `🧪 吟唱「聖光甘露」，恢復了 ${heal} 點 HP！`;
+      if (card) card.hp = player.hp;
+      document.getElementById('battle-log').innerText = `🧪 吟唱「聖光甘露」，「${card ? card.name : '出戰夥伴'}」恢復了 ${heal} 點 HP！`;
       updateBattleHUD();
       syncRpgStateToParent();
       setTimeout(enemyTurn, 1200);
@@ -2940,9 +3338,12 @@
       battleTurn = 'busy';
       player.potHp -= 1;
       sound.playTone(660, 'sine', 0.3, 0.2);
+      syncPlayerHpToActiveCard();
+      const card = getActiveCard();
       const heal = Math.min(70, player.maxHp - player.hp);
       player.hp += heal;
-      document.getElementById('battle-log').innerText = `💊 飲用「生命藥水」，恢復了 ${heal} 點 HP！`;
+      if (card) card.hp = player.hp;
+      document.getElementById('battle-log').innerText = `💊 飲用「生命藥水」，「${card ? card.name : '出戰夥伴'}」恢復了 ${heal} 點 HP！`;
       updateBattleHUD();
       syncRpgStateToParent();
       setTimeout(enemyTurn, 1000);
@@ -2993,25 +3394,42 @@
       setTimeout(() => {
         if (!inBattle || !currentEnemy) return;
         sound.playAttack();
+        syncPlayerHpToActiveCard();
+        const activeCard = getActiveCard();
         const damage = Math.max(3, currentEnemy.atk + Math.floor(Math.random() * 5) - player.def);
         player.hp = Math.max(0, player.hp - damage);
+        if (activeCard) activeCard.hp = player.hp;
 
         const playerWrap = document.getElementById('player-sprite-wrap');
         playerWrap.classList.add('shake');
         setTimeout(() => playerWrap.classList.remove('shake'), 400);
 
-        document.getElementById('battle-log').innerText = `💥「${currentEnemy.name}」造成 ${damage} 點傷害！`;
+        document.getElementById('battle-log').innerText = `💥「${currentEnemy.name}」對「${activeCard ? activeCard.name : '出戰夥伴'}」造成 ${damage} 點傷害！`;
         updateBattleHUD();
 
         if (player.hp <= 0) {
-          clearPendingBag();
-          document.getElementById('battle-log').innerText = `💀 勇者倒下……背包未儲存戰利品全失，送回城堡大殿休養！`;
-          setTimeout(() => {
-            player.hp = player.maxHp;
-            player.mp = player.maxMp;
-            endBattle(2.5);
-            switchScene('CASTLE', 385, 575, '💀 重傷撤回城堡大殿！背包未存戰利品已遺失，但體力已恢復！');
-          }, 1600);
+          const nextIdx = findNextAliveCardIndex(activeTeamIndex);
+          if (nextIdx !== -1) {
+            const nextCard = playerTeam[nextIdx];
+            document.getElementById('battle-log').innerText = `💥「${activeCard ? activeCard.name : '出戰夥伴'}」倒下了！下一隻夥伴「${nextCard.name}」接力上場！`;
+            setTimeout(() => {
+              if (!inBattle) return;
+              switchActiveCard(nextIdx);
+              battleTurn = 'player';
+              updateBattleHUD();
+              drawBattleSprites();
+              resetBattleUIPanel();
+              document.getElementById('battle-log').innerText = `🐾「${nextCard.name}」（HP ${nextCard.hp}/${nextCard.maxHp}）接棒上場！請下達指令！`;
+            }, 1100);
+          } else {
+            clearPendingBag();
+            document.getElementById('battle-log').innerText = `💀 出戰隊伍全滅……背包未儲存戰利品全失，送回城堡大殿全隊休養！`;
+            setTimeout(() => {
+              healFullTeam();
+              endBattle(2.5);
+              switchScene('CASTLE', 385, 575, '💀 全隊撤回城堡大殿！背包未存戰利品已遺失，但全隊夥伴已滿血復活！');
+            }, 1600);
+          }
         } else {
           battleTurn = 'player';
           resetBattleUIPanel();
@@ -3049,8 +3467,9 @@
     }
 
     function updateTopHUD() {
-      const pPercent = Math.max(0, (player.hp / player.maxHp) * 100);
-      const mPercent = Math.max(0, (player.mp / player.maxMp) * 100);
+      const activeCard = getActiveCard();
+      const pPercent = Math.max(0, (player.hp / Math.max(1, player.maxHp)) * 100);
+      const mPercent = Math.max(0, (player.mp / Math.max(1, player.maxMp)) * 100);
 
       document.getElementById('hud-hp-bar').style.width = pPercent + '%';
       document.getElementById('hud-hp-text').innerText = `${player.hp}/${player.maxHp}`;
@@ -3062,6 +3481,16 @@
 
       const gradeEl = document.getElementById('hud-grade-badge');
       if (gradeEl) gradeEl.innerText = `🎓 小${playerGrade}`;
+
+      const teamPillEl = document.getElementById('hud-team-pill');
+      if (teamPillEl) {
+        const aliveCnt = getAliveTeamCount();
+        const totalCnt = playerTeam.length;
+        const leadName = activeCard ? activeCard.name : '出戰卡';
+        teamPillEl.innerText = `🐾 隊伍 ${aliveCnt}/${totalCnt} · ${leadName}`;
+        teamPillEl.classList.toggle('is-low', aliveCnt > 1 && aliveCnt < totalCnt);
+        teamPillEl.classList.toggle('is-danger', aliveCnt <= 1);
+      }
 
       const bagTotal = getPendingBagShardTotal();
       const bagEl = document.getElementById('hud-bag-pill');
@@ -3098,17 +3527,87 @@
       });
     }
 
+    function renderTeamModal() {
+      const grid = document.getElementById('team-modal-grid');
+      const statusEl = document.getElementById('team-modal-status');
+      if (statusEl) {
+        statusEl.innerText = `存活夥伴 ${getAliveTeamCount()} / ${playerTeam.length}（點擊存活夥伴設為先發 · 回城堡水晶可全隊滿血復活）`;
+      }
+      if (!grid) return;
+      grid.innerHTML = playerTeam.map((c, idx) => {
+        const ko = c.hp <= 0;
+        const active = idx === activeTeamIndex;
+        const pct = Math.max(0, Math.round((c.hp / Math.max(1, c.maxHp)) * 100));
+        const eIcon = ELEMENT_ICON_MAP[c.element] || '✨';
+        const imgSrc = c.img ? `<img src="${c.img}" alt="${c.name}">` : `<div class="team-modal-fallback">${eIcon}</div>`;
+        return `<button type="button" class="team-modal-card${active ? ' is-active' : ''}${ko ? ' is-ko' : ''}" data-team-idx="${idx}" ${ko ? 'disabled' : ''}>
+          ${imgSrc}
+          <div class="team-modal-card__body">
+            <div class="team-modal-card__title">${eIcon} ${c.name} <small>Lv.${c.level}</small></div>
+            <div class="team-modal-card__meta">ATK ${c.atk} · DEF ${c.def}${active ? ' · ★ 先發' : ''}${ko ? ' · 💀 陣亡' : ''}</div>
+            <div class="team-modal-card__bar"><span style="width:${pct}%"></span></div>
+            <div class="team-modal-card__hp">HP ${c.hp}/${c.maxHp}</div>
+          </div>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('.team-modal-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.teamIdx);
+          if (switchActiveCard(idx)) {
+            renderTeamModal();
+            showNotification(`🐾 已將「${playerTeam[idx].name}」設為出戰先發！`);
+          }
+        });
+      });
+    }
+
+    function renderBattleTeamStrip() {
+      const strip = document.getElementById('battle-team-strip');
+      if (!strip) return;
+      strip.innerHTML = playerTeam.map((c, idx) => {
+        const ko = c.hp <= 0;
+        const active = idx === activeTeamIndex;
+        const pct = Math.max(0, Math.round((c.hp / Math.max(1, c.maxHp)) * 100));
+        const eIcon = ELEMENT_ICON_MAP[c.element] || '✨';
+        const thumb = c.img ? `<img src="${c.img}" alt="${c.name}">` : `<span class="team-chip__emoji">${eIcon}</span>`;
+        const canSwitch = !ko && !active && battleTurn === 'player';
+        return `<button type="button" class="team-chip${active ? ' is-active' : ''}${ko ? ' is-ko' : ''}" data-team-idx="${idx}" ${ko ? 'disabled' : ''} title="${c.name} (${c.hp}/${c.maxHp} HP)">
+          ${thumb}
+          <div class="team-chip__info">
+            <div class="team-chip__name">${c.name}</div>
+            <div class="team-chip__bar"><span style="width:${pct}%"></span></div>
+            <div class="team-chip__hp">${ko ? '陣亡' : `${c.hp}/${c.maxHp}`}</div>
+          </div>
+          ${canSwitch ? '' : ''}
+        </button>`;
+      }).join('');
+      strip.querySelectorAll('.team-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (battleTurn !== 'player') return;
+          const idx = Number(btn.dataset.teamIdx);
+          if (idx === activeTeamIndex) return;
+          if (switchActiveCard(idx)) {
+            document.getElementById('battle-log').innerText = `🔄 召喚師換上了「${playerTeam[idx].name}」上場應戰！`;
+            updateBattleHUD();
+            drawBattleSprites();
+            resetBattleUIPanel();
+          }
+        });
+      });
+    }
+
     function updateBattleHUD() {
       updateTopHUD();
       if (inBattle && currentEnemy) {
-        document.getElementById('battle-p-hp-bar').style.width = (player.hp / player.maxHp * 100) + '%';
+        document.getElementById('battle-p-hp-bar').style.width = (player.hp / Math.max(1, player.maxHp) * 100) + '%';
         document.getElementById('battle-p-hp').innerText = `${player.hp}/${player.maxHp}`;
-        document.getElementById('battle-p-mp-bar').style.width = (player.mp / player.maxMp * 100) + '%';
+        document.getElementById('battle-p-mp-bar').style.width = (player.mp / Math.max(1, player.maxMp) * 100) + '%';
         document.getElementById('battle-p-mp').innerText = `${player.mp}/${player.maxMp}`;
 
         document.getElementById('battle-e-hp-bar').style.width = (currentEnemy.hp / currentEnemy.maxHp * 100) + '%';
         document.getElementById('battle-e-hp').innerText = `${currentEnemy.hp}/${currentEnemy.maxHp}`;
         refreshBattlePotionButtons();
+        renderBattleTeamStrip();
       }
     }
 
@@ -3116,20 +3615,48 @@
       const pCan = document.getElementById('battlePlayerCanvas');
       const pCtx = pCan.getContext('2d');
       pCtx.clearRect(0, 0, 140, 140);
-      const frames = getActiveAvatarFrames();
-      const heroIdle = frames.idle;
-      if (heroIdle && heroIdle.loaded) {
-        const natW = heroIdle.img.naturalWidth || 140;
-        const natH = heroIdle.img.naturalHeight || 200;
-        const dh = 122;
-        const dw = Math.round(dh * (natW / natH));
-        pCtx.drawImage(heroIdle.img, Math.round((140 - dw) / 2), 10, dw, dh);
+      const card = getActiveCard();
+      const cardImgObj = card && card.img ? getTeamCardSpriteObj(card.img) : null;
+      const elemIcon = ELEMENT_ICON_MAP[card && card.element] || '✨';
+      if (cardImgObj && cardImgObj.loaded) {
+        pCtx.save();
+        pCtx.beginPath();
+        pCtx.arc(70, 70, 58, 0, Math.PI * 2);
+        pCtx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        pCtx.fill();
+        pCtx.lineWidth = 3;
+        pCtx.strokeStyle = (card && card.color) || '#ffd369';
+        pCtx.stroke();
+        pCtx.clip();
+        const natW = cardImgObj.img.naturalWidth || 120;
+        const natH = cardImgObj.img.naturalHeight || 120;
+        const scale = Math.min(106 / natW, 106 / natH);
+        const dw = Math.round(natW * scale);
+        const dh = Math.round(natH * scale);
+        pCtx.drawImage(cardImgObj.img, Math.round(70 - dw / 2), Math.round(70 - dh / 2), dw, dh);
+        pCtx.restore();
       } else {
-        pCtx.fillStyle = '#c8a355';
-        pCtx.beginPath(); pCtx.arc(70, 70, 42, 0, Math.PI * 2); pCtx.fill();
+        const frames = getActiveAvatarFrames();
+        const heroIdle = frames.idle;
+        if (heroIdle && heroIdle.loaded) {
+          const natW = heroIdle.img.naturalWidth || 140;
+          const natH = heroIdle.img.naturalHeight || 200;
+          const dh = 122;
+          const dw = Math.round(dh * (natW / natH));
+          pCtx.drawImage(heroIdle.img, Math.round((140 - dw) / 2), 10, dw, dh);
+        } else {
+          pCtx.fillStyle = (card && card.color) || '#c8a355';
+          pCtx.beginPath(); pCtx.arc(70, 70, 42, 0, Math.PI * 2); pCtx.fill();
+        }
       }
       const pNameEl = document.getElementById('battle-p-name');
-      if (pNameEl) pNameEl.innerText = player.name;
+      if (pNameEl) {
+        pNameEl.innerText = card ? `${elemIcon} ${card.name} Lv.${card.level}` : player.name;
+      }
+      const pTrainerEl = document.getElementById('battle-p-trainer');
+      if (pTrainerEl) {
+        pTrainerEl.innerText = `召喚師：${player.name}`;
+      }
 
       const eCan = document.getElementById('battleEnemyCanvas');
       const eCtx = eCan.getContext('2d');
@@ -3299,7 +3826,7 @@
 
       ctx.font = 'bold 11px sans-serif';
       ctx.fillStyle = hasLoot ? '#fde047' : '#bae6fd';
-      ctx.fillText(hasLoot ? '走近儲存戰利品並回血！' : '安全點：回血回魔・刷新秘境', 0, 34);
+      ctx.fillText(hasLoot ? '走近儲存戰利品並全隊回血！' : '安全點：全隊回血復活・刷新秘境', 0, 34);
 
       ctx.restore();
     }
@@ -3464,11 +3991,13 @@
       const crystalEl = document.getElementById('crystal-overlay');
       const shopEl = document.getElementById('shop-overlay');
       const heroEl = document.getElementById('hero-select-overlay');
+      const teamEl = document.getElementById('team-overlay');
       const modalOpen = Boolean(
         (helpEl && helpEl.classList.contains('is-open')) ||
         (crystalEl && crystalEl.classList.contains('is-open')) ||
         (shopEl && shopEl.classList.contains('is-open')) ||
-        (heroEl && heroEl.classList.contains('is-open'))
+        (heroEl && heroEl.classList.contains('is-open')) ||
+        (teamEl && teamEl.classList.contains('is-open'))
       );
 
       if (!inBattle && !modalOpen) {
@@ -3524,12 +4053,11 @@
           }
         }
 
-        // 碰觸王國城堡聖光水晶（安全結算 + 回滿HP/MP + 刷新秘境）
+        // 碰觸王國城堡聖光水晶（安全結算 + 全隊 6 隻卡回血復活 + 刷新秘境）
         if (currentScene.id === SAFE_CRYSTAL.sceneKey && player.crystalCooldown <= 0) {
           if (Math.hypot(player.x - SAFE_CRYSTAL.x, player.y - SAFE_CRYSTAL.y) < SAFE_CRYSTAL.radius) {
             player.crystalCooldown = 2.5;
-            player.hp = player.maxHp;
-            player.mp = player.maxMp;
+            healFullTeam();
             const hasLoot = getPendingBagShardTotal() > 0 || pendingBag.gold > 0 || pendingBag.expPacks > 0;
             const worldDirty = allMonsters.some((m) => m.isDead) || chests.some((c) => c.opened);
             if (hasLoot) {
@@ -3537,12 +4065,12 @@
             } else if (worldDirty) {
               resetExpeditionWorld();
               sound.playTransition();
-              showNotification('✨ 聖光祝福：體力與魔力已回滿，秘境怪物與寶箱已重新刷新！');
+              showNotification(`✨ 聖光祝福：全隊 ${playerTeam.length} 隻夥伴已滿血復活，秘境怪物與寶箱已刷新！`);
               updateTopHUD();
               syncRpgStateToParent();
             } else {
               sound.playTransition();
-              showNotification('✨ 聖光儲存水晶：體力與魔力已回滿！去秘境奪寶吧！');
+              showNotification(`✨ 聖光儲存水晶：全隊 ${playerTeam.length} 隻夥伴體力與魔力已回滿！`);
               updateTopHUD();
               syncRpgStateToParent();
             }
@@ -3656,6 +4184,11 @@
       if (msg.ranchAvatar && typeof msg.ranchAvatar === 'object') {
         const ra = msg.ranchAvatar;
         player.isAdmin = Boolean(ra.isAdmin);
+        if (player.isAdmin) {
+          isRpgDebugMode = true;
+          const cBtn = document.getElementById('btn-collision');
+          if (cBtn) cBtn.style.display = 'inline-flex';
+        }
         if (Array.isArray(ra.unlockedOutfits) && ra.unlockedOutfits.length) {
           player.unlockedOutfits = Array.from(new Set([0, ...ra.unlockedOutfits.map((n) => Math.max(0, Math.min(7, Math.floor(Number(n) || 0))))]));
         } else {
@@ -3665,6 +4198,9 @@
         const g = (ra.gender === 'f' || ra.gender === 'girl') ? 'girl' : 'boy';
         const oid = Math.max(0, Math.min(7, Math.floor(Number(ra.outfitId) || 0)));
         selectRanchAvatar(g, oid, true, { skipSync: true });
+      }
+      if (Array.isArray(msg.battleTeam) && msg.battleTeam.length > 0) {
+        applyBattleTeam(msg.battleTeam);
       }
     }
 
@@ -3732,7 +4268,32 @@
     const collisionBtn = document.getElementById('btn-collision');
     if (collisionBtn) {
       if (isRpgDebugMode) collisionBtn.style.display = 'inline-flex';
+      if (autoShowRoads) {
+        showCollisionOverlay = true;
+        collisionBtn.innerText = '🚧 阻擋線: 開';
+      }
       collisionBtn.addEventListener('click', toggleCollisionOverlay);
+    }
+
+    const teamOverlay = document.getElementById('team-overlay');
+    const closeTeamModal = () => {
+      if (teamOverlay) teamOverlay.classList.remove('is-open');
+    };
+    const openTeamModal = () => {
+      clearAllInputKeys();
+      renderTeamModal();
+      if (teamOverlay) teamOverlay.classList.add('is-open');
+    };
+    const hudTeamBtn = document.getElementById('hud-team-pill');
+    if (hudTeamBtn) hudTeamBtn.addEventListener('click', openTeamModal);
+    const teamOkBtn = document.getElementById('btn-team-ok');
+    if (teamOkBtn) teamOkBtn.addEventListener('click', closeTeamModal);
+    const teamCloseX = document.getElementById('btn-team-close-x');
+    if (teamCloseX) teamCloseX.addEventListener('click', closeTeamModal);
+    if (teamOverlay) {
+      teamOverlay.addEventListener('click', (e) => {
+        if (e.target === teamOverlay) closeTeamModal();
+      });
     }
 
     const soundBtn = document.getElementById('btn-sound');
@@ -3943,6 +4504,7 @@
       chests,
       allMonsters,
       isInsideWalkableRoads,
+      isFootprintWalkable,
       isInCastleSafeZone,
       toggleCollisionOverlay,
       getCurrentScene: () => currentScene.id,
@@ -3967,6 +4529,11 @@
       selectHeroGender,
       selectRanchAvatar,
       drawPlayerSprite,
+      getPlayerTeam: () => playerTeam,
+      getActiveTeamIndex: () => activeTeamIndex,
+      applyBattleTeam,
+      switchActiveCard,
+      healFullTeam,
       setPlayerGrade: (g) => { playerGrade = clampGrade(g); updateTopHUD(); },
       getPlayerGrade: () => playerGrade,
       setQuestionPool: (pool) => { gradeWordPool = Array.isArray(pool) ? pool : []; recentQuestionKeys = []; },

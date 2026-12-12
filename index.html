@@ -9068,6 +9068,47 @@
             return out.slice(0, 60);
         }
 
+        function buildDesertRpgBattleTeam(user) {
+            try {
+                if (!user) return [];
+                const candIds = (typeof getTeamCandidateIds === 'function')
+                    ? getTeamCandidateIds(user).slice(0, typeof MAX_BATTLE_DECK_SIZE !== 'undefined' ? MAX_BATTLE_DECK_SIZE : 6)
+                    : [];
+                const owned = Array.isArray(user.ownedMonsters) ? user.ownedMonsters : [];
+                const ownedMap = Object.create(null);
+                owned.forEach(function (om) {
+                    if (om && om.id && !ownedMap[om.id]) ownedMap[om.id] = om;
+                });
+                const team = [];
+                candIds.forEach(function (id) {
+                    const om = ownedMap[id];
+                    const level = Math.max(1, Math.floor(Number(om && om.level) || 1));
+                    const rt = (typeof getMonsterRuntimeData === 'function') ? getMonsterRuntimeData(id, level, false) : null;
+                    if (!rt) return;
+                    const maxHp = Math.max(85, Math.min(220, Math.round(90 + Math.sqrt(Math.max(0, Number(rt.hp) || 100)) * 4.2)));
+                    const atk = Math.max(26, Math.min(68, Math.round(24 + Math.sqrt(Math.max(0, Number(rt.atk) || 40)) * 1.9)));
+                    const def = Math.max(8, Math.min(24, Math.round(7 + Math.sqrt(Math.max(0, Number(rt.def) || 25)) * 0.75)));
+                    const img = (typeof BEAST_IMAGES !== 'undefined' && rt.imgKey && BEAST_IMAGES[rt.imgKey]) ? BEAST_IMAGES[rt.imgKey] : '';
+                    team.push({
+                        id: String(rt.id || id),
+                        name: String(rt.name || id),
+                        element: String(rt.element || 'fire'),
+                        color: String(rt.color || '#ffd369'),
+                        rarity: String(rt.rarity || 'R'),
+                        level: level,
+                        maxHp: maxHp,
+                        hp: maxHp,
+                        atk: atk,
+                        def: def,
+                        img: img
+                    });
+                });
+                return team;
+            } catch (e) {
+                return [];
+            }
+        }
+
         function syncDesertRpgShards(desertFrame) {
             if (!desertFrame || !desertFrame.contentWindow || !currentUser) return;
             try {
@@ -9103,6 +9144,7 @@
                         maxUniversal: RPG_DAILY_UNIVERSAL_CAP
                     },
                     questionPool: buildDesertRpgQuestionPool(gradeNum),
+                    battleTeam: buildDesertRpgBattleTeam(currentUser),
                     muted: Boolean(typeof isSfxMuted !== 'undefined' && isSfxMuted)
                 }, '*');
             } catch (e) {}
@@ -9689,7 +9731,7 @@
                             syncDesertRpgShards(desertFrame);
                             try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
                         };
-                        desertFrame.src = 'rpg/index.html';
+                        desertFrame.src = 'rpg/index.html?v=4.1';
                     } else {
                         syncDesertRpgShards(desertFrame);
                     }
