@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>王國冒險記：八大秘境與數學決鬥（v4.4）</title>
+  <title>王國冒險記：八大秘境與數學決鬥（v4.5）</title>
   <link rel="icon" href="data:,">
   <style>
     * {
@@ -4736,28 +4736,54 @@
 
     function drawPortalMarker(x, y, label, color, size = 90) {
       const t = Date.now() * 0.002;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.4);
+      const breathe = 1 + Math.sin(t * 1.2) * 0.025;
+      const drawW = Math.round(size * 1.34 * breathe);
+      const drawH = drawW;
+      const ringColor = color || '#ffd369';
+
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(t);
+
+      // 主題微光地圈，協助辨識不同秘境入口色調
+      ctx.beginPath();
+      ctx.ellipse(0, 6, size * 0.54, size * 0.24, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(15, 23, 42, ${0.22 + pulse * 0.12})`;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = ringColor;
+      ctx.globalAlpha = 0.45 + pulse * 0.35;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
 
       if (images.portal && images.portal.loaded) {
-        ctx.drawImage(images.portal.img, -size / 2, -size / 2, size, size);
+        ctx.drawImage(images.portal.img, -drawW / 2, -drawH * 0.69, drawW, drawH);
       } else {
         ctx.beginPath();
-        ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
-        ctx.strokeStyle = color;
+        ctx.ellipse(0, 0, size * 0.46, size * 0.24, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = ringColor;
         ctx.lineWidth = 3;
         ctx.stroke();
       }
       ctx.restore();
 
+      // 清晰暗底圓角標籤膠囊（光柱上方）
       ctx.save();
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillStyle = '#fff';
-      ctx.shadowColor = '#000';
-      ctx.shadowBlur = 4;
+      ctx.font = 'bold 12.5px sans-serif';
+      const labelY = Math.max(26, Math.round(y - size * 0.94));
+      const tw = ctx.measureText(label).width + 16;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x - tw / 2, labelY - 14, tw, 20, 8);
+      else ctx.rect(x - tw / 2, labelY - 14, tw, 20);
+      ctx.fill();
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fefce8';
       ctx.textAlign = 'center';
-      ctx.fillText(label, x, y - (size * 0.58));
+      ctx.fillText(label, x, labelY);
       ctx.restore();
     }
 
@@ -6164,6 +6190,7 @@
       selectHeroGender,
       selectRanchAvatar,
       drawPlayerSprite,
+      drawPortalMarker,
       SCENE_BATTLE_BG_MAP,
       MUTU_SPAWN_SPOTS,
       MUTU_DIALOGUES,
