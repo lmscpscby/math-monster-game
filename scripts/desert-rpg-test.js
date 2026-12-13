@@ -151,8 +151,8 @@ assert(mainHtml.includes("onclick=\"switchView('desert')\"") && mainHtml.include
 const switchDesertIdx = mainHtml.indexOf("if (viewName === 'desert')");
 const switchDesertSlice = mainHtml.slice(switchDesertIdx, switchDesertIdx + 600);
 const onloadPos = switchDesertSlice.indexOf('desertFrame.onload');
-const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.4'");
-assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.4 src');
+const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.5'");
+assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.5 src');
 
 // 1.5 輕量化 WebP 資源與 18 隻 Q 版像素怪獸檢查（含寶箱怪、聖光水晶與木土老師，無冰川）
 const expectedMaps = ['world', 'castle', 'universe', 'lightning', 'forest', 'underwater', 'dock', 'cave', 'volcano'];
@@ -871,6 +871,20 @@ assert(
   'drawMutuNpc renders enlarged Mutu sprite & pill nameplate on map'
 );
 
+// v4.5 等距 3D 光柱傳送陣：取消 ctx.rotate 旋轉並保持正立繪製與膠囊標籤
+const drawPortalStart = rpgHtml.indexOf('function drawPortalMarker(');
+const drawPortalEnd = rpgHtml.indexOf('function drawChests(', drawPortalStart);
+const drawPortalBlock = drawPortalStart !== -1 && drawPortalEnd !== -1 ? rpgHtml.slice(drawPortalStart, drawPortalEnd) : '';
+assert(
+  drawPortalBlock.length > 0 && !drawPortalBlock.includes('ctx.rotate('),
+  'drawPortalMarker keeps isometric 3D portal sprite upright without ctx.rotate()'
+);
+dbg.drawPortalMarker(300, 300, '🏰 進入聖堂', '#ffd369', 74);
+assert(
+  getRpgEl('gameCanvas')._ctx.drawnTexts.includes('🏰 進入聖堂'),
+  'drawPortalMarker renders upright portal marker & capsule label onto canvas'
+);
+
 assert(dbg.openMutuEncounter() === true && getRpgEl('mutu-overlay').classList.contains('is-open'), 'openMutuEncounter opens #mutu-overlay');
 assert(
   dbg.getMutuSession().lineIndex === 0 &&
@@ -1498,15 +1512,15 @@ const mergedProfile = mainSandbox.mergeProgressProfiles(
 );
 assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2 && mergedProfile.rpgDaily.gold === 450 && mergedProfile.rpgDaily.expPacks === 6 && mergedProfile.rpgDaily.mutuClaimed === true, 'client mergeProgressProfiles keeps max rpgDaily shards/gold/expPacks and mutuClaimed=true on same HK date');
 
-// 3.4b v4.4 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
+// 3.4b v4.5 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
 mainSandbox.switchView('desert');
-assert(mainFrameObj.src === 'rpg/index.html?v=4.4' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.4');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.5' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.5');
 
 dispatchMainMessage({ type: 'mmg_rpg_open_ranch', rpgState: { lv: 1, gold: 30, wpnLv: 0, armLv: 0, potHp: 1, potMp: 0, gender: 'm', uAt: 4000 } });
 assert(mainRanchFrameObj.src === 'ranch/index.html?v=4.1' && mainFrameObj.src === 'about:blank', 'mmg_rpg_open_ranch switches to ranch view and unloads desert iframe');
 
 dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
-assert(mainFrameObj.src === 'rpg/index.html?v=4.4' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.5' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
 
 // 從主站大廳直接進入小小休憩區再關閉，仍應回到主站大廳 (home) 而非沙漠
 mainSandbox.switchView('ranch');
