@@ -55,6 +55,12 @@ function makeEl(id) {
     },
     getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; },
     removeAttribute(k) { delete this.attrs[k]; },
+    paused: true,
+    played: 0,
+    loaded: 0,
+    play() { this.played += 1; this.paused = false; return { catch() {} }; },
+    pause() { this.paused = true; },
+    load() { this.loaded += 1; },
     appendChild(child) { this.children.push(child); return child; },
     addEventListener(type, fn) {
       if (!listeners[type]) listeners[type] = [];
@@ -151,8 +157,8 @@ assert(mainHtml.includes("onclick=\"switchView('desert')\"") && mainHtml.include
 const switchDesertIdx = mainHtml.indexOf("if (viewName === 'desert')");
 const switchDesertSlice = mainHtml.slice(switchDesertIdx, switchDesertIdx + 600);
 const onloadPos = switchDesertSlice.indexOf('desertFrame.onload');
-const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.5'");
-assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.5 src');
+const srcPos = switchDesertSlice.indexOf("desertFrame.src = 'rpg/index.html?v=4.5.1'");
+assert(onloadPos !== -1 && srcPos !== -1 && onloadPos < srcPos, 'switchView desert sets onload before ?v=4.5.1 src');
 
 // 1.5 輕量化 WebP 資源與 18 隻 Q 版像素怪獸檢查（含寶箱怪、聖光水晶與木土老師，無冰川）
 const expectedMaps = ['world', 'castle', 'universe', 'lightning', 'forest', 'underwater', 'dock', 'cave', 'volcano'];
@@ -1168,6 +1174,46 @@ assert(
 );
 dbg.healFullTeam();
 
+// 沙漠 RPG 出戰大圓框動態影片：安全白名單、SSR 播片、換卡暫停與離戰關閉
+const savedTeamBeforeVid = dbg.getPlayerTeam().map((c) => Object.assign({}, c));
+dbg.applyBattleTeam([
+  { id: 'sh15', name: '青龍EX', element: 'grass', color: '#22c55e', level: 1, maxHp: 170, atk: 55, def: 15, img: 'assets/monsters/ssr/sh15-qinglong-ex.jpg?v=92c50edc', video: 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b', poster: 'assets/monsters/ssr/sh15-qinglong-ex-poster.jpg?v=92c50edc' },
+  { id: 'fire_bad', name: '火寶寶', element: 'fire', color: '#ef4444', level: 1, maxHp: 120, atk: 30, def: 10, img: 'assets/monsters/classic/火寶寶.png', video: 'https://evil.example/bad.mp4' }
+]);
+const vidTeam = dbg.getPlayerTeam();
+assert(vidTeam[0].video === '../assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b', 'applyBattleTeam resolves safe RPG SSR battle video');
+assert(vidTeam[1].video === '', 'applyBattleTeam rejects unsafe external battle video');
+
+const rpgVidEl = getRpgEl('battlePlayerVideo');
+dbg.switchActiveCard(0);
+dbg.player.battleCooldown = 0;
+fireBoss.respawn();
+fireBoss.hp = fireBoss.maxHp;
+dbg.triggerBattle(fireBoss);
+assert(
+  rpgVidEl.style.display === 'block' &&
+  rpgVidEl.src === '../assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b' &&
+  rpgVidEl.played >= 1 &&
+  rpgVidEl.muted === true,
+  'RPG drawBattleSprites shows and plays #battlePlayerVideo muted for SSR card'
+);
+
+dbg.switchActiveCard(1);
+dbg.syncBattlePlayerVideo(dbg.getPlayerTeam()[1]);
+assert(rpgVidEl.style.display === 'none' && rpgVidEl.paused === true, 'switching to static card hides and pauses #battlePlayerVideo');
+
+dbg.switchActiveCard(0);
+dbg.syncBattlePlayerVideo(dbg.getPlayerTeam()[0]);
+assert(rpgVidEl.style.display === 'block' && rpgVidEl.paused === false, 'switching back to SSR card resumes #battlePlayerVideo');
+
+dbg.nextRunForceSuccess = true;
+getRpgEl('act-run').dispatch('click');
+while (rpgTimers.length > 0) rpgTimers.shift().fn();
+assert(rpgVidEl.style.display === 'none' && rpgVidEl.paused === true, 'endBattle hides and pauses #battlePlayerVideo');
+
+dbg.applyBattleTeam(savedTeamBeforeVid);
+dbg.healFullTeam();
+
 // 木土老師同日確定性語氣風格 + 第 1 題答對不上報 mmg_rpg_quiz_result（僅第 2 題連對完賽才計入）
 dbg.setMutuSceneForTest('VOLCANO', false);
 const mutuStyle1 = dbg.getMutuState().styleKey;
@@ -1398,7 +1444,28 @@ assert(Array.isArray(initMsg.battleTeam) && initMsg.battleTeam.length === 6 && i
 initMsg.battleTeam.forEach((c) => {
   assert(c.maxHp >= 85 && c.maxHp <= 220 && c.atk >= 26 && c.atk <= 68 && c.def >= 8 && c.def <= 24, `battleTeam card ${c.id} has balanced Desert stats`);
   assert(typeof c.img === 'string' && c.img.length > 0 && fs.existsSync(path.join(root, c.img)), `battleTeam card ${c.id} img asset exists: ${c.img}`);
+  assert(!c.video, `static R battleTeam card ${c.id} has no video`);
 });
+const ssrTeamOut = mainSandbox.buildDesertRpgBattleTeam({
+  ownedMonsters: [
+    { id: 'sh15', level: 2, exp: 0 },
+    { id: 'season_aurelion', level: 1, exp: 0 },
+    { id: 'fire_base', level: 1, exp: 0 }
+  ],
+  battleDeck: ['sh15', 'season_aurelion', 'fire_base']
+});
+assert(
+  ssrTeamOut[0].video === 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b' &&
+  ssrTeamOut[0].poster === 'assets/monsters/ssr/sh15-qinglong-ex-poster.jpg?v=92c50edc' &&
+  fs.existsSync(path.join(root, ssrTeamOut[0].video.split('?')[0])),
+  'buildDesertRpgBattleTeam includes verified video & poster for SSR sh15'
+);
+assert(
+  ssrTeamOut[1].video === 'assets/monsters/season_aurelion.mp4?v=982656ff' &&
+  fs.existsSync(path.join(root, ssrTeamOut[1].video.split('?')[0])),
+  'buildDesertRpgBattleTeam includes verified video for season_aurelion'
+);
+assert(!ssrTeamOut[2].video, 'buildDesertRpgBattleTeam leaves non-motion card fire_base static');
 assert(Array.isArray(initMsg.questionPool) && initMsg.questionPool.length > 0, 'init includes G6 questionPool');
 
 // 偽造來源視窗不可寫入碎片
@@ -1512,15 +1579,15 @@ const mergedProfile = mainSandbox.mergeProgressProfiles(
 );
 assert(mergedProfile.rpgDaily && mergedProfile.rpgDaily.date === todayStr && mergedProfile.rpgDaily.total === 9 && mergedProfile.rpgDaily.universal === 2 && mergedProfile.rpgDaily.gold === 450 && mergedProfile.rpgDaily.expPacks === 6 && mergedProfile.rpgDaily.mutuClaimed === true, 'client mergeProgressProfiles keeps max rpgDaily shards/gold/expPacks and mutuClaimed=true on same HK date');
 
-// 3.4b v4.5 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
+// 3.4b v4.5.1 主角農莊 <-> 小小休憩區雙向返回路由 & 神秘木土老師每日僅領 1 次獎勵
 mainSandbox.switchView('desert');
-assert(mainFrameObj.src === 'rpg/index.html?v=4.5' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.5');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.5.1' && mainFrameObj.getAttribute('data-loaded') === '1', 'switchView desert loads rpg/index.html?v=4.5.1');
 
 dispatchMainMessage({ type: 'mmg_rpg_open_ranch', rpgState: { lv: 1, gold: 30, wpnLv: 0, armLv: 0, potHp: 1, potMp: 0, gender: 'm', uAt: 4000 } });
 assert(mainRanchFrameObj.src === 'ranch/index.html?v=4.1' && mainFrameObj.src === 'about:blank', 'mmg_rpg_open_ranch switches to ranch view and unloads desert iframe');
 
 dispatchMainMessage({ type: 'ranch:close' }, mainRanchFrameObj.contentWindow);
-assert(mainFrameObj.src === 'rpg/index.html?v=4.5' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
+assert(mainFrameObj.src === 'rpg/index.html?v=4.5.1' && mainFrameObj.getAttribute('data-loaded') === '1' && mainRanchFrameObj.src === 'about:blank', 'ranch:close after farm portal returns seamlessly back to desert');
 
 // 從主站大廳直接進入小小休憩區再關閉，仍應回到主站大廳 (home) 而非沙漠
 mainSandbox.switchView('ranch');

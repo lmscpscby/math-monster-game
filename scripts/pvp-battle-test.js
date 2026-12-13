@@ -262,6 +262,132 @@ assert(rosterContext.pvpBeastImageSrc('st_elden') === 'assets/monsters/star-trai
 assert(rosterContext.pvpBeastImageSrc('badq') === '', 'extra query parameters are rejected');
 assert(rosterContext.pvpElementLabel('fire') === '火', 'element label reused');
 
+// Motion metadata & stage video playback tests
+const motionRosterCtx = {
+    console,
+    Math,
+    Number,
+    String,
+    Array,
+    currentUser: {
+        ownedMonsters: [{ id: 'sh15', level: 1 }, { id: 'fire_base', level: 1 }]
+    },
+    selectedBattleTeam: ['sh15'],
+    BEAST_IMAGES: {
+        fire_baby: 'assets/monsters/classic/火寶寶.png',
+        sh15: 'assets/monsters/ssr/sh15-qinglong-ex.jpg?v=92c50edc',
+        st_calista: 'assets/monsters/ssr/st-calista.jpg?v=4ba4cf3a'
+    },
+    AURELION_MOTION_SRC: 'assets/monsters/season_aurelion.mp4?v=982656ff',
+    AURELION_MOTION_POSTER: 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6',
+    ZHAOYUN_MOTION_SRC: 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7',
+    ZHAOYUN_MOTION_POSTER: 'assets/monsters/season_zhaoyun.jpg?v=99e03f4f',
+    SSR_MOTION: {
+        sh15: { video: 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b', poster: 'assets/monsters/ssr/sh15-qinglong-ex-poster.jpg?v=92c50edc' },
+        bad_trav: { video: 'assets/monsters/../secret.mp4', poster: 'assets/monsters/ssr/st-calista-poster.jpg?v=4ba4cf3a' },
+        bad_ext: { video: 'https://evil.example/a.mp4', poster: '' },
+        bad_ext2: { video: 'assets/monsters/ssr/sh15.png', poster: '' }
+    },
+    getElementZh: function () { return '草'; },
+    getMonsterRuntimeData: function (id) {
+        if (id === 'sh15') return { id: 'sh15', name: '青龍EX', imgKey: 'sh15', element: 'grass', hp: 272, atk: 134, def: 110 };
+        return null;
+    }
+};
+motionRosterCtx.window = motionRosterCtx;
+vm.createContext(motionRosterCtx);
+vm.runInContext(sliceBetween(html, '/* PVP_ROSTER_START', '/* PVP_ROSTER_END */'), motionRosterCtx);
+const sh15Mot = motionRosterCtx.MmgPvpRoster.motionSrc('sh15');
+assert(sh15Mot && sh15Mot.video === 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b' && sh15Mot.poster === 'assets/monsters/ssr/sh15-qinglong-ex-poster.jpg?v=92c50edc', 'motionSrc resolves SSR_MOTION video & poster');
+assert(motionRosterCtx.MmgPvpRoster.motionSrc('season_aurelion').video === 'assets/monsters/season_aurelion.mp4?v=982656ff', 'motionSrc resolves season_aurelion video');
+assert(motionRosterCtx.MmgPvpRoster.motionSrc('season_zhaoyun').video === 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7', 'motionSrc resolves season_zhaoyun video');
+assert(motionRosterCtx.MmgPvpRoster.motionSrc('fire_baby') === null, 'motionSrc returns null for static beast');
+assert(motionRosterCtx.MmgPvpRoster.motionSrc('bad_trav') === null && motionRosterCtx.MmgPvpRoster.motionSrc('bad_ext') === null && motionRosterCtx.MmgPvpRoster.motionSrc('bad_ext2') === null, 'motionSrc rejects path traversal, remote URLs, and non-mp4');
+
+// Verify PVP fight stage emits <video> while picker stays static <img>
+(function testPvpStageVideo() {
+    function mkEl(tag) {
+        const cls = {};
+        const el = {
+            tagName: String(tag || 'DIV').toUpperCase(),
+            className: '',
+            textContent: '',
+            disabled: false,
+            style: {},
+            dataset: {},
+            attrs: {},
+            childNodes: [],
+            firstChild: null,
+            paused: true,
+            played: 0,
+            classList: {
+                add(c) { cls[c] = true; },
+                remove(c) { cls[c] = false; },
+                contains(c) { return !!cls[c]; },
+                toggle(c, f) { cls[c] = (f === undefined) ? !cls[c] : !!f; return cls[c]; }
+            },
+            setAttribute(k, v) { el.attrs[k] = String(v); },
+            getAttribute(k) { return el.attrs[k] || null; },
+            appendChild(ch) { el.childNodes.push(ch); el.firstChild = el.childNodes[0] || null; return ch; },
+            removeChild(ch) { el.childNodes = el.childNodes.filter(x => x !== ch); el.firstChild = el.childNodes[0] || null; },
+            addEventListener() {},
+            querySelectorAll(sel) {
+                if (sel === 'video') return el.childNodes.filter(c => c.tagName === 'VIDEO');
+                return [];
+            },
+            play() { el.played += 1; el.paused = false; return { catch() {} }; },
+            pause() { el.paused = true; }
+        };
+        return el;
+    }
+    const stageEls = {};
+    ['view-pvp', 'pvp-step-lobby', 'pvp-step-room', 'pvp-step-pick', 'pvp-step-fight', 'pvp-me-art', 'pvp-foe-art', 'pvp-roster'].forEach(id => {
+        stageEls[id] = mkEl('div');
+    });
+    const pvpMotionCss = fs.readFileSync(path.join(root, 'pvp-peer.css'), 'utf8');
+    assert(pvpMotionCss.includes('.pvp-beast__art video'), 'pvp-peer.css styles stage video inside .pvp-beast__art');
+
+    const pvpStageCtx = {
+        console, Math, Date, Number, String, Object, Array, JSON, parseInt, isFinite, Uint32Array, setTimeout, clearTimeout,
+        performance: { now() { return 0; } },
+        MmgPvpRoster: motionRosterCtx.MmgPvpRoster,
+        document: {
+            readyState: 'complete',
+            getElementById(id) { return stageEls[id] || null; },
+            querySelector() { return null; },
+            addEventListener() {},
+            createElement(tag) { return mkEl(tag); }
+        }
+    };
+    pvpStageCtx.window = pvpStageCtx;
+    vm.createContext(pvpStageCtx);
+    const hookSrc = peerSrc.replace(
+        'window.MmgPvp = {',
+        'window.__pvpStageDebug = { showFight: showFight, showPick: showPick, paintCreatures: paintCreatures, showStep: showStep, state: state };\n    window.MmgPvp = {'
+    );
+    vm.runInContext(hookSrc, pvpStageCtx, { filename: 'pvp-peer.js' });
+
+    const dbg = pvpStageCtx.__pvpStageDebug;
+    dbg.state.phase = 'pick';
+    dbg.showPick();
+    const pickCards = stageEls['pvp-roster'].childNodes;
+    const pickArtEl = pickCards.length && pickCards[0].childNodes.find(c => c.className === 'pvp-card__art');
+    const pickHtmlTag = pickArtEl && pickArtEl.childNodes[0];
+    assert(pickHtmlTag && pickHtmlTag.tagName === 'IMG', 'PVP picker grid keeps static <img> thumbnail');
+
+    dbg.state.myBeast = { id: 'sh15', name: '青龍EX', imgKey: 'sh15', element: 'grass', level: 1, maxHp: 272, atk: 134 };
+    dbg.state.theirBeast = { id: 'season_aurelion', name: '聖光龍王・奧瑞利安', imgKey: 'season_aurelion', element: 'holy', level: 1, maxHp: 230, atk: 118 };
+    dbg.state.myHp = 272;
+    dbg.state.theirHp = 230;
+    dbg.showFight();
+    const myVid = stageEls['pvp-me-art'].firstChild;
+    const foeVid = stageEls['pvp-foe-art'].firstChild;
+    assert(myVid && myVid.tagName === 'VIDEO' && myVid.attrs['data-ssr-motion'] === 'pvp' && myVid.played === 1, 'PVP fight stage renders and plays player SSR <video>');
+    assert(foeVid && foeVid.tagName === 'VIDEO' && foeVid.attrs['data-src'].includes('season_aurelion.mp4'), 'PVP fight stage renders opponent Aurelion <video>');
+    dbg.showStep('lobby');
+    assert(myVid.paused === true && foeVid.paused === true, 'leaving fight step pauses PVP stage videos');
+})();
+
 assert(html.indexOf('id="pvp-step-pick"') !== -1 && html.indexOf('id="pvp-step-fight"') !== -1, 'pick and fight steps exist');
 
 const cloudBtn = html.match(/<button[^>]*island-hotspot--cloudrealm[\s\S]*?<\/button>/);

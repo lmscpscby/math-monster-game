@@ -5496,14 +5496,14 @@
             st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=63c7f628'
         };
 
-        // 圖鑑卡、故事放大、大廳 S2 走馬燈，同組隊肖像，用動態立繪或海報。戰鬥圓框仍然讀 BEAST_IMAGES.season_aurelion。
+        // 圖鑑卡、故事放大、大廳 S2 走馬燈同戰鬥圓框用動態立繪；組隊選單縮圖維持靜態海報。
         const AURELION_MOTION_SRC = 'assets/monsters/season_aurelion.mp4?v=982656ff';
         const AURELION_MOTION_POSTER = 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
-        // S3 虎威將軍・趙雲動態立繪：僅於圖鑑卡及放大彈窗播放，大廳走馬燈與戰鬥圓框維持靜態圖。
+        // S3 虎威將軍・趙雲動態立繪：圖鑑卡、放大彈窗及戰鬥圓框播放；大廳走馬燈維持靜態圖。
         const ZHAOYUN_MOTION_SRC = 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7';
         const ZHAOYUN_MOTION_POSTER = 'assets/monsters/season_zhaoyun.jpg?v=99e03f4f';
 
-        // SSR 動態立繪。影片保持 16:9。圖鑑、組隊同戰鬥圓框都用 720 正方靜幀。?v= 係 SHA-256 前 8 碼。
+        // SSR 動態立繪。影片保持 16:9。圖鑑卡、放大彈窗同戰鬥圓框播片（降低動態時退回靜幀），多卡小縮圖（抽卡多張、碎片兌換、選隊列）維持 720 正方靜幀。?v= 係 SHA-256 前 8 碼。
         const SSR_MOTION = {
             sh15: {
                 video: 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b',
@@ -8823,6 +8823,20 @@
                 if (video.dataset && video.dataset.inview === '0') return false;
                 return true;
             }
+            if (kind === 'battle') {
+                var battleView = document.getElementById('view-battle');
+                if (!battleView || !battleView.classList || battleView.classList.contains('hidden')) return false;
+                if (video.closest && (video.closest('.hidden') || video.closest('[inert]'))) return false;
+                return true;
+            }
+            if (kind === 'pvp') {
+                var pvpView = document.getElementById('view-pvp');
+                var pvpFight = document.getElementById('pvp-step-fight');
+                if (!pvpView || !pvpView.classList || pvpView.classList.contains('hidden')) return false;
+                if (!pvpFight || !pvpFight.classList || pvpFight.classList.contains('hidden')) return false;
+                if (video.closest && (video.closest('.hidden') || video.closest('[inert]'))) return false;
+                return true;
+            }
             if (kind === 'inline') {
                 if (video.closest && (video.closest('.hidden') || video.closest('[inert]'))) return false;
                 return true;
@@ -8929,6 +8943,32 @@
                 return '<img class="' + className + '" src="' + art.poster + '" alt="' + safeAlt + '" width="' + width + '" height="' + height + '" decoding="async" loading="lazy">';
             }
             return '<video class="' + className + '" width="' + width + '" height="' + height + '" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="' + art.poster + '" data-src="' + art.video + '" data-ssr-motion="' + kind + '" aria-label="' + safeAlt + '"></video>';
+        }
+
+        function getBattleMotionMeta(imgKey) {
+            if (imgKey === 'season_aurelion') {
+                return { video: AURELION_MOTION_SRC, poster: AURELION_MOTION_POSTER };
+            }
+            if (imgKey === 'season_zhaoyun') {
+                return { video: ZHAOYUN_MOTION_SRC, poster: ZHAOYUN_MOTION_POSTER };
+            }
+            if (typeof SSR_MOTION !== 'undefined' && SSR_MOTION[imgKey]) {
+                return { video: SSR_MOTION[imgKey].video, poster: SSR_MOTION[imgKey].poster };
+            }
+            return null;
+        }
+
+        function renderBattleMonsterElement(imgKey, nameStr) {
+            if (imgKey === 'season_aurelion' && typeof aurelionMotionTag === 'function') {
+                return aurelionMotionTag('battle', 'monster-art monster-art--cover w-full h-full rounded-full', 576, 576, nameStr || '聖光龍王・奧瑞利安');
+            }
+            if (imgKey === 'season_zhaoyun' && typeof zhaoyunMotionTag === 'function') {
+                return zhaoyunMotionTag('battle', 'monster-art monster-art--cover w-full h-full rounded-full', 576, 576, nameStr || '虎威將軍・趙雲');
+            }
+            if (typeof SSR_MOTION !== 'undefined' && SSR_MOTION[imgKey] && typeof ssrMotionTag === 'function') {
+                return ssrMotionTag(imgKey, 'battle', 'monster-art monster-art--cover w-full h-full rounded-full', 576, 576, nameStr || 'SSR 怪獸');
+            }
+            return renderMonsterElement(imgKey, nameStr);
         }
 
         function rarityBadgeHtml(rarity) {
@@ -9120,7 +9160,8 @@
                     const atk = Math.max(26, Math.min(68, Math.round(24 + Math.sqrt(Math.max(0, Number(rt.atk) || 40)) * 1.9)));
                     const def = Math.max(8, Math.min(24, Math.round(7 + Math.sqrt(Math.max(0, Number(rt.def) || 25)) * 0.75)));
                     const img = (typeof BEAST_IMAGES !== 'undefined' && rt.imgKey && BEAST_IMAGES[rt.imgKey]) ? BEAST_IMAGES[rt.imgKey] : '';
-                    team.push({
+                    const motionMeta = (typeof getBattleMotionMeta === 'function') ? getBattleMotionMeta(rt.imgKey || id) : null;
+                    const cardObj = {
                         id: String(rt.id || id),
                         name: String(rt.name || id),
                         element: String(rt.element || 'fire'),
@@ -9132,7 +9173,12 @@
                         atk: atk,
                         def: def,
                         img: img
-                    });
+                    };
+                    if (motionMeta && motionMeta.video) {
+                        cardObj.video = motionMeta.video;
+                        cardObj.poster = motionMeta.poster || img;
+                    }
+                    team.push(cardObj);
                 });
                 return team;
             } catch (e) {
@@ -9954,7 +10000,7 @@
                             syncDesertRpgShards(desertFrame);
                             try { desertFrame.contentWindow && desertFrame.contentWindow.focus(); } catch (e) {}
                         };
-                        desertFrame.src = 'rpg/index.html?v=4.5';
+                        desertFrame.src = 'rpg/index.html?v=4.5.1';
                     } else {
                         syncDesertRpgShards(desertFrame);
                     }
@@ -14682,8 +14728,11 @@
             document.getElementById('enemy-hp-bar').style.width = `${enemyHpPct}%`;
             try { if (window.BattleVfx) window.BattleVfx.syncGhostHp('enemy', enemyHpPct); } catch (e) {}
             const enemySvgEl = document.getElementById('enemy-svg-container');
-            if (enemySvgEl && (enemySvgEl.dataset && enemySvgEl.dataset.imgKey === activeEnemy.imgKey && activeEnemy.imgKey === 'season_zhaoyun') === false) {
-                enemySvgEl.innerHTML = renderMonsterElement(activeEnemy.imgKey, activeEnemy.name);
+            const enemyHasMotion = typeof getBattleMotionMeta === 'function' && !!getBattleMotionMeta(activeEnemy.imgKey);
+            if (enemySvgEl && !(enemySvgEl.dataset && enemySvgEl.dataset.imgKey === activeEnemy.imgKey && enemyHasMotion && enemySvgEl.firstChild)) {
+                enemySvgEl.innerHTML = typeof renderBattleMonsterElement === 'function'
+                    ? renderBattleMonsterElement(activeEnemy.imgKey, activeEnemy.name)
+                    : renderMonsterElement(activeEnemy.imgKey, activeEnemy.name);
                 if (enemySvgEl.dataset) enemySvgEl.dataset.imgKey = activeEnemy.imgKey || '';
             }
 
@@ -14698,8 +14747,11 @@
             document.getElementById('player-hp-bar').style.width = `${playerHpPct}%`;
             try { if (window.BattleVfx) window.BattleVfx.syncGhostHp('player', playerHpPct); } catch (e) {}
             const playerSvgEl = document.getElementById('player-svg-container');
-            if (playerSvgEl && (playerSvgEl.dataset && playerSvgEl.dataset.imgKey === activePlayerMonster.imgKey && activePlayerMonster.imgKey === 'season_zhaoyun') === false) {
-                playerSvgEl.innerHTML = renderMonsterElement(activePlayerMonster.imgKey, activePlayerMonster.name);
+            const playerHasMotion = typeof getBattleMotionMeta === 'function' && !!getBattleMotionMeta(activePlayerMonster.imgKey);
+            if (playerSvgEl && !(playerSvgEl.dataset && playerSvgEl.dataset.imgKey === activePlayerMonster.imgKey && playerHasMotion && playerSvgEl.firstChild)) {
+                playerSvgEl.innerHTML = typeof renderBattleMonsterElement === 'function'
+                    ? renderBattleMonsterElement(activePlayerMonster.imgKey, activePlayerMonster.name)
+                    : renderMonsterElement(activePlayerMonster.imgKey, activePlayerMonster.name);
                 if (playerSvgEl.dataset) playerSvgEl.dataset.imgKey = activePlayerMonster.imgKey || '';
             }
             try { syncAurelionMotion(); } catch (e) {}
@@ -16610,6 +16662,30 @@
             return src;
         }
 
+        function pvpBeastMotionSrc(imgKey) {
+            if (!/^[a-z0-9_]{1,40}$/.test(String(imgKey || ''))) return null;
+            var video = '';
+            var poster = '';
+            if (imgKey === 'season_aurelion') {
+                video = (typeof AURELION_MOTION_SRC === 'string') ? AURELION_MOTION_SRC : 'assets/monsters/season_aurelion.mp4?v=982656ff';
+                poster = (typeof AURELION_MOTION_POSTER === 'string') ? AURELION_MOTION_POSTER : 'assets/monsters/season_aurelion_poster.jpg?v=50ddf4a6';
+            } else if (imgKey === 'season_zhaoyun') {
+                video = (typeof ZHAOYUN_MOTION_SRC === 'string') ? ZHAOYUN_MOTION_SRC : 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7';
+                poster = (typeof ZHAOYUN_MOTION_POSTER === 'string') ? ZHAOYUN_MOTION_POSTER : 'assets/monsters/season_zhaoyun.jpg?v=99e03f4f';
+            } else if (typeof SSR_MOTION !== 'undefined' && SSR_MOTION && SSR_MOTION[imgKey]) {
+                video = SSR_MOTION[imgKey].video || '';
+                poster = SSR_MOTION[imgKey].poster || '';
+            }
+            if (typeof video !== 'string' || !video) return null;
+            if (video.length > 180 || video.indexOf('..') !== -1) return null;
+            if (/[\u0000-\u001f\\"'<>]/.test(video)) return null;
+            if (!/^assets\/monsters\/.+\.mp4(\?v=[0-9a-f]{8})?$/i.test(video)) return null;
+            if (typeof poster !== 'string' || poster.length > 180 || poster.indexOf('..') !== -1 || /[\u0000-\u001f\\"'<>]/.test(poster) || !/^assets\/monsters\/.+\.(png|jpe?g|webp)(\?v=[0-9a-f]{8})?$/i.test(poster)) {
+                poster = pvpBeastImageSrc(imgKey);
+            }
+            return { video: video, poster: poster };
+        }
+
         function pvpElementLabel(element) {
             try {
                 if (typeof getElementZh === 'function') {
@@ -16624,6 +16700,7 @@
             listOwned: listOwnedBeastsForPvp,
             resolve: resolvePvpBeast,
             imageSrc: pvpBeastImageSrc,
+            motionSrc: pvpBeastMotionSrc,
             elementLabel: pvpElementLabel
         };
         /* PVP_ROSTER_END */
