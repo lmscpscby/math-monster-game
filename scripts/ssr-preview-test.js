@@ -120,6 +120,7 @@ function loadGame() {
       pity: pickGuaranteedSr,
       portrait: teamPortraitHtml,
       art: renderMonsterElement,
+      battleArt: renderBattleMonsterElement,
       render: renderMonsterCollection,
       open: openCardZoomModal,
       draw: drawGacha
@@ -266,6 +267,23 @@ const portrait = api.portrait(api.runtime('sh15', 1));
 assert(portrait.indexOf('monster-art--cover') !== -1 && portrait.indexOf('sh15-qinglong-ex-poster.jpg?v=92c50edc') !== -1 && portrait.indexOf('.mp4') === -1, 'team pick covers the square poster');
 const battle = api.art('sh15', '青龍EX');
 assert(battle.indexOf('sh15-qinglong-ex.jpg?v=92c50edc') !== -1 && battle.indexOf('.mp4') === -1, 'battle portrait helper stays on the square jpg');
+Object.keys(SSR).forEach(function (id) {
+  const spec = SSR[id];
+  const battleVid = api.battleArt(id, spec.name);
+  assert(
+    battleVid.indexOf('<video') !== -1 &&
+    battleVid.indexOf('data-ssr-motion="battle"') !== -1 &&
+    battleVid.indexOf(spec.file + '.mp4?v=') !== -1,
+    id + ' battle circle helper emits muted motion video'
+  );
+});
+const mainCssSrc = fs.readFileSync(path.join(root, 'main.css'), 'utf8');
+assert(
+  mainCssSrc.includes('#player-svg-container > video') &&
+  mainCssSrc.includes('#enemy-svg-container > video') &&
+  /\.neon-avatar-frame\s*>\s*#player-svg-container\s*>\s*img,\s*\.neon-avatar-frame\s*>\s*#enemy-svg-container\s*>\s*img,\s*\.neon-avatar-frame\s*>\s*#player-svg-container\s*>\s*video,\s*\.neon-avatar-frame\s*>\s*#enemy-svg-container\s*>\s*video\s*\{[^}]*object-fit:\s*cover[^}]*border-radius:\s*50%/.test(mainCssSrc),
+  'main.css circular cover crop covers battle > video elements'
+);
 
 api.setUser({
   nickname: 'r-line',

@@ -742,6 +742,22 @@
       z-index: 4;
     }
 
+    .char-sprite-wrap video.battle-card-video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 96%;
+      height: 96%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 5;
+      display: none;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.72);
+    }
+
     .battle-nameplate {
       position: relative;
       background: url('../assets/bg/ui-battle-nameplate.png') center / 100% 100% no-repeat;
@@ -1649,6 +1665,7 @@
           <div class="char-sprite-wrap" id="player-sprite-wrap">
             <div class="battle-foot-glow"></div>
             <canvas id="battlePlayerCanvas" width="140" height="140"></canvas>
+            <video id="battlePlayerVideo" class="battle-card-video" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
           </div>
           <div class="battle-nameplate battle-nameplate--player">
             <div class="battle-nameplate__inner">
@@ -2837,6 +2854,15 @@
       return '../' + s.replace(/^\.\//, '');
     }
 
+    function resolveCardVideoSrc(raw) {
+      const resolved = resolveCardImgSrc(raw);
+      if (!resolved || resolved.length > 180) return '';
+      if (/[\u0000-\u001f\\"'<>]/.test(resolved)) return '';
+      if (resolved.slice(3).indexOf('..') !== -1) return '';
+      if (!/^\.\.\/assets\/monsters\/.+\.mp4(\?v=[0-9a-f]{8})?$/i.test(resolved)) return '';
+      return resolved;
+    }
+
     function getTeamCardSpriteObj(src) {
       const resolved = resolveCardImgSrc(src);
       if (!resolved) return null;
@@ -2861,6 +2887,8 @@
       const baseAtk = Math.max(20, Math.min(80, Math.floor(Number((raw && (raw.baseAtk != null ? raw.baseAtk : raw.atk)) || fallback.atk) || 30)));
       const baseDef = Math.max(5, Math.min(35, Math.floor(Number((raw && (raw.baseDef != null ? raw.baseDef : raw.def)) || fallback.def) || 10)));
       const img = resolveCardImgSrc((raw && raw.img) || fallback.img);
+      const video = resolveCardVideoSrc(raw && raw.video);
+      const poster = resolveCardImgSrc((raw && raw.poster) || (raw && raw.img) || fallback.img);
       const maxHp = baseMaxHp + (player.armLv || 0) * 15;
       const rawHp = raw && raw.hp != null ? Math.floor(Number(raw.hp)) : maxHp;
       return {
@@ -2877,7 +2905,9 @@
         hp: Math.max(0, Math.min(maxHp, isFinite(rawHp) ? rawHp : maxHp)),
         atk: baseAtk + (player.wpnLv || 0) * 6,
         def: baseDef + (player.armLv || 0) * 4,
-        img
+        img,
+        video,
+        poster
       };
     }
 
@@ -4161,6 +4191,7 @@
     }
 
     function endBattle(cooldown = 2.0) {
+      if (typeof syncBattlePlayerVideo === 'function') syncBattlePlayerVideo(null);
       document.getElementById('battle-overlay').style.display = 'none';
       inBattle = false;
       currentEnemy = null;
@@ -4320,11 +4351,62 @@
       }
     }
 
+    function syncBattlePlayerVideo(card) {
+      const vid = document.getElementById('battlePlayerVideo');
+      if (!vid) return false;
+      let reduced = false;
+      try {
+        if (typeof window.matchMedia === 'function') {
+          reduced = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+      } catch (e) {}
+      if (!inBattle || !card || !card.video || reduced) {
+        if (vid.style) vid.style.display = 'none';
+        if (typeof vid.pause === 'function') {
+          try { vid.pause(); } catch (e) {}
+        }
+        if (vid.dataset) vid.dataset.srcKey = '';
+        if (typeof vid.removeAttribute === 'function') vid.removeAttribute('src');
+        if (typeof vid.load === 'function') {
+          try { vid.load(); } catch (e2) {}
+        }
+        return false;
+      }
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.volume = 0;
+      vid.loop = true;
+      if ('playsInline' in vid) vid.playsInline = true;
+      if (typeof vid.setAttribute === 'function') {
+        vid.setAttribute('muted', '');
+        vid.setAttribute('playsinline', '');
+        vid.setAttribute('webkit-playsinline', '');
+        vid.setAttribute('loop', '');
+      }
+      const nextSrc = card.video;
+      if (!vid.dataset || vid.dataset.srcKey !== nextSrc) {
+        if (vid.dataset) vid.dataset.srcKey = nextSrc;
+        if (card.poster && typeof vid.setAttribute === 'function') vid.setAttribute('poster', card.poster);
+        try { vid.src = nextSrc; } catch (e3) {
+          if (typeof vid.setAttribute === 'function') vid.setAttribute('src', nextSrc);
+        }
+      }
+      if (vid.style) vid.style.display = 'block';
+      if (typeof vid.play === 'function') {
+        try {
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e4) {}
+      }
+      return true;
+    }
+
     function drawBattleSprites() {
       const pCan = document.getElementById('battlePlayerCanvas');
       const pCtx = pCan.getContext('2d');
       pCtx.clearRect(0, 0, 140, 140);
       const card = getActiveCard();
+      syncBattlePlayerVideo(card);
       const cardImgObj = card && card.img ? getTeamCardSpriteObj(card.img) : null;
       const elemIcon = ELEMENT_ICON_MAP[card && card.element] || '✨';
       if (cardImgObj && cardImgObj.loaded) {
@@ -5914,7 +5996,15 @@
 
     window.addEventListener('pagehide', () => syncRpgStateToParent());
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) syncRpgStateToParent();
+      if (document.hidden) {
+        syncRpgStateToParent();
+        const vid = document.getElementById('battlePlayerVideo');
+        if (vid && typeof vid.pause === 'function') {
+          try { vid.pause(); } catch (e) {}
+        }
+      } else if (typeof inBattle !== 'undefined' && inBattle && typeof syncBattlePlayerVideo === 'function') {
+        syncBattlePlayerVideo(getActiveCard());
+      }
     });
 
     const collisionBtn = document.getElementById('btn-collision');
@@ -6208,6 +6298,7 @@
       applyBattleTeam,
       switchActiveCard,
       healFullTeam,
+      syncBattlePlayerVideo,
       setPlayerGrade: (g) => { playerGrade = clampGrade(g); updateTopHUD(); },
       getPlayerGrade: () => playerGrade,
       setQuestionPool: (pool) => { gradeWordPool = Array.isArray(pool) ? pool : []; recentQuestionKeys = []; },

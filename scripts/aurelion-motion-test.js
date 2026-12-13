@@ -100,6 +100,9 @@ function makeVideo(kind, opts) {
 const views = {
   'view-home': { classList: klass([]) },
   'view-monsters': { classList: klass(['hidden']) },
+  'view-battle': { classList: klass(['hidden']) },
+  'view-pvp': { classList: klass(['hidden']) },
+  'pvp-step-fight': { classList: klass(['hidden']) },
   'card-zoom-modal': { classList: klass(['hidden']) }
 };
 
@@ -221,5 +224,42 @@ const zyInlineVideo = makeVideo('inline');
 zyInlineVideo._attrs['data-src'] = 'assets/monsters/season_zhaoyun.mp4?v=15fb26e7';
 sync(zyInlineVideo);
 assert(zyInlineVideo.played === 1 && zyInlineVideo.muted === true && zyInlineVideo._attrs.src.includes('season_zhaoyun.mp4?v=15fb26e7'), 'visible inline/battle portrait plays zhaoyun mp4 muted');
+
+// 戰鬥圓框動態影片：8 隻 SSR ＋ S2 奧瑞利安 ＋ S3 趙雲
+const auBattle = sandbox.renderBattleMonsterElement('season_aurelion', '聖光龍王・奧瑞利安');
+assert(auBattle.includes('<video') && auBattle.includes('season_aurelion.mp4?v=982656ff') && auBattle.includes('data-aurelion-motion="battle"') && auBattle.includes('preload="none"'), 'battle circle helper emits aurelion motion video');
+const zyBattle = sandbox.renderBattleMonsterElement('season_zhaoyun', '虎威將軍・趙雲');
+assert(zyBattle.includes('<video') && zyBattle.includes('season_zhaoyun.mp4?v=15fb26e7') && zyBattle.includes('data-aurelion-motion="battle"'), 'battle circle helper emits zhaoyun motion video');
+const ssrBattle = sandbox.renderBattleMonsterElement('sh15', '青龍EX');
+assert(ssrBattle.includes('<video') && ssrBattle.includes('sh15-qinglong-ex.mp4?v=263bcb7b') && ssrBattle.includes('data-ssr-motion="battle"'), 'battle circle helper emits SSR motion video');
+motionReduced.current = true;
+assert(!sandbox.renderBattleMonsterElement('season_aurelion', '').includes('<video') && !sandbox.renderBattleMonsterElement('sh15', '').includes('<video'), 'reduced motion battle circle helper falls back to poster img');
+motionReduced.current = false;
+
+const battleVideo = makeVideo('battle');
+sync(battleVideo);
+assert(battleVideo.played === 0 && !battleVideo._attrs.src, 'battle video stays paused when #view-battle is hidden');
+views['view-battle'].classList.remove('hidden');
+sync(battleVideo);
+assert(battleVideo.played === 1 && battleVideo.muted === true && battleVideo._attrs.src.includes('season_aurelion.mp4?v=982656ff'), 'visible #view-battle plays battle video muted');
+views['view-battle'].classList.add('hidden');
+sync(battleVideo);
+assert(battleVideo.paused === true, 'leaving #view-battle pauses battle video');
+
+const pvpVideo = makeVideo('pvp');
+pvpVideo._attrs['data-ssr-motion'] = 'pvp';
+delete pvpVideo._attrs['data-aurelion-motion'];
+pvpVideo._attrs['data-src'] = 'assets/monsters/ssr/sh15-qinglong-ex.mp4?v=263bcb7b';
+sync(pvpVideo);
+assert(pvpVideo.played === 0, 'pvp video stays paused when #view-pvp is hidden');
+views['view-pvp'].classList.remove('hidden');
+sync(pvpVideo);
+assert(pvpVideo.played === 0, 'pvp video stays paused when #pvp-step-fight is hidden');
+views['pvp-step-fight'].classList.remove('hidden');
+sync(pvpVideo);
+assert(pvpVideo.played === 1 && pvpVideo._attrs.src.includes('sh15-qinglong-ex.mp4?v=263bcb7b'), 'visible #view-pvp + #pvp-step-fight plays pvp video muted');
+views['pvp-step-fight'].classList.add('hidden');
+sync(pvpVideo);
+assert(pvpVideo.paused === true, 'leaving #pvp-step-fight pauses pvp video');
 
 if (process.exitCode) process.exit(process.exitCode);

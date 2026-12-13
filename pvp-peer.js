@@ -524,7 +524,42 @@
         return '';
     }
 
+    function beastMotion(beast) {
+        try {
+            if (beast && window.MmgPvpRoster && typeof window.MmgPvpRoster.motionSrc === 'function') {
+                return window.MmgPvpRoster.motionSrc(beast.imgKey) || null;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function prefersReducedMotionPvp() {
+        try {
+            if (typeof window.matchMedia === 'function') {
+                return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function pausePvpStageVideos() {
+        ['pvp-me-art', 'pvp-foe-art'].forEach(function (id) {
+            var wrap = $(id);
+            if (!wrap) return;
+            var nodes = typeof wrap.querySelectorAll === 'function'
+                ? wrap.querySelectorAll('video')
+                : (wrap.childNodes || []);
+            for (var i = 0; i < nodes.length; i++) {
+                var v = nodes[i];
+                if (v && typeof v.pause === 'function') {
+                    try { v.pause(); } catch (e) {}
+                }
+            }
+        });
+    }
+
     function showStep(name) {
+        if (name !== 'fight') pausePvpStageVideos();
         ['lobby', 'room', 'pick', 'fight'].forEach(function (step) {
             var el = $('pvp-step-' + step);
             if (!el) return;
@@ -534,6 +569,9 @@
         if (lead) lead.classList.toggle('hidden', name === 'pick' || name === 'fight');
         var foot = document.querySelector('#view-pvp .pvp-footnote');
         if (foot) foot.classList.toggle('hidden', name === 'fight');
+        try {
+            if (typeof window.syncAurelionMotion === 'function') window.syncAurelionMotion();
+        } catch (e) {}
     }
 
     function setMsg(id, text, kind) {
@@ -593,6 +631,7 @@
     }
 
     function destroySession() {
+        pausePvpStageVideos();
         state.token += 1;
         clearConnectTimer();
         clearPing();
@@ -698,18 +737,59 @@
         }
     }
 
-    function fillArt(el, beast) {
+    function fillArt(el, beast, allowMotion) {
         if (!el) return;
-        var key = beast ? (beast.id + ':' + beast.level) : '';
-        if (el.dataset.beastId === key && el.childNodes.length) return;
-        el.dataset.beastId = key;
+        var motion = beast ? beastMotion(beast) : null;
+        var useVideo = !!(allowMotion && motion && motion.video && !prefersReducedMotionPvp());
+        var key = beast ? (beast.id + ':' + beast.level + (useVideo ? ':v' : '')) : '';
+        if (el.dataset && el.dataset.beastId === key && el.childNodes && el.childNodes.length) return;
+        if (el.dataset) el.dataset.beastId = key;
         while (el.firstChild) el.removeChild(el.firstChild);
         if (!beast) return;
         var src = beastSrc(beast);
+        if (useVideo) {
+            if (el.classList) el.classList.add('monster-art-frame');
+            var poster = motion.poster || src || '';
+            var vid = document.createElement('video');
+            vid.className = 'monster-art monster-art--cover';
+            vid.muted = true;
+            vid.defaultMuted = true;
+            vid.volume = 0;
+            vid.playsInline = true;
+            vid.loop = true;
+            if (typeof vid.setAttribute === 'function') {
+                vid.setAttribute('muted', '');
+                vid.setAttribute('playsinline', '');
+                vid.setAttribute('webkit-playsinline', '');
+                vid.setAttribute('loop', '');
+                vid.setAttribute('preload', 'none');
+                vid.setAttribute('disablepictureinpicture', '');
+                vid.setAttribute('disableremoteplayback', '');
+                if (poster) vid.setAttribute('poster', poster);
+                vid.setAttribute('data-src', motion.video);
+                vid.setAttribute('data-ssr-motion', 'pvp');
+                vid.setAttribute('aria-label', beast.name || '');
+            }
+            el.appendChild(vid);
+            if (typeof window.syncAurelionMotion === 'function') {
+                try { window.syncAurelionMotion(el); } catch (e) {}
+            } else {
+                try { vid.src = motion.video; } catch (e2) {
+                    if (typeof vid.setAttribute === 'function') vid.setAttribute('src', motion.video);
+                }
+                if (typeof vid.play === 'function') {
+                    try {
+                        var playPromise = vid.play();
+                        if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function () {});
+                    } catch (e3) {}
+                }
+            }
+            return;
+        }
         if (src) {
             if (el.classList) el.classList.add('monster-art-frame');
             var img = document.createElement('img');
-            img.className = 'monster-art' + (beast.imgKey === 'season_aurelion' ? ' monster-art--cover' : '');
+            img.className = 'monster-art' + ((beast.imgKey === 'season_aurelion' || motion) ? ' monster-art--cover' : '');
             img.src = src;
             img.alt = beast.name;
             el.appendChild(img);
@@ -750,7 +830,7 @@
         var hpEl = $(prefix + '-hp');
         if (nameEl) nameEl.textContent = beast ? beast.name : '……';
         if (metaEl) metaEl.textContent = beastMeta(beast);
-        fillArt($(prefix + '-art'), beast);
+        fillArt($(prefix + '-art'), beast, true);
         var maxHp = beast ? beast.maxHp : 0;
         var pct = maxHp > 0 ? Math.max(0, Math.min(100, Math.round(hp / maxHp * 100))) : 0;
         if (fill) fill.style.width = pct + '%';
@@ -1617,6 +1697,7 @@
     function onLeaveView() {
         var view = $('view-pvp');
         if (view && !view.classList.contains('hidden')) return;
+        pausePvpStageVideos();
         if (!state.socket) return;
         destroySession();
         clearHash();
