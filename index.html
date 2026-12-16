@@ -3028,7 +3028,7 @@
                 <button type="button" onclick="closeXmasEventModal()" class="ui-icon ui-icon--circle min-h-[44px] min-w-[44px]" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="flex flex-col sm:flex-row items-center gap-3 bg-amber-950/10 rounded-2xl p-3 border border-amber-900/20 text-left">
-                <div id="xmas-event-preview-art" class="monster-art-frame w-28 h-28 rounded-2xl shrink-0"></div>
+                <div id="xmas-event-preview-art" class="monster-art-frame w-36 h-36 rounded-2xl shrink-0"></div>
                 <div class="space-y-1 min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="rarity-badge rarity-badge--ssr">SSR</span>
@@ -3920,7 +3920,7 @@
             if (artEl && !artEl.firstChild) {
                 artEl.innerHTML = (typeof ssrMotionTag === 'function')
                     ? ssrMotionTag('xmas_elden_ex', 'inline', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, '艾爾德EX')
-                    : '<img class="monster-art monster-art--cover w-full h-full rounded-2xl" src="assets/monsters/ssr/xmas-elden-ex.jpg?v=6afe9658" alt="艾爾德EX">';
+                    : '<img class="monster-art monster-art--cover w-full h-full rounded-2xl" src="assets/monsters/ssr/xmas-elden-ex.jpg?v=dc5f2a15" alt="艾爾德EX">';
             }
             var today = (typeof getRpgTodayKey === 'function') ? getRpgTodayKey() : '';
             var state = currentUser ? normalizeXmasLogin2026(currentUser.xmasLogin2026, today) : { days: [], claimed: false };
@@ -5743,7 +5743,7 @@
             st_calista: 'assets/monsters/ssr/st-calista.jpg?v=4ba4cf3a',
             st_baiqian: 'assets/monsters/ssr/st-baiqian.jpg?v=c52c40c5',
             st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=63c7f628',
-            xmas_elden_ex: 'assets/monsters/ssr/xmas-elden-ex.jpg?v=6afe9658'
+            xmas_elden_ex: 'assets/monsters/ssr/xmas-elden-ex.jpg?v=dc5f2a15'
         };
 
         // 圖鑑卡、故事放大、大廳 S2 走馬燈同戰鬥圓框用動態立繪；組隊選單縮圖維持靜態海報。
@@ -5788,8 +5788,8 @@
                 poster: 'assets/monsters/ssr/st-noctis-poster.jpg?v=63c7f628'
             },
             xmas_elden_ex: {
-                video: 'assets/monsters/ssr/xmas-elden-ex.mp4?v=a3ff5221',
-                poster: 'assets/monsters/ssr/xmas-elden-ex-poster.jpg?v=1aef2343'
+                video: 'assets/monsters/ssr/xmas-elden-ex.mp4?v=4138611b',
+                poster: 'assets/monsters/ssr/xmas-elden-ex-poster.jpg?v=d1e4469c'
             }
         };
 
