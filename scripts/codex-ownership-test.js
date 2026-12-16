@@ -558,10 +558,10 @@ assert(zoomHtml() === '', 'student detail refuses an unowned xmas_elden_ex entry
 assert(zoomHtml().indexOf('xmas-elden-ex.mp4') === -1, 'student detail does not embed unowned xmas_elden_ex mp4');
 api.setUser(adminUser([], 'mr to'));
 api.open('xmas_elden_ex', 1);
-assert(zoomHtml().indexOf('xmas-elden-ex.mp4?v=a3ff5221') !== -1, 'admin detail plays xmas_elden_ex motion clip');
+assert(zoomHtml().indexOf('xmas-elden-ex.mp4?v=4138611b') !== -1, 'admin detail plays xmas_elden_ex motion clip');
 api.setUser(owns(['xmas_elden_ex']));
 api.open('xmas_elden_ex', 1);
-assert(zoomHtml().indexOf('xmas-elden-ex.mp4?v=a3ff5221') !== -1, 'owner detail plays xmas_elden_ex motion clip');
+assert(zoomHtml().indexOf('xmas-elden-ex.mp4?v=4138611b') !== -1, 'owner detail plays xmas_elden_ex motion clip');
 api.closeZoom();
 
 const afterAdmin = paint(null, 'star-trail');
