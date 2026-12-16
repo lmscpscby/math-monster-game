@@ -76,6 +76,50 @@ function sanitizeRpgDaily_(raw, todayHK) {
   return { date: today, total: total, universal: universal, gold: gold, expPacks: expPacks, mutuClaimed: mutuClaimed };
 }
 
+var XMAS_2026_START_ = '2026-12-16';
+var XMAS_2026_END_ = '2026-12-31';
+
+function sanitizeXmasLogin2026_(raw, todayHK) {
+  var today = String(todayHK || '');
+  var upper = (today && today < XMAS_2026_END_) ? today : XMAS_2026_END_;
+  var daysOut = [];
+  var seen = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw) && Array.isArray(raw.days)) {
+    for (var i = 0; i < raw.days.length; i++) {
+      var d = String(raw.days[i] || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      if (d < XMAS_2026_START_ || d > upper) continue;
+      if (seen[d]) continue;
+      seen[d] = true;
+      daysOut.push(d);
+    }
+  }
+  daysOut.sort();
+  return {
+    days: daysOut.slice(0, 16),
+    claimed: Boolean(raw && typeof raw === 'object' && raw.claimed === true)
+  };
+}
+
+function mergeXmasLogin2026_(baseRaw, nextRaw, todayHK) {
+  var a = sanitizeXmasLogin2026_(baseRaw, todayHK);
+  var b = sanitizeXmasLogin2026_(nextRaw, todayHK);
+  var seen = {};
+  var mergedDays = [];
+  var all = a.days.concat(b.days);
+  for (var i = 0; i < all.length; i++) {
+    if (!seen[all[i]]) {
+      seen[all[i]] = true;
+      mergedDays.push(all[i]);
+    }
+  }
+  mergedDays.sort();
+  return {
+    days: mergedDays.slice(0, 16),
+    claimed: Boolean(a.claimed || b.claimed)
+  };
+}
+
 function sanitizeRpgTeamHp_(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   var keys = Object.keys(raw).slice(0, 6).sort();
@@ -396,6 +440,9 @@ function accountRegisterUnlocked_(data) {
   var today = todayHK_(now);
   // 新註冊唔信任客戶端預填已派發／未來日期
   profile.dailyMissions = sanitizeDailyMissions_(profile.dailyMissions, today, false);
+  if (Object.prototype.hasOwnProperty.call(profile, 'xmasLogin2026')) {
+    profile.xmasLogin2026 = sanitizeXmasLogin2026_(profile.xmasLogin2026, today);
+  }
   if (isValidIsoDate_(profile.lastDailyClaimDate) && String(profile.lastDailyClaimDate) > today) {
     profile.lastDailyClaimDate = '';
   }
@@ -1739,6 +1786,9 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
     var mergedRpgState = mergeRpgState_(base.rpgState, next.rpgState);
     if (mergedRpgState) next.rpgState = mergedRpgState;
     else delete next.rpgState;
+  }
+  if (Object.prototype.hasOwnProperty.call(base, 'xmasLogin2026') || Object.prototype.hasOwnProperty.call(next, 'xmasLogin2026')) {
+    next.xmasLogin2026 = mergeXmasLogin2026_(base.xmasLogin2026, next.xmasLogin2026, today);
   }
   return {
     profile: next,
