@@ -72,6 +72,7 @@
         #reg-identity-confirm.hidden,
         #auth-teacher-hint.hidden,
         #admin-demo-mode-card.hidden,
+        #xmas-event-modal.hidden,
         #view-class-progress.hidden {
             display: none !important;
         }
@@ -501,7 +502,25 @@
             <div class="lobby-carousel" id="lobby-carousel" tabindex="0" aria-roledescription="carousel" aria-label="大廳宣傳">
                 <div class="lobby-carousel__viewport">
                     <div class="lobby-carousel__slide lobby-carousel__slide--plate is-active" data-lobby-slide="0" aria-hidden="false">
-                        <button type="button" class="lobby-carousel__hit" onclick="switchView('gacha')" aria-label="SSR卡強勢加入「數理之王」，前往神獸抽蛋">
+                        <button type="button" class="lobby-carousel__hit" onclick="openXmasEventModal()" aria-label="聖誕活動：艾爾德EX登場，聖誕節登入5天即可獲得SSR卡牌，查看簽到進度">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-xmas-1920.jpg?v=f071575f" alt="艾爾德EX登場：聖誕．進擊的勇士（登入5天免費領SSR）" fetchpriority="high">
+                            <span class="lobby-carousel__scrim"></span>
+                            <span class="lobby-carousel__plate-cta">
+                                <span class="lobby-hero-cta"><span>🎄 聖誕簽到領 SSR</span></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="1" aria-hidden="true">
+                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，虎威將軍・趙雲">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s3-1920.jpg?v=1b26cfe3" alt="S3賽季限定：虎威將軍・趙雲" loading="lazy" fetchpriority="low">
+                            <span class="lobby-carousel__scrim"></span>
+                            <span class="lobby-carousel__plate-cta">
+                                <span class="lobby-hero-cta"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>進入排位賽</span></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="2" aria-hidden="true">
+                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('gacha')" aria-label="SSR卡強勢加入「數理之王」，前往神獸抽蛋">
                             <video class="lobby-carousel__bg" width="1280" height="720" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/bg/ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85" data-src="assets/bg/ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba" data-ssr-motion="lobby" aria-hidden="true"></video>
                             <span class="lobby-carousel__scrim"></span>
                             <span class="lobby-carousel__copy">
@@ -513,7 +532,7 @@
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="1" aria-hidden="true">
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="3" aria-hidden="true">
                         <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranch')" aria-label="小小休憩區：星靈像素牧場，現正開放，前往牧場">
                             <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranch-1920.jpg?v=545c2738" alt="小小休憩區：星靈像素牧場（現正開放）" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
@@ -525,15 +544,7 @@
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="2" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，虎威將軍・趙雲">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s3-1920.jpg?v=1b26cfe3" alt="S3賽季限定：虎威將軍・趙雲" loading="lazy" fetchpriority="low">
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>進入排位賽</span></span>
-                            </span>
-                        </button>
-                    </div>
+                    <!-- 聖誕活動期間暫時收起，活動結束後可還原為第 4 張（訓練場宣傳）：
                     <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="3" aria-hidden="true">
                         <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="enterTraining()" aria-label="訓練場，分單元挑戰">
                             <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd" alt="無限召喚：數理之王" loading="lazy" fetchpriority="low">
@@ -547,14 +558,15 @@
                             </span>
                         </button>
                     </div>
+                    -->
                 </div>
                 <div class="lobby-carousel__nav">
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-prev" aria-label="上一張宣傳">上一張</button>
                     <div class="lobby-carousel__dots" role="tablist" aria-label="選擇宣傳">
-                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="SSR卡強勢加入「數理之王」" data-lobby-dot="0"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="1"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S3賽季限定：虎威將軍・趙雲" data-lobby-dot="2"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="無限召喚：數理之王" data-lobby-dot="3"></button>
+                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="聖誕活動：艾爾德EX 登入5天領SSR" data-lobby-dot="0"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S3賽季限定：虎威將軍・趙雲" data-lobby-dot="1"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="SSR卡強勢加入「數理之王」" data-lobby-dot="2"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="3"></button>
                     </div>
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-next" aria-label="下一張宣傳">下一張</button>
                 </div>
@@ -3008,6 +3020,35 @@
         </div>
     </div>
 
+    <!-- Christmas 2026 5-day login SSR reward modal -->
+    <div id="xmas-event-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="xmas-event-title" onclick="if (event.target === this) closeXmasEventModal()">
+        <div class="ui-modal ui-parchment w-full max-w-lg my-auto space-y-3 text-center">
+            <div class="flex justify-between items-center border-b border-amber-900/20 pb-2">
+                <h3 id="xmas-event-title" class="text-xl font-black text-amber-900">🎄 聖誕活動：登入 5 天領 SSR</h3>
+                <button type="button" onclick="closeXmasEventModal()" class="ui-icon ui-icon--circle min-h-[44px] min-w-[44px]" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3 bg-amber-950/10 rounded-2xl p-3 border border-amber-900/20 text-left">
+                <div id="xmas-event-preview-art" class="monster-art-frame w-28 h-28 rounded-2xl shrink-0"></div>
+                <div class="space-y-1 min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="rarity-badge rarity-badge--ssr">SSR</span>
+                        <span class="text-base font-black text-amber-950">艾爾德EX</span>
+                        <span class="px-1.5 py-0.5 text-[10px] rounded font-black bg-amber-400 text-amber-950">聖光系</span>
+                    </div>
+                    <div class="text-xs font-extrabold text-amber-900/85">聖誕．進擊的勇士（活動限定）</div>
+                    <div class="text-[11px] font-bold text-amber-950/75">Lv.1：HP 286 · ATK 124 · DEF 124 · SPD 90</div>
+                    <div class="text-[11px] font-bold text-rose-800">必殺技：星夜雪橇聖光衝鋒！</div>
+                </div>
+            </div>
+            <p id="xmas-event-status" class="text-xs font-extrabold text-amber-950/85"></p>
+            <div id="xmas-event-days-grid" class="grid grid-cols-5 gap-2"></div>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+                <button id="xmas-event-claim-btn" type="button" onclick="claimXmasLoginReward()" class="ui-btn ui-btn--primary min-h-[44px] px-5 text-xs">領取 SSR「艾爾德EX」</button>
+                <button type="button" onclick="closeXmasEventModal()" class="ui-btn ui-btn--secondary min-h-[44px] px-4 text-xs">稍後再來</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Wrong-note notebook & interactive drill modal -->
     <div id="wrong-note-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="wrong-note-title">
         <div class="ui-modal ui-parchment w-full max-w-lg my-auto space-y-3 text-center">
@@ -3463,6 +3504,10 @@
                     const b = SEASON_LIMITED_BEASTS.find(function (x) { return x && x.id === id; });
                     if (b && b.name) return b.name;
                 }
+                if (typeof EVENT_LIMITED_BEASTS !== 'undefined' && Array.isArray(EVENT_LIMITED_BEASTS)) {
+                    const eb = EVENT_LIMITED_BEASTS.find(function (x) { return x && x.id === id; });
+                    if (eb && eb.name) return eb.name;
+                }
             } catch (e) {}
             if (id === 'season_kirin') return '聖光麒麟';
             if (id === 'season_aurelion') return '聖光龍王・奧瑞利安';
@@ -3794,6 +3839,200 @@
 
         function rpgDailyFingerprint(p) {
             return JSON.stringify(normalizeRpgDaily(p && p.rpgDaily));
+        }
+
+        const XMAS_EVENT_2026 = {
+            id: 'xmas_2026',
+            startDate: '2026-12-16',
+            endDate: '2026-12-31',
+            requiredDays: 5,
+            rewardMonsterId: 'xmas_elden_ex',
+            duplicateExpPacks: 10
+        };
+
+        function normalizeXmasLogin2026(raw, todayOpt) {
+            var today = String(todayOpt || (typeof getRpgTodayKey === 'function' ? getRpgTodayKey() : '') || '');
+            var upper = (today && today < XMAS_EVENT_2026.endDate) ? today : XMAS_EVENT_2026.endDate;
+            var daysOut = [];
+            var seen = Object.create(null);
+            if (raw && typeof raw === 'object' && !Array.isArray(raw) && Array.isArray(raw.days)) {
+                raw.days.forEach(function (item) {
+                    var d = String(item || '').trim();
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+                    if (d < XMAS_EVENT_2026.startDate || d > upper) return;
+                    if (seen[d]) return;
+                    seen[d] = true;
+                    daysOut.push(d);
+                });
+            }
+            daysOut.sort();
+            return {
+                days: daysOut.slice(0, 16),
+                claimed: Boolean(raw && typeof raw === 'object' && raw.claimed === true)
+            };
+        }
+
+        function mergeXmasLogin2026(a, b, todayOpt) {
+            var na = normalizeXmasLogin2026(a, todayOpt);
+            var nb = normalizeXmasLogin2026(b, todayOpt);
+            var seen = Object.create(null);
+            var merged = [];
+            na.days.concat(nb.days).forEach(function (d) {
+                if (!seen[d]) {
+                    seen[d] = true;
+                    merged.push(d);
+                }
+            });
+            merged.sort();
+            return {
+                days: merged.slice(0, 16),
+                claimed: Boolean(na.claimed || nb.claimed)
+            };
+        }
+
+        function xmasLogin2026Fingerprint(p) {
+            return JSON.stringify(normalizeXmasLogin2026(p && p.xmasLogin2026));
+        }
+
+        function recordXmasLoginToday(user, todayOpt) {
+            if (!user || typeof user !== 'object') return { recorded: false, state: normalizeXmasLogin2026(null, todayOpt) };
+            if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) {
+                return { recorded: false, demo: true, state: normalizeXmasLogin2026(user.xmasLogin2026, todayOpt) };
+            }
+            var today = String(todayOpt || (typeof getRpgTodayKey === 'function' ? getRpgTodayKey() : '') || '');
+            var state = normalizeXmasLogin2026(user.xmasLogin2026, today);
+            var recorded = false;
+            if (today >= XMAS_EVENT_2026.startDate && today <= XMAS_EVENT_2026.endDate && state.days.indexOf(today) === -1) {
+                state.days.push(today);
+                state.days.sort();
+                recorded = true;
+            }
+            user.xmasLogin2026 = state;
+            if (recorded) {
+                user.updatedAt = Date.now();
+                try { if (typeof saveCurrentUserData === 'function') saveCurrentUserData(); } catch (e) {}
+            }
+            return { recorded: recorded, state: state };
+        }
+
+        function renderXmasEventModal() {
+            var artEl = document.getElementById('xmas-event-preview-art');
+            if (artEl && !artEl.firstChild) {
+                artEl.innerHTML = (typeof ssrMotionTag === 'function')
+                    ? ssrMotionTag('xmas_elden_ex', 'inline', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, '艾爾德EX')
+                    : '<img class="monster-art monster-art--cover w-full h-full rounded-2xl" src="assets/monsters/ssr/xmas-elden-ex.jpg?v=6afe9658" alt="艾爾德EX">';
+            }
+            var today = (typeof getRpgTodayKey === 'function') ? getRpgTodayKey() : '';
+            var state = currentUser ? normalizeXmasLogin2026(currentUser.xmasLogin2026, today) : { days: [], claimed: false };
+            var count = state.days.length;
+            var req = XMAS_EVENT_2026.requiredDays;
+            var statusEl = document.getElementById('xmas-event-status');
+            if (statusEl) {
+                if (!currentUser) {
+                    statusEl.textContent = '請先登入帳戶參加聖誕活動（2026-12-16 至 2026-12-31，香港時間）';
+                } else if (state.claimed) {
+                    statusEl.textContent = '🎉 已完成聖誕 5 天簽到並領取限定 SSR「艾爾德EX」！（已登入 ' + count + ' 天）';
+                } else if (count >= req) {
+                    statusEl.textContent = '✨ 已累計登入 ' + count + ' / ' + req + ' 天！立即領取限定 SSR「艾爾德EX」！';
+                } else {
+                    statusEl.textContent = '活動期：2026-12-16 至 2026-12-31（香港時間）· 已累計登入 ' + count + ' / ' + req + ' 天，還差 ' + (req - count) + ' 天！';
+                }
+            }
+            var gridEl = document.getElementById('xmas-event-days-grid');
+            if (gridEl) {
+                var htmlParts = [];
+                for (var i = 0; i < req; i++) {
+                    var dayStr = state.days[i] || '';
+                    var done = !!dayStr;
+                    var shortDate = dayStr ? dayStr.slice(5) : (i === req - 1 ? 'SSR' : '待打卡');
+                    htmlParts.push(
+                        '<div class="rounded-xl p-2 border-2 text-center ' +
+                        (done ? 'bg-emerald-600/20 border-emerald-600 text-emerald-950' : 'bg-amber-950/5 border-amber-900/25 text-amber-950/60') + '">' +
+                        '<div class="text-[11px] font-black">第 ' + (i + 1) + ' 天</div>' +
+                        '<div class="text-lg my-0.5">' + (done ? '🎄' : (i === req - 1 ? '🎁' : '❄️')) + '</div>' +
+                        '<div class="text-[10px] font-bold">' + shortDate + '</div>' +
+                        '</div>'
+                    );
+                }
+                gridEl.innerHTML = htmlParts.join('');
+            }
+            var btn = document.getElementById('xmas-event-claim-btn');
+            if (btn) {
+                var demoOn = (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode);
+                if (!currentUser) {
+                    btn.disabled = false;
+                    btn.textContent = '前往登入簽到';
+                } else if (demoOn) {
+                    btn.disabled = true;
+                    btn.textContent = '課堂示範模式不可領獎';
+                } else if (state.claimed) {
+                    btn.disabled = true;
+                    btn.textContent = '✅ 已領取「艾爾德EX」';
+                } else if (count >= req) {
+                    btn.disabled = false;
+                    btn.textContent = '🎁 立即領取 SSR「艾爾德EX」';
+                } else {
+                    btn.disabled = true;
+                    btn.textContent = '已登入 ' + count + ' / ' + req + ' 天（未滿 5 天）';
+                }
+            }
+            try { syncAurelionMotion(); } catch (e) {}
+        }
+
+        function openXmasEventModal() {
+            if (currentUser && !(typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode)) {
+                try { recordXmasLoginToday(currentUser); } catch (e) {}
+            }
+            var modal = document.getElementById('xmas-event-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            renderXmasEventModal();
+        }
+
+        function closeXmasEventModal() {
+            var modal = document.getElementById('xmas-event-modal');
+            if (modal) modal.classList.add('hidden');
+            try { syncAurelionMotion(); } catch (e) {}
+        }
+
+        function claimXmasLoginReward(todayOpt) {
+            if (!currentUser) {
+                closeXmasEventModal();
+                if (typeof showAuthOverlay === 'function') showAuthOverlay();
+                return false;
+            }
+            if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) {
+                return false;
+            }
+            var today = String(todayOpt || (typeof getRpgTodayKey === 'function' ? getRpgTodayKey() : '') || '');
+            var state = normalizeXmasLogin2026(currentUser.xmasLogin2026, today);
+            if (state.claimed || state.days.length < XMAS_EVENT_2026.requiredDays) {
+                renderXmasEventModal();
+                return false;
+            }
+            if (!Array.isArray(currentUser.ownedMonsters)) currentUser.ownedMonsters = [];
+            var alreadyOwned = currentUser.ownedMonsters.some(function (m) { return m && m.id === XMAS_EVENT_2026.rewardMonsterId; });
+            if (alreadyOwned) {
+                currentUser.expPacks = Math.max(0, Math.floor(Number(currentUser.expPacks) || 0)) + XMAS_EVENT_2026.duplicateExpPacks;
+            } else {
+                currentUser.ownedMonsters.push({ id: XMAS_EVENT_2026.rewardMonsterId, level: 1, exp: 0 });
+            }
+            state.claimed = true;
+            currentUser.xmasLogin2026 = state;
+            currentUser.updatedAt = Date.now();
+            try { if (typeof saveCurrentUserData === 'function') saveCurrentUserData(); } catch (e) {}
+            try { if (typeof updateUserDashboardUI === 'function') updateUserDashboardUI(); } catch (e) {}
+            try { if (typeof renderMonsterCollection === 'function') renderMonsterCollection(); } catch (e) {}
+            try { if (typeof playSFX === 'function') playSFX(783.99, 'triangle', 0.28); } catch (e) {}
+            try {
+                if (typeof showSyncToast === 'function') {
+                    showSyncToast(alreadyOwned
+                        ? ('🎄 已擁有艾爾德EX，改贈 +' + XMAS_EVENT_2026.duplicateExpPacks + ' EXP包！')
+                        : '🎄 恭喜獲得聖誕限定 SSR「艾爾德EX」！');
+                }
+            } catch (e) {}
+            renderXmasEventModal();
+            return true;
         }
 
         function sanitizeRpgTeamHp(raw) {
@@ -4880,6 +5119,9 @@
                 if (cloud.rpgDaily || local.rpgDaily) {
                     baseCloud.rpgDaily = mergeRpgDaily(local.rpgDaily, cloud.rpgDaily);
                 }
+                if (cloud.xmasLogin2026 || local.xmasLogin2026) {
+                    baseCloud.xmasLogin2026 = mergeXmasLogin2026(local.xmasLogin2026, cloud.xmasLogin2026);
+                }
                 var prefCloudDeck = mergeBattleDeck(local, cloud, false, baseCloud.ownedMonsters);
                 if (prefCloudDeck.length || Object.prototype.hasOwnProperty.call(cloud, 'battleDeck') || Object.prototype.hasOwnProperty.call(local, 'battleDeck')) {
                     baseCloud.battleDeck = prefCloudDeck;
@@ -4999,6 +5241,9 @@
                 var mergedRpg = mergeRpgState(local.rpgState, cloud.rpgState, localNewer);
                 if (mergedRpg) base.rpgState = mergedRpg;
             }
+            if (local.xmasLogin2026 || cloud.xmasLogin2026) {
+                base.xmasLogin2026 = mergeXmasLogin2026(local.xmasLogin2026, cloud.xmasLogin2026);
+            }
             stampUpdatedAt(base);
             return base;
         }
@@ -5086,6 +5331,7 @@
             if (ranchStateFingerprint(a) !== ranchStateFingerprint(b)) return true;
             if (rpgDailyFingerprint(a) !== rpgDailyFingerprint(b)) return true;
             if (rpgStateFingerprint(a) !== rpgStateFingerprint(b)) return true;
+            if (xmasLogin2026Fingerprint(a) !== xmasLogin2026Fingerprint(b)) return true;
             return false;
         }
 
@@ -5125,6 +5371,9 @@
             if (user.rpgState && typeof user.rpgState === 'object') {
                 var normRpg = normalizeRpgState(user.rpgState);
                 if (normRpg) p.rpgState = normRpg;
+            }
+            if (user.xmasLogin2026 && typeof user.xmasLogin2026 === 'object') {
+                p.xmasLogin2026 = normalizeXmasLogin2026(user.xmasLogin2026);
             }
             return p;
         }
@@ -5493,7 +5742,8 @@
             st_silvas: 'assets/monsters/ssr/st-silvas.jpg?v=08e50178',
             st_calista: 'assets/monsters/ssr/st-calista.jpg?v=4ba4cf3a',
             st_baiqian: 'assets/monsters/ssr/st-baiqian.jpg?v=c52c40c5',
-            st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=63c7f628'
+            st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=63c7f628',
+            xmas_elden_ex: 'assets/monsters/ssr/xmas-elden-ex.jpg?v=6afe9658'
         };
 
         // 圖鑑卡、故事放大、大廳 S2 走馬燈同戰鬥圓框用動態立繪；組隊選單縮圖維持靜態海報。
@@ -5536,8 +5786,32 @@
             st_noctis: {
                 video: 'assets/monsters/ssr/st-noctis.mp4?v=c6c26cd5',
                 poster: 'assets/monsters/ssr/st-noctis-poster.jpg?v=63c7f628'
+            },
+            xmas_elden_ex: {
+                video: 'assets/monsters/ssr/xmas-elden-ex.mp4?v=a3ff5221',
+                poster: 'assets/monsters/ssr/xmas-elden-ex-poster.jpg?v=1aef2343'
             }
         };
+
+        // 節日／限時活動限定怪獸（不入常規抽卡池、不影響賽季名單）
+        const EVENT_LIMITED_BEASTS = [
+            {
+                id: 'xmas_elden_ex',
+                name: '艾爾德EX',
+                element: 'holy',
+                rarity: 'SSR',
+                title: '聖誕活動限定 · 聖誕．進擊的勇士',
+                codexSeries: 'star-trail',
+                color: '#f59e0b',
+                hp: 286,
+                atk: 124,
+                def: 124,
+                spd: 90,
+                skillText: '星夜雪橇聖光衝鋒！',
+                imgKey: 'xmas_elden_ex',
+                desc: '2026 聖誕節限定 SSR：活動期間累計登入 5 天免費獲得。聖堂勇士艾爾德換上聖誕戰袍，駕馴鹿雪橇穿梭星夜守護數理王國。'
+            }
+        ];
 
         const SEASON_LIMITED_BEASTS = [
             {
@@ -6421,6 +6695,32 @@
                     desc: seasonal.desc || '排位賽季頭10限定',
                     lore: seasonal.lore || null,
                     codexSeries: seasonal.codexSeries || ''
+                };
+            }
+
+            const eventLimited = (typeof EVENT_LIMITED_BEASTS !== 'undefined' ? EVENT_LIMITED_BEASTS : []).find(b => b.id === monsterId);
+            if (eventLimited) {
+                const lvlFactor = 1 + (level - 1) * 0.12;
+                return {
+                    id: eventLimited.id,
+                    name: eventLimited.name,
+                    element: eventLimited.element || 'holy',
+                    rarity: eventLimited.rarity || 'SSR',
+                    title: eventLimited.title || '活動限定',
+                    color: eventLimited.color || '#f59e0b',
+                    isMythic: true,
+                    isLimited: true,
+                    isEventLimited: true,
+                    level: level,
+                    hp: Math.floor(eventLimited.hp * lvlFactor),
+                    atk: Math.floor(eventLimited.atk * lvlFactor),
+                    def: Math.floor(eventLimited.def * lvlFactor),
+                    spd: Math.floor(eventLimited.spd * lvlFactor),
+                    skillText: eventLimited.skillText || '節日限定一擊！',
+                    imgKey: eventLimited.imgKey || eventLimited.id,
+                    desc: eventLimited.desc || '期間限定活動獎勵',
+                    lore: eventLimited.lore || null,
+                    codexSeries: eventLimited.codexSeries || 'star-trail'
                 };
             }
 
@@ -7820,6 +8120,7 @@
             }));
             try { if (window.MmgPvp) MmgPvp.offerHashJoin(); } catch (e) {}
             try { noteDailyMissionLogin(); } catch (e) {}
+            try { recordXmasLoginToday(currentUser); } catch (e) {}
         }
 
         function logout() {
@@ -8537,12 +8838,13 @@
             let pausedByUser = false;
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const INTERVAL = 5500;
-            const ssrVideo = slides[0] ? slides[0].querySelector('video[data-ssr-motion="lobby"]') : null;
+            const ssrSlideIndex = slides.findIndex(function (s) { return !!s.querySelector('video[data-ssr-motion="lobby"]'); });
+            const ssrVideo = ssrSlideIndex >= 0 ? slides[ssrSlideIndex].querySelector('video[data-ssr-motion="lobby"]') : null;
             if (ssrVideo) {
                 ssrVideo.loop = false;
                 ssrVideo.addEventListener('ended', function () {
-                    if (index !== 0 || reduce || pausedByUser) return;
-                    show(1);
+                    if (index !== ssrSlideIndex || reduce || pausedByUser) return;
+                    show(ssrSlideIndex + 1);
                     start();
                 });
             }
@@ -8576,11 +8878,11 @@
                     dot.classList.toggle('is-active', on);
                     dot.setAttribute('aria-selected', on ? 'true' : 'false');
                 });
-                if (ssrVideo && index === 0) {
+                if (ssrVideo && index === ssrSlideIndex) {
                     try { ssrVideo.currentTime = 0; } catch (e) {}
                 }
                 try { syncAurelionMotion(); } catch (e) {}
-                if (ssrVideo && prevIndex === 0 && index !== 0) {
+                if (ssrVideo && prevIndex === ssrSlideIndex && index !== ssrSlideIndex) {
                     try { ssrVideo.currentTime = 0; } catch (e) {}
                 }
             }
@@ -8588,10 +8890,10 @@
                 stop();
                 pausedByUser = false;
                 if (reduce || slides.length < 2) return;
-                if (index === 0 && ssrVideo) {
-                    // 第一張為 SSR 宣傳片：等播放完觸發 ended 先跳去第二張；加 15 秒保底防載入失敗卡住
+                if (ssrVideo && index === ssrSlideIndex) {
+                    // SSR 宣傳片播放完觸發 ended 跳下一張；加 15 秒保底防載入失敗卡住
                     timer = setTimeout(function () {
-                        if (index === 0 && !pausedByUser) { show(1); start(); }
+                        if (index === ssrSlideIndex && !pausedByUser) { show(ssrSlideIndex + 1); start(); }
                     }, 15000);
                     return;
                 }
@@ -8616,8 +8918,8 @@
             if (next) next.addEventListener('click', function () { show(index + 1); start(); });
             root.addEventListener('mouseenter', function () { pausedByUser = true; stop(); });
             root.addEventListener('mouseleave', function () {
-                if (index === 0 && ssrVideo && ssrVideo.ended) {
-                    show(1);
+                if (ssrVideo && index === ssrSlideIndex && ssrVideo.ended) {
+                    show(ssrSlideIndex + 1);
                 }
                 start();
             });
@@ -8630,8 +8932,8 @@
             });
             root.addEventListener('focusout', function (ev) {
                 if (!root.contains(ev.relatedTarget)) {
-                    if (index === 0 && ssrVideo && ssrVideo.ended) {
-                        show(1);
+                    if (ssrVideo && index === ssrSlideIndex && ssrVideo.ended) {
+                        show(ssrSlideIndex + 1);
                     }
                     start();
                 }
@@ -10986,11 +11288,13 @@
             const adminCodex = codexViewerIsAdmin();
             const starIdList = (typeof STAR_TRAIL_BEASTS !== 'undefined' ? STAR_TRAIL_BEASTS : []).map(function (b) { return b.id; });
             const seasonIdList = (typeof SEASON_LIMITED_BEASTS !== 'undefined' ? SEASON_LIMITED_BEASTS : []).map(function (b) { return b.id; });
+            const eventIdList = (typeof EVENT_LIMITED_BEASTS !== 'undefined' ? EVENT_LIMITED_BEASTS : []).map(function (b) { return b.id; });
             const shanIdList = (typeof SHANHAIJING_BEASTS !== 'undefined' ? SHANHAIJING_BEASTS : []).map(function (b) { return b.id; });
             let allList = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'].concat(
                 shanIdList,
                 seasonIdList,
-                starIdList
+                starIdList,
+                eventIdList
             );
 
             const visibleItems = [];
@@ -11001,8 +11305,9 @@
 
                 let series = 'elemental';
                 const seasonBeast = (typeof SEASON_LIMITED_BEASTS !== 'undefined' ? SEASON_LIMITED_BEASTS : []).find(function (b) { return b && b.id === mId; });
-                if (starIdList.indexOf(mId) !== -1 || (seasonBeast && seasonBeast.codexSeries === 'star-trail')) series = 'star-trail';
-                else if (shanIdList.indexOf(mId) !== -1 || seasonIdList.indexOf(mId) !== -1) series = 'mythic';
+                const eventBeast = (typeof EVENT_LIMITED_BEASTS !== 'undefined' ? EVENT_LIMITED_BEASTS : []).find(function (b) { return b && b.id === mId; });
+                if (starIdList.indexOf(mId) !== -1 || (seasonBeast && seasonBeast.codexSeries === 'star-trail') || (eventBeast && eventBeast.codexSeries === 'star-trail')) series = 'star-trail';
+                else if (shanIdList.indexOf(mId) !== -1 || seasonIdList.indexOf(mId) !== -1 || eventIdList.indexOf(mId) !== -1) series = 'mythic';
 
                 if (currentFilter === 'elemental' && series !== 'elemental') return;
                 if (currentFilter === 'mythic' && series !== 'mythic') return;
