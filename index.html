@@ -1021,13 +1021,13 @@
                         <span class="gacha-summon__price"><i class="fa-solid fa-coins" aria-hidden="true"></i> 2000 金幣</span>
                     </button>
                 </div>
-                <p class="gacha-hint" id="gacha-hint">單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。</p>
+                <p class="gacha-hint" id="gacha-hint">單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。重複 SSR 送 10 張萬用碎片、重複 SR 送 2 張萬用碎片。</p>
             </div>
 
             <section id="gacha-shard-exchange" class="gacha-shard-exchange" aria-label="SSR 屬性碎片兌換">
                 <div class="shard-exchange__head">
                     <h3 class="shard-exchange__title">💎 SSR 屬性碎片兌換（100 張對應屬性碎片換 1 張 SSR）</h3>
-                    <p class="shard-exchange__rule">從黃金荒漠 RPG 冒險與每日任務（6/6 送萬用碎片）收集碎片，不足部分可用「萬用碎片」自動補齊。</p>
+                    <p class="shard-exchange__rule">從黃金荒漠 RPG、每日任務（6/6 送萬用碎片）及抽蛋重複神獸（重複 SSR +10 / 重複 SR +2 萬用碎片）收集碎片，不足部分可用「萬用碎片」自動補齊。</p>
                 </div>
                 <div id="gacha-shard-bag" class="shard-bag"></div>
                 <div id="gacha-shard-grid" class="shard-exchange-grid"></div>
@@ -3479,6 +3479,8 @@
         // 頭10名先有限定獸。與 sheets-bridge-Code.gs SEASON_KIRIN_MAX_RANK 保持同步。
         const SEASON_KIRIN_MAX_RANK = 10;
         const DUPLICATE_MONSTER_EXP = 5;
+        const DUPLICATE_SSR_UNIVERSAL_SHARDS = 10;
+        const DUPLICATE_SR_UNIVERSAL_SHARDS = 2;
 
         let serverSeasonSkewMs = 0;
         let serverSeasonInfo = null;
@@ -10886,6 +10888,7 @@
             currentUser.gachaDraws = Math.max(0, Math.floor(Number(currentUser.gachaDraws) || 0)) + count;
             const results = [];
             let convertedExpCount = 0;
+            let convertedUniversalShards = 0;
 
             let guaranteedMythicPos = -1;
             if (count === 10) {
@@ -10905,9 +10908,22 @@
 
                 const exists = currentUser.ownedMonsters.some(m => m.id === drawnItemData.id);
                 if (exists) {
-                    currentUser.expPacks += DUPLICATE_MONSTER_EXP;
-                    convertedExpCount += DUPLICATE_MONSTER_EXP;
                     drawnItemData.isDuplicate = true;
+                    if (drawnItemData.rarity === 'SSR') {
+                        const shards = ensureUserSsrShards(currentUser);
+                        shards.universal += DUPLICATE_SSR_UNIVERSAL_SHARDS;
+                        convertedUniversalShards += DUPLICATE_SSR_UNIVERSAL_SHARDS;
+                        drawnItemData.duplicateUniversalShards = DUPLICATE_SSR_UNIVERSAL_SHARDS;
+                    } else if (drawnItemData.rarity === 'SR') {
+                        const shards = ensureUserSsrShards(currentUser);
+                        shards.universal += DUPLICATE_SR_UNIVERSAL_SHARDS;
+                        convertedUniversalShards += DUPLICATE_SR_UNIVERSAL_SHARDS;
+                        drawnItemData.duplicateUniversalShards = DUPLICATE_SR_UNIVERSAL_SHARDS;
+                    } else {
+                        currentUser.expPacks += DUPLICATE_MONSTER_EXP;
+                        convertedExpCount += DUPLICATE_MONSTER_EXP;
+                        drawnItemData.duplicateExpPacks = DUPLICATE_MONSTER_EXP;
+                    }
                 } else {
                     currentUser.ownedMonsters.push({
                         id: drawnItemData.id,
@@ -10920,6 +10936,9 @@
             }
 
             saveCurrentUserData();
+            if (convertedUniversalShards > 0 && typeof renderGachaShardExchange === 'function') {
+                try { renderGachaShardExchange(); } catch (e) {}
+            }
             renderGachaResults(results, convertedExpCount);
             playGachaSummonSequence(results);
         }
@@ -10951,6 +10970,11 @@
                         openCardZoomModal(item.id, item.level);
                     }
                 };
+                const dupBadgeHtml = item.isDuplicate
+                    ? (item.duplicateUniversalShards > 0
+                        ? `<span class="text-[10px] bg-amber-500/35 text-amber-200 font-bold px-2 py-0.5 rounded mt-1">💎 +${item.duplicateUniversalShards} 萬用碎片 (重複)</span>`
+                        : `<span class="text-[10px] bg-emerald-500/30 text-emerald-300 font-bold px-2 py-0.5 rounded mt-1">+${DUPLICATE_MONSTER_EXP} EXP包 (重複)</span>`)
+                    : '<span class="text-[10px] bg-pink-500/30 text-pink-200 font-bold px-2 py-0.5 rounded mt-1">NEW 新獲得</span>';
                 card.innerHTML = `
                     <div class="monster-art-frame w-20 h-20 my-2 rounded-2xl">
                         ${renderMonsterElement(item.imgKey, item.name)}
@@ -10958,7 +10982,7 @@
                     <div class="font-extrabold text-xs text-white mt-1">${item.name}</div>
                     ${rarityBadgeHtml(item.rarity)}
                     ${item.isMythic ? `<span class="text-[10px] bg-amber-500/40 text-amber-200 font-bold px-2 py-0.5 rounded mt-1 shadow">✨ ${item.series === 'star-trail' ? '星軌符文' : '山海經神獸'}</span>` : ''}
-                    ${item.isDuplicate ? `<span class="text-[10px] bg-emerald-500/30 text-emerald-300 font-bold px-2 py-0.5 rounded mt-1">+${DUPLICATE_MONSTER_EXP} EXP包 (重複)</span>` : '<span class="text-[10px] bg-pink-500/30 text-pink-200 font-bold px-2 py-0.5 rounded mt-1">NEW 新獲得</span>'}
+                    ${dupBadgeHtml}
                 `;
                 grid.appendChild(card);
             });
@@ -11361,17 +11385,16 @@
                 card.innerHTML = `
                     ${s1Kirin ? '<img class="codex-s1-badge" src="assets/bg/ui-codex-badge-s1-season.png" alt="" decoding="async" loading="lazy">' : ''}
                     <div>
-                        <div class="codex-card__head flex justify-between items-center mb-1">
-                            <span class="text-[10px] font-black px-2 py-0.5 rounded ${elemBadge}">
-                                ${getElementZh(runtimeData.element)}
-                            </span>
-                            <span class="text-[10px] font-extrabold text-amber-300">
-                                Lv. ${monLevel} ${monLevel >= 40 ? '(MAX)' : ''}
-                            </span>
-                        </div>
-                        ${rarityBadgeHtml(runtimeData.rarity)}
-
-                        <div onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})" class="monster-art-frame codex-art-zoom w-28 h-28 mx-auto my-2 overflow-hidden rounded-2xl cursor-pointer" title="點擊放大觀看">
+                        <div onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})" class="monster-art-frame codex-art-zoom codex-art-stage" title="點擊放大觀看">
+                            <div class="codex-art-stage__tl">
+                                <span class="codex-art-stage__elem ${elemBadge}">
+                                    ${getElementZh(runtimeData.element)}
+                                </span>
+                                ${rarityBadgeHtml(runtimeData.rarity)}
+                            </div>
+                            <div class="codex-art-stage__tr">
+                                <span class="codex-art-stage__lv">Lv. ${monLevel}${monLevel >= 40 ? ' (MAX)' : ''}</span>
+                            </div>
                             ${runtimeData.id === 'season_aurelion'
                                 ? aurelionMotionTag('codex', 'monster-art monster-art--cover w-full h-full rounded-2xl border-2 border-amber-400/80 shadow-md bg-slate-950/40', 576, 576, runtimeData.name)
                                 : (runtimeData.id === 'season_zhaoyun'
@@ -11381,29 +11404,10 @@
                                         : renderMonsterElement(runtimeData.imgKey, runtimeData.name, { lazy: true })))}
                         </div>
 
-                        <div class="font-black text-sm text-white text-center cursor-pointer" onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})">
+                        <div class="codex-card__title" onclick="openCardZoomModal('${runtimeData.id}', ${monLevel})">
                             ${runtimeData.name} <i class="fa-solid fa-magnifying-glass-plus text-xs text-amber-300 ml-1"></i>
                         </div>
                         ${seasonSubtitle}
-
-                        <div class="grid grid-cols-4 gap-1 my-2 bg-slate-900/90 p-1.5 rounded-2xl text-center text-[11px] font-mono border border-slate-800">
-                            <div>
-                                <div class="text-rose-400 font-bold">HP</div>
-                                <div class="text-white font-bold">${runtimeData.hp}</div>
-                            </div>
-                            <div>
-                                <div class="text-amber-400 font-bold">ATK</div>
-                                <div class="text-white font-bold">${runtimeData.atk}</div>
-                            </div>
-                            <div>
-                                <div class="text-blue-400 font-bold">DEF</div>
-                                <div class="text-white font-bold">${runtimeData.def}</div>
-                            </div>
-                            <div>
-                                <div class="text-emerald-400 font-bold">SPD</div>
-                                <div class="text-white font-bold">${runtimeData.spd}</div>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="space-y-2 mt-2 pt-2 border-t border-amber-900/25">

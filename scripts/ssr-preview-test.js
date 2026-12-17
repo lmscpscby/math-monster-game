@@ -353,6 +353,52 @@ assert(redeemed === true, 'redeemSsrWithShards succeeds with 90 grass + 15 unive
 assert(api.user().ownedMonsters.some(function (m) { return m.id === 'st_silvas'; }), 'redeemSsrWithShards grants chosen grass SSR st_silvas');
 assert(api.user().ssrShards.grass === 0 && api.user().ssrShards.universal === 5, 'redeemSsrWithShards deducts element shards first then universal');
 
+// Duplicate SSR (+10 universal shards), duplicate SR (+2 universal shards), duplicate R (+5 EXP packs)
+api.setUser({
+  nickname: 'dup_tester',
+  isAdmin: false,
+  gold: 2000,
+  expPacks: 0,
+  ownedMonsters: [
+    { id: 'sh1', level: 1, exp: 0 },
+    { id: 'sh15', level: 1, exp: 0 },
+    { id: 'fire_base', level: 1, exp: 0 },
+    { id: 'water_base', level: 1, exp: 0 },
+    { id: 'grass_base', level: 1, exp: 0 },
+    { id: 'thunder_base', level: 1, exp: 0 },
+    { id: 'fight_base', level: 1, exp: 0 },
+    { id: 'rock_base', level: 1, exp: 0 },
+    { id: 'psy_base', level: 1, exp: 0 },
+    { id: 'holy_base', level: 1, exp: 0 }
+  ],
+  ssrShards: { fire: 0, water: 0, grass: 0, rock: 0, holy: 0, fight: 0, psy: 0, universal: 0 }
+});
+api.setSeries('shanhaijing');
+// 1) Duplicate SR (roll 0 -> sh1)
+game.__random = function () { return 0; };
+api.draw(1);
+assert(api.user().ssrShards.universal === 2 && api.user().expPacks === 0, 'duplicate SR grants +2 universal shards and 0 EXP packs');
+const dupSrCard = (game.__els['gacha-results-grid'] && game.__els['gacha-results-grid'].children[0]) || {};
+assert((dupSrCard.innerHTML || '').indexOf('+2 萬用碎片') !== -1, 'duplicate SR result card displays +2 萬用碎片');
+
+// 2) Duplicate SSR (roll 0.056 -> sh15, SSR starts at 5.5%)
+game.__random = function () { return 0.056; };
+api.draw(1);
+assert(api.user().ssrShards.universal === 12 && api.user().expPacks === 0, 'duplicate SSR grants +10 universal shards (total 12) and 0 EXP packs');
+const dupSsrCard = (game.__els['gacha-results-grid'] && game.__els['gacha-results-grid'].children[0]) || {};
+assert((dupSsrCard.innerHTML || '').indexOf('+10 萬用碎片') !== -1, 'duplicate SSR result card displays +10 萬用碎片');
+
+// 3) Duplicate R (roll 0.5 -> base elemental)
+game.__random = function () { return 0.5; };
+api.draw(1);
+assert(api.user().ssrShards.universal === 12 && api.user().expPacks === 5, 'duplicate R still grants +5 EXP packs without universal shards');
+const dupRCard = (game.__els['gacha-results-grid'] && game.__els['gacha-results-grid'].children[0]) || {};
+assert((dupRCard.innerHTML || '').indexOf('+5 EXP包') !== -1, 'duplicate R result card displays +5 EXP包');
+
+// 4) Codex large hero card stage (Option A: full-width square art with overlays, no front 4-stat grid)
+assert(adminShan.indexOf('codex-art-stage') !== -1 && adminShan.indexOf('codex-art-stage__tl') !== -1 && adminShan.indexOf('codex-art-stage__lv') !== -1, 'codex card renders full-width hero stage with corner overlays');
+assert(adminShan.indexOf('grid-cols-4') === -1, 'codex card omits front 4-stat grid (Option A)');
+
 if (process.exitCode) {
   console.error('ssr preview checks failed');
   process.exit(process.exitCode);
