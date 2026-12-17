@@ -71,7 +71,10 @@
         statue: { x: 56.0, y: 58.0 }
     };
 
-    var STICKER_IDS = ['pretty', 'watered', 'cool_pet', 'coop', 'harvest', 'thanks'];
+    var STICKER_IDS = [
+        'pretty', 'watered', 'cool_pet', 'coop', 'harvest', 'thanks',
+        'cross_visit', 'math_cheer', 'nice_decor', 'come_visit', 'super_strong', 'holiday', 'good_luck', 'friends'
+    ];
 
     var WATER_MULTIPLIERS = { 1: 1.25, 2: 1.35, 3: 1.5 };
 
