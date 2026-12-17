@@ -10024,30 +10024,50 @@
             } catch (e) {}
         }
 
-        async function fetchRanchClassPeersAsync(ranchFrame) {
+        async function fetchRanchClassPeersAsync(ranchFrame, requestedClassOpt) {
             if (isClassroomDemoMode || !SHEET_REPORT_URL || !currentUser || !window.RanchBridge || !ranchFrame) return;
             const selfNick = String(currentUser.nickname || '').trim().toLowerCase();
-            const targetClass = typeof normalizeClassName === 'function'
+            const ownClass = typeof normalizeClassName === 'function'
                 ? normalizeClassName(currentUser.className || currentUser.class || '')
                 : String(currentUser.className || '').trim().toUpperCase();
+            const reqClassRaw = requestedClassOpt !== undefined && requestedClassOpt !== null
+                ? String(requestedClassOpt).trim()
+                : '';
+            const targetClass = reqClassRaw
+                ? (typeof normalizeClassName === 'function' ? normalizeClassName(reqClassRaw) : reqClassRaw.toUpperCase())
+                : ownClass;
+            const isOwnClass = !targetClass || !ownClass || targetClass === ownClass;
+
             let remotePeers = [];
+            let availableClasses = [];
             try {
                 const res = await callBridge({
                     action: 'ranchClassBoard',
-                    className: currentUser.className || ''
+                    className: targetClass || currentUser.className || ''
                 });
                 if (res && res.ok && Array.isArray(res.classmates)) {
                     remotePeers = res.classmates;
+                    if (Array.isArray(res.availableClasses)) {
+                        availableClasses = res.availableClasses.filter(Boolean);
+                    }
                 } else {
                     throw new Error('fallback_leaderboard');
                 }
             } catch (e) {
                 try {
                     const gradeCode = typeof parseGradeFromClass === 'function'
-                        ? parseGradeFromClass(currentUser.className || '')
+                        ? parseGradeFromClass(targetClass || currentUser.className || '')
                         : '';
                     const lb = await callBridge({ action: 'leaderboard', grade: gradeCode });
                     if (lb && lb.ok && Array.isArray(lb.entries)) {
+                        const clsSet = {};
+                        lb.entries.forEach(function (entry) {
+                            const ec = entry && entry.className
+                                ? (typeof normalizeClassName === 'function' ? normalizeClassName(entry.className) : String(entry.className).trim().toUpperCase())
+                                : '';
+                            if (ec) clsSet[ec] = true;
+                        });
+                        availableClasses = Object.keys(clsSet).sort(function (a, b) { return a.localeCompare(b, 'en', { numeric: true }); });
                         remotePeers = lb.entries.filter(function (entry) {
                             if (!entry || !entry.nickname) return false;
                             const ec = typeof normalizeClassName === 'function'
@@ -10063,7 +10083,8 @@
 
             const mergedByNick = {};
             const ordered = [];
-            remotePeers.concat(collectLocalClassmatesForRanch(currentUser)).forEach(function (p) {
+            const localPeers = isOwnClass ? collectLocalClassmatesForRanch(currentUser) : [];
+            remotePeers.concat(localPeers).forEach(function (p) {
                 if (!p || !p.nickname) return;
                 const nk = String(p.nickname).trim().toLowerCase();
                 if (!nk || nk === selfNick || nk === 'mr to' || nk === 'yin') return;
@@ -10094,18 +10115,28 @@
                 ordered.push(cleanPeer);
             });
 
-            const finalPeers = ordered.slice(0, 24);
-            const classCoop = window.RanchBridge.aggregateClassCoop(
-                currentUser.className || ('小' + window.RanchBridge.gradeNumberFromClass(currentUser.className)),
-                currentUser,
-                finalPeers
-            );
+            if (ownClass && availableClasses.indexOf(ownClass) === -1) {
+                availableClasses.push(ownClass);
+                availableClasses.sort(function (a, b) { return a.localeCompare(b, 'en', { numeric: true }); });
+            }
+
+            const finalPeers = ordered.slice(0, 30);
+            const payload = {
+                type: 'ranch:classUpdate',
+                classmates: finalPeers,
+                selectedClass: targetClass,
+                ownClass: ownClass,
+                availableClasses: availableClasses
+            };
+            if (isOwnClass) {
+                payload.classCoop = window.RanchBridge.aggregateClassCoop(
+                    currentUser.className || ('小' + window.RanchBridge.gradeNumberFromClass(currentUser.className)),
+                    currentUser,
+                    finalPeers
+                );
+            }
             try {
-                ranchFrame.contentWindow.postMessage({
-                    type: 'ranch:classUpdate',
-                    classmates: finalPeers,
-                    classCoop: classCoop
-                }, '*');
+                ranchFrame.contentWindow.postMessage(payload, '*');
             } catch (e3) {}
         }
 
@@ -10125,7 +10156,7 @@
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.type !== 'ranch:ready' && msg.type !== 'ranch:sync' && msg.type !== 'ranch:close' && msg.type !== 'ranch:reload' && msg.type !== 'ranch:visitInteract' && msg.type !== 'ranch:openDesert') return;
+                if (msg.type !== 'ranch:ready' && !['ranch:sync', 'ranch:close', 'ranch:reload', 'ranch:visitInteract', 'ranch:openDesert', 'ranch:requestClass'].includes(msg.type)) return;
                 const rf = document.getElementById('ranch-frame');
                 if (!rf || !rf.contentWindow) return;
                 if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
@@ -10148,6 +10179,11 @@
                 if (msg.type === 'ranch:openDesert') {
                     ranchReturnView = 'home';
                     switchView('desert');
+                    return;
+                }
+                if (msg.type === 'ranch:requestClass') {
+                    const reqCls = String(msg.className || '').trim().slice(0, 16);
+                    fetchRanchClassPeersAsync(rf, reqCls);
                     return;
                 }
                 if (msg.type === 'ranch:visitInteract') {

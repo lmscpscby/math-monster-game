@@ -699,6 +699,31 @@ assert(mergedProf.ranchState && mergedProf.ranchState.unlockedOutfits.includes(2
     gsPrev.decor.placed[1].id === 'statue' && gsPrev.decor.placed[1].x === 75.2 && gsPrev.decor.placed[1].y === 76.2,
     'sheets-bridge-Code.gs publicRanchPreviewFromProfile_ outputs sanitized decor.placed'
   );
+
+  // 5) Cross-class visiting & 14 safe preset messages (Wave 2 — Option 2A)
+  assert(RBFree.STICKER_IDS.length === 14 && RBFree.STICKER_IDS.includes('cross_visit') && RBFree.STICKER_IDS.includes('math_cheer'), 'RanchBridge exposes all 14 safe preset message sticker IDs');
+  assert(Array.isArray(gsBox.RANCH_STICKERS_GS_) && gsBox.RANCH_STICKERS_GS_.length === 14 && gsBox.RANCH_STICKERS_GS_.includes('cross_visit'), 'sheets-bridge-Code.gs RANCH_STICKERS_GS_ matches 14 preset IDs');
+  const mockSheetRows = [
+    ['鍵', '雜湊', '名', 'JSON', '更新'],
+    ['u1', 'h', '小明', JSON.stringify({ nickname: '小明', className: '4A', rankScore: 200 }), '2026-12-17'],
+    ['u2', 'h', '小美', JSON.stringify({ nickname: '小美', className: '5B', rankScore: 300 }), '2026-12-17'],
+    ['u3', 'h', '小強', JSON.stringify({ nickname: '小強', className: '5B', rankScore: 150 }), '2026-12-17']
+  ];
+  const board5B = gsBox.computeRanchClassBoard_(mockSheetRows, '5B', new Date());
+  assert(board5B.classmates.length === 2 && board5B.classmates[0].nickname === '小美', 'computeRanchClassBoard_ filters classmates to requested cross-class 5B');
+  assert(Array.isArray(board5B.availableClasses) && board5B.availableClasses.join(',') === '4A,5B', 'computeRanchClassBoard_ returns sorted availableClasses across school');
+  const crossProfile = { nickname: '小美', className: '5B', ranchState: { likesCount: 0, guestbook: [] } };
+  const crossRes = gsBox.applyRanchVisitInteraction_(crossProfile, {
+    fromNickname: '小明',
+    fromClassName: '4A',
+    kind: 'sticker',
+    stickerId: 'cross_visit'
+  }, new Date());
+  assert(crossRes.ok && crossRes.likesCount === 1 && crossRes.guestbook[0].stickerId === 'cross_visit' && crossRes.guestbook[0].className === '4A', 'applyRanchVisitInteraction_ records cross-class sticker with visitor className');
+  const ranchHtmlCross = fsAPlus.readFileSync(pathAPlus.join(__dirname, '..', 'ranch', 'index.html'), 'utf8');
+  const mainHtmlCross = fsAPlus.readFileSync(pathAPlus.join(__dirname, '..', 'index.html'), 'utf8');
+  assert(ranchHtmlCross.includes('id="plazaClassSelect"') && ranchHtmlCross.includes('requestPlazaClass'), 'ranch/index.html renders cross-class selector and requestPlazaClass');
+  assert(mainHtmlCross.includes("'ranch:requestClass'"), 'index.html allowlists ranch:requestClass message');
 })();
 
 console.log('\nALL STEP 3 + PHASE A+B + FREE-PLACEMENT CHECKS PASSED!');

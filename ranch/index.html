@@ -2128,6 +2128,34 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .plaza-class-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: #FFF7E4;
+      border: 1.5px solid #D3A356;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #5B381B;
+    }
+    .plaza-class-select {
+      min-height: 38px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #B58742;
+      background: #FFFDF7;
+      color: #3E2716;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
     }
     .host-entity {
       height: 13.8%;
@@ -2476,11 +2504,11 @@
         <button class="wood-btn" id="btnVisitPick" type="button">🍎 採分享果 (+15金)</button>
         <div class="dock-group" data-dock="stickers">
           <button class="dock-trigger" id="dockStickerTrigger" data-dock-toggle="stickers" type="button" aria-expanded="false">
-            <span>💌 送讚貼紙</span>
+            <span>💌 留言貼紙</span>
             <span class="dock-caret">▲</span>
           </button>
-          <div class="dock-popover" role="menu" aria-label="預設鼓勵貼紙">
-            <div class="dock-popover-hint">點選預設貼紙送到同學牧場信箱</div>
+          <div class="dock-popover" role="menu" aria-label="預設鼓勵留言貼紙">
+            <div class="dock-popover-hint">點選安全預設留言送到同學牧場信箱</div>
             <div class="visit-sticker-grid" id="visitStickerList"></div>
           </div>
         </div>
@@ -2939,12 +2967,20 @@
       ];
 
       const STICKER_DEFS = [
-        { id: 'pretty',   emoji: '👍', label: '👍 好靚嘅牧場！' },
-        { id: 'watered',  emoji: '💧', label: '💧 幫你淋咗水啦！' },
-        { id: 'cool_pet', emoji: '🐉', label: '🐉 你隻神獸好型！' },
-        { id: 'coop',     emoji: '🏆', label: '🏆 一齊衝全班目標！' },
-        { id: 'harvest',  emoji: '🌾', label: '🌾 祝你大豐收！' },
-        { id: 'thanks',   emoji: '🍎', label: '🍎 多謝分享果實！' }
+        { id: 'pretty',       emoji: '👍', label: '👍 好靚嘅牧場！' },
+        { id: 'cross_visit',  emoji: '👋', label: '👋 跨班嚟探你玩！' },
+        { id: 'watered',      emoji: '💧', label: '💧 幫你淋咗水啦！' },
+        { id: 'cool_pet',     emoji: '🐉', label: '🐉 你隻神獸好型！' },
+        { id: 'nice_decor',   emoji: '🏡', label: '🏡 牧場佈置好有心思！' },
+        { id: 'math_cheer',   emoji: '📚', label: '📚 一齊加油刷數學題！' },
+        { id: 'come_visit',   emoji: '🌱', label: '🌱 得閒嚟我班牧場玩！' },
+        { id: 'super_strong', emoji: '⚡', label: '⚡ 你啲精靈好勁呀！' },
+        { id: 'coop',         emoji: '🏆', label: '🏆 一齊衝全班目標！' },
+        { id: 'harvest',      emoji: '🌾', label: '🌾 祝你大豐收！' },
+        { id: 'thanks',       emoji: '🍎', label: '🍎 多謝分享果實！' },
+        { id: 'good_luck',    emoji: '🍀', label: '🍀 祝你抽中 SSR 神獸！' },
+        { id: 'holiday',      emoji: '🎄', label: '🎄 祝你節日快樂！' },
+        { id: 'friends',      emoji: '🤝', label: '🤝 交個朋友一齊進步！' }
       ];
 
       const DEMO_SIMULATED_PEERS = [
@@ -3875,6 +3911,10 @@
       let isDemoMode = false;
       let playerProfile = { nickname: '冒險者', school: '', className: '', rankScore: 0, honorStreak: 0 };
       let classPeers = !isEmbedded ? cloneDemoPeers() : [];
+      let availableClasses = !isEmbedded ? ['4A', '5B'] : [];
+      let ownClassName = '';
+      let selectedPlazaClass = '';
+      let plazaLoading = false;
       let classCoopState = null;
       let baseCoopSnapshot = { harvests: 0, dews: 0, waters: 0 };
       let visitingPeer = null;
@@ -4065,6 +4105,16 @@
           if (Array.isArray(msg.classmates) && msg.classmates.length) classPeers = msg.classmates;
           else if (isDemoMode) classPeers = cloneDemoPeers();
           else classPeers = [];
+          ownClassName = String((playerProfile && playerProfile.className) || '').trim().toUpperCase();
+          selectedPlazaClass = ownClassName;
+          if (Array.isArray(msg.availableClasses) && msg.availableClasses.length) {
+            availableClasses = msg.availableClasses.slice();
+          } else if (isDemoMode) {
+            availableClasses = ['4A', '5B'];
+          } else if (ownClassName) {
+            availableClasses = [ownClassName];
+          }
+          plazaLoading = false;
           if (isDemoMode && !state.guestbook.length) {
             state.likesCount = Math.max(state.likesCount, 12);
             state.guestbook = defaultDemoGuestbook();
@@ -4082,8 +4132,14 @@
           return;
         }
         if (msg.type === 'ranch:classUpdate') {
+          plazaLoading = false;
           if (Array.isArray(msg.classmates) && (msg.classmates.length || !isDemoMode)) classPeers = msg.classmates;
           else if (isDemoMode && !classPeers.length) classPeers = cloneDemoPeers();
+          if (typeof msg.ownClass === 'string' && msg.ownClass.trim()) ownClassName = msg.ownClass.trim().toUpperCase();
+          if (typeof msg.selectedClass === 'string') selectedPlazaClass = msg.selectedClass.trim().toUpperCase();
+          if (Array.isArray(msg.availableClasses) && msg.availableClasses.length) {
+            availableClasses = msg.availableClasses.slice();
+          }
           if (visitingPeer) {
             const refreshed = classPeers.find(p => p && p.nickname === visitingPeer.nickname);
             if (refreshed) visitingPeer = refreshed;
@@ -7556,12 +7612,35 @@
               enterVisitRanch(match);
             } else {
               mailboxModal.classList.remove('open');
-              renderFriendsModal();
+              plazaTab = 'visit';
+              const entryClass = String(entry.className || '').trim().toUpperCase();
+              if (entryClass && entryClass !== selectedPlazaClass) {
+                requestPlazaClass(entryClass);
+              } else {
+                renderFriendsModal();
+              }
               friendsModal.classList.add('open');
-              showToast(`喺班級廣場搵唔到【${entry.from}】，可以先探訪其他同班夥伴！`);
+              showToast(entryClass
+                ? `正在為你切換去【${entryClass}】搵【${entry.from}】嘅牧場～`
+                : `喺班級廣場搵唔到【${entry.from}】，可以先探訪其他同學！`);
             }
           });
         });
+      }
+
+      function requestPlazaClass(targetCls) {
+        const cleanCls = String(targetCls || '').trim().toUpperCase();
+        selectedPlazaClass = cleanCls;
+        if (isEmbedded && !isDemoMode) {
+          plazaLoading = true;
+          renderFriendsModal();
+          try {
+            window.parent.postMessage({ type: 'ranch:requestClass', className: cleanCls }, '*');
+          } catch {}
+        } else {
+          plazaLoading = false;
+          renderFriendsModal();
+        }
       }
 
       function openMailboxModal() {
@@ -7641,17 +7720,63 @@
           return;
         }
 
+        const ownCls = ownClassName || String((playerProfile && playerProfile.className) || '').trim().toUpperCase();
+        const activeCls = selectedPlazaClass || ownCls;
+        const classOpts = Array.from(new Set(
+          (Array.isArray(availableClasses) ? availableClasses : [])
+            .concat(ownCls ? [ownCls] : [])
+            .concat(activeCls ? [activeCls] : [])
+            .filter(Boolean)
+        )).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+
+        const selectorBarHtml = classOpts.length > 0 ? `
+          <div class="plaza-class-bar">
+            <span>🏫 跨班拜訪與留言：</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;">
+              <select id="plazaClassSelect" class="plaza-class-select" aria-label="選擇要拜訪的班別">
+                ${classOpts.map(cls => {
+                  const tag = (ownCls && cls === ownCls) ? `${cls}（本班）` : `${cls} 班`;
+                  return `<option value="${escapeHtmlLocal(cls)}" ${cls === activeCls ? 'selected' : ''}>${escapeHtmlLocal(tag)}</option>`;
+                }).join('')}
+              </select>
+            </label>
+          </div>
+        ` : '';
+
+        const bindClassSelect = () => {
+          const sel = document.getElementById('plazaClassSelect');
+          if (sel) {
+            sel.addEventListener('change', () => {
+              requestPlazaClass(sel.value);
+            });
+          }
+        };
+
+        if (plazaLoading) {
+          body.innerHTML = `
+            ${selectorBarHtml}
+            <div style="padding:20px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;font-weight:700;">
+              ⏳ 正在載入【${escapeHtmlLocal(activeCls || '所選班別')}】嘅同學牧場名單⋯⋯
+            </div>
+          `;
+          bindClassSelect();
+          return;
+        }
+
         const peers = getActivePeers();
         const watered = state.daily.wateredFriends || [];
         const remainWater = Math.max(0, MAX_DAILY_FRIEND_WATER - watered.length);
+        const isOtherClass = Boolean(ownCls && activeCls && activeCls !== ownCls);
 
         if (!peers.length) {
           body.innerHTML = `
+            ${selectorBarHtml}
             <div style="padding:18px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;line-height:1.6;">
-              🌱 暫時未有同班同學牧場資料～<br />
-              只要登入正式帳戶並填好<strong>班別</strong>（例如 4A / 5B），就可以行入同學牧場幫淋水（每次獲 +15 金幣）、採「🎁 分享果」同送讚貼紙！
+              🌱 【${escapeHtmlLocal(activeCls || '目前班別')}】暫時未有其他同學牧場資料～<br />
+              可以喺上方切換其他班別跨班拜訪，或登入正式帳戶填好<strong>班別</strong>（例如 4A / 5B）行入同學牧場幫淋水、採「🎁 分享果」同送留言貼紙！
             </div>
           `;
+          bindClassSelect();
           return;
         }
 
@@ -7678,7 +7803,7 @@
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="visit-green-btn" data-visit-idx="${idx}" style="min-height:36px;">🏡 拜訪牧場</button>
+                <button type="button" class="visit-green-btn" data-visit-idx="${idx}" style="min-height:36px;">🏡 拜訪留言</button>
                 <button type="button" class="wood-btn" data-water-idx="${idx}" style="min-height:36px;" ${already || remainWater <= 0 ? 'disabled' : ''}>
                   ${already ? '✓ 已淋水' : '💧 幫淋水 (+15金)'}
                 </button>
@@ -7688,13 +7813,15 @@
         }).join('');
 
         body.innerHTML = `
+          ${selectorBarHtml}
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6E4427;flex-wrap:wrap;">
-            <span>🤝 同班夥伴牧場（${peers.length} 位 · 點「拜訪牧場」實景散步）</span>
+            <span>🤝 ${isOtherClass ? `跨班探訪【${escapeHtmlLocal(activeCls)}】` : '同班夥伴牧場'}（${peers.length} 位 · 點「拜訪留言」實景散步並寄留言貼紙）</span>
             <span>💧 今日幫同學淋水：<strong>${remainWater} / ${MAX_DAILY_FRIEND_WATER}</strong> 次</span>
           </div>
           <div class="friends-list">${cardsHtml}</div>
         `;
 
+        bindClassSelect();
         body.querySelectorAll('[data-visit-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
             const p = peers[Number(btn.dataset.visitIdx)];

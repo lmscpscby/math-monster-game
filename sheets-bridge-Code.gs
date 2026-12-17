@@ -731,7 +731,10 @@ var RANCH_PROP_DEFAULTS_GS_ = {
   doghouse: { x: 56.5, y: 68.5 },
   statue: { x: 56.0, y: 58.0 }
 };
-var RANCH_STICKERS_GS_ = ['pretty', 'watered', 'cool_pet', 'coop', 'harvest', 'thanks'];
+var RANCH_STICKERS_GS_ = [
+  'pretty', 'watered', 'cool_pet', 'coop', 'harvest', 'thanks',
+  'cross_visit', 'math_cheer', 'nice_decor', 'come_visit', 'super_strong', 'holiday', 'good_luck', 'friends'
+];
 var RANCH_WATER_MULT_GS_ = { 1: 1.25, 2: 1.35, 3: 1.5 };
 var RANCH_CROP_HOURS_GS_ = { wheat: 18, berry: 20, herb: 24 };
 
@@ -2062,6 +2065,7 @@ function computeRanchClassBoard_(values, classFilter, now) {
   var targetClass = classFilter ? normalizeClassName(classFilter) : '';
   var wk = ranchWeekKeyHK_(now || new Date());
   var classmates = [];
+  var classSet = {};
   var coopHarvests = 0;
   var coopDews = 0;
   var coopWaters = 0;
@@ -2074,6 +2078,7 @@ function computeRanchClassBoard_(values, classFilter, now) {
     if (isAdminProfile(profileObj, key)) continue;
     var entry = publicEntryFromProfile(rows[i][2], rows[i][3], rows[i][4]);
     var normClass = normalizeClassName(entry.className);
+    if (normClass) classSet[normClass] = true;
     if (targetClass && normClass !== targetClass) continue;
     var rp = entry.ranchPreview || publicRanchPreviewFromProfile_(profileObj, wk);
     var cw = (rp && rp.coopWeek && rp.coopWeek.weekKey === wk) ? rp.coopWeek : { harvests: 0, dews: 0, waters: 0 };
@@ -2088,6 +2093,9 @@ function computeRanchClassBoard_(values, classFilter, now) {
       ranchPreview: rp
     });
   }
+  var availableClasses = Object.keys(classSet).sort(function (a, b) {
+    return a.localeCompare(b, 'en', { numeric: true });
+  });
   classmates.sort(function (a, b) {
     if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
     return String(a.nickname).localeCompare(String(b.nickname), 'zh');
@@ -2103,7 +2111,8 @@ function computeRanchClassBoard_(values, classFilter, now) {
     totalActions: coopHarvests + coopDews * 2 + coopWaters,
     memberCount: classmates.length,
     tiers: [10, 25, 50],
-    classmates: classmates
+    classmates: classmates,
+    availableClasses: availableClasses
   };
 }
 
@@ -2118,6 +2127,7 @@ function ranchClassBoardList(data) {
     className: board.className,
     weekKey: board.weekKey,
     classmates: board.classmates,
+    availableClasses: board.availableClasses || [],
     classCoop: {
       className: board.className,
       weekKey: board.weekKey,
