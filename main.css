@@ -108,6 +108,84 @@ body {
     width: 4.5rem;
     height: 4.5rem;
 }
+/* 圖鑑卡片大圖模式：角色畫框滿闊 1:1，左上疊加屬性＋稀有度，右上疊加等級 */
+.codex-art-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 1rem;
+    overflow: hidden;
+    cursor: pointer;
+    background: rgba(15, 23, 42, 0.55);
+    box-shadow: 0 4px 12px rgba(42, 24, 8, 0.22);
+}
+.codex-art-stage > .monster-art,
+.codex-art-stage > img.monster-art,
+.codex-art-stage > video.monster-art {
+    width: 100%;
+    height: 100%;
+    border-radius: 1rem;
+}
+.codex-art-stage__tl {
+    position: absolute;
+    top: 0.45rem;
+    left: 0.45rem;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.28rem;
+    pointer-events: none;
+}
+.codex-art-stage__tl .rarity-badge {
+    margin: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.codex-art-stage__elem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.9rem;
+    padding: 0.16rem 0.5rem;
+    border-radius: 0.45rem;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.25;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.codex-art-stage__tr {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    z-index: 3;
+    pointer-events: none;
+}
+.codex-card--s1 .codex-art-stage__tr {
+    top: auto;
+    bottom: 0.45rem;
+}
+.codex-art-stage__lv {
+    display: inline-block;
+    padding: 0.16rem 0.55rem;
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fff3c4;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.codex-card__title {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 900;
+    text-align: center;
+    color: #2e1d10;
+    cursor: pointer;
+    line-height: 1.3;
+}
 /* 圖鑑分頁：四個木牌按鈕要留喺標題列入面，窄屏先換行，字唔好撞框。 */
 .codex-toolbar {
     flex-wrap: wrap;
