@@ -30,6 +30,7 @@
         #view-monsters.hidden,
         #view-pvp.hidden,
         #view-ranch.hidden,
+        #view-sanguo.hidden,
         #view-grade-boards.hidden,
         #view-gacha.hidden,
         #view-adventure.hidden,
@@ -599,7 +600,7 @@
                             <span class="island-hotspot__plate-label">神獸抽蛋</span>
                         </span>
                     </button>
-                    <button type="button" class="island-hotspot island-hotspot--cloudrealm" onclick="switchView('pvp')" aria-label="雲霄決鬥場，1v1 怪獸對戰">
+                    <button type="button" class="island-hotspot island-hotspot--cloudrealm" onclick="switchView('sanguo')" aria-label="雲霄決鬥場，三國卡牌演武場">
                         <span class="island-hotspot__bob">
                             <img src="assets/bg/ui-scroll-plate-blank-178.png?v=f22a2191" alt="">
                             <span class="island-hotspot__plate-label">雲霄決鬥場</span>
@@ -2928,6 +2929,10 @@
             <iframe id="ranch-frame" title="小小休憩區 · 星靈像素牧場" class="w-full block rounded-[14px] border-[3px] border-[#8d5a28] bg-[#2a1810] shadow-[0_14px_34px_rgba(32,18,6,0.28)]" style="height: 100%; min-height: 480px;"></iframe>
         </section>
 
+        <section id="view-sanguo" class="hidden w-full" aria-label="雲霄決鬥場 · 三國演武場">
+            <iframe id="sanguo-frame" title="雲霄決鬥場 · 三國演武場" allow="autoplay" class="w-full block rounded-[14px] border-[3px] border-[#8d5a28] bg-[#181514] shadow-[0_14px_34px_rgba(32,18,6,0.28)]" style="height: 100%; min-height: 540px;"></iframe>
+        </section>
+
     </main>
 
     <!-- Adventure tower result: stars, gold, EXP. Parchment frame, not the prototype panel. -->
@@ -4166,6 +4171,96 @@
             if (!n) return '';
             return [n.lv, n.exp, n.gold, n.hp, n.mp, n.potHp, n.potMp, n.wpnLv, n.armLv, n.gender || '', n.teamHp ? JSON.stringify(n.teamHp) : ''].join(':');
         }
+
+        var SANGUO_GENERAL_IDS = [
+            'god_liubei', 'god_caocao', 'god_sunquan',
+            'liubei', 'guanyu', 'zhugeliang', 'machao', 'masu', 'liushan',
+            'caocao', 'xiahoudun', 'guojia', 'simayi', 'simazhao', 'caoren', 'xiahouyuan', 'caoxiu',
+            'sunquan', 'zhouyu', 'sunshangxiang', 'luxun',
+            'lvbu', 'diaochan', 'zhangjiao', 'yuanshao', 'menghuo', 'zhangren', 'zhangxiu', 'tadun', 'yanbaihu', 'huangzu', 'hj_leader'
+        ];
+        var SANGUO_SSR_IDS = ['god_liubei', 'god_caocao', 'god_sunquan'];
+        var SANGUO_SSR_BY_ROUTE = { '蜀': 'god_liubei', '魏': 'god_caocao', '吳': 'god_sunquan' };
+
+        function normalizeSanguoState(raw) {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+            var meritNum = Number(raw.merit);
+            var merit = isFinite(meritNum) ? Math.max(0, Math.min(999999, Math.floor(meritNum))) : 200;
+            var campaign = { '蜀': 1, '魏': 1, '吳': 1 };
+            if (raw.campaign && typeof raw.campaign === 'object' && !Array.isArray(raw.campaign)) {
+                ['蜀', '魏', '吳'].forEach(function (r) {
+                    var st = Math.floor(Number(raw.campaign[r]) || 1);
+                    campaign[r] = Math.max(1, Math.min(11, st));
+                });
+            }
+            var levels = {};
+            if (raw.levels && typeof raw.levels === 'object' && !Array.isArray(raw.levels)) {
+                SANGUO_GENERAL_IDS.forEach(function (id) {
+                    if (!Object.prototype.hasOwnProperty.call(raw.levels, id)) return;
+                    var lv = Math.floor(Number(raw.levels[id]) || 1);
+                    if (lv > 1) levels[id] = Math.max(2, Math.min(40, lv));
+                });
+            }
+            var unlockedSSR = {};
+            if (raw.unlockedSSR && typeof raw.unlockedSSR === 'object' && !Array.isArray(raw.unlockedSSR)) {
+                SANGUO_SSR_IDS.forEach(function (id) {
+                    if (raw.unlockedSSR[id]) unlockedSSR[id] = true;
+                });
+            }
+            ['蜀', '魏', '吳'].forEach(function (r) {
+                if (campaign[r] > 10) unlockedSSR[SANGUO_SSR_BY_ROUTE[r]] = true;
+            });
+            return {
+                merit: merit,
+                levels: levels,
+                campaign: campaign,
+                unlockedSSR: unlockedSSR,
+                uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
+            };
+        }
+
+        function mergeSanguoState(localRaw, cloudRaw, localNewer) {
+            var l = normalizeSanguoState(localRaw);
+            var c = normalizeSanguoState(cloudRaw);
+            if (!l && !c) return null;
+            if (!l) return c;
+            if (!c) return l;
+            var primary = (l.uAt !== c.uAt) ? (l.uAt > c.uAt ? l : c) : (localNewer ? l : c);
+            var campaign = {
+                '蜀': Math.max(l.campaign['蜀'], c.campaign['蜀']),
+                '魏': Math.max(l.campaign['魏'], c.campaign['魏']),
+                '吳': Math.max(l.campaign['吳'], c.campaign['吳'])
+            };
+            var levels = {};
+            SANGUO_GENERAL_IDS.forEach(function (id) {
+                var lv = Math.max(l.levels[id] || 1, c.levels[id] || 1);
+                if (lv > 1) levels[id] = Math.min(40, lv);
+            });
+            var unlockedSSR = {};
+            SANGUO_SSR_IDS.forEach(function (id) {
+                if ((l.unlockedSSR && l.unlockedSSR[id]) || (c.unlockedSSR && c.unlockedSSR[id])) {
+                    unlockedSSR[id] = true;
+                }
+            });
+            ['蜀', '魏', '吳'].forEach(function (r) {
+                if (campaign[r] > 10) unlockedSSR[SANGUO_SSR_BY_ROUTE[r]] = true;
+            });
+            return normalizeSanguoState({
+                merit: primary.merit,
+                levels: levels,
+                campaign: campaign,
+                unlockedSSR: unlockedSSR,
+                uAt: Math.max(l.uAt, c.uAt)
+            });
+        }
+
+        function sanguoStateFingerprint(p) {
+            var n = normalizeSanguoState(p && p.sanguoState);
+            if (!n) return '';
+            var lvKeys = Object.keys(n.levels).sort().map(function (k) { return k + ':' + n.levels[k]; }).join(',');
+            var ssrKeys = Object.keys(n.unlockedSSR).sort().join(',');
+            return [n.merit, n.campaign['蜀'], n.campaign['魏'], n.campaign['吳'], lvKeys, ssrKeys].join('|');
+        }
         var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
         var dailyMissionsServerManaged = false;
         var DAILY_MISSION_DEFS = [
@@ -5180,6 +5275,10 @@
                 if (cloud.xmasLogin2026 || local.xmasLogin2026) {
                     baseCloud.xmasLogin2026 = mergeXmasLogin2026(local.xmasLogin2026, cloud.xmasLogin2026);
                 }
+                if (cloud.sanguoState || local.sanguoState) {
+                    var prefSanguo = mergeSanguoState(local.sanguoState, cloud.sanguoState, false);
+                    if (prefSanguo) baseCloud.sanguoState = prefSanguo;
+                }
                 var prefCloudDeck = mergeBattleDeck(local, cloud, false, baseCloud.ownedMonsters);
                 if (prefCloudDeck.length || Object.prototype.hasOwnProperty.call(cloud, 'battleDeck') || Object.prototype.hasOwnProperty.call(local, 'battleDeck')) {
                     baseCloud.battleDeck = prefCloudDeck;
@@ -5302,6 +5401,10 @@
             if (local.xmasLogin2026 || cloud.xmasLogin2026) {
                 base.xmasLogin2026 = mergeXmasLogin2026(local.xmasLogin2026, cloud.xmasLogin2026);
             }
+            if (local.sanguoState || cloud.sanguoState) {
+                var mergedSanguo = mergeSanguoState(local.sanguoState, cloud.sanguoState, localNewer);
+                if (mergedSanguo) base.sanguoState = mergedSanguo;
+            }
             stampUpdatedAt(base);
             return base;
         }
@@ -5390,6 +5493,7 @@
             if (rpgDailyFingerprint(a) !== rpgDailyFingerprint(b)) return true;
             if (rpgStateFingerprint(a) !== rpgStateFingerprint(b)) return true;
             if (xmasLogin2026Fingerprint(a) !== xmasLogin2026Fingerprint(b)) return true;
+            if (sanguoStateFingerprint(a) !== sanguoStateFingerprint(b)) return true;
             return false;
         }
 
@@ -5432,6 +5536,10 @@
             }
             if (user.xmasLogin2026 && typeof user.xmasLogin2026 === 'object') {
                 p.xmasLogin2026 = normalizeXmasLogin2026(user.xmasLogin2026);
+            }
+            if (user.sanguoState && typeof user.sanguoState === 'object') {
+                var normSanguo = normalizeSanguoState(user.sanguoState);
+                if (normSanguo) p.sanguoState = normSanguo;
             }
             return p;
         }
@@ -10401,6 +10509,77 @@
             });
         }
 
+        let sanguoInitSentForFrame = false;
+
+        function sendSanguoInitToFrame(sanguoFrame) {
+            if (!sanguoFrame || !sanguoFrame.contentWindow || !currentUser) return;
+            try {
+                const inDemo = Boolean(typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode);
+                const gradeCode = typeof parseGradeFromClass === 'function'
+                    ? parseGradeFromClass(currentUser.className || currentUser.class || '')
+                    : 'G4';
+                const accKey = String((typeof activeUserKey === 'string' && activeUserKey) || currentUser.nickname || '').trim();
+                const savedSanguo = inDemo ? null : normalizeSanguoState(currentUser.sanguoState);
+                sanguoFrame.contentWindow.postMessage({
+                    type: 'sanguo:init',
+                    version: '3b',
+                    accountKey: accKey,
+                    grade: gradeCode,
+                    isAdmin: Boolean(currentUser.isAdmin === true),
+                    isDemoMode: inDemo,
+                    sanguoState: savedSanguo
+                }, '*');
+                sanguoInitSentForFrame = true;
+            } catch (e) {}
+        }
+
+        function handleSanguoSyncState(rawState, adminReset) {
+            if (!currentUser || (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode)) return false;
+            const clean = normalizeSanguoState(rawState);
+            if (!clean) return false;
+            const prevFp = sanguoStateFingerprint(currentUser);
+            const allowReset = Boolean(adminReset && currentUser.isAdmin === true);
+            const next = allowReset ? clean : mergeSanguoState(currentUser.sanguoState, clean, true);
+            if (!next) return false;
+            currentUser.sanguoState = next;
+            if (sanguoStateFingerprint({ sanguoState: next }) !== prevFp || allowReset) {
+                try { saveCurrentUser(); } catch (e) {}
+                try { if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); } catch (e) {}
+                return true;
+            }
+            return false;
+        }
+
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('message', function (ev) {
+                const msg = ev && ev.data;
+                if (!msg || typeof msg !== 'object') return;
+                if (!['sanguo:ready', 'sanguo:close', 'sanguo:sync', 'sanguo:quizCorrect'].includes(msg.type)) return;
+                const sf = document.getElementById('sanguo-frame');
+                if (!sf || !sf.contentWindow) return;
+                if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
+                const isBrowserMsg = (typeof ev.origin === 'string') || (typeof MessageEvent !== 'undefined' && ev instanceof MessageEvent);
+                if (isBrowserMsg ? (ev.source !== sf.contentWindow) : (ev.source && ev.source !== sf.contentWindow)) return;
+                if (msg.type === 'sanguo:ready') {
+                    sendSanguoInitToFrame(sf);
+                    return;
+                }
+                if (msg.type === 'sanguo:close') {
+                    switchView('home');
+                    return;
+                }
+                if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) return;
+                if (msg.type === 'sanguo:quizCorrect') {
+                    try { noteDailyMission('correct', 1); } catch (e) {}
+                    return;
+                }
+                if (msg.type === 'sanguo:sync') {
+                    handleSanguoSyncState(msg.sanguoState, Boolean(msg.adminReset));
+                    return;
+                }
+            });
+        }
+
         function switchView(viewName) {
             if (!currentUser) {
                 showAuthOverlay();
@@ -10410,7 +10589,7 @@
             if (viewName === 'grade-boards' && !currentUser.isAdmin) viewName = 'home';
             if (viewName === 'class-progress' && !currentUser.isAdmin) viewName = 'home';
 
-            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'class-progress', 'desert', 'ranch'];
+            const views = ['home', 'missions', 'shop', 'gacha', 'monsters', 'adventure', 'training', 'battle', 'ranked', 'pvp', 'temple', 'temple-star', 'temple-shanhai', 'grade-boards', 'class-progress', 'desert', 'ranch', 'sanguo'];
             const enteringTemple = viewName === 'temple' || viewName === 'temple-star' || viewName === 'temple-shanhai';
             const templeWasOpen = document.body.classList.contains('temple-open');
             const battleWasOpen = document.body.classList.contains('battle-open');
@@ -10432,6 +10611,7 @@
             document.body.classList.toggle('battle-open', viewName === 'battle');
             document.body.classList.toggle('gacha-open', viewName === 'gacha');
             document.body.classList.toggle('ranch-open', viewName === 'ranch');
+            document.body.classList.toggle('sanguo-open', viewName === 'sanguo');
             document.body.classList.toggle('temple-open', enteringTemple);
             document.body.classList.toggle('temple-hall', viewName === 'temple');
             document.body.classList.toggle('temple-read', viewName === 'temple-star' || viewName === 'temple-shanhai');
@@ -10516,6 +10696,26 @@
                     ranchInitSentForFrame = false;
                     ranchFrame.removeAttribute('data-loaded');
                     ranchFrame.src = 'about:blank';
+                }
+            }
+            const sanguoFrame = document.getElementById('sanguo-frame');
+            if (sanguoFrame) {
+                if (viewName === 'sanguo') {
+                    if (!sanguoFrame.getAttribute('data-loaded')) {
+                        sanguoInitSentForFrame = false;
+                        sanguoFrame.setAttribute('data-loaded', '1');
+                        sanguoFrame.src = 'sanguo/index.html?v=1.0';
+                        sanguoFrame.onload = function () {
+                            if (!sanguoInitSentForFrame) sendSanguoInitToFrame(sanguoFrame);
+                            try { sanguoFrame.contentWindow && sanguoFrame.contentWindow.focus(); } catch (e) {}
+                        };
+                    } else {
+                        sendSanguoInitToFrame(sanguoFrame);
+                    }
+                } else if (sanguoFrame.getAttribute('data-loaded')) {
+                    sanguoInitSentForFrame = false;
+                    sanguoFrame.removeAttribute('data-loaded');
+                    sanguoFrame.src = 'about:blank';
                 }
             }
             if (viewName === 'training') renderStrandsGrid();

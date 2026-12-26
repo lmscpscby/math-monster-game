@@ -188,6 +188,90 @@ function mergeRpgState_(storedRaw, incomingRaw) {
   return sanitizeRpgState_(out);
 }
 
+var SANGUO_GENERAL_IDS_GS_ = [
+  'god_liubei', 'god_caocao', 'god_sunquan',
+  'liubei', 'guanyu', 'zhugeliang', 'machao', 'masu', 'liushan',
+  'caocao', 'xiahoudun', 'guojia', 'simayi', 'simazhao', 'caoren', 'xiahouyuan', 'caoxiu',
+  'sunquan', 'zhouyu', 'sunshangxiang', 'luxun',
+  'lvbu', 'diaochan', 'zhangjiao', 'yuanshao', 'menghuo', 'zhangren', 'zhangxiu', 'tadun', 'yanbaihu', 'huangzu', 'hj_leader'
+];
+var SANGUO_SSR_IDS_GS_ = ['god_liubei', 'god_caocao', 'god_sunquan'];
+var SANGUO_SSR_BY_ROUTE_GS_ = { '蜀': 'god_liubei', '魏': 'god_caocao', '吳': 'god_sunquan' };
+var SANGUO_MAX_MERIT_DELTA_ = 5000;
+
+function sanitizeSanguoState_(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  var meritNum = Number(raw.merit);
+  var merit = isFinite(meritNum) ? Math.max(0, Math.min(999999, Math.floor(meritNum))) : 200;
+  var campaign = { '蜀': 1, '魏': 1, '吳': 1 };
+  if (raw.campaign && typeof raw.campaign === 'object' && !Array.isArray(raw.campaign)) {
+    ['蜀', '魏', '吳'].forEach(function (r) {
+      var st = Math.floor(Number(raw.campaign[r]) || 1);
+      campaign[r] = Math.max(1, Math.min(11, st));
+    });
+  }
+  var levels = {};
+  if (raw.levels && typeof raw.levels === 'object' && !Array.isArray(raw.levels)) {
+    SANGUO_GENERAL_IDS_GS_.forEach(function (id) {
+      if (!Object.prototype.hasOwnProperty.call(raw.levels, id)) return;
+      var lv = Math.floor(Number(raw.levels[id]) || 1);
+      if (lv > 1) levels[id] = Math.max(2, Math.min(40, lv));
+    });
+  }
+  var unlockedSSR = {};
+  if (raw.unlockedSSR && typeof raw.unlockedSSR === 'object' && !Array.isArray(raw.unlockedSSR)) {
+    SANGUO_SSR_IDS_GS_.forEach(function (id) {
+      if (raw.unlockedSSR[id]) unlockedSSR[id] = true;
+    });
+  }
+  ['蜀', '魏', '吳'].forEach(function (r) {
+    if (campaign[r] > 10) unlockedSSR[SANGUO_SSR_BY_ROUTE_GS_[r]] = true;
+  });
+  return {
+    merit: merit,
+    levels: levels,
+    campaign: campaign,
+    unlockedSSR: unlockedSSR,
+    uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
+  };
+}
+
+function mergeSanguoState_(storedRaw, incomingRaw) {
+  var b = sanitizeSanguoState_(storedRaw);
+  var n = sanitizeSanguoState_(incomingRaw);
+  if (!b && !n) return null;
+  if (!b) return n;
+  if (!n) return b;
+  var primary = b.uAt > n.uAt ? b : n;
+  var campaign = {
+    '蜀': Math.max(b.campaign['蜀'], n.campaign['蜀']),
+    '魏': Math.max(b.campaign['魏'], n.campaign['魏']),
+    '吳': Math.max(b.campaign['吳'], n.campaign['吳'])
+  };
+  var levels = {};
+  SANGUO_GENERAL_IDS_GS_.forEach(function (id) {
+    var lv = Math.max(b.levels[id] || 1, n.levels[id] || 1);
+    if (lv > 1) levels[id] = Math.min(40, lv);
+  });
+  var unlockedSSR = {};
+  SANGUO_SSR_IDS_GS_.forEach(function (id) {
+    if ((b.unlockedSSR && b.unlockedSSR[id]) || (n.unlockedSSR && n.unlockedSSR[id])) {
+      unlockedSSR[id] = true;
+    }
+  });
+  ['蜀', '魏', '吳'].forEach(function (r) {
+    if (campaign[r] > 10) unlockedSSR[SANGUO_SSR_BY_ROUTE_GS_[r]] = true;
+  });
+  var clampedMerit = Math.min(primary.merit, b.merit + SANGUO_MAX_MERIT_DELTA_);
+  return sanitizeSanguoState_({
+    merit: Math.max(0, clampedMerit),
+    levels: levels,
+    campaign: campaign,
+    unlockedSSR: unlockedSSR,
+    uAt: Math.max(b.uAt, n.uAt)
+  });
+}
+
 function todayHK_(now) {
   var d = now instanceof Date ? now : new Date();
   if (!isFinite(d.getTime())) d = new Date();
@@ -442,6 +526,11 @@ function accountRegisterUnlocked_(data) {
   profile.dailyMissions = sanitizeDailyMissions_(profile.dailyMissions, today, false);
   if (Object.prototype.hasOwnProperty.call(profile, 'xmasLogin2026')) {
     profile.xmasLogin2026 = sanitizeXmasLogin2026_(profile.xmasLogin2026, today);
+  }
+  if (Object.prototype.hasOwnProperty.call(profile, 'sanguoState')) {
+    var initSanguo = sanitizeSanguoState_(profile.sanguoState);
+    if (initSanguo) profile.sanguoState = initSanguo;
+    else delete profile.sanguoState;
   }
   if (isValidIsoDate_(profile.lastDailyClaimDate) && String(profile.lastDailyClaimDate) > today) {
     profile.lastDailyClaimDate = '';
@@ -1792,6 +1881,11 @@ function reconcileSavedProfileDetailed_(stored, incoming, now, accountKey) {
   }
   if (Object.prototype.hasOwnProperty.call(base, 'xmasLogin2026') || Object.prototype.hasOwnProperty.call(next, 'xmasLogin2026')) {
     next.xmasLogin2026 = mergeXmasLogin2026_(base.xmasLogin2026, next.xmasLogin2026, today);
+  }
+  if (Object.prototype.hasOwnProperty.call(base, 'sanguoState') || Object.prototype.hasOwnProperty.call(next, 'sanguoState')) {
+    var mergedSanguoState = mergeSanguoState_(base.sanguoState, next.sanguoState);
+    if (mergedSanguoState) next.sanguoState = mergedSanguoState;
+    else delete next.sanguoState;
   }
   return {
     profile: next,

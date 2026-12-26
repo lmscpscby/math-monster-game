@@ -396,8 +396,8 @@ if (cloudBtn) {
     assert(!cloudBtn[0].includes('island-hotspot--locked'), 'cloudrealm hotspot is unlocked');
     assert(!cloudBtn[0].includes('data-locked-tip'), 'cloudrealm hotspot has no locked tip');
     assert(!cloudBtn[0].includes('showIslandLockedTip'), 'cloudrealm hotspot does not use the pending tip');
-    assert(cloudBtn[0].includes("switchView('pvp')"), 'cloudrealm hotspot opens the PvP view');
-    assert(cloudBtn[0].includes('aria-label="雲霄決鬥場，1v1 怪獸對戰"'), 'cloudrealm aria uses the duel-arena name');
+    assert(cloudBtn[0].includes("switchView('sanguo')"), 'cloudrealm hotspot opens the Three Kingdoms arena (sanguo)');
+    assert(cloudBtn[0].includes('aria-label="雲霄決鬥場，三國卡牌演武場"'), 'cloudrealm aria keeps 雲霄決鬥場 name for Three Kingdoms arena');
     assert(cloudBtn[0].includes('ui-scroll-plate-blank-178.png?v=f22a2191'), 'hotspot img is the shared blank scroll');
     assert(!cloudBtn[0].includes('ui-label-cloudrealm'), 'cloudrealm no longer uses a baked or per-landmark plate');
     assert(cloudBtn[0].includes('class="island-hotspot__plate-label"') && cloudBtn[0].includes('>雲霄決鬥場<'), 'HTML label is 雲霄決鬥場');
@@ -417,7 +417,7 @@ assert(!html.includes('pvp-entry'), 'lobby pvp-entry class is gone');
 const peerCss = fs.readFileSync(path.join(root, 'pvp-peer.css'), 'utf8');
 assert(!peerCss.includes('.pvp-entry') && !peerCss.includes('#view-home .island-admin-wrap'), 'lobby button layout CSS is gone');
 const pvpOpens = html.match(/onclick="switchView\('pvp'\)"/g) || [];
-assert(pvpOpens.length === 1 && cloudBtn && cloudBtn[0].includes("switchView('pvp')"), 'map hotspot is the only control that opens PvP');
+assert(pvpOpens.length === 0 && html.includes('id="view-pvp"'), 'legacy #view-pvp is archived intact while cloudrealm opens sanguo');
 const homeHtml = html.slice(html.indexOf('id="view-home"'), html.indexOf('id="view-pvp"'));
 const homeNameHits = homeHtml.match(/雲霄決鬥場/g) || [];
 assert(homeNameHits.length === 2, 'lobby shows 雲霄決鬥場 only on the plate label and its aria-label, got ' + homeNameHits.length);
@@ -472,7 +472,7 @@ const islandLinks = {
     arena: "switchView('ranked')",
     training: "enterTraining()",
     gacha: "switchView('gacha')",
-    cloudrealm: "switchView('pvp')",
+    cloudrealm: "switchView('sanguo')",
     spring: "switchView('monsters')",
     desert: "switchView('desert')",
     recreation: "switchView('ranch')"
