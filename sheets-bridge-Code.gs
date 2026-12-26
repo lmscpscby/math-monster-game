@@ -2060,9 +2060,13 @@ function honorRollList(data) {
   });
 }
 
-function computeRanchClassBoard_(values, classFilter, now) {
+function computeRanchClassBoard_(values, classFilter, now, gradeFilter) {
   var rows = Array.isArray(values) ? values : [];
   var targetClass = classFilter ? normalizeClassName(classFilter) : '';
+  var rawGrade = String(gradeFilter || '').trim().toUpperCase();
+  var targetGrade = (!targetClass && /^G[1-6]$/.test(rawGrade))
+    ? rawGrade
+    : (!targetClass && gradeFilter ? parseGradeFromClass(gradeFilter) : '');
   var wk = ranchWeekKeyHK_(now || new Date());
   var classmates = [];
   var classSet = {};
@@ -2080,6 +2084,7 @@ function computeRanchClassBoard_(values, classFilter, now) {
     var normClass = normalizeClassName(entry.className);
     if (normClass) classSet[normClass] = true;
     if (targetClass && normClass !== targetClass) continue;
+    if (targetGrade && parseGradeFromClass(normClass || entry.className) !== targetGrade) continue;
     var rp = entry.ranchPreview || publicRanchPreviewFromProfile_(profileObj, wk);
     var cw = (rp && rp.coopWeek && rp.coopWeek.weekKey === wk) ? rp.coopWeek : { harvests: 0, dews: 0, waters: 0 };
     coopHarvests += cw.harvests || 0;
@@ -2100,10 +2105,12 @@ function computeRanchClassBoard_(values, classFilter, now) {
     if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
     return String(a.nickname).localeCompare(String(b.nickname), 'zh');
   });
-  if (classmates.length > 30) classmates = classmates.slice(0, 30);
+  var maxPeers = targetGrade ? 120 : 40;
+  if (classmates.length > maxPeers) classmates = classmates.slice(0, maxPeers);
 
   return {
     className: targetClass || String(classFilter || ''),
+    grade: targetGrade,
     weekKey: wk,
     harvests: coopHarvests,
     dews: coopDews,
@@ -2118,13 +2125,15 @@ function computeRanchClassBoard_(values, classFilter, now) {
 
 function ranchClassBoardList(data) {
   var classFilter = String((data && data.className) || '').trim();
+  var gradeFilter = String((data && data.grade) || '').trim();
   var sheet = accountsSheet();
   var values = sheet.getDataRange().getValues();
-  var board = computeRanchClassBoard_(values, classFilter, new Date());
+  var board = computeRanchClassBoard_(values, classFilter, new Date(), gradeFilter);
   return jsonOut({
     ok: true,
     action: 'ranchClassBoard',
     className: board.className,
+    grade: board.grade || '',
     weekKey: board.weekKey,
     classmates: board.classmates,
     availableClasses: board.availableClasses || [],

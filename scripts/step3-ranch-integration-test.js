@@ -712,6 +712,13 @@ assert(mergedProf.ranchState && mergedProf.ranchState.unlockedOutfits.includes(2
   const board5B = gsBox.computeRanchClassBoard_(mockSheetRows, '5B', new Date());
   assert(board5B.classmates.length === 2 && board5B.classmates[0].nickname === '小美', 'computeRanchClassBoard_ filters classmates to requested cross-class 5B');
   assert(Array.isArray(board5B.availableClasses) && board5B.availableClasses.join(',') === '4A,5B', 'computeRanchClassBoard_ returns sorted availableClasses across school');
+  const mockGradeRows = mockSheetRows.concat([
+    ['u4', 'h', '阿樂', JSON.stringify({ nickname: '阿樂', className: '4B', rankScore: 250 }), '2026-12-26'],
+    ['u5', 'h', '小文', JSON.stringify({ nickname: '小文', className: '4C', rankScore: 180 }), '2026-12-26']
+  ]);
+  const boardG4 = gsBox.computeRanchClassBoard_(mockGradeRows, '', new Date(), 'G4');
+  assert(boardG4.grade === 'G4' && boardG4.classmates.length === 3 && boardG4.classmates.map(function (m) { return m.nickname; }).join(',') === '阿樂,小明,小文', 'computeRanchClassBoard_ returns all classmates in grade G4 sorted by rankScore');
+  assert(Array.isArray(boardG4.availableClasses) && boardG4.availableClasses.join(',') === '4A,4B,4C,5B', 'computeRanchClassBoard_ grade mode preserves availableClasses across school');
   const crossProfile = { nickname: '小美', className: '5B', ranchState: { likesCount: 0, guestbook: [] } };
   const crossRes = gsBox.applyRanchVisitInteraction_(crossProfile, {
     fromNickname: '小明',
@@ -723,6 +730,7 @@ assert(mergedProf.ranchState && mergedProf.ranchState.unlockedOutfits.includes(2
   const ranchHtmlCross = fsAPlus.readFileSync(pathAPlus.join(__dirname, '..', 'ranch', 'index.html'), 'utf8');
   const mainHtmlCross = fsAPlus.readFileSync(pathAPlus.join(__dirname, '..', 'index.html'), 'utf8');
   assert(ranchHtmlCross.includes('id="plazaClassSelect"') && ranchHtmlCross.includes('requestPlazaClass'), 'ranch/index.html renders cross-class selector and requestPlazaClass');
+  assert(ranchHtmlCross.includes('value="__GRADE__"') && ranchHtmlCross.includes('id="plazaSearchInput"'), 'ranch/index.html renders whole-grade __GRADE__ option and plazaSearchInput');
   assert(mainHtmlCross.includes("'ranch:requestClass'"), 'index.html allowlists ranch:requestClass message');
 })();
 

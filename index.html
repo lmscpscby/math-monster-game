@@ -822,7 +822,21 @@
                                 </div>
                                 <h4>10LV 水系雙BOSS關卡</h4>
                                 <p>守護者：<br>深淵冥甲巨龜 & 霜獄滅世冰龍</p>
-                                <button type="button" onclick="startRankedBattle(10, 100)" class="ranked-btn ranked-btn--lg"><span>開始水系雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                                <button type="button" onclick="startRankedBattle(10, 100, 'water')" class="ranked-btn ranked-btn--lg"><span>開始水系雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                            </div>
+                            <div class="ranked-card__frame" aria-hidden="true"></div>
+                        </article>
+                        <article class="ranked-card ranked-card--fight">
+                            <span class="ranked-card__counter">克制建議：🔮念 / ✨光 ×1.5</span>
+                            <div class="ranked-card__fill" aria-hidden="true"></div>
+                            <div class="ranked-card__body">
+                                <div class="ranked-card__meta">
+                                    <span class="ranked-card__lv">Boss Lv.10 (格鬥系)</span>
+                                    <span class="ranked-card__pts"><i class="fa-solid fa-trophy" aria-hidden="true"></i> +100 積分</span>
+                                </div>
+                                <h4>10LV 格鬥系雙BOSS關卡</h4>
+                                <p>守護者：<br>鐵拳狂猿霸王 & 破天戰神魔牛</p>
+                                <button type="button" onclick="startRankedBattle(10, 100, 'fight')" class="ranked-btn ranked-btn--lg"><span>開始格鬥雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
                             </div>
                             <div class="ranked-card__frame" aria-hidden="true"></div>
                         </article>
@@ -836,7 +850,21 @@
                                 </div>
                                 <h4>20LV 火系雙BOSS關卡</h4>
                                 <p>守護者：<br>熔岩毀滅炎豬 & 焚天烈獄凰鳥</p>
-                                <button type="button" onclick="startRankedBattle(20, 300)" class="ranked-btn ranked-btn--lg"><span>開始火系雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                                <button type="button" onclick="startRankedBattle(20, 300, 'fire')" class="ranked-btn ranked-btn--lg"><span>開始火系雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                            </div>
+                            <div class="ranked-card__frame" aria-hidden="true"></div>
+                        </article>
+                        <article class="ranked-card ranked-card--rock">
+                            <span class="ranked-card__counter">克制建議：💧水 / 🌿草 / 🥊格 ×1.5</span>
+                            <div class="ranked-card__fill" aria-hidden="true"></div>
+                            <div class="ranked-card__body">
+                                <div class="ranked-card__meta">
+                                    <span class="ranked-card__lv">Boss Lv.20 (岩石系)</span>
+                                    <span class="ranked-card__pts"><i class="fa-solid fa-trophy" aria-hidden="true"></i> +300 積分</span>
+                                </div>
+                                <h4>20LV 岩石系雙BOSS關卡</h4>
+                                <p>守護者：<br>黑曜石巨獸 & 赤岩碎岳古龍</p>
+                                <button type="button" onclick="startRankedBattle(20, 300, 'rock')" class="ranked-btn ranked-btn--lg"><span>開始岩石雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
                             </div>
                             <div class="ranked-card__frame" aria-hidden="true"></div>
                         </article>
@@ -850,7 +878,21 @@
                                 </div>
                                 <h4>30LV 草系雙BOSS關卡</h4>
                                 <p>守護者：<br>腐殖食人樹牛 & 劇毒蝕骨萬足蟲</p>
-                                <button type="button" onclick="startRankedBattle(30, 600)" class="ranked-btn ranked-btn--lg"><span>開始草系雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                                <button type="button" onclick="startRankedBattle(30, 600, 'grass')" class="ranked-btn ranked-btn--lg"><span>開始草系雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                            </div>
+                            <div class="ranked-card__frame" aria-hidden="true"></div>
+                        </article>
+                        <article class="ranked-card ranked-card--psy">
+                            <span class="ranked-card__counter">克制建議：✨光 ×1.5（🪨岩抗）</span>
+                            <div class="ranked-card__fill" aria-hidden="true"></div>
+                            <div class="ranked-card__body">
+                                <div class="ranked-card__meta">
+                                    <span class="ranked-card__lv">Boss Lv.30 (念力系)</span>
+                                    <span class="ranked-card__pts"><i class="fa-solid fa-trophy" aria-hidden="true"></i> +600 積分</span>
+                                </div>
+                                <h4>30LV 念力系雙BOSS關卡</h4>
+                                <p>守護者：<br>虛空星眼魔靈 & 幻夢星界獅靈</p>
+                                <button type="button" onclick="startRankedBattle(30, 600, 'psy')" class="ranked-btn ranked-btn--lg"><span>開始念力雙BOSS挑戰</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
                             </div>
                             <div class="ranked-card__frame" aria-hidden="true"></div>
                         </article>
@@ -864,7 +906,21 @@
                                 </div>
                                 <h4>40LV 雷系極限雙BOSS決戰</h4>
                                 <p>守護者：<br>九頭狂雷蛇皇 & 滅世雷霆天龍</p>
-                                <button type="button" onclick="startRankedBattle(40, 1200)" class="ranked-btn ranked-btn--lg"><span>挑戰雷系極限雙BOSS</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                                <button type="button" onclick="startRankedBattle(40, 1200, 'thunder')" class="ranked-btn ranked-btn--lg"><span>挑戰雷系極限雙BOSS</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
+                            </div>
+                            <div class="ranked-card__frame" aria-hidden="true"></div>
+                        </article>
+                        <article class="ranked-card ranked-card--holy">
+                            <span class="ranked-card__counter">克制建議：🔥火 / 🪨岩 ×1.5</span>
+                            <div class="ranked-card__fill" aria-hidden="true"></div>
+                            <div class="ranked-card__body">
+                                <div class="ranked-card__meta">
+                                    <span class="ranked-card__lv">Boss Lv.40 (聖光系 MAX)</span>
+                                    <span class="ranked-card__pts"><i class="fa-solid fa-trophy" aria-hidden="true"></i> +1200 積分</span>
+                                </div>
+                                <h4>40LV 聖光系極限雙BOSS決戰</h4>
+                                <p>守護者：<br>熾羽審判獅鷲 & 穹頂聖耀熾龍</p>
+                                <button type="button" onclick="startRankedBattle(40, 1200, 'holy')" class="ranked-btn ranked-btn--lg"><span>挑戰聖光極限雙BOSS</span><span class="ranked-btn__sub">(3隻怪獸)</span></button>
                             </div>
                             <div class="ranked-card__frame" aria-hidden="true"></div>
                         </article>
@@ -5709,7 +5765,10 @@
             fight_kicker: 'assets/monsters/fight/fight_kicker.webp',
             fight_grappler: 'assets/monsters/fight/fight_grappler.webp',
             fight_aura_master: 'assets/monsters/fight/fight_aura_master.webp',
+            boss_fight_ape: 'assets/monsters/fight/boss_fight_ape.webp?v=5525b1fb',
+            boss_fight_bull: 'assets/monsters/fight/boss_fight_bull.webp?v=6b1bf3da',
             boss_obsidian: 'assets/monsters/rock/boss_obsidian.webp',
+            boss_rock_wyrm: 'assets/monsters/rock/boss_rock_wyrm.webp?v=64961a8f',
             rock_pebble: 'assets/monsters/rock/rock_pebble.webp',
             rock_guard: 'assets/monsters/rock/rock_guard.webp',
             rock_obsidian: 'assets/monsters/rock/rock_obsidian.webp',
@@ -5718,10 +5777,14 @@
             psy_falcon: 'assets/monsters/psy/psy_falcon.webp',
             psy_eagle: 'assets/monsters/psy/psy_eagle.webp',
             psy_envoy: 'assets/monsters/psy/psy_envoy.webp',
+            boss_psy_eye: 'assets/monsters/psy/boss_psy_eye.webp?v=c498fe84',
+            boss_psy_sphinx: 'assets/monsters/psy/boss_psy_sphinx.webp?v=9c865e4e',
             holy_chick: 'assets/monsters/holy/holy_chick.png',
             holy_hunter: 'assets/monsters/holy/holy_hunter.png',
             holy_beast: 'assets/monsters/holy/holy_beast.png',
             holy_envoy: 'assets/monsters/holy/holy_envoy.webp',
+            boss_holy_griffin: 'assets/monsters/holy/boss_holy_griffin.webp?v=d6e21097',
+            boss_holy_seraph: 'assets/monsters/holy/boss_holy_seraph.webp?v=94d6de18',
             // 星軌命途：符文紀元（全幅場景，?v= 檔案 SHA-256 前 8 碼）
             st_elden: 'assets/monsters/star-trail/ui-star-card-elden.webp?v=460834e5',
             st_elijah: 'assets/monsters/star-trail/ui-star-card-elijah.webp?v=39ace25a',
@@ -6184,16 +6247,23 @@
         const EVIL_BOSSES = [
             { id: 'boss_turtle', name: '深淵冥甲巨龜', element: 'water', imgKey: 'boss_turtle', hp: 200, atk: 40, def: 50, spd: 40 },
             { id: 'boss_dragon', name: '霜獄滅世冰龍', element: 'water', imgKey: 'boss_dragon', hp: 250, atk: 60, def: 55, spd: 50 },
+            { id: 'boss_fight_ape', name: '鐵拳狂猿霸王', element: 'fight', imgKey: 'boss_fight_ape', hp: 210, atk: 48, def: 45, spd: 45 },
+            { id: 'boss_fight_bull', name: '破天戰神魔牛', element: 'fight', imgKey: 'boss_fight_bull', hp: 245, atk: 62, def: 52, spd: 48 },
             { id: 'boss_pig', name: '熔岩毀滅炎豬', element: 'fire', imgKey: 'boss_pig', hp: 220, atk: 55, def: 40, spd: 45 },
             { id: 'boss_bird', name: '焚天烈獄凰鳥', element: 'fire', imgKey: 'boss_bird', hp: 210, atk: 65, def: 35, spd: 60 },
+            { id: 'boss_obsidian', name: '黑曜石巨獸', element: 'rock', imgKey: 'boss_obsidian', hp: 280, atk: 68, def: 75, spd: 45 },
+            { id: 'boss_rock_wyrm', name: '赤岩碎岳古龍', element: 'rock', imgKey: 'boss_rock_wyrm', hp: 240, atk: 62, def: 65, spd: 48 },
             { id: 'boss_cow', name: '腐殖食人樹牛', element: 'grass', imgKey: 'boss_cow', hp: 260, atk: 45, def: 60, spd: 35 },
             { id: 'boss_bug', name: '劇毒蝕骨萬足蟲', element: 'grass', imgKey: 'boss_bug', hp: 190, atk: 50, def: 45, spd: 55 },
+            { id: 'boss_psy_eye', name: '虛空星眼魔靈', element: 'psy', imgKey: 'boss_psy_eye', hp: 220, atk: 58, def: 48, spd: 58 },
+            { id: 'boss_psy_sphinx', name: '幻夢星界獅靈', element: 'psy', imgKey: 'boss_psy_sphinx', hp: 245, atk: 64, def: 54, spd: 60 },
             { id: 'boss_hydra', name: '九頭狂雷蛇皇', element: 'thunder', imgKey: 'boss_hydra', hp: 300, atk: 70, def: 60, spd: 65 },
             { id: 'boss_thunder_dragon', name: '滅世雷霆天龍', element: 'thunder', imgKey: 'boss_thunder_dragon', hp: 350, atk: 80, def: 70, spd: 70 },
-            { id: 'boss_obsidian', name: '黑曜石巨獸', element: 'rock', imgKey: 'boss_obsidian', hp: 280, atk: 68, def: 75, spd: 45 }
+            { id: 'boss_holy_griffin', name: '熾羽審判獅鷲', element: 'holy', imgKey: 'boss_holy_griffin', hp: 310, atk: 74, def: 64, spd: 66 },
+            { id: 'boss_holy_seraph', name: '穹頂聖耀熾龍', element: 'holy', imgKey: 'boss_holy_seraph', hp: 345, atk: 82, def: 72, spd: 68 }
         ];
 
-        // 排位賽 4 關指定 BOSS 對應表
+        // 排位賽 4 階級預設雙 BOSS 對應表（向下相容）
         const RANKED_STAGE_BOSSES = {
             10: [
                 EVIL_BOSSES.find(b => b.id === 'boss_turtle'),  // 10LV 水系 BOSS 1
@@ -6210,6 +6280,42 @@
             40: [
                 EVIL_BOSSES.find(b => b.id === 'boss_hydra'),   // 40LV 雷系 BOSS 1
                 EVIL_BOSSES.find(b => b.id === 'boss_thunder_dragon') // 40LV 雷系 BOSS 2
+            ]
+        };
+
+        // 排位賽 8 屬性雙 BOSS 對應表（方案 2A：4 階級 × 雙屬性）
+        const RANKED_STAGE_BOSSES_BY_ELEMENT = {
+            water: [
+                EVIL_BOSSES.find(b => b.id === 'boss_turtle'),
+                EVIL_BOSSES.find(b => b.id === 'boss_dragon')
+            ],
+            fight: [
+                EVIL_BOSSES.find(b => b.id === 'boss_fight_ape'),
+                EVIL_BOSSES.find(b => b.id === 'boss_fight_bull')
+            ],
+            fire: [
+                EVIL_BOSSES.find(b => b.id === 'boss_pig'),
+                EVIL_BOSSES.find(b => b.id === 'boss_bird')
+            ],
+            rock: [
+                EVIL_BOSSES.find(b => b.id === 'boss_obsidian'),
+                EVIL_BOSSES.find(b => b.id === 'boss_rock_wyrm')
+            ],
+            grass: [
+                EVIL_BOSSES.find(b => b.id === 'boss_cow'),
+                EVIL_BOSSES.find(b => b.id === 'boss_bug')
+            ],
+            psy: [
+                EVIL_BOSSES.find(b => b.id === 'boss_psy_eye'),
+                EVIL_BOSSES.find(b => b.id === 'boss_psy_sphinx')
+            ],
+            thunder: [
+                EVIL_BOSSES.find(b => b.id === 'boss_hydra'),
+                EVIL_BOSSES.find(b => b.id === 'boss_thunder_dragon')
+            ],
+            holy: [
+                EVIL_BOSSES.find(b => b.id === 'boss_holy_griffin'),
+                EVIL_BOSSES.find(b => b.id === 'boss_holy_seraph')
             ]
         };
 
@@ -6885,21 +6991,41 @@
             water:   { path: 'assets/bg/ui-battle-stage-bg-water-1920.jpg',   v: 'b1e1a36f' },
             fire:    { path: 'assets/bg/ui-battle-stage-bg-fire-1920.webp',    v: '7d1d43d7' },
             grass:   { path: 'assets/bg/ui-battle-stage-bg-grass-1920.webp',   v: '28eda4ce' },
-            thunder: { path: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp', v: '7240c449' }
+            thunder: { path: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp', v: '7240c449' },
+            fight:   { path: 'assets/bg/ui-battle-stage-bg-fight-1920.webp',   v: 'fa983174' },
+            rock:    { path: 'assets/bg/ui-battle-stage-bg-rock-1920.webp',    v: '401210f3' },
+            psy:     { path: 'assets/bg/ui-battle-stage-bg-psy-1920.webp',     v: '2627e416' },
+            holy:    { path: 'assets/bg/ui-battle-stage-bg-holy-1920.webp',    v: 'd3ded2a4' }
         };
         const RANKED_ELEMENT_ALIASES = {
             water: 'water',
             fire: 'fire',
             grass: 'grass',
             thunder: 'thunder',
+            fight: 'fight',
+            rock: 'rock',
+            psy: 'psy',
+            holy: 'holy',
             '水': 'water',
             '火': 'fire',
             '草': 'grass',
             '雷': 'thunder',
+            '格': 'fight',
+            '格鬥': 'fight',
+            '岩': 'rock',
+            '岩石': 'rock',
+            '念': 'psy',
+            '念力': 'psy',
+            '光': 'holy',
+            '聖光': 'holy',
             '水系': 'water',
             '火系': 'fire',
             '草系': 'grass',
-            '雷系': 'thunder'
+            '雷系': 'thunder',
+            '格鬥系': 'fight',
+            '岩石系': 'rock',
+            '念力系': 'psy',
+            '聖光系': 'holy'
         };
 
         function rankedElementId(stageOrElement) {
@@ -6988,7 +7114,7 @@
                 const fromStage = rankedElementId(pendingBossLv);
                 const boss = rankedBossQueue && rankedBossQueue[0];
                 const fromBoss = rankedElementId(boss && boss.element);
-                const elementId = fromStage || fromBoss;
+                const elementId = fromBoss || fromStage;
                 if (elementId) {
                     applyRankedAttributeBattleStage(elementId);
                     return;
@@ -10024,26 +10150,37 @@
             } catch (e) {}
         }
 
-        async function fetchRanchClassPeersAsync(ranchFrame, requestedClassOpt) {
+        async function fetchRanchClassPeersAsync(ranchFrame, requestedClassOpt, requestedScopeOpt) {
             if (isClassroomDemoMode || !SHEET_REPORT_URL || !currentUser || !window.RanchBridge || !ranchFrame) return;
             const selfNick = String(currentUser.nickname || '').trim().toLowerCase();
             const ownClass = typeof normalizeClassName === 'function'
                 ? normalizeClassName(currentUser.className || currentUser.class || '')
                 : String(currentUser.className || '').trim().toUpperCase();
+            const ownGrade = typeof parseGradeFromClass === 'function'
+                ? parseGradeFromClass(currentUser.className || currentUser.class || '')
+                : '';
             const reqClassRaw = requestedClassOpt !== undefined && requestedClassOpt !== null
                 ? String(requestedClassOpt).trim()
                 : '';
-            const targetClass = reqClassRaw
-                ? (typeof normalizeClassName === 'function' ? normalizeClassName(reqClassRaw) : reqClassRaw.toUpperCase())
-                : ownClass;
-            const isOwnClass = !targetClass || !ownClass || targetClass === ownClass;
+            const useGradeScope = requestedScopeOpt === 'grade' ||
+                reqClassRaw.toUpperCase() === '__GRADE__' ||
+                (!requestedScopeOpt && !reqClassRaw);
+            const scope = useGradeScope ? 'grade' : 'class';
+            const targetClass = useGradeScope
+                ? ''
+                : (reqClassRaw
+                    ? (typeof normalizeClassName === 'function' ? normalizeClassName(reqClassRaw) : reqClassRaw.toUpperCase())
+                    : ownClass);
+            const targetGrade = useGradeScope ? ownGrade : '';
+            const isOwnClass = scope === 'class' && (!targetClass || !ownClass || targetClass === ownClass);
 
             let remotePeers = [];
             let availableClasses = [];
             try {
                 const res = await callBridge({
                     action: 'ranchClassBoard',
-                    className: targetClass || currentUser.className || ''
+                    className: targetClass,
+                    grade: targetGrade
                 });
                 if (res && res.ok && Array.isArray(res.classmates)) {
                     remotePeers = res.classmates;
@@ -10055,9 +10192,9 @@
                 }
             } catch (e) {
                 try {
-                    const gradeCode = typeof parseGradeFromClass === 'function'
+                    const gradeCode = targetGrade || (typeof parseGradeFromClass === 'function'
                         ? parseGradeFromClass(targetClass || currentUser.className || '')
-                        : '';
+                        : '');
                     const lb = await callBridge({ action: 'leaderboard', grade: gradeCode });
                     if (lb && lb.ok && Array.isArray(lb.entries)) {
                         const clsSet = {};
@@ -10083,7 +10220,7 @@
 
             const mergedByNick = {};
             const ordered = [];
-            const localPeers = isOwnClass ? collectLocalClassmatesForRanch(currentUser) : [];
+            const localPeers = (useGradeScope || isOwnClass) ? collectLocalClassmatesForRanch(currentUser) : [];
             remotePeers.concat(localPeers).forEach(function (p) {
                 if (!p || !p.nickname) return;
                 const nk = String(p.nickname).trim().toLowerCase();
@@ -10120,19 +10257,29 @@
                 availableClasses.sort(function (a, b) { return a.localeCompare(b, 'en', { numeric: true }); });
             }
 
-            const finalPeers = ordered.slice(0, 30);
+            const finalPeers = ordered.slice(0, useGradeScope ? 120 : 40);
             const payload = {
                 type: 'ranch:classUpdate',
                 classmates: finalPeers,
                 selectedClass: targetClass,
+                selectedScope: scope,
                 ownClass: ownClass,
+                ownGrade: ownGrade,
                 availableClasses: availableClasses
             };
-            if (isOwnClass) {
+            if (useGradeScope || isOwnClass) {
+                const coopPeers = useGradeScope
+                    ? finalPeers.filter(function (p) {
+                        const pc = typeof normalizeClassName === 'function'
+                            ? normalizeClassName(p.className || '')
+                            : String(p.className || '').trim().toUpperCase();
+                        return !ownClass || pc === ownClass;
+                    })
+                    : finalPeers;
                 payload.classCoop = window.RanchBridge.aggregateClassCoop(
                     currentUser.className || ('小' + window.RanchBridge.gradeNumberFromClass(currentUser.className)),
                     currentUser,
-                    finalPeers
+                    coopPeers
                 );
             }
             try {
@@ -10183,7 +10330,8 @@
                 }
                 if (msg.type === 'ranch:requestClass') {
                     const reqCls = String(msg.className || '').trim().slice(0, 16);
-                    fetchRanchClassPeersAsync(rf, reqCls);
+                    const reqScope = msg.scope === 'grade' ? 'grade' : (msg.scope === 'class' ? 'class' : '');
+                    fetchRanchClassPeersAsync(rf, reqCls, reqScope);
                     return;
                 }
                 if (msg.type === 'ranch:visitInteract') {
@@ -13496,8 +13644,9 @@
         }
 
         let currentRankedBossLv = 10;
+        let currentRankedElement = 'water';
 
-        function startRankedBattle(bossLv, bonusScore) {
+        function startRankedBattle(bossLv, bonusScore, elementIdOpt) {
             isRankedMode = true;
             isClimbMode = false;
             currentRankedBossLv = bossLv;
@@ -13506,7 +13655,11 @@
             const userGrade = parseGradeFromClass(currentUser.className);
             selectedGrade = userGrade;
 
-            const stageBosses = RANKED_STAGE_BOSSES[bossLv] || RANKED_STAGE_BOSSES[10];
+            const stageEl = rankedElementId(elementIdOpt) || rankedElementId(bossLv) || 'water';
+            currentRankedElement = stageEl;
+            const stageBosses = (typeof RANKED_STAGE_BOSSES_BY_ELEMENT !== 'undefined' && RANKED_STAGE_BOSSES_BY_ELEMENT[stageEl])
+                || RANKED_STAGE_BOSSES[bossLv]
+                || RANKED_STAGE_BOSSES[10];
 
             rankedBossQueue = [
                 { ...stageBosses[0], level: bossLv },
@@ -13594,9 +13747,10 @@
         function rankedResultRetry() {
             const lv = currentRankedBossLv || 10;
             const bonus = currentRankedBonus || 100;
+            const el = currentRankedElement || '';
             closeRankedResultModal();
             exitBattle();
-            startRankedBattle(lv, bonus);
+            startRankedBattle(lv, bonus, el);
         }
 
         let leaderboardRequestId = 0;

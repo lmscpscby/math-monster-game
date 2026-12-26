@@ -2157,6 +2157,22 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .plaza-search-input {
+      flex: 1 1 180px;
+      min-width: 140px;
+      min-height: 38px;
+      padding: 4px 11px;
+      border-radius: 9px;
+      border: 1.5px solid #B58742;
+      background: #FFFDF7;
+      color: #3E2716;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .plaza-search-input::placeholder {
+      color: #9A7853;
+      font-weight: 600;
+    }
     .host-entity {
       height: 13.8%;
       pointer-events: none;
@@ -3913,8 +3929,27 @@
       let classPeers = !isEmbedded ? cloneDemoPeers() : [];
       let availableClasses = !isEmbedded ? ['4A', '5B'] : [];
       let ownClassName = '';
+      let ownGradeCode = '';
       let selectedPlazaClass = '';
+      let selectedPlazaScope = 'grade';
+      let plazaSearchQuery = '';
       let plazaLoading = false;
+
+      function parseGradeCode(val) {
+        const s = String(val || '').trim().toUpperCase();
+        if (/^G[1-6]$/.test(s)) return s;
+        if (s.includes('1') || s.includes('一')) return 'G1';
+        if (s.includes('2') || s.includes('二')) return 'G2';
+        if (s.includes('3') || s.includes('三')) return 'G3';
+        if (s.includes('4') || s.includes('四')) return 'G4';
+        if (s.includes('5') || s.includes('五')) return 'G5';
+        if (s.includes('6') || s.includes('六')) return 'G6';
+        return '';
+      }
+      function gradeZhLabel(code) {
+        const map = { G1: '小一', G2: '小二', G3: '小三', G4: '小四', G5: '小五', G6: '小六' };
+        return map[parseGradeCode(code)] || '';
+      }
       let classCoopState = null;
       let baseCoopSnapshot = { harvests: 0, dews: 0, waters: 0 };
       let visitingPeer = null;
@@ -4106,7 +4141,9 @@
           else if (isDemoMode) classPeers = cloneDemoPeers();
           else classPeers = [];
           ownClassName = String((playerProfile && playerProfile.className) || '').trim().toUpperCase();
-          selectedPlazaClass = ownClassName;
+          ownGradeCode = parseGradeCode(msg.ownGrade || ownClassName);
+          selectedPlazaScope = 'grade';
+          selectedPlazaClass = '';
           if (Array.isArray(msg.availableClasses) && msg.availableClasses.length) {
             availableClasses = msg.availableClasses.slice();
           } else if (isDemoMode) {
@@ -4136,7 +4173,11 @@
           if (Array.isArray(msg.classmates) && (msg.classmates.length || !isDemoMode)) classPeers = msg.classmates;
           else if (isDemoMode && !classPeers.length) classPeers = cloneDemoPeers();
           if (typeof msg.ownClass === 'string' && msg.ownClass.trim()) ownClassName = msg.ownClass.trim().toUpperCase();
+          if (typeof msg.ownGrade === 'string' && msg.ownGrade.trim()) ownGradeCode = parseGradeCode(msg.ownGrade);
+          else if (!ownGradeCode && ownClassName) ownGradeCode = parseGradeCode(ownClassName);
+          if (msg.selectedScope === 'grade' || msg.selectedScope === 'class') selectedPlazaScope = msg.selectedScope;
           if (typeof msg.selectedClass === 'string') selectedPlazaClass = msg.selectedClass.trim().toUpperCase();
+          if (selectedPlazaScope === 'grade') selectedPlazaClass = '';
           if (Array.isArray(msg.availableClasses) && msg.availableClasses.length) {
             availableClasses = msg.availableClasses.slice();
           }
@@ -7614,7 +7655,7 @@
               mailboxModal.classList.remove('open');
               plazaTab = 'visit';
               const entryClass = String(entry.className || '').trim().toUpperCase();
-              if (entryClass && entryClass !== selectedPlazaClass) {
+              if (entryClass && (selectedPlazaScope !== 'class' || entryClass !== selectedPlazaClass)) {
                 requestPlazaClass(entryClass);
               } else {
                 renderFriendsModal();
@@ -7628,14 +7669,20 @@
         });
       }
 
-      function requestPlazaClass(targetCls) {
-        const cleanCls = String(targetCls || '').trim().toUpperCase();
-        selectedPlazaClass = cleanCls;
+      function requestPlazaClass(targetVal) {
+        const raw = String(targetVal || '').trim().toUpperCase();
+        const isGrade = !raw || raw === '__GRADE__';
+        selectedPlazaScope = isGrade ? 'grade' : 'class';
+        selectedPlazaClass = isGrade ? '' : raw;
         if (isEmbedded && !isDemoMode) {
           plazaLoading = true;
           renderFriendsModal();
           try {
-            window.parent.postMessage({ type: 'ranch:requestClass', className: cleanCls }, '*');
+            window.parent.postMessage({
+              type: 'ranch:requestClass',
+              scope: selectedPlazaScope,
+              className: selectedPlazaClass
+            }, '*');
           } catch {}
         } else {
           plazaLoading = false;
@@ -7721,7 +7768,11 @@
         }
 
         const ownCls = ownClassName || String((playerProfile && playerProfile.className) || '').trim().toUpperCase();
-        const activeCls = selectedPlazaClass || ownCls;
+        const gradeCode = ownGradeCode || parseGradeCode(ownCls);
+        const gradeText = gradeZhLabel(gradeCode) || '本級';
+        const isGradeScope = selectedPlazaScope !== 'class';
+        const activeCls = isGradeScope ? '' : (selectedPlazaClass || ownCls);
+        const selectValue = isGradeScope ? '__GRADE__' : activeCls;
         const classOpts = Array.from(new Set(
           (Array.isArray(availableClasses) ? availableClasses : [])
             .concat(ownCls ? [ownCls] : [])
@@ -7729,19 +7780,21 @@
             .filter(Boolean)
         )).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 
-        const selectorBarHtml = classOpts.length > 0 ? `
+        const selectorBarHtml = `
           <div class="plaza-class-bar">
-            <span>🏫 跨班拜訪與留言：</span>
-            <label style="display:inline-flex;align-items:center;gap:6px;">
-              <select id="plazaClassSelect" class="plaza-class-select" aria-label="選擇要拜訪的班別">
+            <label style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;">
+              <span>🏫 探訪範圍：</span>
+              <select id="plazaClassSelect" class="plaza-class-select" aria-label="選擇要拜訪的範圍或班別">
+                <option value="__GRADE__" ${isGradeScope ? 'selected' : ''}>🌟 本級全體（${escapeHtmlLocal(gradeText)}全級）</option>
                 ${classOpts.map(cls => {
                   const tag = (ownCls && cls === ownCls) ? `${cls}（本班）` : `${cls} 班`;
-                  return `<option value="${escapeHtmlLocal(cls)}" ${cls === activeCls ? 'selected' : ''}>${escapeHtmlLocal(tag)}</option>`;
+                  return `<option value="${escapeHtmlLocal(cls)}" ${!isGradeScope && cls === activeCls ? 'selected' : ''}>${escapeHtmlLocal(tag)}</option>`;
                 }).join('')}
               </select>
             </label>
+            <input id="plazaSearchInput" class="plaza-search-input" type="search" value="${escapeHtmlLocal(plazaSearchQuery)}" placeholder="🔍 搜尋同學名或班別（例如 4B）" aria-label="搜尋同學名或班別" />
           </div>
-        ` : '';
+        `;
 
         const bindClassSelect = () => {
           const sel = document.getElementById('plazaClassSelect');
@@ -7756,84 +7809,114 @@
           body.innerHTML = `
             ${selectorBarHtml}
             <div style="padding:20px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;font-weight:700;">
-              ⏳ 正在載入【${escapeHtmlLocal(activeCls || '所選班別')}】嘅同學牧場名單⋯⋯
+              ⏳ 正在載入【${escapeHtmlLocal(isGradeScope ? (gradeText + '全級') : (activeCls || '所選班別'))}】嘅同學牧場名單⋯⋯
             </div>
           `;
           bindClassSelect();
           return;
         }
 
-        const peers = getActivePeers();
+        const rawPeers = getActivePeers();
+        const basePeers = (!isGradeScope && (!isEmbedded || isDemoMode) && activeCls)
+          ? rawPeers.filter(p => String((p && p.className) || '').trim().toUpperCase() === activeCls)
+          : rawPeers;
         const watered = state.daily.wateredFriends || [];
         const remainWater = Math.max(0, MAX_DAILY_FRIEND_WATER - watered.length);
-        const isOtherClass = Boolean(ownCls && activeCls && activeCls !== ownCls);
-
-        if (!peers.length) {
-          body.innerHTML = `
-            ${selectorBarHtml}
-            <div style="padding:18px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;line-height:1.6;">
-              🌱 【${escapeHtmlLocal(activeCls || '目前班別')}】暫時未有其他同學牧場資料～<br />
-              可以喺上方切換其他班別跨班拜訪，或登入正式帳戶填好<strong>班別</strong>（例如 4A / 5B）行入同學牧場幫淋水、採「🎁 分享果」同送留言貼紙！
-            </div>
-          `;
-          bindClassSelect();
-          return;
-        }
-
-        const cardsHtml = peers.map((peer, idx) => {
-          const rp = peer.ranchPreview || {};
-          const av = getPeerAvatarSrc(rp);
-          const already = watered.includes(peer.nickname);
-          const mons = (Array.isArray(rp.activeMonsterIds) ? rp.activeMonsterIds : []).length;
-          const shareReadyCount = Array.isArray(rp.plots) ? rp.plots.filter(pl => pl && pl.c && (pl.r || Number(pl.p) >= 100)).length : 0;
-          const likes = Math.max(0, Math.floor(Number(rp.likesCount) || 0));
-          return `
-            <div class="friend-card">
-              <div class="friend-card__info">
-                <img class="friend-card__avatar" src="${av.src}" alt="${escapeHtmlLocal(peer.nickname)}" loading="lazy" decoding="async" />
-                <div>
-                  <div class="friend-card__name">
-                    ${escapeHtmlLocal(peer.nickname)}
-                    <span style="font-size:11px;color:#8E5C2A;font-weight:600;">${escapeHtmlLocal(peer.className || '')}</span>
-                    <span style="font-size:11px;color:#BE123C;font-weight:700;margin-left:4px;">❤️ ${likes}</span>
-                  </div>
-                  <div class="friend-card__sub">
-                    ${escapeHtmlLocal(av.label)} · ${mons} 隻精靈${shareReadyCount > 0 ? ` · 🎁 ${shareReadyCount} 分享果可採` : ''}
-                  </div>
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="visit-green-btn" data-visit-idx="${idx}" style="min-height:36px;">🏡 拜訪留言</button>
-                <button type="button" class="wood-btn" data-water-idx="${idx}" style="min-height:36px;" ${already || remainWater <= 0 ? 'disabled' : ''}>
-                  ${already ? '✓ 已淋水' : '💧 幫淋水 (+15金)'}
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
+        const isOtherClass = Boolean(!isGradeScope && ownCls && activeCls && activeCls !== ownCls);
+        const scopeLabel = isGradeScope
+          ? `${gradeText}全級夥伴牧場`
+          : (isOtherClass ? `跨班探訪【${escapeHtmlLocal(activeCls)}】` : '同班夥伴牧場');
 
         body.innerHTML = `
           ${selectorBarHtml}
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6E4427;flex-wrap:wrap;">
-            <span>🤝 ${isOtherClass ? `跨班探訪【${escapeHtmlLocal(activeCls)}】` : '同班夥伴牧場'}（${peers.length} 位 · 點「拜訪留言」實景散步並寄留言貼紙）</span>
-            <span>💧 今日幫同學淋水：<strong>${remainWater} / ${MAX_DAILY_FRIEND_WATER}</strong> 次</span>
-          </div>
-          <div class="friends-list">${cardsHtml}</div>
+          <div id="plazaFriendsListWrap"></div>
         `;
-
         bindClassSelect();
-        body.querySelectorAll('[data-visit-idx]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const p = peers[Number(btn.dataset.visitIdx)];
-            if (p) enterVisitRanch(p);
+
+        const renderPeerList = () => {
+          const wrap = document.getElementById('plazaFriendsListWrap');
+          if (!wrap) return;
+          const q = String(plazaSearchQuery || '').trim().toLowerCase();
+          const filteredPeers = q
+            ? basePeers.filter(p =>
+                String((p && p.nickname) || '').toLowerCase().includes(q) ||
+                String((p && p.className) || '').toLowerCase().includes(q)
+              )
+            : basePeers;
+
+          if (!filteredPeers.length) {
+            wrap.innerHTML = `
+              <div style="padding:18px;border-radius:12px;border:2px dashed #C8993E;background:#FFF9EB;text-align:center;color:#6B4A2D;font-size:13px;line-height:1.6;">
+                🌱 ${q
+                  ? `搵唔到符合「<strong>${escapeHtmlLocal(plazaSearchQuery)}</strong>」嘅同學牧場～試下清除搜尋字眼或切換其他班別！`
+                  : `【${escapeHtmlLocal(isGradeScope ? (gradeText + '全級') : (activeCls || '目前班別'))}】暫時未有其他同學牧場資料～<br />可以喺上方切換其他班別跨班拜訪，或登入正式帳戶填好<strong>班別</strong>（例如 4A / 5B）行入同學牧場幫淋水、採「🎁 分享果」同送留言貼紙！`}
+              </div>
+            `;
+            return;
+          }
+
+          const cardsHtml = filteredPeers.map((peer, idx) => {
+            const rp = peer.ranchPreview || {};
+            const av = getPeerAvatarSrc(rp);
+            const already = watered.includes(peer.nickname);
+            const mons = (Array.isArray(rp.activeMonsterIds) ? rp.activeMonsterIds : []).length;
+            const shareReadyCount = Array.isArray(rp.plots) ? rp.plots.filter(pl => pl && pl.c && (pl.r || Number(pl.p) >= 100)).length : 0;
+            const likes = Math.max(0, Math.floor(Number(rp.likesCount) || 0));
+            return `
+              <div class="friend-card">
+                <div class="friend-card__info">
+                  <img class="friend-card__avatar" src="${av.src}" alt="${escapeHtmlLocal(peer.nickname)}" loading="lazy" decoding="async" />
+                  <div>
+                    <div class="friend-card__name">
+                      ${escapeHtmlLocal(peer.nickname)}
+                      <span style="font-size:11px;color:#8E5C2A;font-weight:600;">${escapeHtmlLocal(peer.className || '')}</span>
+                      <span style="font-size:11px;color:#BE123C;font-weight:700;margin-left:4px;">❤️ ${likes}</span>
+                    </div>
+                    <div class="friend-card__sub">
+                      ${escapeHtmlLocal(av.label)} · ${mons} 隻精靈${shareReadyCount > 0 ? ` · 🎁 ${shareReadyCount} 分享果可採` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="visit-green-btn" data-visit-idx="${idx}" style="min-height:36px;">🏡 拜訪留言</button>
+                  <button type="button" class="wood-btn" data-water-idx="${idx}" style="min-height:36px;" ${already || remainWater <= 0 ? 'disabled' : ''}>
+                    ${already ? '✓ 已淋水' : '💧 幫淋水 (+15金)'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          wrap.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6E4427;flex-wrap:wrap;margin-bottom:6px;">
+              <span>🤝 ${scopeLabel}（${filteredPeers.length} 位 · 點「拜訪留言」實景散步並寄留言貼紙）</span>
+              <span>💧 今日幫同學淋水：<strong>${remainWater} / ${MAX_DAILY_FRIEND_WATER}</strong> 次</span>
+            </div>
+            <div class="friends-list">${cardsHtml}</div>
+          `;
+
+          wrap.querySelectorAll('[data-visit-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const p = filteredPeers[Number(btn.dataset.visitIdx)];
+              if (p) enterVisitRanch(p);
+            });
           });
-        });
-        body.querySelectorAll('[data-water-idx]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const p = peers[Number(btn.dataset.waterIdx)];
-            if (p) waterFriendFarm(p);
+          wrap.querySelectorAll('[data-water-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const p = filteredPeers[Number(btn.dataset.waterIdx)];
+              if (p) waterFriendFarm(p);
+            });
           });
-        });
+        };
+
+        renderPeerList();
+        const searchEl = document.getElementById('plazaSearchInput');
+        if (searchEl) {
+          searchEl.addEventListener('input', () => {
+            plazaSearchQuery = searchEl.value || '';
+            renderPeerList();
+          });
+        }
       }
 
       document.querySelectorAll('#plazaTabs .modal-tab').forEach(tab => {

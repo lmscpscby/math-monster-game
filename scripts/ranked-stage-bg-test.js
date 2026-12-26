@@ -26,7 +26,33 @@ const EXPECTED = {
   thunder: {
     file: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp',
     sha256: '7240c4497431ddc17af4666f92efe2c6d0e765664e30cec8e737f791f28889fb'
+  },
+  fight: {
+    file: 'assets/bg/ui-battle-stage-bg-fight-1920.webp',
+    sha256: 'fa9831742ceecd4944b2f3b6caed9b69666c58f49d6466031c0c91955a83e3d1'
+  },
+  rock: {
+    file: 'assets/bg/ui-battle-stage-bg-rock-1920.webp',
+    sha256: '401210f3f2c04310c4a657137a06ff93e818b6a33f6755cb933a53eb6dada544'
+  },
+  psy: {
+    file: 'assets/bg/ui-battle-stage-bg-psy-1920.webp',
+    sha256: '2627e416948d7a94aec288c212984cfcd94dfd02fb707268a5bd1588b9f634af'
+  },
+  holy: {
+    file: 'assets/bg/ui-battle-stage-bg-holy-1920.webp',
+    sha256: 'd3ded2a4e9686ba83fcd9fbb5c41f0d84d26ea1d4ddd9c4feb29e0a4d4e14912'
   }
+};
+
+const NEW_BOSS_IMAGES = {
+  boss_fight_ape: 'assets/monsters/fight/boss_fight_ape.webp',
+  boss_fight_bull: 'assets/monsters/fight/boss_fight_bull.webp',
+  boss_rock_wyrm: 'assets/monsters/rock/boss_rock_wyrm.webp',
+  boss_psy_eye: 'assets/monsters/psy/boss_psy_eye.webp',
+  boss_psy_sphinx: 'assets/monsters/psy/boss_psy_sphinx.webp',
+  boss_holy_griffin: 'assets/monsters/holy/boss_holy_griffin.webp',
+  boss_holy_seraph: 'assets/monsters/holy/boss_holy_seraph.webp'
 };
 
 function assert(cond, msg) {
@@ -47,6 +73,23 @@ Object.keys(EXPECTED).forEach(function (elementId) {
   assert(html.includes("'" + spec.file + "'") || html.includes('"' + spec.file + '"'), 'index.html references ' + spec.file);
   assert(html.includes("v: '" + sha.slice(0, 8) + "'"), 'index.html cache-busts ' + elementId + ' with ?v=' + sha.slice(0, 8));
 });
+
+Object.keys(NEW_BOSS_IMAGES).forEach(function (bossKey) {
+  const file = NEW_BOSS_IMAGES[bossKey];
+  const bytes = fs.readFileSync(path.join(root, file));
+  const sha8 = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+  assert(html.includes(bossKey + ": '" + file + "?v=" + sha8 + "'"), 'BEAST_IMAGES registers ' + bossKey + ' with ?v=' + sha8);
+});
+
+const mainCss = fs.readFileSync(path.join(root, 'main.css'), 'utf8');
+['fight', 'rock', 'psy', 'holy'].forEach(function (el) {
+  const cardFile = 'assets/bg/ui-ranked-card-' + el + '-scenic-wide.webp';
+  assert(fs.existsSync(path.join(root, cardFile)), 'scenic wide card exists: ' + cardFile);
+  assert(mainCss.includes("url('" + cardFile + "')"), 'main.css references ' + cardFile);
+  assert(html.includes('ranked-card--' + el), 'index.html renders ranked-card--' + el);
+  assert(html.includes("startRankedBattle(") && html.includes("'" + el + "')"), 'index.html starts ranked battle for ' + el);
+});
+assert(html.includes('const RANKED_STAGE_BOSSES_BY_ELEMENT = {'), 'RANKED_STAGE_BOSSES_BY_ELEMENT is defined');
 
 const poolStart = html.indexOf('const BATTLE_STAGE_BACKGROUNDS = [');
 const poolEnd = html.indexOf('];', poolStart);
@@ -90,16 +133,36 @@ const cases = [
   ['fire', 'fire'],
   ['grass', 'grass'],
   ['thunder', 'thunder'],
+  ['fight', 'fight'],
+  ['rock', 'rock'],
+  ['psy', 'psy'],
+  ['holy', 'holy'],
   ['水', 'water'],
   ['火', 'fire'],
   ['草', 'grass'],
   ['雷', 'thunder'],
+  ['格', 'fight'],
+  ['格鬥', 'fight'],
+  ['岩', 'rock'],
+  ['岩石', 'rock'],
+  ['念', 'psy'],
+  ['念力', 'psy'],
+  ['光', 'holy'],
+  ['聖光', 'holy'],
   ['水系', 'water'],
   ['火系', 'fire'],
   ['草系', 'grass'],
   ['雷系', 'thunder'],
+  ['格鬥系', 'fight'],
+  ['岩石系', 'rock'],
+  ['念力系', 'psy'],
+  ['聖光系', 'holy'],
   ['WATER', 'water'],
-  ['Thunder', 'thunder']
+  ['Thunder', 'thunder'],
+  ['FIGHT', 'fight'],
+  ['Rock', 'rock'],
+  ['PSY', 'psy'],
+  ['Holy', 'holy']
 ];
 
 cases.forEach(function (pair) {
@@ -110,13 +173,14 @@ cases.forEach(function (pair) {
   assert(url === spec.file + '?v=' + spec.sha256.slice(0, 8), 'url for ' + pair[0] + ' is ' + url);
 });
 
-['rock', 'fight', 15, '', null, '雷電'].forEach(function (key) {
+[15, '', null, '雷電', 'dark'].forEach(function (key) {
   assert(context.rankedElementId(key) === '', 'non-attribute key ' + key + ' is unmapped');
   assert(context.rankedAttributeStageUrl(key) === '', 'non-attribute key ' + key + ' has no plate');
 });
 
 const entryFn = html.slice(html.indexOf('function applyBattleStageForEntry'), html.indexOf('function prefersReducedMotion'));
 const beforeRandom = entryFn.slice(0, entryFn.indexOf('applyRandomBattleStage()'));
+assert(entryFn.includes('const elementId = fromBoss || fromStage;'), 'ranked entry resolves boss element before stage tier');
 assert(entryFn.includes('applyRankedAttributeBattleStage(elementId)'), 'ranked entry applies the attribute plate');
 assert(beforeRandom.includes('if (elementId)') && beforeRandom.includes('return;'), 'ranked attribute entry returns before the random pool');
 assert(entryFn.trim().endsWith('applyRandomBattleStage();\n        }'), 'random pool is only the non-attribute fallback');

@@ -2543,9 +2543,13 @@ body.ranked-open > footer {
     background-size: 100% 100%;
 }
 .ranked-card--water .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-water-scenic-wide.webp'); }
+.ranked-card--fight .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-fight-scenic-wide.webp'); }
 .ranked-card--fire .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-fire-scenic-wide.webp'); }
+.ranked-card--rock .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-rock-scenic-wide.webp'); }
 .ranked-card--grass .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-grass-scenic-wide.webp'); }
+.ranked-card--psy .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-psy-scenic-wide.webp'); }
 .ranked-card--thunder .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-thunder-scenic-wide.png'); }
+.ranked-card--holy .ranked-card__frame { background-image: url('assets/bg/ui-ranked-card-holy-scenic-wide.webp'); }
 .ranked-card__meta {
     grid-column: 1;
     grid-row: 1;
@@ -2567,9 +2571,13 @@ body.ranked-open > footer {
     text-shadow: none;
 }
 .ranked-card--water .ranked-card__lv { color: #0e6288; }
+.ranked-card--fight .ranked-card__lv { color: #9a3412; }
 .ranked-card--fire .ranked-card__lv { color: #9a3412; }
+.ranked-card--rock .ranked-card__lv { color: #78350f; }
 .ranked-card--grass .ranked-card__lv { color: #3f6b24; }
+.ranked-card--psy .ranked-card__lv { color: #6b21a8; }
 .ranked-card--thunder .ranked-card__lv { color: #8a5a10; }
+.ranked-card--holy .ranked-card__lv { color: #a16207; }
 .ranked-card__pts {
     margin-left: auto;
     flex: 0 0 auto;
