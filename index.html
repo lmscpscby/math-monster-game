@@ -43,6 +43,12 @@
         #auth-modal-overlay.hidden,
         #login-mode-nickname.hidden,
         #login-mode-school.hidden,
+        #login-school-chip.hidden,
+        #reg-school-chip.hidden,
+        #login-school-suggest.hidden,
+        #reg-school-suggest.hidden,
+        #login-school-clear.hidden,
+        #reg-school-clear.hidden,
         #form-login.hidden,
         #form-register.hidden,
         #header-avatar-img.hidden,
@@ -141,13 +147,17 @@
                         </div>
 
                         <div id="login-mode-school" class="space-y-3">
-                            <div class="auth-school-chip" id="login-school-chip">
-                                <span>🏫 預設本校：<strong id="login-school-badge">梨木樹天主教小學</strong></span>
-                                <button type="button" id="login-school-switch-btn" class="auth-school-chip__btn" onclick="toggleCustomSchoolInput('login')">切換其他學校</button>
+                            <div class="auth-school-chip hidden" id="login-school-chip">
+                                <span>🏫 上次登入學校：<strong id="login-school-badge"></strong></span>
+                                <button type="button" id="login-school-switch-btn" class="auth-school-chip__btn" onclick="toggleCustomSchoolInput('login')">更換學校</button>
                             </div>
-                            <div id="login-school-wrap" class="auth-school-input-wrap is-collapsed">
+                            <div id="login-school-wrap" class="auth-school-input-wrap">
                                 <label for="login-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱</label>
-                                <input type="text" id="login-school" list="hk-school-presets" value="梨木樹天主教小學" oninput="onAuthSchoolTyped('login')" class="ui-field" placeholder="例如: 梨木樹天主教小學">
+                                <div class="school-search-box">
+                                    <input type="text" id="login-school" value="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="login-school-suggest" oninput="onAuthSchoolTyped('login')" onfocus="onAuthSchoolFocus('login')" onblur="onAuthSchoolBlur('login')" onkeydown="onAuthSchoolKeydown('login', event)" class="ui-field" placeholder="輸入頭一個字搜尋全港小學（例如：聖公會、天主教、梨木樹）">
+                                    <button type="button" id="login-school-clear" class="school-search-clear hidden" aria-label="清除學校名稱" onmousedown="event.preventDefault()" onclick="clearAuthSchoolInput('login')">✕</button>
+                                    <div id="login-school-suggest" class="school-suggest hidden" role="listbox" aria-label="香港小學搜尋建議"></div>
+                                </div>
                             </div>
 
                             <div class="auth-quick-picker" id="login-quick-picker" aria-label="快捷點選年級、班別與學號">
@@ -246,13 +256,17 @@
                     </form>
 
                     <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
-                        <div class="auth-school-chip" id="reg-school-chip">
-                            <span>🏫 預設本校：<strong id="reg-school-badge">梨木樹天主教小學</strong></span>
-                            <button type="button" id="reg-school-switch-btn" class="auth-school-chip__btn" onclick="toggleCustomSchoolInput('reg')">切換其他學校</button>
+                        <div class="auth-school-chip hidden" id="reg-school-chip">
+                            <span>🏫 上次登入學校：<strong id="reg-school-badge"></strong></span>
+                            <button type="button" id="reg-school-switch-btn" class="auth-school-chip__btn" onclick="toggleCustomSchoolInput('reg')">更換學校</button>
                         </div>
-                        <div id="reg-school-wrap" class="auth-school-input-wrap is-collapsed">
+                        <div id="reg-school-wrap" class="auth-school-input-wrap">
                             <label for="reg-school" class="block text-xs font-semibold text-slate-300 mb-1">中文學校名稱 <span class="text-rose-400">*</span></label>
-                            <input type="text" id="reg-school" list="hk-school-presets" value="梨木樹天主教小學" oninput="onAuthSchoolTyped('reg')" required class="ui-field" placeholder="全稱或簡稱 (例如: 梨木樹天主教小學)">
+                            <div class="school-search-box">
+                                <input type="text" id="reg-school" value="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="reg-school-suggest" oninput="onAuthSchoolTyped('reg')" onfocus="onAuthSchoolFocus('reg')" onblur="onAuthSchoolBlur('reg')" onkeydown="onAuthSchoolKeydown('reg', event)" required class="ui-field" placeholder="輸入頭一個字搜尋全港小學（例如：聖公會、天主教、梨木樹）">
+                                <button type="button" id="reg-school-clear" class="school-search-clear hidden" aria-label="清除學校名稱" onmousedown="event.preventDefault()" onclick="clearAuthSchoolInput('reg')">✕</button>
+                                <div id="reg-school-suggest" class="school-suggest hidden" role="listbox" aria-label="香港小學搜尋建議"></div>
+                            </div>
                         </div>
                         <div class="auth-quick-picker" id="reg-quick-picker" aria-label="快捷點選註冊年級、班別與學號">
                             <div>
@@ -348,14 +362,7 @@
                         </button>
                     </form>
 
-                    <datalist id="hk-school-presets">
-                        <option value="梨木樹天主教小學"></option>
-                        <option value="培正小學"></option>
-                        <option value="聖保羅男女中學附屬小學"></option>
-                        <option value="喇沙小學"></option>
-                        <option value="瑪利諾修院學校（小學部）"></option>
-                        <option value="拔萃男書院附屬小學"></option>
-                    </datalist>
+                    <datalist id="hk-school-presets"></datalist>
 
                     <div class="auth-teacher-bar">
                         <button type="button" id="btn-auth-teacher-entry" onclick="activateTeacherAuthHint()" class="auth-teacher-btn">
@@ -575,7 +582,7 @@
 
             <nav class="island-hub" aria-label="島嶼大廳">
                 <div class="island-stage">
-                    <img class="island-stage__bg" src="assets/bg/lobby-island-map-blank-nolabels.jpg?v=873a121d" alt="">
+                    <img class="island-stage__bg" src="assets/bg/lobby-island-map-blank-nolabels.jpg?v=d0a912c6" alt="">
                     <button type="button" class="island-hotspot island-hotspot--adventure" onclick="enterAdventure()" aria-label="冒險塔，四座元素神塔">
                         <span class="island-hotspot__bob">
                             <img src="assets/bg/ui-scroll-plate-blank-178.png?v=f22a2191" alt="">
@@ -600,7 +607,7 @@
                             <span class="island-hotspot__plate-label">神獸抽蛋</span>
                         </span>
                     </button>
-                    <button type="button" class="island-hotspot island-hotspot--cloudrealm" onclick="switchView('sanguo')" aria-label="雲霄決鬥場，三國卡牌演武場">
+                    <button type="button" class="island-hotspot island-hotspot--cloudrealm" onclick="openSanguoArena('duel')" aria-label="雲霄決鬥場，三國攻速自由對決">
                         <span class="island-hotspot__bob">
                             <img src="assets/bg/ui-scroll-plate-blank-178.png?v=f22a2191" alt="">
                             <span class="island-hotspot__plate-label">雲霄決鬥場</span>
@@ -618,10 +625,10 @@
                             <span class="island-hotspot__plate-label">小小休憩區</span>
                         </span>
                     </button>
-                    <button type="button" class="island-hotspot island-hotspot--darkforest island-hotspot--locked" data-locked-tip="未開放" onclick="showIslandLockedTip(this)" aria-label="幽暗密林（未開放）">
+                    <button type="button" class="island-hotspot island-hotspot--sanguo" onclick="openSanguoArena('campaign')" aria-label="三國演武場，三國主線闖關">
                         <span class="island-hotspot__bob">
                             <img src="assets/bg/ui-scroll-plate-blank-178.png?v=f22a2191" alt="">
-                            <span class="island-hotspot__plate-label">幽暗密林（未開放）</span>
+                            <span class="island-hotspot__plate-label">三國演武場</span>
                         </span>
                     </button>
                     <button type="button" class="island-hotspot island-hotspot--sunkencity island-hotspot--locked" data-locked-tip="未開放" onclick="showIslandLockedTip(this)" aria-label="沉沒古城（未開放）">
@@ -3382,6 +3389,8 @@
     <script src="honor-roll.js"></script>
     <!-- 小小休憩區（星靈像素牧場）ID 映射、壓縮存檔與班級合作模組 -->
     <script src="ranch-bridge.js"></script>
+    <!-- 香港教育局官方小學名單（Google 式即時搜尋聯想） -->
+    <script src="hk-primary-schools.js"></script>
     <!-- JAVASCRIPT GAME LOGIC -->
     <script>
         // 老師 Google Sheet 上報 + 跨裝置帳戶：Apps Script /exec URL（改 Code 後必須重新部署新版本）
@@ -7517,7 +7526,7 @@
         }
 
         var LAST_SCHOOL_STORAGE_KEY = 'mmg_last_school_v1';
-        var DEFAULT_SCHOOL_NAME = '梨木樹天主教小學';
+        var DEFAULT_SCHOOL_NAME = '';
         var authLandingGrade = 'G6';
         var authLandingBoardCache = {};
         var authLandingRequestSeq = 0;
@@ -7525,34 +7534,213 @@
             login: { grade: '', letter: '', no: '' },
             reg: { grade: '', letter: '', no: '' }
         };
+        var schoolSuggestState = {
+            login: { items: [], activeIndex: -1, blurTimer: null },
+            reg: { items: [], activeIndex: -1, blurTimer: null }
+        };
+
+        function getSavedLastSchool() {
+            try { return String(localStorage.getItem(LAST_SCHOOL_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
+        }
+
+        function escapeSchoolHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function highlightSchoolMatch(name, query) {
+            var rawName = String(name || '');
+            var q = String(query || '').trim();
+            if (!q) return escapeSchoolHtml(rawName);
+            var idx = rawName.toLowerCase().indexOf(q.toLowerCase());
+            if (idx === -1) return escapeSchoolHtml(rawName);
+            return escapeSchoolHtml(rawName.slice(0, idx))
+                + '<mark class="school-suggest__hl">'
+                + escapeSchoolHtml(rawName.slice(idx, idx + q.length))
+                + '</mark>'
+                + escapeSchoolHtml(rawName.slice(idx + q.length));
+        }
+
+        function updateSchoolClearBtn(prefix) {
+            var input = document.getElementById(prefix + '-school');
+            var clearBtn = document.getElementById(prefix + '-school-clear');
+            if (!clearBtn) return;
+            var hasVal = !!(input && String(input.value || '').trim());
+            clearBtn.classList.toggle('hidden', !hasVal);
+        }
+
+        function closeSchoolSuggestions(prefix) {
+            var box = document.getElementById(prefix + '-school-suggest');
+            var st = schoolSuggestState[prefix];
+            if (st) {
+                st.items = [];
+                st.activeIndex = -1;
+            }
+            if (box) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+            }
+        }
+
+        function renderSchoolSuggestions(prefix) {
+            var input = document.getElementById(prefix + '-school');
+            var box = document.getElementById(prefix + '-school-suggest');
+            var st = schoolSuggestState[prefix];
+            if (!input || !box || !st) return;
+            var q = String(input.value || '').trim();
+            updateSchoolClearBtn(prefix);
+            if (!q) {
+                closeSchoolSuggestions(prefix);
+                return;
+            }
+            var searchFn = (typeof searchHkPrimarySchools === 'function')
+                ? searchHkPrimarySchools
+                : ((typeof window !== 'undefined' && typeof window.searchHkPrimarySchools === 'function') ? window.searchHkPrimarySchools : null);
+            var result = searchFn ? searchFn(q, 24) : { total: 0, items: [] };
+            var items = Array.isArray(result && result.items) ? result.items : [];
+            var total = Number(result && result.total) || items.length;
+            st.items = items;
+            st.activeIndex = items.length ? 0 : -1;
+
+            if (!items.length) {
+                box.innerHTML = '<div class="school-suggest__empty">找不到相符小學（仍可自行輸入全稱繼續登入／註冊）</div>';
+                box.classList.remove('hidden');
+                return;
+            }
+            var metaText = total > items.length
+                ? ('找到 ' + total + ' 間相關小學，顯示前 ' + items.length + ' 間')
+                : ('找到 ' + total + ' 間相關小學');
+            var html = '<div class="school-suggest__meta">' + escapeSchoolHtml(metaText) + '</div>';
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var activeCls = i === st.activeIndex ? ' is-active' : '';
+                html += '<button type="button" role="option" aria-selected="' + (i === st.activeIndex ? 'true' : 'false') + '" '
+                    + 'class="school-suggest__item' + activeCls + '" '
+                    + 'data-school-idx="' + i + '" '
+                    + 'data-school-name="' + escapeSchoolHtml(item.name) + '" '
+                    + 'onmousedown="event.preventDefault()" '
+                    + 'onclick="selectSchoolSuggestion(\'' + prefix + '\', this.getAttribute(\'data-school-name\'))">'
+                    + '<span class="school-suggest__name">' + highlightSchoolMatch(item.name, q) + '</span>'
+                    + (item.district ? ('<span class="school-suggest__dist">' + escapeSchoolHtml(item.district) + '</span>') : '')
+                    + '</button>';
+            }
+            box.innerHTML = html;
+            box.classList.remove('hidden');
+        }
+
+        function setSchoolSuggestActive(prefix, idx) {
+            var box = document.getElementById(prefix + '-school-suggest');
+            var st = schoolSuggestState[prefix];
+            if (!box || !st || !st.items.length) return;
+            var n = st.items.length;
+            st.activeIndex = ((idx % n) + n) % n;
+            var opts = box.querySelectorAll('.school-suggest__item');
+            for (var i = 0; i < opts.length; i++) {
+                var on = i === st.activeIndex;
+                opts[i].classList.toggle('is-active', on);
+                opts[i].setAttribute('aria-selected', on ? 'true' : 'false');
+                if (on && typeof opts[i].scrollIntoView === 'function') {
+                    try { opts[i].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+                }
+            }
+        }
+
+        function selectSchoolSuggestion(prefix, schoolName) {
+            var st = schoolSuggestState[prefix];
+            if (st && st.blurTimer) {
+                clearTimeout(st.blurTimer);
+                st.blurTimer = null;
+            }
+            var input = document.getElementById(prefix + '-school');
+            if (input) input.value = String(schoolName || '').trim();
+            closeSchoolSuggestions(prefix);
+            updateSchoolChipUi(prefix);
+            updateAuthIdentityConfirm();
+        }
+
+        function clearAuthSchoolInput(prefix) {
+            var input = document.getElementById(prefix + '-school');
+            if (input) {
+                input.value = '';
+                try { input.focus(); } catch (e) {}
+            }
+            closeSchoolSuggestions(prefix);
+            updateSchoolChipUi(prefix);
+            updateAuthIdentityConfirm();
+        }
+
+        function onAuthSchoolFocus(prefix) {
+            var st = schoolSuggestState[prefix];
+            if (st && st.blurTimer) {
+                clearTimeout(st.blurTimer);
+                st.blurTimer = null;
+            }
+            var input = document.getElementById(prefix + '-school');
+            if (input && String(input.value || '').trim()) {
+                renderSchoolSuggestions(prefix);
+            }
+        }
+
+        function onAuthSchoolBlur(prefix) {
+            var st = schoolSuggestState[prefix];
+            if (!st) return;
+            if (st.blurTimer) clearTimeout(st.blurTimer);
+            st.blurTimer = setTimeout(function () {
+                st.blurTimer = null;
+                closeSchoolSuggestions(prefix);
+            }, 180);
+        }
+
+        function onAuthSchoolKeydown(prefix, ev) {
+            var box = document.getElementById(prefix + '-school-suggest');
+            var st = schoolSuggestState[prefix];
+            if (!ev || !box || !st || box.classList.contains('hidden') || !st.items.length) return;
+            if (ev.key === 'ArrowDown') {
+                ev.preventDefault();
+                setSchoolSuggestActive(prefix, st.activeIndex + 1);
+            } else if (ev.key === 'ArrowUp') {
+                ev.preventDefault();
+                setSchoolSuggestActive(prefix, st.activeIndex - 1);
+            } else if (ev.key === 'Enter' && st.activeIndex >= 0 && st.items[st.activeIndex]) {
+                ev.preventDefault();
+                selectSchoolSuggestion(prefix, st.items[st.activeIndex].name);
+            }
+        }
 
         function updateSchoolChipUi(prefix) {
             var input = document.getElementById(prefix + '-school');
+            var chip = document.getElementById(prefix + '-school-chip');
             var badge = document.getElementById(prefix + '-school-badge');
             var btn = document.getElementById(prefix + '-school-switch-btn');
             var wrap = document.getElementById(prefix + '-school-wrap');
+            var saved = getSavedLastSchool();
             var val = input ? String(input.value || '').trim() : '';
-            if (wrap && val && val !== DEFAULT_SCHOOL_NAME) {
+            var isCollapsed = !!(wrap && wrap.classList.contains('is-collapsed'));
+            updateSchoolClearBtn(prefix);
+            if (!saved && wrap) {
                 wrap.classList.remove('is-collapsed');
+                isCollapsed = false;
             }
-            var isExpanded = !!(wrap && !wrap.classList.contains('is-collapsed'));
-            if (badge) {
+            if (chip) {
+                chip.classList.toggle('hidden', !saved || !isCollapsed);
+            }
+            if (badge && saved) {
                 var prefixSpan = badge.previousSibling;
-                if (val && val !== DEFAULT_SCHOOL_NAME) {
-                    if (prefixSpan && prefixSpan.nodeType === 3) prefixSpan.nodeValue = '🏫 已填學校：';
-                    badge.textContent = val;
-                } else {
-                    if (prefixSpan && prefixSpan.nodeType === 3) prefixSpan.nodeValue = '🏫 預設本校：';
-                    badge.textContent = val || DEFAULT_SCHOOL_NAME;
-                }
+                if (prefixSpan && prefixSpan.nodeType === 3) prefixSpan.nodeValue = '🏫 上次登入學校：';
+                badge.textContent = val || saved;
             }
             if (btn) {
-                btn.textContent = (isExpanded || (val && val !== DEFAULT_SCHOOL_NAME)) ? '↩ 設回本校' : '切換其他學校';
+                btn.textContent = '更換學校';
             }
         }
 
         function onAuthSchoolTyped(prefix) {
-            updateSchoolChipUi(prefix);
+            renderSchoolSuggestions(prefix);
+            updateSchoolClearBtn(prefix);
             updateAuthIdentityConfirm();
         }
 
@@ -7560,19 +7748,14 @@
             var input = document.getElementById(prefix + '-school');
             if (!input) return;
             var wrap = document.getElementById(prefix + '-school-wrap');
-            var cur = String(input.value || '').trim();
-            var isCollapsed = wrap ? wrap.classList.contains('is-collapsed') : (!cur || cur === DEFAULT_SCHOOL_NAME);
-            if (isCollapsed) {
-                if (wrap) wrap.classList.remove('is-collapsed');
-                if (cur === DEFAULT_SCHOOL_NAME) input.value = '';
-                updateSchoolChipUi(prefix);
-                updateAuthIdentityConfirm();
-                try { input.focus(); } catch (e) {}
-            } else {
-                input.value = DEFAULT_SCHOOL_NAME;
-                if (wrap) wrap.classList.add('is-collapsed');
-                onAuthSchoolTyped(prefix);
-            }
+            var chip = document.getElementById(prefix + '-school-chip');
+            if (wrap) wrap.classList.remove('is-collapsed');
+            if (chip) chip.classList.add('hidden');
+            input.value = '';
+            closeSchoolSuggestions(prefix);
+            updateSchoolChipUi(prefix);
+            updateAuthIdentityConfirm();
+            try { input.focus(); } catch (e) {}
         }
 
         function rememberLastSchool(schoolName) {
@@ -7582,20 +7765,23 @@
         }
 
         function prefillLastSchool() {
-            var saved = '';
-            try { saved = String(localStorage.getItem(LAST_SCHOOL_STORAGE_KEY) || '').trim(); } catch (e) { saved = ''; }
-            var targetSchool = saved || DEFAULT_SCHOOL_NAME;
+            var saved = getSavedLastSchool();
             ['login', 'reg'].forEach(function (prefix) {
                 var el = document.getElementById(prefix + '-school');
-                if (el && !String(el.value || '').trim()) {
-                    el.value = targetSchool;
-                }
                 var wrap = document.getElementById(prefix + '-school-wrap');
-                if (wrap) {
-                    var curVal = el ? String(el.value || '').trim() : targetSchool;
-                    if (curVal && curVal !== DEFAULT_SCHOOL_NAME) wrap.classList.remove('is-collapsed');
-                    else wrap.classList.add('is-collapsed');
+                if (saved) {
+                    if (el && !String(el.value || '').trim()) {
+                        el.value = saved;
+                    }
+                    var curVal = el ? String(el.value || '').trim() : saved;
+                    if (wrap) {
+                        if (curVal === saved) wrap.classList.add('is-collapsed');
+                        else wrap.classList.remove('is-collapsed');
+                    }
+                } else {
+                    if (wrap) wrap.classList.remove('is-collapsed');
                 }
+                closeSchoolSuggestions(prefix);
             });
             updateSchoolChipUi('login');
             updateSchoolChipUi('reg');
@@ -7711,7 +7897,9 @@
                 var lClass = String((document.getElementById('login-class') || {}).value || '').trim();
                 var lNo = String((document.getElementById('login-class-no') || {}).value || '').trim();
                 if (lClass && lNo) {
-                    loginBox.textContent = '👤 確認身份：' + (lSchool || DEFAULT_SCHOOL_NAME) + ' ' + lClass + ' 班 ' + lNo + ' 號 · 請確認係你自己，唔好用其他同學帳號登入，老師睇得到。';
+                    loginBox.textContent = lSchool
+                        ? ('👤 確認身份：' + lSchool + ' ' + lClass + ' 班 ' + lNo + ' 號 · 請確認係你自己，唔好用其他同學帳號登入，老師睇得到。')
+                        : ('👤 已選 ' + lClass + ' 班 ' + lNo + ' 號 · 請先於上方輸入並選擇學校名稱。');
                     loginBox.classList.remove('hidden');
                 } else {
                     loginBox.textContent = '';
@@ -7724,7 +7912,9 @@
                 var rClass = String((document.getElementById('reg-class') || {}).value || '').trim();
                 var rNo = String((document.getElementById('reg-class-no') || {}).value || '').trim();
                 if (rClass && rNo) {
-                    regBox.textContent = '👤 將建立學生身份：' + (rSchool || DEFAULT_SCHOOL_NAME) + ' ' + rClass + ' 班 ' + rNo + ' 號 · 註冊前請核對班別同學號係咪正確。';
+                    regBox.textContent = rSchool
+                        ? ('👤 將建立學生身份：' + rSchool + ' ' + rClass + ' 班 ' + rNo + ' 號 · 註冊前請核對班別同學號係咪正確。')
+                        : ('👤 已選 ' + rClass + ' 班 ' + rNo + ' 號 · 請先於上方輸入並選擇學校名稱。');
                     regBox.classList.remove('hidden');
                 } else {
                     regBox.textContent = '';
@@ -8143,7 +8333,11 @@
                 }
             } else {
                 const schoolInput = document.getElementById('login-school');
-                loginSchool = (schoolInput ? schoolInput.value.trim() : '') || DEFAULT_SCHOOL_NAME;
+                loginSchool = schoolInput ? schoolInput.value.trim() : '';
+                if (!loginSchool) {
+                    errDiv.innerText = "請先輸入並選擇學校名稱！";
+                    return;
+                }
                 typedSchool = loginSchool;
                 loginClass = normalizeClassName(document.getElementById('login-class').value.trim());
                 loginClassNo = document.getElementById('login-class-no').value.trim();
@@ -10510,6 +10704,12 @@
         }
 
         let sanguoInitSentForFrame = false;
+        let currentSanguoEntryMode = 'campaign';
+
+        function openSanguoArena(entryMode) {
+            currentSanguoEntryMode = (entryMode === 'duel') ? 'duel' : 'campaign';
+            switchView('sanguo');
+        }
 
         function sendSanguoInitToFrame(sanguoFrame) {
             if (!sanguoFrame || !sanguoFrame.contentWindow || !currentUser) return;
@@ -10523,6 +10723,7 @@
                 sanguoFrame.contentWindow.postMessage({
                     type: 'sanguo:init',
                     version: '3b',
+                    entryMode: currentSanguoEntryMode === 'duel' ? 'duel' : 'campaign',
                     accountKey: accKey,
                     grade: gradeCode,
                     isAdmin: Boolean(currentUser.isAdmin === true),
@@ -10701,10 +10902,17 @@
             const sanguoFrame = document.getElementById('sanguo-frame');
             if (sanguoFrame) {
                 if (viewName === 'sanguo') {
-                    if (!sanguoFrame.getAttribute('data-loaded')) {
+                    const targetMode = (currentSanguoEntryMode === 'duel') ? 'duel' : 'campaign';
+                    const targetTitle = targetMode === 'duel' ? '雲霄決鬥場 · 三國攻速自由對決' : '三國演武場 · 三國 30 關主線闖關';
+                    const sanguoSec = document.getElementById('view-sanguo');
+                    if (sanguoSec) sanguoSec.setAttribute('aria-label', targetTitle);
+                    sanguoFrame.setAttribute('title', targetTitle);
+                    const loadedMode = sanguoFrame.getAttribute('data-entry-mode');
+                    if (!sanguoFrame.getAttribute('data-loaded') || loadedMode !== targetMode) {
                         sanguoInitSentForFrame = false;
                         sanguoFrame.setAttribute('data-loaded', '1');
-                        sanguoFrame.src = 'sanguo/index.html?v=1.0';
+                        sanguoFrame.setAttribute('data-entry-mode', targetMode);
+                        sanguoFrame.src = 'sanguo/index.html?v=1.1&mode=' + encodeURIComponent(targetMode);
                         sanguoFrame.onload = function () {
                             if (!sanguoInitSentForFrame) sendSanguoInitToFrame(sanguoFrame);
                             try { sanguoFrame.contentWindow && sanguoFrame.contentWindow.focus(); } catch (e) {}
@@ -10715,6 +10923,7 @@
                 } else if (sanguoFrame.getAttribute('data-loaded')) {
                     sanguoInitSentForFrame = false;
                     sanguoFrame.removeAttribute('data-loaded');
+                    sanguoFrame.removeAttribute('data-entry-mode');
                     sanguoFrame.src = 'about:blank';
                 }
             }

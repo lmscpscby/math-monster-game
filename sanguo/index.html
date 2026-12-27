@@ -1165,13 +1165,13 @@
   <header>
     <div class="header-left">
       <button type="button" class="btn-back-lobby" id="btn-back-lobby" onclick="requestCloseArena()">← 返回大廳</button>
-      <h1>⚔️ 雲霄決鬥場 · 三國演武場</h1>
+      <h1 id="arena-title">⚔️ 三國演武場</h1>
     </div>
     <div class="header-right">
       <span class="grade-badge" id="grade-badge">小四題庫</span>
       <span class="merit-badge" id="merit-display">戰功：0</span>
       <button type="button" class="btn-sound" id="btn-sound" onclick="toggleSound()">🔊 音效：開</button>
-      <span>⚔️ 攻速卡牌對決 ｜ 通關主線獲 SSR 神卡</span>
+      <span id="arena-subtitle">🗺️ 三國 30 關主線闖關 ｜ 通關獲 SSR 動態神卡</span>
     </div>
   </header>
 
@@ -3976,6 +3976,46 @@ function requestCloseArena() {
 
 window.addEventListener('pagehide', cleanupArenaMediaAndTimers);
 
+let currentEntryMode = (function () {
+  try {
+    const pm = new URLSearchParams((typeof location !== 'undefined' && location.search) || '').get('mode');
+    if (pm === 'duel' || pm === 'campaign') return pm;
+  } catch (e) {}
+  return 'all';
+})();
+
+function applyEntryMode(mode) {
+  const m = (mode === 'duel' || mode === 'campaign') ? mode : 'all';
+  currentEntryMode = m;
+  const titleEl = document.getElementById('arena-title');
+  const subEl = document.getElementById('arena-subtitle');
+  const btnCamp = document.getElementById('mode-campaign');
+  const btnAi = document.getElementById('mode-ai');
+  const btn2p = document.getElementById('mode-2p');
+  if (m === 'duel') {
+    if (titleEl) titleEl.innerText = '⚡ 雲霄決鬥場';
+    if (subEl) subEl.innerText = '⚔️ 三國攻速自由對決 ｜ 單人挑戰 AI 或雙人同機';
+    if (btnCamp) btnCamp.style.display = 'none';
+    if (btnAi) btnAi.style.display = 'inline-block';
+    if (btn2p) btn2p.style.display = 'inline-block';
+    setGameMode(gameMode === '2p' ? '2p' : 'ai');
+  } else if (m === 'campaign') {
+    if (titleEl) titleEl.innerText = '⚔️ 三國演武場';
+    if (subEl) subEl.innerText = '🗺️ 三國 30 關主線闖關 ｜ 通關獲 SSR 動態神卡';
+    if (btnCamp) btnCamp.style.display = 'inline-block';
+    if (btnAi) btnAi.style.display = 'none';
+    if (btn2p) btn2p.style.display = 'none';
+    setGameMode('campaign');
+  } else {
+    if (titleEl) titleEl.innerText = '⚔️ 三國演武場';
+    if (subEl) subEl.innerText = '🗺️ 三國 30 關主線闖關 ｜ 通關獲 SSR 動態神卡';
+    if (btnCamp) btnCamp.style.display = 'inline-block';
+    if (btnAi) btnAi.style.display = 'inline-block';
+    if (btn2p) btn2p.style.display = 'inline-block';
+    setGameMode('campaign');
+  }
+}
+
 window.addEventListener('message', (ev) => {
   if (!isEmbedded) return;
   if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
@@ -3998,14 +4038,18 @@ window.addEventListener('message', (ev) => {
   }
   p1Selected = [];
   p2Selected = [];
-  if (gameMode === 'campaign') selectCampaignFaction(selectedCampaignFaction);
+  if (msg.entryMode === 'duel' || msg.entryMode === 'campaign' || msg.entryMode === 'all') {
+    applyEntryMode(msg.entryMode);
+  } else if (gameMode === 'campaign') {
+    selectCampaignFaction(selectedCampaignFaction);
+  }
   renderRoster();
 });
 
-// 初始化介面與卡庫（預設開啟三國闖關地圖）
+// 初始化介面與卡庫（依入口模式開啟三國演武場或雲霄決鬥場）
 updateGradeBadge();
 applyAdminControls();
-setGameMode('campaign');
+applyEntryMode(currentEntryMode);
 renderRoster();
 postToHost({ type: 'sanguo:ready' });
 </script>

@@ -40,9 +40,12 @@ assert(templeBtn.includes("switchView('temple')"), 'map plate opens the hall');
 assert(templeBtn.includes('>知識聖殿<'), 'map plate says 知識聖殿');
 assert(!templeBtn.includes('未開放') && !templeBtn.includes('island-hotspot--locked'), 'map plate is not locked');
 assert(!templeBtn.includes("switchView('monsters')") && !templeBtn.includes('enterAdventure'), 'temple is not the codex or adventure');
-['darkforest', 'sunkencity'].forEach(function (cls) {
+['sunkencity'].forEach(function (cls) {
   assert(islandButton(cls).includes('（未開放）'), cls + ' stays locked copy');
 });
+const sanguoBtn = islandButton('sanguo');
+assert(sanguoBtn.includes('>三國演武場<') && !sanguoBtn.includes('未開放') && !sanguoBtn.includes('island-hotspot--locked'), 'sanguo plate is unlocked');
+assert(sanguoBtn.includes("openSanguoArena('campaign')"), 'sanguo plate opens campaign mode');
 const recBtn = islandButton('recreation');
 assert(recBtn.includes('>小小休憩區<') && recBtn.includes("switchView('ranch')"), 'recreation plate opens ranch view');
 assert(!recBtn.includes('未開放') && !recBtn.includes('island-hotspot--locked') && !recBtn.includes('showIslandLockedTip'), 'recreation plate is unlocked');
@@ -53,7 +56,7 @@ const oceanBtn = islandButton('ocean');
 assert(oceanBtn.includes('>海上商人<') && oceanBtn.includes("switchView('shop')"), 'ocean plate is the sea merchant');
 assert(!oceanBtn.includes('未開放') && !oceanBtn.includes('island-hotspot--locked') && !oceanBtn.includes('showIslandLockedTip'), 'sea merchant plate is unlocked');
 assert(oceanBtn.includes('ui-scroll-plate-blank-178.png?v=f22a2191'), 'sea merchant keeps the blank scroll');
-assert(html.includes('.island-hotspot--ocean { --x: 63%; --y: 54.5%;'), 'sea merchant stays at 63% / 54.5%');
+assert(html.includes('.island-hotspot--ocean { --x: 67%; --y: 68%;'), 'sea merchant stays at 67% / 68%');
 assert(html.includes('font-size: calc(100cqh * 67 / 160);'), 'unlocked plates use the 67/160 size');
 
 const hall = sliceBetween(html, 'id="view-temple" class="temple-hall hidden"', 'id="view-temple-star" class="temple-chronicle hidden"');
