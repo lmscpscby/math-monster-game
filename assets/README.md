@@ -9,9 +9,9 @@ Do not drop new images in the repo root — keep root paths for legacy starters/
 
 ## Island scroll plates
 
-`assets/bg/lobby-island-map-blank-nolabels.jpg` is the blank 1296×830 lobby map (no baked glyphs). `.island-stage` uses `aspect-ratio: 1296 / 830` so hotspot percentages sit on the map.
+`assets/bg/lobby-island-map-blank-nolabels.jpg` is the blank 1600×900 lobby map (no baked glyphs). `.island-stage` uses `aspect-ratio: 1600 / 900` so hotspot percentages sit on the map.
 
-`assets/bg/ui-scroll-plate-blank-178.png` is a blank 178×52 scroll shared by every lobby hotspot. Titles are HTML (`.island-hotspot__plate-label`), including「雲霄決鬥場」. Cache-bust with each file's sha256 prefix (`?v=873a121d` for the map, `?v=f22a2191` for the plate). Do not ship a labeled preview as the live map or plate.
+`assets/bg/ui-scroll-plate-blank-178.png` is a blank 178×52 scroll shared by every lobby hotspot. Titles are HTML (`.island-hotspot__plate-label`), including「雲霄決鬥場」. Cache-bust with each file's sha256 prefix (`?v=d0a912c6` for the map, `?v=f22a2191` for the plate). Do not ship a labeled preview as the live map or plate.
 
 ## Knowledge Temple
 

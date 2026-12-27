@@ -164,6 +164,22 @@ fakeWin._on_message({
   origin: 'https://lmscpscby.github.io',
   data: { type: 'sanguo:init', accountKey: 'admin_yin', grade: 'G6', isAdmin: true, isDemoMode: false, sanguoState: null }
 });
+// Verify entryMode switching (campaign vs duel)
+sanguoCtx.applyEntryMode('duel');
+assert(vm.runInContext('currentEntryMode', sanguoCtx) === 'duel', 'applyEntryMode(duel) sets currentEntryMode=duel');
+assert(vm.runInContext('gameMode', sanguoCtx) === 'ai', 'applyEntryMode(duel) switches gameMode to ai');
+assert(getEl('arena-title').innerText.includes('雲霄決鬥場'), 'duel mode sets title to 雲霄決鬥場');
+assert(getEl('mode-campaign').style.display === 'none' && getEl('mode-ai').style.display === 'inline-block' && getEl('mode-2p').style.display === 'inline-block', 'duel mode shows ai/2p and hides campaign button');
+
+fakeWin._on_message({
+  source: fakeWin.parent,
+  origin: 'https://lmscpscby.github.io',
+  data: { type: 'sanguo:init', entryMode: 'campaign', accountKey: 'admin_yin', grade: 'G6', isAdmin: true, isDemoMode: false, sanguoState: null }
+});
+assert(vm.runInContext('currentEntryMode', sanguoCtx) === 'campaign' && vm.runInContext('gameMode', sanguoCtx) === 'campaign', 'sanguo:init entryMode=campaign switches to campaign');
+assert(getEl('arena-title').innerText.includes('三國演武場'), 'campaign mode sets title to 三國演武場');
+assert(getEl('mode-campaign').style.display === 'inline-block' && getEl('mode-ai').style.display === 'none' && getEl('mode-2p').style.display === 'none', 'campaign mode shows campaign button and hides ai/2p');
+
 sanguoCtx.grantTestMerit();
 assert(vm.runInContext('saveData.merit', sanguoCtx) === 700, 'admin grantTestMerit adds 500');
 assert(posted.some(p => p.type === 'sanguo:sync' && p.sanguoState.merit === 700), 'non-demo admin sync posts compact sanguoState');
@@ -171,6 +187,8 @@ assert(posted.some(p => p.type === 'sanguo:sync' && p.sanguoState.merit === 700)
 // 5. Main site index.html + main.css checks
 assert(indexHtml.includes('#view-sanguo.hidden,'), 'first-party-room-hide includes #view-sanguo.hidden');
 assert(indexHtml.includes('id="view-sanguo"') && indexHtml.includes('id="sanguo-frame"'), 'index.html renders #view-sanguo and #sanguo-frame');
+assert(indexHtml.includes("openSanguoArena('campaign')") && indexHtml.includes("openSanguoArena('duel')"), 'index.html wires both campaign and duel entry hotspots');
+assert(indexHtml.includes('function openSanguoArena(entryMode)'), 'index.html defines openSanguoArena helper');
 assert(indexHtml.includes('id="view-pvp"'), 'legacy #view-pvp remains preserved intact');
 assert(mainCss.includes('body.sanguo-open #sanguo-frame'), 'main.css includes body.sanguo-open viewport rules');
 const sgMsgIdx = indexHtml.indexOf("['sanguo:ready', 'sanguo:close', 'sanguo:sync', 'sanguo:quizCorrect']");

@@ -42,9 +42,11 @@ function grabFunction(src, name) {
 // =========================================================================
 // 1) HTML + CSS invariants
 // =========================================================================
-assert(html.includes("var DEFAULT_SCHOOL_NAME = '梨木樹天主教小學';"), 'default school constant defined');
-assert(html.includes('id="login-school" list="hk-school-presets" value="梨木樹天主教小學"'), 'login-school defaults to 梨木樹天主教小學');
-assert(html.includes('id="reg-school" list="hk-school-presets" value="梨木樹天主教小學"'), 'reg-school defaults to 梨木樹天主教小學');
+assert(html.includes("var DEFAULT_SCHOOL_NAME = '';"), 'default school constant is empty (no hardcoded school)');
+assert(html.includes('<script src="hk-primary-schools.js"></script>'), 'hk-primary-schools.js dataset is loaded');
+assert(html.includes('id="login-school" value="" autocomplete="off"'), 'login-school starts blank with custom autocomplete');
+assert(html.includes('id="reg-school" value="" autocomplete="off"'), 'reg-school starts blank with custom autocomplete');
+assert(!/id="(?:login|reg)-school"[^>]*value="梨木樹天主教小學"/.test(html), 'school inputs do not prefill 梨木樹天主教小學');
 
 const schoolRadioTag = html.match(/<input[^>]*id="login-mode-school-radio"[^>]*>/);
 assert(schoolRadioTag && /\bchecked\b/.test(schoolRadioTag[0]), 'login-mode-school-radio is checked by default');
@@ -365,15 +367,26 @@ function makeFakeEl(id, initial) {
 ['login-school', 'login-class', 'login-class-no', 'login-nickname', 'reg-school', 'reg-class', 'reg-class-no',
  'login-grade-grid', 'login-letter-grid', 'login-no-grid',
  'reg-grade-grid', 'reg-letter-grid', 'reg-no-grid',
- 'login-school-chip', 'login-school-badge', 'login-school-switch-btn',
- 'reg-school-chip', 'reg-school-badge', 'reg-school-switch-btn',
+ 'login-school-chip', 'login-school-badge', 'login-school-switch-btn', 'login-school-wrap', 'login-school-clear', 'login-school-suggest',
+ 'reg-school-chip', 'reg-school-badge', 'reg-school-switch-btn', 'reg-school-wrap', 'reg-school-clear', 'reg-school-suggest',
  'auth-identity-confirm', 'reg-identity-confirm', 'auth-teacher-hint',
  'login-mode-school-radio', 'login-mode-nickname-radio', 'login-mode-school', 'login-mode-nickname'
 ].forEach((id) => makeFakeEl(id));
-fakeEls['login-school'].value = '梨木樹天主教小學';
-fakeEls['reg-school'].value = '梨木樹天主教小學';
+fakeEls['login-school'].value = '';
+fakeEls['reg-school'].value = '';
 fakeEls['login-mode-nickname'].classList.add('hidden');
+fakeEls['login-school-chip'].classList.add('hidden');
+fakeEls['reg-school-chip'].classList.add('hidden');
+fakeEls['login-school-suggest'].classList.add('hidden');
+fakeEls['reg-school-suggest'].classList.add('hidden');
 fakeEls['auth-identity-confirm'].classList.add('hidden');
+
+const hkSchools = require(path.join(root, 'hk-primary-schools.js'));
+assert(Array.isArray(hkSchools.HK_PRIMARY_SCHOOLS) && hkSchools.HK_PRIMARY_SCHOOLS.length >= 640, 'hk-primary-schools.js has >= 640 HK primary schools, got ' + hkSchools.HK_PRIMARY_SCHOOLS.length);
+const skhRes = hkSchools.searchHkPrimarySchools('聖公會', 100);
+assert(skhRes.items.filter(x => x.matchType === 'prefix').length >= 45, 'search 聖公會 returns >= 45 prefix matches');
+const lmsRes = hkSchools.searchHkPrimarySchools('梨木樹', 10);
+assert(lmsRes.items.length >= 2 && lmsRes.items[0].name === '梨木樹天主教小學' && lmsRes.items[0].matchType === 'prefix', 'search 梨木樹 ranks 梨木樹天主教小學 #1');
 
 const mockStorage = {
   math_monster_users: JSON.stringify({
@@ -385,7 +398,8 @@ const mockStorage = {
 };
 
 const feSandbox = {
-  console, Date, Math, JSON, Number, String, Boolean, Object, Array, isFinite, RegExp, parseInt, isNaN,
+  console, Date, Math, JSON, Number, String, Boolean, Object, Array, isFinite, RegExp, parseInt, isNaN, setTimeout, clearTimeout,
+  searchHkPrimarySchools: hkSchools.searchHkPrimarySchools,
   localStorage: {
     getItem(k) { return Object.prototype.hasOwnProperty.call(mockStorage, k) ? mockStorage[k] : null; },
     setItem(k, v) { mockStorage[k] = String(v); }
@@ -401,9 +415,10 @@ const feSandbox = {
 vm.createContext(feSandbox);
 
 const feChunks = [
-  "var DEFAULT_SCHOOL_NAME = '梨木樹天主教小學';",
-  "var LAST_SCHOOL_STORAGE_KEY = 'math_monster_last_school';",
+  "var DEFAULT_SCHOOL_NAME = '';",
+  "var LAST_SCHOOL_STORAGE_KEY = 'mmg_last_school_v1';",
   "var authPickerState = { login: { grade: '', letter: '', no: '' }, reg: { grade: '', letter: '', no: '' } };",
+  "var schoolSuggestState = { login: { items: [], activeIndex: -1, blurTimer: null }, reg: { items: [], activeIndex: -1, blurTimer: null } };",
   "var classProgressCache = null, classProgressRequestId = 0, cpSelectedClass = 'ALL', cpStatusFilter = 'all', cpSortBy = 'classNo';",
   "var CP_DAILY_MISSION_GOALS = { login: 1, training: 1, correct: 5, tower: 1, ranked: 1, temple: 1 };",
   "function syncAuthOffMode() {}",
@@ -412,6 +427,17 @@ const feChunks = [
   "function getUsersDatabase() { return JSON.parse(localStorage.getItem('math_monster_users') || '{}'); }",
   grabFunction(html, 'normalizeClassName'),
   grabFunction(html, 'isBuiltInAdmin'),
+  grabFunction(html, 'getSavedLastSchool'),
+  grabFunction(html, 'escapeSchoolHtml'),
+  grabFunction(html, 'highlightSchoolMatch'),
+  grabFunction(html, 'updateSchoolClearBtn'),
+  grabFunction(html, 'closeSchoolSuggestions'),
+  grabFunction(html, 'renderSchoolSuggestions'),
+  grabFunction(html, 'selectSchoolSuggestion'),
+  grabFunction(html, 'clearAuthSchoolInput'),
+  grabFunction(html, 'toggleCustomSchoolInput'),
+  grabFunction(html, 'rememberLastSchool'),
+  grabFunction(html, 'prefillLastSchool'),
   grabFunction(html, 'updateSchoolChipUi'),
   grabFunction(html, 'renderAuthQuickPicker'),
   grabFunction(html, 'syncSelectFromPickerState'),
@@ -434,12 +460,35 @@ const feChunks = [
 ];
 vm.runInContext(feChunks.join('\n'), feSandbox);
 
+// Fresh device: school starts blank, chip stays hidden, input stays visible
+feSandbox.prefillLastSchool();
+assert(fakeEls['login-school'].value === '' && fakeEls['reg-school'].value === '', 'fresh device leaves school inputs blank');
+assert(fakeEls['login-school-chip'].classList.contains('hidden'), 'fresh device hides saved school chip');
+assert(!fakeEls['login-school-wrap'].classList.contains('is-collapsed'), 'fresh device keeps school search input visible');
+
+// Autocomplete typing & selection
+fakeEls['login-school'].value = '聖公會';
+feSandbox.renderSchoolSuggestions('login');
+assert(!fakeEls['login-school-suggest'].classList.contains('hidden') && fakeEls['login-school-suggest'].innerHTML.includes('聖公會主愛小學'), 'typing 聖公會 opens suggestion dropdown');
+feSandbox.selectSchoolSuggestion('login', '梨木樹天主教小學');
+assert(fakeEls['login-school'].value === '梨木樹天主教小學' && fakeEls['login-school-suggest'].classList.contains('hidden'), 'selecting suggestion fills input and closes dropdown');
+
+// Remember last school per device
+feSandbox.rememberLastSchool('聖公會主愛小學(梨木樹)');
+fakeEls['login-school'].value = '';
+feSandbox.prefillLastSchool();
+assert(fakeEls['login-school'].value === '聖公會主愛小學(梨木樹)', 'returning device prefills last logged-in school');
+assert(!fakeEls['login-school-chip'].classList.contains('hidden') && fakeEls['login-school-wrap'].classList.contains('is-collapsed'), 'returning device collapses input behind saved-school chip');
+feSandbox.toggleCustomSchoolInput('login');
+assert(fakeEls['login-school'].value === '' && fakeEls['login-school-chip'].classList.contains('hidden') && !fakeEls['login-school-wrap'].classList.contains('is-collapsed'), 'clicking 更換學校 reveals blank search input');
+feSandbox.selectSchoolSuggestion('login', '梨木樹天主教小學');
+
 // Test quick picker sync + P1-P3 vs P4-P6 clamping
 feSandbox.pickAuthGrade('login', '4');
 feSandbox.pickAuthLetter('login', 'D');
 feSandbox.pickAuthClassNo('login', '12');
 assert(fakeEls['login-class'].value === '4D' && fakeEls['login-class-no'].value === '12', 'P4 D class & #12 syncs login-class=4D and login-class-no=12');
-assert(fakeEls['auth-identity-confirm'].textContent.includes('梨木樹天主教小學 4D 班 12 號'), 'auth confirmation banner shows default school + 4D #12');
+assert(fakeEls['auth-identity-confirm'].textContent.includes('梨木樹天主教小學 4D 班 12 號'), 'auth confirmation banner shows selected school + 4D #12');
 
 // Switch to P2 -> D gets clamped since P1-P3 only has A/B!
 feSandbox.pickAuthGrade('login', '2');
