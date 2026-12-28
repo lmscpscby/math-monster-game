@@ -1143,6 +1143,65 @@
     border-radius: 20px;
     font-weight: bold;
   }
+  body:not(.is-embedded) .host-only-action { display: none !important; }
+  .camp-faction-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(44, 30, 18, 0.92), rgba(74, 46, 22, 0.88));
+    border: 1px solid rgba(232, 186, 88, 0.55);
+    color: #ffe9b0;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.4;
+  }
+  .camp-faction-notice__actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card-sr-badge,
+  .card-r-badge,
+  .card-duel-badge {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    z-index: 3;
+  }
+  .card-sr-badge {
+    background: linear-gradient(135deg, #2563eb, #60a5fa);
+    color: #eff6ff;
+    border: 1px solid rgba(191, 219, 254, 0.85);
+  }
+  .card-r-badge {
+    background: rgba(45, 55, 72, 0.92);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.7);
+  }
+  .card-duel-badge {
+    background: rgba(120, 53, 15, 0.92);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.75);
+  }
+  .btn-host-link {
+    background: linear-gradient(180deg, #5a3818, #3d240f);
+    border-color: rgba(232, 186, 88, 0.7);
+    color: #ffe9b0;
+  }
+  .btn-host-link:hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
   @media (pointer: coarse) {
     .btn-back-lobby,
     .btn-mode,
@@ -1150,6 +1209,7 @@
     .btn-faction,
     .btn-sound,
     .btn-mini,
+    .btn-host-link,
     .btn-act,
     .numpad-grid button,
     .btn-start {
@@ -1227,6 +1287,14 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="camp-faction-notice" id="campaign-faction-notice" style="display:none">
+      <span id="campaign-faction-notice-text">🛡️ 限派本國名將出征，未滿 2 名時自動派發臨時援軍助戰！</span>
+      <div class="camp-faction-notice__actions host-only-action">
+        <button type="button" class="btn-mini btn-host-link" onclick="openHostGacha(event)">🎴 前往三國抽卡</button>
+        <button type="button" class="btn-mini btn-host-link" onclick="openHostCodex(event)">✨ 去覺醒泉升級</button>
       </div>
     </div>
 
@@ -1879,6 +1947,142 @@ const GENERALS = [
     }
   }
 ];
+
+const SANGUO_SR_IDS = ['guanyu', 'zhugeliang', 'simayi', 'xiahoudun', 'zhouyu', 'sunshangxiang'];
+const SANGUO_R_IDS = ['liubei', 'machao', 'caocao', 'guojia', 'sunquan', 'luxun'];
+const SANGUO_GACHA_IDS = SANGUO_SR_IDS.concat(SANGUO_R_IDS);
+const SANGUO_COLLECTIBLE_IDS = SANGUO_SSR_IDS.concat(SANGUO_GACHA_IDS);
+const FACTION_FULL_LABEL = { '蜀': '蜀漢', '魏': '曹魏', '吳': '東吳' };
+
+GENERALS.forEach(g => {
+  if (SANGUO_SSR_IDS.includes(g.id)) {
+    g.rarity = 'SSR';
+    g.duelOnly = false;
+  } else if (SANGUO_SR_IDS.includes(g.id)) {
+    g.rarity = 'SR';
+    g.duelOnly = false;
+  } else if (SANGUO_R_IDS.includes(g.id)) {
+    g.rarity = 'R';
+    g.duelOnly = false;
+  } else {
+    g.rarity = 'R';
+    g.duelOnly = true;
+  }
+});
+
+let hostGold = 0;
+let hostDailyGoldCap = 600;
+let hostDailyGoldEarned = 0;
+let hostOwnedGenerals = {};
+let hostStateSynced = false;
+
+function applyHostEconomyState(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  if (typeof msg.gold === 'number' && Number.isFinite(msg.gold)) {
+    hostGold = Math.max(0, Math.floor(msg.gold));
+  }
+  if (typeof msg.dailyGoldCap === 'number' && Number.isFinite(msg.dailyGoldCap) && msg.dailyGoldCap > 0) {
+    hostDailyGoldCap = Math.floor(msg.dailyGoldCap);
+  }
+  if (typeof msg.dailyGoldEarned === 'number' && Number.isFinite(msg.dailyGoldEarned)) {
+    hostDailyGoldEarned = Math.max(0, Math.floor(msg.dailyGoldEarned));
+  }
+  if (msg.ownedGenerals && typeof msg.ownedGenerals === 'object' && !Array.isArray(msg.ownedGenerals)) {
+    const clean = {};
+    Object.keys(msg.ownedGenerals).forEach(id => {
+      if (!SANGUO_COLLECTIBLE_IDS.includes(id)) return;
+      const lv = Math.floor(Number(msg.ownedGenerals[id]) || 1);
+      clean[id] = Math.max(1, Math.min(MAX_LEVEL, lv));
+    });
+    hostOwnedGenerals = clean;
+    hostStateSynced = true;
+  }
+  if (isEmbedded) {
+    const diff = document.getElementById('ai-diff');
+    if (diff && diff.options && diff.options.length >= 3) {
+      diff.options[0].text = '新兵試煉 (獎40金幣)';
+      diff.options[1].text = '虎牢激戰 (獎60金幣)';
+      diff.options[2].text = '赤壁霸主 (獎100金幣)';
+    }
+  }
+}
+
+function isCollectibleGeneral(gen) {
+  return Boolean(gen && !gen.duelOnly && SANGUO_COLLECTIBLE_IDS.includes(gen.id));
+}
+
+function isOwnedInMainSite(gen) {
+  if (!gen || gen.isTrainee) return false;
+  if (!isEmbedded) return isCardUnlocked(gen);
+  if (gen.rarity === 'SSR') {
+    return Boolean((hostOwnedGenerals && hostOwnedGenerals[gen.id]) || (saveData.unlockedSSR && saveData.unlockedSSR[gen.id]));
+  }
+  if (SANGUO_GACHA_IDS.includes(gen.id)) {
+    return Boolean(hostOwnedGenerals && hostOwnedGenerals[gen.id]);
+  }
+  return false;
+}
+
+function getGeneralLevel(genId) {
+  if (!genId || String(genId).startsWith('trainee_')) return 1;
+  if (isEmbedded) {
+    if (hostStateSynced && hostOwnedGenerals && hostOwnedGenerals[genId]) {
+      return Math.max(1, Math.min(MAX_LEVEL, hostOwnedGenerals[genId]));
+    }
+    return 1;
+  }
+  return Math.max(1, Math.min(MAX_LEVEL, (saveData && saveData.levels && saveData.levels[genId]) || 1));
+}
+
+function makeTraineeSvg(faction) {
+  const palette = {
+    '蜀': ['#14532d', '#22c55e', '#dcfce7'],
+    '魏': ['#1e3a8a', '#3b82f6', '#dbeafe'],
+    '吳': ['#7f1d1d', '#ef4444', '#fee2e2']
+  }[faction] || ['#3b2f2f', '#d4a359', '#fef3c7'];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${palette[1]}"/><stop offset="100%" stop-color="${palette[0]}"/></radialGradient></defs><rect width="240" height="240" fill="url(#g)"/><path d="M120 34 L182 62 V128 C182 172 152 200 120 212 C88 200 58 172 58 128 V62 Z" fill="rgba(15,10,8,0.52)" stroke="${palette[2]}" stroke-width="6"/><text x="120" y="136" text-anchor="middle" font-size="78" font-weight="900" fill="${palette[2]}" font-family="Noto Sans TC,sans-serif">${faction}</text><text x="120" y="182" text-anchor="middle" font-size="24" font-weight="700" fill="${palette[2]}" font-family="Noto Sans TC,sans-serif">援軍</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function makeTraineeGeneral(faction, slotIdx) {
+  const f = (faction === '魏' || faction === '吳') ? faction : '蜀';
+  const fLabel = FACTION_FULL_LABEL[f] || f;
+  return {
+    id: `trainee_${f}_${slotIdx}`,
+    name: `${fLabel}援軍`,
+    faction: f,
+    rarity: 'R',
+    isTrainee: true,
+    duelOnly: false,
+    img: makeTraineeSvg(f),
+    title: `【${fLabel}・臨時援軍】`,
+    soundType: 'mystic',
+    visualAura: 'taichi',
+    skillName: '齊心協力',
+    desc: '臨時援軍：神速破題並獲護盾',
+    baseAtk: 56,
+    baseDef: 46,
+    baseHp: 170,
+    lines: {
+      intro: `${fLabel}援軍報到，誓死護衛主帥！`,
+      atk: ['我找到你的弱點！', '眾志成城，齊心破敵！', '援軍突擊，看招！'],
+      hurt: ['再戰！我絕不退縮！', '穩住防線，頂住！', '主帥放心，我還撐得住！'],
+      skill: '齊心協力，共禦強敵！'
+    }
+  };
+}
+
+function openHostGacha(event) {
+  if (event) event.stopPropagation();
+  cleanupArenaMediaAndTimers();
+  postToHost({ type: 'sanguo:openGacha' });
+}
+
+function openHostCodex(event) {
+  if (event) event.stopPropagation();
+  cleanupArenaMediaAndTimers();
+  postToHost({ type: 'sanguo:openCodex' });
+}
 
 // --- 闖關模式 30 章節資料表（含每關輪流聊天劇情對白 chat） ---
 const CAMPAIGN_STAGES = {
@@ -2778,16 +2982,22 @@ function setGameMode(mode) {
   document.getElementById('mode-campaign').classList.toggle('active', mode === 'campaign');
   document.getElementById('ai-diff').style.display = mode === 'ai' ? 'inline-block' : 'none';
   document.getElementById('campaign-panel').style.display = mode === 'campaign' ? 'block' : 'none';
+  const fbar = document.getElementById('faction-bar');
+  if (fbar) fbar.style.display = mode === 'campaign' ? 'none' : 'flex';
+  const fnotice = document.getElementById('campaign-faction-notice');
+  if (fnotice) fnotice.style.display = mode === 'campaign' ? 'flex' : 'none';
 
   p1Selected = [];
   p2Selected = [];
   if (mode === 'campaign') {
-    document.getElementById('select-hint').innerHTML = '<span style="color:var(--p1-blue);">【闖關出征】請揀 2 張已解鎖武將卡</span>';
+    document.getElementById('select-hint').innerHTML = '<span style="color:var(--p1-blue);">【同國闖關】限派該國名將（不足 2 人自動補援軍）</span>';
     selectCampaignFaction(selectedCampaignFaction);
   } else if (mode === '2p') {
     document.getElementById('select-hint').innerHTML = '<span style="color:var(--p1-blue);">【玩家一】揀 2 張武將卡</span><span style="color:var(--p2-red);">【玩家二】揀 2 張武將卡</span>';
+    renderRoster();
   } else {
     document.getElementById('select-hint').innerHTML = '<span style="color:var(--p1-blue);">【玩家一】揀 2 張武將卡</span><span style="color:var(--p2-red);">【電腦 AI】自動派陣</span>';
+    renderRoster();
   }
   updateRosterUI();
 }
@@ -2799,8 +3009,13 @@ function selectCampaignFaction(faction) {
   });
   const currentUnlocked = (saveData.campaign && saveData.campaign[faction]) || 1;
   selectedCampaignStageNo = Math.min(10, currentUnlocked);
+  const ownedFaction = GENERALS
+    .filter(g => g.faction === faction && isCollectibleGeneral(g) && isOwnedInMainSite(g))
+    .sort((a, b) => getGeneralLevel(b.id) - getGeneralLevel(a.id));
+  p1Selected = ownedFaction.slice(0, 2);
   renderCampaignStages();
   selectCampaignStage(selectedCampaignStageNo);
+  renderRoster();
 }
 
 function renderCampaignStages() {
@@ -2841,15 +3056,17 @@ function selectCampaignStage(no) {
   const s = CAMPAIGN_STAGES[selectedCampaignFaction][no - 1];
   const ssrInfo = SSR_REWARD_BY_ROUTE[selectedCampaignFaction];
   const ssrOwned = saveData.unlockedSSR && saveData.unlockedSSR[ssrInfo.id];
+  const dispReward = isEmbedded ? Math.min(180, Math.max(50, Math.round(s.reward * 0.5))) : s.reward;
+  const rewardLabel = isEmbedded ? '主站金幣' : '戰功';
 
   document.getElementById('camp-stage-title').innerText = `第 ${s.no} 關：${s.name} ${s.no === 10 ? '👑【終關・統一天下】' : ''}`;
   document.getElementById('camp-stage-story').innerText = s.story;
 
   const rewardBox = document.getElementById('camp-reward-box');
   if (s.no === 10) {
-    rewardBox.innerHTML = `🎁 終關獎勵：<b>${s.reward}</b> 戰功 ＋ <b style="color:#ffd700;">✨ SSR 動態神卡【${ssrInfo.name}】${ssrOwned ? '(已擁有)' : ''}</b>`;
+    rewardBox.innerHTML = `🎁 終關獎勵：<b>${dispReward}</b> ${rewardLabel} ＋ <b style="color:#ffd700;">✨ SSR 動態神卡【${ssrInfo.name}】${ssrOwned ? '(已擁有)' : ''}</b>`;
   } else {
-    rewardBox.innerHTML = `🎁 過關戰功獎勵：<b id="camp-stage-reward">${s.reward}</b>`;
+    rewardBox.innerHTML = `🎁 過關${rewardLabel}獎勵：<b id="camp-stage-reward">${dispReward}</b>${isEmbedded ? `（今日 ${hostDailyGoldEarned}/${hostDailyGoldCap}）` : ''}`;
   }
 
   const spdMode = s.no <= 3 ? 'campaign_early' : 'normal';
@@ -2877,18 +3094,58 @@ function setFactionFilter(faction) {
 
 // --- 選角與卡牌渲染 ---
 function renderRoster() {
-  document.getElementById('merit-display').innerText = `戰功：${saveData.merit}`;
+  const meritEl = document.getElementById('merit-display');
+  if (meritEl) {
+    meritEl.innerText = isEmbedded
+      ? `💰 金幣：${hostGold}（今日 ${hostDailyGoldEarned}/${hostDailyGoldCap}）`
+      : `戰功：${saveData.merit}`;
+  }
+  const fbar = document.getElementById('faction-bar');
+  if (fbar) fbar.style.display = gameMode === 'campaign' ? 'none' : 'flex';
+  const fnotice = document.getElementById('campaign-faction-notice');
+  if (fnotice) fnotice.style.display = gameMode === 'campaign' ? 'flex' : 'none';
+
   const rosterEl = document.getElementById('char-roster');
   rosterEl.innerHTML = '';
 
   let list = GENERALS;
-  if (factionFilter === 'SSR') list = GENERALS.filter(g => g.rarity === 'SSR');
-  else if (factionFilter !== '全部') list = GENERALS.filter(g => g.faction === factionFilter);
+  if (gameMode === 'campaign') {
+    const fLabel = FACTION_FULL_LABEL[selectedCampaignFaction] || selectedCampaignFaction;
+    list = GENERALS
+      .filter(g => g.faction === selectedCampaignFaction && isCollectibleGeneral(g))
+      .sort((a, b) => {
+        const oa = isOwnedInMainSite(a) ? 1 : 0;
+        const ob = isOwnedInMainSite(b) ? 1 : 0;
+        if (ob !== oa) return ob - oa;
+        const rw = { SSR: 3, SR: 2, R: 1 };
+        return (rw[b.rarity] || 0) - (rw[a.rarity] || 0);
+      });
+    const ownedCount = list.filter(g => isOwnedInMainSite(g)).length;
+    const nt = document.getElementById('campaign-faction-notice-text');
+    if (nt) {
+      if (ownedCount === 0) {
+        nt.innerText = `🛡️ 【${fLabel}】限派本國武將。暫未招募到本國名將，開戰將自動派 2 名【臨時援軍】助戰！`;
+      } else if (ownedCount === 1) {
+        nt.innerText = `🛡️ 【${fLabel}】限派本國武將（已擁有 1/5）。開戰將自動補派 1 名【臨時援軍】並肩作戰！`;
+      } else {
+        nt.innerText = `🛡️ 【${fLabel}】限派本國武將（已擁有 ${ownedCount}/5），可自由挑選 2 名出征！`;
+      }
+    }
+  } else {
+    if (factionFilter === 'SSR') list = GENERALS.filter(g => g.rarity === 'SSR');
+    else if (factionFilter !== '全部') list = GENERALS.filter(g => g.faction === factionFilter);
+  }
 
   list.forEach(gen => {
-    const unlocked = isCardUnlocked(gen);
     const isSSR = gen.rarity === 'SSR';
-    const lv = saveData.levels[gen.id] || 1;
+    const isSR = gen.rarity === 'SR';
+    const isCampaignView = gameMode === 'campaign';
+    const ownedInMain = isOwnedInMainSite(gen);
+    const unlocked = isCampaignView
+      ? (ownedInMain && gen.faction === selectedCampaignFaction)
+      : isCardUnlocked(gen);
+    const isDuelTrial = !isCampaignView && isEmbedded && !ownedInMain && !isSSR;
+    const lv = getGeneralLevel(gen.id);
     const stats = getCardStats(gen, lv);
     const cost1 = getUpgradeCost(lv, isSSR);
     const isMax = lv >= MAX_LEVEL;
@@ -2906,14 +3163,43 @@ function renderRoster() {
       ? `<video class="card-art" src="${mediaSrc}"${SSR_POSTER_BY_SRC[mediaSrc] ? ` poster="${SSR_POSTER_BY_SRC[mediaSrc]}"` : ''} preload="metadata" autoplay loop muted playsinline webkit-playsinline></video>`
       : `<img class="card-art" src="${mediaSrc}" alt="${gen.name}" loading="lazy" decoding="async">`;
 
+    const rarityTag = isSSR
+      ? '<div class="card-ssr-badge">✨ SSR</div>'
+      : (isDuelTrial
+        ? '<div class="card-duel-badge">⚔️ 決鬥試玩</div>'
+        : (isSR
+          ? '<div class="card-sr-badge">SR</div>'
+          : (isCollectibleGeneral(gen) ? '<div class="card-r-badge">R</div>' : '')));
+
+    const lockMaskHtml = unlocked
+      ? ''
+      : (isSSR
+        ? `<div class="ssr-lock-mask">🔒 通關<br>【${routeLabel}】<br>第 10 關解鎖</div>`
+        : `<div class="ssr-lock-mask">🎴 未招募<br>前往主站<br>【三國英傑傳】抽卡</div>`);
+
+    const footerButtonsHtml = isEmbedded
+      ? (isSSR && !unlocked
+        ? `<button type="button" class="btn-up btn-host-link" disabled>主線通關解鎖</button>`
+        : (ownedInMain
+          ? `<button type="button" class="btn-up btn-host-link" onclick="openHostCodex(event)">✨ 去覺醒泉升級</button>`
+          : (isCollectibleGeneral(gen)
+            ? `<button type="button" class="btn-up btn-host-link" onclick="openHostGacha(event)">🎴 前往三國抽卡</button>`
+            : `<button type="button" class="btn-up" disabled>決鬥專用試玩</button>`)))
+      : `<button class="btn-up" ${!unlocked || isMax || saveData.merit < cost1 ? 'disabled' : ''} onclick="upgradeCard('${gen.id}', 1, event)">
+            ${!unlocked ? '主線解鎖' : (isMax ? '已滿級' : `升1級 (${cost1})`)}
+          </button>
+          <button class="btn-up" ${!unlocked || isMax || saveData.merit < cost1 ? 'disabled' : ''} onclick="upgradeCard('${gen.id}', 5, event)">
+            +5級
+          </button>`;
+
     c.innerHTML = `
       <div class="card-art-wrap">
         ${mediaTag}
-        <div class="card-lv-badge ${isMax ? 'is-max' : ''}">${unlocked ? (isMax ? 'LV 40 MAX' : 'LV ' + lv) : '🔒 未解鎖'}</div>
+        <div class="card-lv-badge ${isMax ? 'is-max' : ''}">${unlocked ? (isMax ? 'LV 40 MAX' : 'LV ' + lv) : '🔒 未擁有'}</div>
         <div class="card-faction-badge faction-${gen.faction}">${gen.faction}</div>
-        ${isSSR ? '<div class="card-ssr-badge">✨ SSR</div>' : ''}
+        ${rarityTag}
         <div class="card-pick-tag" id="tag-${gen.id}"></div>
-        ${!unlocked ? `<div class="ssr-lock-mask">🔒 通關<br>【${routeLabel}】<br>第 10 關解鎖</div>` : ''}
+        ${lockMaskHtml}
       </div>
       <div class="card-body">
         <div class="card-title-row">
@@ -2928,12 +3214,7 @@ function renderRoster() {
           <span class="stat-spd" title="電腦操控此武將時的出招間隔">⏱️${(stats.spdMs/1000).toFixed(1)}s</span>
         </div>
         <div class="card-upgrade-row">
-          <button class="btn-up" ${!unlocked || isMax || saveData.merit < cost1 ? 'disabled' : ''} onclick="upgradeCard('${gen.id}', 1, event)">
-            ${!unlocked ? '主線解鎖' : (isMax ? '已滿級' : `升1級 (${cost1})`)}
-          </button>
-          <button class="btn-up" ${!unlocked || isMax || saveData.merit < cost1 ? 'disabled' : ''} onclick="upgradeCard('${gen.id}', 5, event)">
-            +5級
-          </button>
+          ${footerButtonsHtml}
         </div>
       </div>
     `;
@@ -2944,7 +3225,12 @@ function renderRoster() {
 }
 
 function handleSelectRoster(gen) {
-  if (!isCardUnlocked(gen)) {
+  if (gameMode === 'campaign') {
+    if (!gen || gen.faction !== selectedCampaignFaction || !isCollectibleGeneral(gen) || !isOwnedInMainSite(gen)) {
+      sfx.err();
+      return;
+    }
+  } else if (!isCardUnlocked(gen)) {
     sfx.err();
     return;
   }
@@ -2969,6 +3255,9 @@ function handleSelectRoster(gen) {
 
 function updateRosterUI() {
   document.querySelectorAll('.tcg-card').forEach(c => c.classList.remove('selected-p1', 'selected-p2'));
+  if (gameMode === 'campaign') {
+    p1Selected = p1Selected.filter(g => g && g.faction === selectedCampaignFaction && isCollectibleGeneral(g) && isOwnedInMainSite(g));
+  }
   p1Selected.forEach((g, idx) => {
     const el = document.getElementById(`card-${g.id}`);
     const tag = document.getElementById(`tag-${g.id}`);
@@ -2984,13 +3273,21 @@ function updateRosterUI() {
 
   const btn = document.getElementById('btn-start-game');
   if (gameMode === 'campaign') {
-    if (p1Selected.length === 2) {
-      const s = CAMPAIGN_STAGES[selectedCampaignFaction][selectedCampaignStageNo - 1];
+    const s = CAMPAIGN_STAGES[selectedCampaignFaction][selectedCampaignStageNo - 1];
+    const ownedInFaction = GENERALS.filter(g => g.faction === selectedCampaignFaction && isCollectibleGeneral(g) && isOwnedInMainSite(g));
+    const requiredPicks = Math.min(2, ownedInFaction.length);
+    if (p1Selected.length >= requiredPicks) {
       btn.disabled = false;
-      btn.innerText = `出征第 ${selectedCampaignStageNo} 關：【${s.name}】！`;
+      if (p1Selected.length === 0) {
+        btn.innerText = `🛡️ 派 2 名【${selectedCampaignFaction}國臨時援軍】出征第 ${selectedCampaignStageNo} 關：【${s.name}】！`;
+      } else if (p1Selected.length === 1) {
+        btn.innerText = `⚔️ 出征第 ${selectedCampaignStageNo} 關：【${s.name}】（1 名將＋1 臨時援軍）！`;
+      } else {
+        btn.innerText = `⚔️ 出征第 ${selectedCampaignStageNo} 關：【${s.name}】！`;
+      }
     } else {
       btn.disabled = true;
-      btn.innerText = `請選擇 2 張武將卡出征 (${p1Selected.length}/2)`;
+      btn.innerText = `請選擇 ${requiredPicks} 張【${selectedCampaignFaction}國】武將卡出征 (${p1Selected.length}/${requiredPicks})`;
     }
   } else if (gameMode === 'ai') {
     if (p1Selected.length === 2) {
@@ -3136,7 +3433,7 @@ function buildUnit(gen, lv, role, spdMode = 'normal') {
   const spdMs = calcGeneralIntervalMs(stats, spdMode);
   return {
     ...gen,
-    img: resolveCardImg(gen.name, gen.img),
+    img: gen.isTrainee ? gen.img : resolveCardImg(gen.name, gen.img),
     lv: stats.lv,
     atk: stats.atk,
     def: stats.def,
@@ -3178,6 +3475,14 @@ function buildCampaignUnit(rawUnit, role, stageNo) {
   };
 }
 
+function getEffectiveCampaignP1Team() {
+  const valid = p1Selected.filter(g => g && g.faction === selectedCampaignFaction && isCollectibleGeneral(g) && isOwnedInMainSite(g)).slice(0, 2);
+  while (valid.length < 2) {
+    valid.push(makeTraineeGeneral(selectedCampaignFaction, valid.length + 1));
+  }
+  return valid;
+}
+
 function startDuel() {
   battleEnded = false;
   document.getElementById('result-overlay').style.display = 'none';
@@ -3185,9 +3490,11 @@ function startDuel() {
   const randBg = BATTLE_BGS[Math.floor(Math.random() * BATTLE_BGS.length)];
   document.getElementById('battle-screen').style.backgroundImage = `url('${randBg}')`;
 
+  const activeP1Picks = gameMode === 'campaign' ? getEffectiveCampaignP1Team() : p1Selected.slice(0, 2);
+  if (activeP1Picks.length < 2) return;
   p1Team = [
-    buildUnit(p1Selected[0], saveData.levels[p1Selected[0].id] || 1, 'vanguard', 'normal'),
-    buildUnit(p1Selected[1], saveData.levels[p1Selected[1].id] || 1, 'support', 'normal')
+    buildUnit(activeP1Picks[0], activeP1Picks[0].isTrainee ? 1 : getGeneralLevel(activeP1Picks[0].id), 'vanguard', 'normal'),
+    buildUnit(activeP1Picks[1], activeP1Picks[1].isTrainee ? 1 : getGeneralLevel(activeP1Picks[1].id), 'support', 'normal')
   ];
 
   let storyScript = [];
@@ -3205,10 +3512,10 @@ function startDuel() {
     document.getElementById('p2-pace-bar').style.display = 'block';
   } else if (gameMode === 'ai') {
     // 電腦隨機挑選非鎖定武將
-    const pool = GENERALS.filter(g => isCardUnlocked(g) && !p1Selected.includes(g));
+    const pool = GENERALS.filter(g => isCardUnlocked(g) && !activeP1Picks.includes(g));
     const shuffled = pool.sort(() => Math.random() - 0.5);
     p2Selected = [shuffled[0], shuffled[1]];
-    const p1AvgLv = Math.round(((saveData.levels[p1Selected[0].id] || 1) + (saveData.levels[p1Selected[1].id] || 1)) / 2);
+    const p1AvgLv = Math.round((getGeneralLevel(activeP1Picks[0].id) + getGeneralLevel(activeP1Picks[1].id)) / 2);
     let aiLv = p1AvgLv;
     if (aiDifficulty === 'easy') aiLv = Math.max(1, p1AvgLv - 2);
     else if (aiDifficulty === 'hard') aiLv = Math.min(MAX_LEVEL, p1AvgLv + 3);
@@ -3228,8 +3535,8 @@ function startDuel() {
     document.getElementById('p2-pace-bar').style.display = 'block';
   } else {
     p2Team = [
-      buildUnit(p2Selected[0], saveData.levels[p2Selected[0].id] || 1, 'vanguard', 'normal'),
-      buildUnit(p2Selected[1], saveData.levels[p2Selected[1].id] || 1, 'support', 'normal')
+      buildUnit(p2Selected[0], getGeneralLevel(p2Selected[0].id), 'vanguard', 'normal'),
+      buildUnit(p2Selected[1], getGeneralLevel(p2Selected[1].id), 'support', 'normal')
     ];
     storyScript = [
       { side: 1, text: p1Team[0].lines.intro },
@@ -3679,6 +3986,11 @@ function executeSkillLogic(selfP, oppoP, general) {
       break;
     }
     default: {
+      if (general.isTrainee) {
+        if (selfP === 1) p1Shield = true; else p2Shield = true;
+        executeDirectAttack(selfP, skillQuote);
+        return;
+      }
       if (general.soundType === 'flame') {
         const dmg = Math.max(2, calcCombatDamage(general, oppoUnit, 1.35));
         defReply = applyDamage(oppoP, dmg, `🔥 ${general.name}【${general.skillName}】造成 ${dmg} 點傷害並遮蔽軍令！`, true);
@@ -3758,7 +4070,7 @@ function showResultScreen(p1Won) {
   if (gameMode === 'campaign') {
     const s = CAMPAIGN_STAGES[selectedCampaignFaction][selectedCampaignStageNo - 1];
     if (p1Won) {
-      reward = s.reward;
+      reward = isEmbedded ? Math.min(180, Math.max(50, Math.round(s.reward * 0.5))) : s.reward;
       const cur = (saveData.campaign && saveData.campaign[selectedCampaignFaction]) || 1;
       if (selectedCampaignStageNo === cur) {
         saveData.campaign[selectedCampaignFaction] = Math.min(11, cur + 1);
@@ -3774,46 +4086,79 @@ function showResultScreen(p1Won) {
         nextBtn.style.display = 'inline-block';
       }
     } else {
-      reward = Math.round(s.reward * 0.25);
+      reward = isEmbedded ? 20 : Math.round(s.reward * 0.25);
     }
   } else {
-    let winReward = 120;
+    let winReward = isEmbedded ? 60 : 120;
     if (gameMode === 'ai') {
-      winReward = aiDifficulty === 'easy' ? 80 : (aiDifficulty === 'hard' ? 220 : 120);
+      winReward = isEmbedded
+        ? (aiDifficulty === 'easy' ? 40 : (aiDifficulty === 'hard' ? 100 : 60))
+        : (aiDifficulty === 'easy' ? 80 : (aiDifficulty === 'hard' ? 220 : 120));
+    } else if (isEmbedded && gameMode === '2p') {
+      winReward = 30;
     }
-    reward = p1Won ? winReward : 40;
+    reward = p1Won ? winReward : (isEmbedded ? 15 : 40);
   }
 
-  saveData.merit += reward;
-  persistSaveData();
+  if (isEmbedded) {
+    persistSaveData();
+    if (!isDemoMode) {
+      postToHost({
+        type: 'sanguo:rewardGold',
+        amount: reward,
+        source: gameMode,
+        stageNo: gameMode === 'campaign' ? selectedCampaignStageNo : 0,
+        faction: gameMode === 'campaign' ? selectedCampaignFaction : '',
+        won: Boolean(p1Won)
+      });
+    }
+  } else {
+    saveData.merit += reward;
+    persistSaveData();
+  }
+
+  const baseSubText = (() => {
+    if (p1Won) {
+      if (gameMode === 'campaign' && selectedCampaignStageNo === 10) {
+        const ssrInfo = SSR_REWARD_BY_ROUTE[selectedCampaignFaction];
+        titleEl.innerText = `👑 統一大業達成！【${ssrInfo.routeLabel}】完滿通關！`;
+        return newlyUnlockedSSRName
+          ? `🎉 恭喜獲得終極大賞：✨ SSR 動態神卡【${newlyUnlockedSSRName}】已加入星靈覺醒泉！`
+          : `恭喜帶領三國名將一統天下！（已擁有 SSR【${ssrInfo.name}】）`;
+      } else if (gameMode === 'campaign') {
+        const s = CAMPAIGN_STAGES[selectedCampaignFaction][selectedCampaignStageNo - 1];
+        titleEl.innerText = `🏆 攻克第 ${s.no} 關：【${s.name}】！`;
+        return `下一關已解鎖！`;
+      }
+      titleEl.innerText = '🏆 玩家一勝出！擊敗對手！';
+      return `可前往主站「星靈覺醒泉」升級武將！`;
+    }
+    if (gameMode === 'campaign') {
+      titleEl.innerText = '💔 累敗累戰！攻關受挫！';
+      return `升級武將或調整陣容後再戰！`;
+    }
+    titleEl.innerText = gameMode === 'ai' ? '💔 累敗累戰！電腦 AI 勝出！' : '🏆 玩家二（紅方）勝出！';
+    return `升級武將後再接再厲！`;
+  })();
 
   if (p1Won) {
     sfx.win();
     overlay.style.backgroundImage = `url('${VICTORY_IMG}')`;
-    if (gameMode === 'campaign' && selectedCampaignStageNo === 10) {
-      const ssrInfo = SSR_REWARD_BY_ROUTE[selectedCampaignFaction];
-      titleEl.innerText = `👑 統一大業達成！【${ssrInfo.routeLabel}】完滿通關！`;
-      subEl.innerText = newlyUnlockedSSRName
-        ? `🎉 恭喜獲得終極大賞：✨ SSR 動態神卡【${newlyUnlockedSSRName}】已加入儲卡庫！並獲 ${reward} 戰功（目前戰功：${saveData.merit}）！`
-        : `恭喜帶領三國名將一統天下！獲得終極戰功 ${reward}（目前戰功：${saveData.merit}，已擁有 SSR【${ssrInfo.name}】）！`;
-    } else if (gameMode === 'campaign') {
-      const s = CAMPAIGN_STAGES[selectedCampaignFaction][selectedCampaignStageNo - 1];
-      titleEl.innerText = `🏆 攻克第 ${s.no} 關：【${s.name}】！`;
-      subEl.innerText = `獲得過關戰功 ${reward}（目前戰功：${saveData.merit}），下一關已解鎖！`;
-    } else {
-      titleEl.innerText = '🏆 玩家一勝出！擊敗對手！';
-      subEl.innerText = `獲得 ${reward} 戰功（目前戰功：${saveData.merit}），可返回儲卡庫升級武將！`;
-    }
   } else {
     sfx.lose();
     overlay.style.backgroundImage = `url('${DEFEAT_IMG}')`;
-    if (gameMode === 'campaign') {
-      titleEl.innerText = '💔 累敗累戰！攻關受挫！';
-      subEl.innerText = `獲得撫恤戰功 ${reward}（目前戰功：${saveData.merit}），返回儲卡庫升級武將後再戰！`;
+  }
+
+  if (isEmbedded) {
+    if (subEl.dataset) subEl.dataset.baseResult = baseSubText;
+    if (isDemoMode) {
+      subEl.innerText = `${baseSubText}（課堂示範模式唔會派發金幣）`;
     } else {
-      titleEl.innerText = gameMode === 'ai' ? '💔 累敗累戰！電腦 AI 勝出！' : '🏆 玩家二（紅方）勝出！';
-      subEl.innerText = `獲得安慰戰功 ${reward}（目前戰功：${saveData.merit}），升級武將後再接再厲！`;
+      subEl.innerText = `${baseSubText} 申請主站金幣 +${reward}（每日上限 ${hostDailyGoldCap}）…`;
     }
+  } else {
+    if (subEl.dataset) delete subEl.dataset.baseResult;
+    subEl.innerText = `${baseSubText} 獲得戰功 ${reward}（目前戰功：${saveData.merit}）！`;
   }
   overlay.style.display = 'flex';
 }
@@ -4021,11 +4366,27 @@ window.addEventListener('message', (ev) => {
   if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
   if (ev.source !== window.parent) return;
   const msg = ev && ev.data;
-  if (!msg || typeof msg !== 'object' || msg.type !== 'sanguo:init') return;
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'sanguo:hostState') {
+    applyHostEconomyState(msg);
+    if (msg.rewardReply && typeof msg.grantedGold === 'number') {
+      const subEl = document.getElementById('result-sub');
+      if (subEl && subEl.dataset && subEl.dataset.baseResult) {
+        const capNote = msg.cappedGold > 0
+          ? `（已達今日上限 ${hostDailyGoldCap} 金幣，超出 ${msg.cappedGold} 未計入）`
+          : `（今日三國金幣 ${hostDailyGoldEarned}/${hostDailyGoldCap}）`;
+        subEl.innerText = `${subEl.dataset.baseResult} 實得主站金幣 +${msg.grantedGold} ${capNote}`;
+      }
+    }
+    renderRoster();
+    return;
+  }
+  if (msg.type !== 'sanguo:init') return;
   accountKey = String(msg.accountKey || '').trim().slice(0, 64);
   playerGrade = normalizeGradeCode(msg.grade || 'G4');
   isAdminMode = Boolean(msg.isAdmin);
   isDemoMode = Boolean(msg.isDemoMode);
+  applyHostEconomyState(msg);
   updateGradeBadge();
   applyAdminControls();
   if (isDemoMode) {

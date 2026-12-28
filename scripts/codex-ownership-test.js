@@ -201,6 +201,7 @@ function loadGame() {
       star: STAR_TRAIL_BEASTS,
       seasons: SEASON_LIMITED_BEASTS,
       events: EVENT_LIMITED_BEASTS,
+      sanguo: SANGUO_BEASTS,
       codexAdmin: codexViewerIsAdmin
     };
   `;
@@ -275,6 +276,7 @@ const viewEnd = html.indexOf('<!-- VIEW 4:');
 assert(viewStart >= 0 && viewEnd > viewStart, 'codex view markers');
 const view = html.slice(viewStart, viewEnd);
 assert(view.includes('data-filter="star-trail"') && view.includes("filterMonsters('star-trail')"), '星軌命途 tab is wired');
+assert(view.includes('data-filter="sanguo"') && view.includes("filterMonsters('sanguo')") && view.includes('>三國英傑<'), '三國英傑 tab is wired');
 assert(view.includes('>星軌命途：符文紀元<'), '星軌命途 tab label matches the gacha series name');
 assert(view.includes('>星靈覺醒泉<'), 'monsters page title is 星靈覺醒泉');
 assert(!view.includes('怪獸圖鑑') && !view.includes('圖鑑'), 'monsters view no longer says 圖鑑');
@@ -427,17 +429,20 @@ const shanBeasts = api.shanhai;
 const starBeasts = api.star;
 const seasonBeasts = api.seasons;
 const eventBeasts = api.events || [];
+const sanguoBeasts = api.sanguo || [];
 const allIds = baseIds.concat(
   shanBeasts.map(function (b) { return b.id; }),
   seasonBeasts.map(function (b) { return b.id; }),
   starBeasts.map(function (b) { return b.id; }),
-  eventBeasts.map(function (b) { return b.id; })
+  eventBeasts.map(function (b) { return b.id; }),
+  sanguoBeasts.map(function (b) { return b.id; })
 );
 const allNames = Object.values(ELEMENTAL).concat(
   shanBeasts.map(function (b) { return b.name; }),
   seasonBeasts.map(function (b) { return b.name; }),
   starBeasts.map(function (b) { return b.name; }),
-  eventBeasts.map(function (b) { return b.name; })
+  eventBeasts.map(function (b) { return b.name; }),
+  sanguoBeasts.map(function (b) { return b.name; })
 );
 
 function reviewCount(rendered) {
@@ -563,6 +568,27 @@ api.setUser(owns(['xmas_elden_ex']));
 api.open('xmas_elden_ex', 1);
 assert(zoomHtml().indexOf('xmas-elden-ex.mp4?v=4138611b') !== -1, 'owner detail plays xmas_elden_ex motion clip');
 api.closeZoom();
+
+// 三國英傑分頁：學生未擁有唔顯示／唔洩漏影片；擁有後只顯示自己擁有嘅卡；管理員可檢視全部 15 張
+const guestSanguo = paint(null, 'sanguo');
+assert(guestSanguo.trim() === '尚未發現此系列', 'guest sanguo tab shows empty state');
+assert(guestSanguo.indexOf('ssr_god_') === -1 && guestSanguo.indexOf('sg_guanyu') === -1, 'guest sanguo tab leaks no ids or SSR videos');
+
+const stuSanguo = paint(owns(['sg_guanyu', 'fire_base']), 'sanguo');
+assertVisible(stuSanguo, 'student sanguo', '關羽', 'sg_guanyu');
+assert(stuSanguo.indexOf('神‧劉備') === -1 && stuSanguo.indexOf('ssr_god_liubei.mp4') === -1 && stuSanguo.indexOf('火寶寶') === -1, 'student sanguo tab hides unowned generals, SSR videos, and other series');
+
+api.setUser(owns(['sg_guanyu']));
+api.open('sg_god_liubei', 1);
+assert(zoomHtml() === '' && zoomHtml().indexOf('ssr_god_liubei.mp4') === -1, 'student detail refuses unowned sg_god_liubei');
+api.setUser(owns(['sg_god_liubei']));
+api.open('sg_god_liubei', 1);
+assert(zoomHtml().indexOf('ssr_god_liubei.mp4?v=715e6e01') !== -1, 'owner detail plays sg_god_liubei motion clip');
+api.closeZoom();
+
+const adminSanguo = paint(adminUser([], 'yin'), 'sanguo');
+assertFullBook(adminSanguo, 'admin 三國英傑', sanguoBeasts.map(b => b.id), sanguoBeasts.map(b => b.name));
+assert(adminSanguo.indexOf('ssr_god_caocao.mp4?v=e4dd3594') !== -1, 'admin sanguo tab embeds animated SSR clip');
 
 const afterAdmin = paint(null, 'star-trail');
 assert(afterAdmin.trim() === '尚未發現此系列', 'guest star tab stays empty after an admin review');
