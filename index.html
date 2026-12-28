@@ -1057,6 +1057,7 @@
             <div class="gacha-series-tabs" role="tablist" aria-label="召喚卡池">
                 <button type="button" class="gacha-series-tab is-active" role="tab" id="gacha-tab-shanhaijing" data-gacha-series="shanhaijing" aria-selected="true" onclick="setGachaSeries('shanhaijing')">山海經神獸</button>
                 <button type="button" class="gacha-series-tab" role="tab" id="gacha-tab-star-trail" data-gacha-series="star-trail" aria-selected="false" onclick="setGachaSeries('star-trail')">星軌命途：符文紀元</button>
+                <button type="button" class="gacha-series-tab" role="tab" id="gacha-tab-sanguo" data-gacha-series="sanguo" aria-selected="false" onclick="setGachaSeries('sanguo')">三國英傑傳</button>
             </div>
             <p class="gacha-rates" id="gacha-rates">山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· R 共 93.3%（8 條）· 十連必出 1 張 SR</p>
 
@@ -1066,6 +1067,7 @@
                 <div id="gacha-series-banner" class="gacha-series-banner">
                     <img id="gacha-banner-shanhai" src="assets/bg/ui-gacha-banner-shanhai-1920.jpg?v=3ab33a87" alt="山海經：神獸之戰" loading="lazy">
                     <img id="gacha-banner-star" src="assets/bg/ui-gacha-banner-star-trail-1920.jpg?v=f562b9a1" alt="星軌命途：符文紀元" hidden loading="lazy">
+                    <img id="gacha-banner-sanguo" src="assets/bg/ui-gacha-banner-sanguo-1920.jpg?v=cf1d625c" alt="三國英傑傳" hidden loading="lazy">
                 </div>
                 <p id="gacha-pool-status" class="gacha-pool-status" hidden>卡池即將開放</p>
                 <div id="gacha-idle-state" class="gacha-idle">
@@ -1126,6 +1128,7 @@
                     <button type="button" data-filter="elemental" onclick="filterMonsters('elemental')" class="monster-filter-btn ui-btn ui-btn--secondary text-xs">八屬性進化系</button>
                     <button type="button" data-filter="mythic" onclick="filterMonsters('mythic')" class="monster-filter-btn ui-btn ui-btn--secondary text-xs">山海經神獸</button>
                     <button type="button" data-filter="star-trail" onclick="filterMonsters('star-trail')" class="monster-filter-btn ui-btn ui-btn--secondary text-xs">星軌命途：符文紀元</button>
+                    <button type="button" data-filter="sanguo" onclick="filterMonsters('sanguo')" class="monster-filter-btn ui-btn ui-btn--secondary text-xs">三國英傑</button>
                 </div>
             </div>
 
@@ -4219,13 +4222,19 @@
             ['蜀', '魏', '吳'].forEach(function (r) {
                 if (campaign[r] > 10) unlockedSSR[SANGUO_SSR_BY_ROUTE[r]] = true;
             });
-            return {
+            var out = {
                 merit: merit,
                 levels: levels,
                 campaign: campaign,
                 unlockedSSR: unlockedSSR,
                 uAt: Math.max(0, Math.floor(Number(raw.uAt) || 0))
             };
+            var gd = typeof raw.goldDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.goldDate) ? raw.goldDate : '';
+            if (gd) {
+                out.goldDate = gd;
+                out.goldToday = Math.max(0, Math.min(600, Math.floor(Number(raw.goldToday) || 0)));
+            }
+            return out;
         }
 
         function mergeSanguoState(localRaw, cloudRaw, localNewer) {
@@ -4254,13 +4263,31 @@
             ['蜀', '魏', '吳'].forEach(function (r) {
                 if (campaign[r] > 10) unlockedSSR[SANGUO_SSR_BY_ROUTE[r]] = true;
             });
-            return normalizeSanguoState({
+            var payload = {
                 merit: primary.merit,
                 levels: levels,
                 campaign: campaign,
                 unlockedSSR: unlockedSSR,
                 uAt: Math.max(l.uAt, c.uAt)
-            });
+            };
+            var lDate = l.goldDate || '';
+            var cDate = c.goldDate || '';
+            if (lDate && cDate) {
+                if (lDate === cDate) {
+                    payload.goldDate = lDate;
+                    payload.goldToday = Math.min(600, Math.max(l.goldToday || 0, c.goldToday || 0));
+                } else if (lDate > cDate) {
+                    payload.goldDate = lDate;
+                    payload.goldToday = Math.min(600, l.goldToday || 0);
+                } else {
+                    payload.goldDate = cDate;
+                    payload.goldToday = Math.min(600, c.goldToday || 0);
+                }
+            } else if (lDate || cDate) {
+                payload.goldDate = lDate || cDate;
+                payload.goldToday = Math.min(600, (lDate ? l.goldToday : c.goldToday) || 0);
+            }
+            return normalizeSanguoState(payload);
         }
 
         function sanguoStateFingerprint(p) {
@@ -4268,7 +4295,7 @@
             if (!n) return '';
             var lvKeys = Object.keys(n.levels).sort().map(function (k) { return k + ':' + n.levels[k]; }).join(',');
             var ssrKeys = Object.keys(n.unlockedSSR).sort().join(',');
-            return [n.merit, n.campaign['蜀'], n.campaign['魏'], n.campaign['吳'], lvKeys, ssrKeys].join('|');
+            return [n.merit, n.campaign['蜀'], n.campaign['魏'], n.campaign['吳'], lvKeys, ssrKeys, n.goldDate || '', n.goldToday || 0].join('|');
         }
         var DAILY_MISSION_STORAGE_KEY = 'mmg_daily_missions_preview_v1';
         var dailyMissionsServerManaged = false;
@@ -5925,7 +5952,23 @@
             st_calista: 'assets/monsters/ssr/st-calista.jpg?v=4ba4cf3a',
             st_baiqian: 'assets/monsters/ssr/st-baiqian.jpg?v=c52c40c5',
             st_noctis: 'assets/monsters/ssr/st-noctis.jpg?v=63c7f628',
-            xmas_elden_ex: 'assets/monsters/ssr/xmas-elden-ex.jpg?v=dc5f2a15'
+            xmas_elden_ex: 'assets/monsters/ssr/xmas-elden-ex.jpg?v=dc5f2a15',
+            // 三國英傑傳（直接沿用 sanguo/assets/，零重複檔案）
+            sg_guanyu: 'sanguo/assets/gen_guanyu.webp?v=bdd0030d',
+            sg_zhugeliang: 'sanguo/assets/gen_zhugeliang.webp?v=68f25966',
+            sg_simayi: 'sanguo/assets/gen_simayi.webp?v=77a216ed',
+            sg_xiahoudun: 'sanguo/assets/gen_xiahoudun.webp?v=537a4a78',
+            sg_zhouyu: 'sanguo/assets/gen_zhouyu.webp?v=c7ade81f',
+            sg_sunshangxiang: 'sanguo/assets/gen_sunshangxiang.webp?v=611233c0',
+            sg_liubei: 'sanguo/assets/gen_liubei.webp?v=29799fb0',
+            sg_machao: 'sanguo/assets/gen_machao.webp?v=76ea6029',
+            sg_caocao: 'sanguo/assets/gen_caocao.webp?v=82526e50',
+            sg_guojia: 'sanguo/assets/gen_guojia.webp?v=3739aa2d',
+            sg_sunquan: 'sanguo/assets/gen_sunquan.webp?v=e8f700e7',
+            sg_luxun: 'sanguo/assets/gen_luxun.webp?v=fa8a98bc',
+            sg_god_liubei: 'sanguo/assets/ssr_god_liubei_poster.webp?v=10527bb8',
+            sg_god_caocao: 'sanguo/assets/ssr_god_caocao_poster.webp?v=5721702f',
+            sg_god_sunquan: 'sanguo/assets/ssr_god_sunquan_poster.webp?v=253f2e2b'
         };
 
         // 圖鑑卡、故事放大、大廳 S2 走馬燈同戰鬥圓框用動態立繪；組隊選單縮圖維持靜態海報。
@@ -5972,6 +6015,18 @@
             xmas_elden_ex: {
                 video: 'assets/monsters/ssr/xmas-elden-ex.mp4?v=4138611b',
                 poster: 'assets/monsters/ssr/xmas-elden-ex-poster.jpg?v=d1e4469c'
+            },
+            sg_god_liubei: {
+                video: 'sanguo/assets/ssr_god_liubei.mp4?v=715e6e01',
+                poster: 'sanguo/assets/ssr_god_liubei_poster.webp?v=10527bb8'
+            },
+            sg_god_caocao: {
+                video: 'sanguo/assets/ssr_god_caocao.mp4?v=e4dd3594',
+                poster: 'sanguo/assets/ssr_god_caocao_poster.webp?v=5721702f'
+            },
+            sg_god_sunquan: {
+                video: 'sanguo/assets/ssr_god_sunquan.mp4?v=3df272a7',
+                poster: 'sanguo/assets/ssr_god_sunquan_poster.webp?v=253f2e2b'
             }
         };
 
@@ -6572,18 +6627,51 @@
         });
         const GACHA_POOLS = {
             shanhaijing: { series: 'shanhaijing', open: true },
-            'star-trail': { series: 'star-trail', open: true }
+            'star-trail': { series: 'star-trail', open: true },
+            sanguo: { series: 'sanguo', open: true }
         };
         const gachaGuaranteeBySeries = {
             shanhaijing: 10,
-            'star-trail': 10
+            'star-trail': 10,
+            sanguo: 10
         };
         let activeGachaSeries = 'shanhaijing';
+
+        // 三國英傑傳（12 張可抽：魏蜀吳各 2 SR + 2 R；3 張神系列動態 SSR 限三國演武場第 10 關通關獲得）
+        const SANGUO_BEASTS = [
+            // --- 6 SR（每隻 1.0%，共 6.0%）---
+            { id: 'sg_guanyu', sanguoId: 'guanyu', faction: '蜀', name: '關羽', element: 'fight', rarity: 'SR', gachaEligible: true, series: 'sanguo', title: '美髯公・威震華夏', color: '#22c55e', hp: 215, atk: 125, def: 82, spd: 96, skillText: '青龍偃月・單刀赴會！', imgKey: 'sg_guanyu', desc: '蜀漢五虎之首，義薄雲天，揮動青龍偃月刀一擊破陣。' },
+            { id: 'sg_zhugeliang', sanguoId: 'zhugeliang', faction: '蜀', name: '諸葛亮', element: 'psy', rarity: 'SR', gachaEligible: true, series: 'sanguo', title: '臥龍丞相・奇門八陣', color: '#22c55e', hp: 196, atk: 118, def: 86, spd: 118, skillText: '八陣圖開・運籌帷幄！', imgKey: 'sg_zhugeliang', desc: '蜀漢軍師，羽扇輕搖，以奇門八陣與錦囊妙計制勝千里。' },
+            { id: 'sg_simayi', sanguoId: 'simayi', faction: '魏', name: '司馬懿', element: 'psy', rarity: 'SR', gachaEligible: true, series: 'sanguo', title: '塚虎奇謀・狼顧鬼策', color: '#3b82f6', hp: 204, atk: 120, def: 90, spd: 104, skillText: '狼顧鬼謀・暗策克敵！', imgKey: 'sg_simayi', desc: '曹魏謀臣，深謀遠慮，靜待時機一舉反制強敵。' },
+            { id: 'sg_xiahoudun', sanguoId: 'xiahoudun', faction: '魏', name: '夏侯惇', element: 'rock', rarity: 'SR', gachaEligible: true, series: 'sanguo', title: '魏武先鋒・不屈剛骨', color: '#3b82f6', hp: 245, atk: 120, def: 88, spd: 65, skillText: '拔矢啖睛・鐵血突擊！', imgKey: 'sg_xiahoudun', desc: '曹魏開國宿將，勇猛剛烈，憑鋼鐵意志死守前線。' },
+            { id: 'sg_zhouyu', sanguoId: 'zhouyu', faction: '吳', name: '周瑜', element: 'fire', rarity: 'SR', gachaEligible: true, series: 'sanguo', title: '赤壁都督・雄姿英發', color: '#ef4444', hp: 190, atk: 124, def: 82, spd: 122, skillText: '赤壁業火・火燒連環！', imgKey: 'sg_zhouyu', desc: '東吳大都督，文武雙全，於赤壁引東南烈焰焚盡強敵。' },
+            { id: 'sg_sunshangxiang', sanguoId: 'sunshangxiang', faction: '吳', name: '孫尚香', element: 'grass', rarity: 'SR', gachaEligible: true, series: 'sanguo', title: '江東弓腰姬・巾幗英豪', color: '#ef4444', hp: 184, atk: 122, def: 78, spd: 130, skillText: '百步穿楊・迅捷箭雨！', imgKey: 'sg_sunshangxiang', desc: '東吳郡主，英姿颯爽，拉滿強弓連射制敵先機。' },
+            // --- 6 R（共 94.0%，純三國 R 池）---
+            { id: 'sg_liubei', sanguoId: 'liubei', faction: '蜀', name: '劉備', element: 'holy', rarity: 'R', gachaEligible: true, series: 'sanguo', title: '漢昭烈帝・仁德之主', color: '#16a34a', hp: 162, atk: 84, def: 76, spd: 78, skillText: '三顧茅廬・仁者無敵！', imgKey: 'sg_liubei', desc: '蜀漢開國之君，以仁義感召英豪，百折不撓重振漢室。' },
+            { id: 'sg_machao', sanguoId: 'machao', faction: '蜀', name: '馬超', element: 'thunder', rarity: 'R', gachaEligible: true, series: 'sanguo', title: '西涼錦馬超・銀槍破陣', color: '#16a34a', hp: 146, atk: 98, def: 64, spd: 92, skillText: '西涼神威・雷霆突襲！', imgKey: 'sg_machao', desc: '西涼名將，銀槍如電，率鐵騎疾馳衝破敵陣。' },
+            { id: 'sg_caocao', sanguoId: 'caocao', faction: '魏', name: '曹操', element: 'thunder', rarity: 'R', gachaEligible: true, series: 'sanguo', title: '魏武霸主・亂世雄才', color: '#2563eb', hp: 156, atk: 92, def: 72, spd: 80, skillText: '挾天子令・群雄震懾！', imgKey: 'sg_caocao', desc: '曹魏奠基之主，雄才大略，廣納賢才縱橫中原。' },
+            { id: 'sg_guojia', sanguoId: 'guojia', faction: '魏', name: '郭嘉', element: 'water', rarity: 'R', gachaEligible: true, series: 'sanguo', title: '鬼才奉孝・十勝奇謀', color: '#2563eb', hp: 150, atk: 88, def: 74, spd: 88, skillText: '遺計十勝・洞察先機！', imgKey: 'sg_guojia', desc: '曹魏絕頂謀士，料事如神，總能於危局尋得勝機。' },
+            { id: 'sg_sunquan', sanguoId: 'sunquan', faction: '吳', name: '孫權', element: 'water', rarity: 'R', gachaEligible: true, series: 'sanguo', title: '江東雄主・坐鎮長江', color: '#dc2626', hp: 166, atk: 80, def: 82, spd: 72, skillText: '長江天塹・固守江東！', imgKey: 'sg_sunquan', desc: '東吳大帝，知人善任，憑長江天險穩守江東基業。' },
+            { id: 'sg_luxun', sanguoId: 'luxun', faction: '吳', name: '陸遜', element: 'fire', rarity: 'R', gachaEligible: true, series: 'sanguo', title: '社稷之臣・火燒連營', color: '#dc2626', hp: 148, atk: 94, def: 70, spd: 88, skillText: '火燒連營・烽火燎原！', imgKey: 'sg_luxun', desc: '東吳儒將，沉著冷靜，善以火攻奇謀扭轉戰局。' },
+            // --- 3 通關限定動態神卡 SSR（唔入抽池、唔入碎片兌換，通關對應路線第 10 關解鎖）---
+            { id: 'sg_god_liubei', sanguoId: 'god_liubei', faction: '蜀', name: '神‧劉備', element: 'holy', rarity: 'SSR', gachaEligible: false, isCampaignLimited: true, series: 'sanguo', title: '蜀漢昭烈線通關限定・真龍護世', color: '#fbbf24', hp: 234, atk: 118, def: 96, spd: 108, skillText: '仁皇天命・真龍護盾！', imgKey: 'sg_god_liubei', desc: '通關《三國演武場》蜀漢昭烈線第 10 關獲得。仁德覺醒化作金龍守護蒼生。' },
+            { id: 'sg_god_caocao', sanguoId: 'god_caocao', faction: '魏', name: '神‧曹操', element: 'thunder', rarity: 'SSR', gachaEligible: false, isCampaignLimited: true, series: 'sanguo', title: '曹魏霸王線通關限定・霸道天威', color: '#fbbf24', hp: 222, atk: 128, def: 92, spd: 114, skillText: '霸王天威・雷霆碎陣！', imgKey: 'sg_god_caocao', desc: '通關《三國演武場》曹魏霸王線第 10 關獲得。魏武覺醒號令雷霆威震九州。' },
+            { id: 'sg_god_sunquan', sanguoId: 'god_sunquan', faction: '吳', name: '神‧孫權', element: 'water', rarity: 'SSR', gachaEligible: false, isCampaignLimited: true, series: 'sanguo', title: '東吳大帝線通關限定・滄海龍吟', color: '#fbbf24', hp: 228, atk: 116, def: 104, spd: 108, skillText: '碧海龍吟・怒濤封鎖！', imgKey: 'sg_god_sunquan', desc: '通關《三國演武場》東吳大帝線第 10 關獲得。江東神帝駕馭滄海怒濤定江山。' }
+        ];
+        const SANGUO_MAIN_TO_GEN_ID = {};
+        const SANGUO_GEN_TO_MAIN_ID = {};
+        SANGUO_BEASTS.forEach(function (b) {
+            if (b && b.id && b.sanguoId) {
+                SANGUO_MAIN_TO_GEN_ID[b.id] = b.sanguoId;
+                SANGUO_GEN_TO_MAIN_ID[b.sanguoId] = b.id;
+            }
+        });
 
         function gachaPoolOpen(series) {
             const pool = GACHA_POOLS[series];
             if (!pool || !pool.open) return false;
             if (series === 'star-trail' && !STAR_TRAIL_BEASTS.length) return false;
+            if (series === 'sanguo' && !SANGUO_BEASTS.some(function (b) { return b && b.gachaEligible; })) return false;
             return true;
         }
 
@@ -6999,6 +7087,33 @@
                     imgKey: starTrail.imgKey || starTrail.id,
                     desc: starTrail.desc || '',
                     lore: starTrail.lore || null
+                };
+            }
+
+            const sanguoBeast = (typeof SANGUO_BEASTS !== 'undefined' ? SANGUO_BEASTS : []).find(b => b && b.id === monsterId);
+            if (sanguoBeast) {
+                const lvlFactor = 1 + (level - 1) * 0.12;
+                return {
+                    id: sanguoBeast.id,
+                    name: sanguoBeast.name,
+                    element: sanguoBeast.element || 'fight',
+                    title: sanguoBeast.title || '三國英傑',
+                    color: sanguoBeast.color || '#f59e0b',
+                    isMythic: sanguoBeast.rarity === 'SSR' || sanguoBeast.rarity === 'SR',
+                    rarity: sanguoBeast.rarity || 'R',
+                    series: 'sanguo',
+                    faction: sanguoBeast.faction || '',
+                    sanguoId: sanguoBeast.sanguoId || '',
+                    isCampaignLimited: !!sanguoBeast.isCampaignLimited,
+                    level: level,
+                    hp: Math.floor(Number(sanguoBeast.hp) * lvlFactor),
+                    atk: Math.floor(Number(sanguoBeast.atk) * lvlFactor),
+                    def: Math.floor(Number(sanguoBeast.def) * lvlFactor),
+                    spd: Math.floor(Number(sanguoBeast.spd) * lvlFactor),
+                    skillText: sanguoBeast.skillText || '',
+                    imgKey: sanguoBeast.imgKey || sanguoBeast.id,
+                    desc: sanguoBeast.desc || '',
+                    lore: sanguoBeast.lore || null
                 };
             }
 
@@ -8498,6 +8613,7 @@
             normalizeHpPotions(currentUser);
             if (!Array.isArray(currentUser.ownedMonsters)) currentUser.ownedMonsters = [];
             currentUser.ownedMonsters = migrateLegacyMythicOwned(currentUser.ownedMonsters);
+            try { syncUnlockedSanguoSsrsToOwned(currentUser); } catch (e) {}
 
             currentUser.ownedMonsters.forEach(m => {
                 if (m.level === undefined) m.level = 1;
@@ -10705,16 +10821,90 @@
 
         let sanguoInitSentForFrame = false;
         let currentSanguoEntryMode = 'campaign';
+        var SANGUO_DAILY_GOLD_CAP = 600;
+        var SANGUO_SINGLE_REWARD_CAP = 300;
 
         function openSanguoArena(entryMode) {
             currentSanguoEntryMode = (entryMode === 'duel') ? 'duel' : 'campaign';
             switchView('sanguo');
         }
 
+        function getSanguoTodayHkDate() {
+            if (typeof getRpgTodayKey === 'function') return String(getRpgTodayKey() || '');
+            if (typeof dailyMissionToday === 'function') return String(dailyMissionToday() || '');
+            if (typeof getHongKongDateString === 'function') return String(getHongKongDateString() || '');
+            return '';
+        }
+
+        function getSanguoDailyGoldEarned(user) {
+            const st = normalizeSanguoState(user && user.sanguoState);
+            const today = getSanguoTodayHkDate();
+            if (!st || !today || st.goldDate !== today) return 0;
+            return Math.max(0, Math.min(SANGUO_DAILY_GOLD_CAP, Math.floor(Number(st.goldToday) || 0)));
+        }
+
+        function buildOwnedSanguoMap(user) {
+            const map = {};
+            const list = (user && Array.isArray(user.ownedMonsters)) ? user.ownedMonsters : [];
+            list.forEach(function (om) {
+                if (!om || !om.id) return;
+                const genId = (typeof SANGUO_MAIN_TO_GEN_ID !== 'undefined' && SANGUO_MAIN_TO_GEN_ID[om.id]) || '';
+                if (!genId) return;
+                const lv = Math.max(1, Math.min(40, Math.floor(Number(om.level) || 1)));
+                map[genId] = Math.max(map[genId] || 1, lv);
+            });
+            return map;
+        }
+
+        function syncUnlockedSanguoSsrsToOwned(user) {
+            const added = [];
+            if (!user || typeof user !== 'object') return added;
+            const st = normalizeSanguoState(user.sanguoState);
+            if (!st) return added;
+            if (!Array.isArray(user.ownedMonsters)) user.ownedMonsters = [];
+            SANGUO_SSR_IDS.forEach(function (genId) {
+                if (!st.unlockedSSR || !st.unlockedSSR[genId]) return;
+                const mainId = (typeof SANGUO_GEN_TO_MAIN_ID !== 'undefined' && SANGUO_GEN_TO_MAIN_ID[genId]) || ('sg_' + genId);
+                const exists = user.ownedMonsters.some(function (m) { return m && m.id === mainId; });
+                if (!exists) {
+                    user.ownedMonsters.push({ id: mainId, level: 1, exp: 0 });
+                    added.push(mainId);
+                }
+            });
+            return added;
+        }
+
+        function buildSanguoHostStatePayload(user, extra) {
+            const inDemo = Boolean(typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode);
+            const payload = {
+                type: 'sanguo:hostState',
+                gold: Math.max(0, Math.floor(Number(user && user.gold) || 0)),
+                dailyGoldCap: SANGUO_DAILY_GOLD_CAP,
+                dailyGoldEarned: inDemo ? 0 : getSanguoDailyGoldEarned(user),
+                ownedGenerals: inDemo ? {} : buildOwnedSanguoMap(user)
+            };
+            if (extra && typeof extra === 'object') Object.assign(payload, extra);
+            return payload;
+        }
+
+        function sendSanguoHostState(sanguoFrame, extra) {
+            if (!sanguoFrame || !sanguoFrame.contentWindow || !currentUser) return;
+            try {
+                sanguoFrame.contentWindow.postMessage(buildSanguoHostStatePayload(currentUser, extra), '*');
+            } catch (e) {}
+        }
+
         function sendSanguoInitToFrame(sanguoFrame) {
             if (!sanguoFrame || !sanguoFrame.contentWindow || !currentUser) return;
             try {
                 const inDemo = Boolean(typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode);
+                if (!inDemo) {
+                    const granted = syncUnlockedSanguoSsrsToOwned(currentUser);
+                    if (granted.length) {
+                        currentUser.updatedAt = Date.now();
+                        try { saveCurrentUserData(); } catch (e) {}
+                    }
+                }
                 const gradeCode = typeof parseGradeFromClass === 'function'
                     ? parseGradeFromClass(currentUser.className || currentUser.class || '')
                     : 'G4';
@@ -10722,12 +10912,16 @@
                 const savedSanguo = inDemo ? null : normalizeSanguoState(currentUser.sanguoState);
                 sanguoFrame.contentWindow.postMessage({
                     type: 'sanguo:init',
-                    version: '3b',
+                    version: '4.0',
                     entryMode: currentSanguoEntryMode === 'duel' ? 'duel' : 'campaign',
                     accountKey: accKey,
                     grade: gradeCode,
                     isAdmin: Boolean(currentUser.isAdmin === true),
                     isDemoMode: inDemo,
+                    gold: Math.max(0, Math.floor(Number(currentUser.gold) || 0)),
+                    dailyGoldCap: SANGUO_DAILY_GOLD_CAP,
+                    dailyGoldEarned: inDemo ? 0 : getSanguoDailyGoldEarned(currentUser),
+                    ownedGenerals: inDemo ? {} : buildOwnedSanguoMap(currentUser),
                     sanguoState: savedSanguo
                 }, '*');
                 sanguoInitSentForFrame = true;
@@ -10743,19 +10937,71 @@
             const next = allowReset ? clean : mergeSanguoState(currentUser.sanguoState, clean, true);
             if (!next) return false;
             currentUser.sanguoState = next;
-            if (sanguoStateFingerprint({ sanguoState: next }) !== prevFp || allowReset) {
-                try { saveCurrentUser(); } catch (e) {}
+            const grantedSsrs = syncUnlockedSanguoSsrsToOwned(currentUser);
+            const changed = sanguoStateFingerprint({ sanguoState: next }) !== prevFp || allowReset || grantedSsrs.length > 0;
+            if (changed) {
+                currentUser.updatedAt = Date.now();
+                try { saveCurrentUserData(); } catch (e) {}
                 try { if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); } catch (e) {}
+                if (grantedSsrs.length) {
+                    const names = grantedSsrs.map(function (mid) {
+                        const rt = getMonsterRuntimeData(mid, 1);
+                        return rt ? rt.name : mid;
+                    }).join('、');
+                    try { showSyncToast('🎉 恭喜解鎖三國動態 SSR【' + names + '】，已加入星靈覺醒泉！'); } catch (e) {}
+                    try { renderMonsterCollection(); } catch (e) {}
+                }
                 return true;
             }
             return false;
+        }
+
+        function handleSanguoRewardGold(msg, sf) {
+            if (!currentUser || (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode)) {
+                return { grantedGold: 0, cappedGold: 0 };
+            }
+            const req = Math.max(0, Math.min(SANGUO_SINGLE_REWARD_CAP, Math.floor(Number(msg && msg.amount) || 0)));
+            const today = getSanguoTodayHkDate();
+            const earnedBefore = getSanguoDailyGoldEarned(currentUser);
+            const avail = Math.max(0, SANGUO_DAILY_GOLD_CAP - earnedBefore);
+            const grantedGold = Math.min(req, avail);
+            const cappedGold = Math.max(0, req - grantedGold);
+            const baseState = normalizeSanguoState(currentUser.sanguoState) || {
+                merit: 200,
+                levels: {},
+                campaign: { '蜀': 1, '魏': 1, '吳': 1 },
+                unlockedSSR: {},
+                uAt: 0
+            };
+            baseState.goldDate = today;
+            baseState.goldToday = earnedBefore + grantedGold;
+            baseState.uAt = Math.max(baseState.uAt || 0, Date.now());
+            currentUser.sanguoState = normalizeSanguoState(baseState);
+            if (grantedGold > 0) {
+                currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + grantedGold;
+            }
+            currentUser.updatedAt = Date.now();
+            try { saveCurrentUserData(); } catch (e) {}
+            try { if (typeof updateUserDashboardUI === 'function') updateUserDashboardUI(); } catch (e) {}
+            if (grantedGold > 0) {
+                try {
+                    reportToTeacherSheet(buildStudentReportExtra({
+                        mode: msg && msg.source === 'campaign' ? '三國演武場' : '雲霄決鬥場',
+                        unit: String((msg && msg.faction) || '') + (msg && msg.stageNo ? (' 第' + Math.floor(Number(msg.stageNo)) + '關') : ' 自由對決'),
+                        result: (msg && msg.won ? '勝利' : '完成') + '（金幣 +' + grantedGold + '，今日 ' + baseState.goldToday + '/' + SANGUO_DAILY_GOLD_CAP + '）',
+                        goldDelta: grantedGold
+                    }));
+                } catch (e) {}
+            }
+            sendSanguoHostState(sf, { grantedGold: grantedGold, cappedGold: cappedGold, rewardReply: true });
+            return { grantedGold: grantedGold, cappedGold: cappedGold };
         }
 
         if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
             window.addEventListener('message', function (ev) {
                 const msg = ev && ev.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (!['sanguo:ready', 'sanguo:close', 'sanguo:sync', 'sanguo:quizCorrect'].includes(msg.type)) return;
+                if (!['sanguo:ready', 'sanguo:close', 'sanguo:sync', 'sanguo:quizCorrect', 'sanguo:rewardGold', 'sanguo:openGacha', 'sanguo:openCodex'].includes(msg.type)) return;
                 const sf = document.getElementById('sanguo-frame');
                 if (!sf || !sf.contentWindow) return;
                 if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
@@ -10769,13 +11015,27 @@
                     switchView('home');
                     return;
                 }
+                if (msg.type === 'sanguo:openGacha') {
+                    openGachaSeries('sanguo');
+                    return;
+                }
+                if (msg.type === 'sanguo:openCodex') {
+                    switchView('monsters');
+                    try { filterMonsters('sanguo'); } catch (e) {}
+                    return;
+                }
                 if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) return;
                 if (msg.type === 'sanguo:quizCorrect') {
                     try { noteDailyMission('correct', 1); } catch (e) {}
                     return;
                 }
+                if (msg.type === 'sanguo:rewardGold') {
+                    handleSanguoRewardGold(msg, sf);
+                    return;
+                }
                 if (msg.type === 'sanguo:sync') {
                     handleSanguoSyncState(msg.sanguoState, Boolean(msg.adminReset));
+                    sendSanguoHostState(sf);
                     return;
                 }
             });
@@ -10912,7 +11172,7 @@
                         sanguoInitSentForFrame = false;
                         sanguoFrame.setAttribute('data-loaded', '1');
                         sanguoFrame.setAttribute('data-entry-mode', targetMode);
-                        sanguoFrame.src = 'sanguo/index.html?v=1.1&mode=' + encodeURIComponent(targetMode);
+                        sanguoFrame.src = 'sanguo/index.html?v=2.0&mode=' + encodeURIComponent(targetMode);
                         sanguoFrame.onload = function () {
                             if (!sanguoInitSentForFrame) sendSanguoInitToFrame(sanguoFrame);
                             try { sanguoFrame.contentWindow && sanguoFrame.contentWindow.focus(); } catch (e) {}
@@ -10950,23 +11210,33 @@
         /* GACHA_GUARANTEE_REMAINING_START */
         function gachaGuaranteeRemaining(series) {
             if (series === 'star-trail') return 10;
+            if (series === 'sanguo') return 10;
             return 10;
         }
         /* GACHA_GUARANTEE_REMAINING_END */
 
         const GACHA_HINT_SHANHAI = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。';
         const GACHA_HINT_STAR = '單抽 200 金幣，十抽 2000 金幣。十連抽必得 1 張 SR。SSR 每隻 0.3%，保底唔包 SSR。保底同山海經分開計算。';
+        const GACHA_HINT_SANGUO = '單抽 200 金幣，十抽 2000 金幣。純三國卡池，十連抽必得 1 張三國 SR（3 張動態神卡 SSR 限三國演武場通關獲得）。保底獨立計算。';
         const GACHA_RATES_SHANHAI = '山海經：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（11 隻）· R 共 93.3%（8 條）· 十連必出 1 張 SR';
         const GACHA_RATES_STAR = '星軌：SSR 每隻 0.3%（4 隻）· SR 每隻 0.5%（10 隻）· R 共 93.8%（8 條）· 十連必出 1 張 SR';
+        const GACHA_RATES_SANGUO = '三國英傑傳：SR 每隻 1.0%（6 隻）· 三國 R 共 94.0%（6 隻）· 十連必出 1 張三國 SR · 神卡 SSR 限主線通關';
         const GACHA_BASE_POOL = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'];
         const GACHA_SSR_PPM = 3000;
         const GACHA_SR_PPM = 5000;
+        const GACHA_SANGUO_SR_PPM = 10000;
         const GACHA_PPM_SCALE = 1000000;
+
+        function normalizeGachaSeries(series) {
+            if (series === 'star-trail') return 'star-trail';
+            if (series === 'sanguo') return 'sanguo';
+            return 'shanhaijing';
+        }
 
         function updateGachaAltarHud() {
             const goldEl = document.getElementById('gacha-gold-value');
             const pityEl = document.getElementById('gacha-pity-value');
-            const series = activeGachaSeries === 'star-trail' ? 'star-trail' : 'shanhaijing';
+            const series = normalizeGachaSeries(activeGachaSeries);
             if (goldEl) {
                 const n = currentUser ? Math.floor(Number(currentUser.gold) || 0) : 0;
                 goldEl.textContent = n.toLocaleString('en-US');
@@ -11185,7 +11455,7 @@
                 kickerEl.textContent = item.fromShardExchange ? '💎 碎片凝結 · 傳說 SSR 降臨' : '🔥 命運裂空 · 傳說 SSR 降臨';
             }
             if (nameEl) nameEl.textContent = item.name || '傳說神獸';
-            var seriesLabel = item.series === 'star-trail' ? '星軌命途：符文紀元' : '山海經神獸';
+            var seriesLabel = item.series === 'sanguo' ? '三國英傑傳' : (item.series === 'star-trail' ? '星軌命途：符文紀元' : '山海經神獸');
             if (tagsEl) {
                 tagsEl.innerHTML =
                     rarityBadgeHtml('SSR') +
@@ -11346,7 +11616,7 @@
         }
 
         function syncGachaDrawButtons(forceBusy) {
-            const series = activeGachaSeries === 'star-trail' ? 'star-trail' : 'shanhaijing';
+            const series = normalizeGachaSeries(activeGachaSeries);
             const locked = !!forceBusy || !gachaPoolOpen(series);
             ['btn-gacha-1', 'btn-gacha-10'].forEach(id => {
                 const b = document.getElementById(id);
@@ -11359,8 +11629,9 @@
         }
 
         function applyGachaSeriesChrome() {
-            const series = activeGachaSeries === 'star-trail' ? 'star-trail' : 'shanhaijing';
+            const series = normalizeGachaSeries(activeGachaSeries);
             const star = series === 'star-trail';
+            const sanguo = series === 'sanguo';
             const open = gachaPoolOpen(series);
             document.querySelectorAll('[data-gacha-series]').forEach(btn => {
                 const on = btn.getAttribute('data-gacha-series') === series;
@@ -11370,29 +11641,33 @@
             const banner = document.getElementById('gacha-series-banner');
             const shanhaiBanner = document.getElementById('gacha-banner-shanhai');
             const starBanner = document.getElementById('gacha-banner-star');
-            if (shanhaiBanner) shanhaiBanner.hidden = star;
+            const sanguoBanner = document.getElementById('gacha-banner-sanguo');
+            if (shanhaiBanner) shanhaiBanner.hidden = star || sanguo;
             if (starBanner) starBanner.hidden = !star;
+            if (sanguoBanner) sanguoBanner.hidden = !sanguo;
             if (banner) banner.hidden = false;
             const altarTitle = document.getElementById('gacha-altar-title');
             if (altarTitle) altarTitle.hidden = !!(banner && !banner.hidden);
             const poolStatus = document.getElementById('gacha-pool-status');
             if (poolStatus) poolStatus.hidden = !(star && !open);
             const hint = document.getElementById('gacha-hint');
-            if (hint) hint.textContent = star ? GACHA_HINT_STAR : GACHA_HINT_SHANHAI;
+            if (hint) hint.textContent = sanguo ? GACHA_HINT_SANGUO : (star ? GACHA_HINT_STAR : GACHA_HINT_SHANHAI);
             const rates = document.getElementById('gacha-rates');
-            if (rates) rates.textContent = star ? GACHA_RATES_STAR : GACHA_RATES_SHANHAI;
+            if (rates) rates.textContent = sanguo ? GACHA_RATES_SANGUO : (star ? GACHA_RATES_STAR : GACHA_RATES_SHANHAI);
             const idle = document.getElementById('gacha-idle-state');
             const idleCopy = document.getElementById('gacha-idle-copy');
-            if (star && !open) {
+            if (!open) {
                 if (idle) idle.classList.add('hidden');
             } else if (idle && idleCopy) {
-                idleCopy.textContent = '按下按鈕開始召喚怪獸';
+                idleCopy.textContent = sanguo ? '按下按鈕招募魏・蜀・吳名將' : '按下按鈕開始召喚怪獸';
             }
             const pityPill = document.getElementById('gacha-pity-pill');
             if (pityPill) {
-                pityPill.title = star
-                    ? '星軌十連窗口必得 1 張 SR，同山海經分開計算。SSR 唔受保底。'
-                    : '十連抽 10 張內必得 1 張 SR。SSR 唔受保底。';
+                pityPill.title = sanguo
+                    ? '三國英傑傳十連窗口必得 1 張三國 SR（池內無 SSR，保底獨立計算）。'
+                    : (star
+                        ? '星軌十連窗口必得 1 張 SR，同山海經分開計算。SSR 唔受保底。'
+                        : '十連抽 10 張內必得 1 張 SR。SSR 唔受保底。');
             }
             syncGachaDrawButtons(false);
             updateGachaAltarHud();
@@ -11401,7 +11676,7 @@
 
         function setGachaSeries(series) {
             if (!currentUser || gachaBusy) return;
-            activeGachaSeries = series === 'star-trail' ? 'star-trail' : 'shanhaijing';
+            activeGachaSeries = normalizeGachaSeries(series);
             resetGachaStage();
             applyGachaSeriesChrome();
         }
@@ -11411,21 +11686,41 @@
                 showAuthOverlay();
                 return;
             }
-            activeGachaSeries = series === 'star-trail' ? 'star-trail' : 'shanhaijing';
+            activeGachaSeries = normalizeGachaSeries(series);
             switchView('gacha');
         }
 
         function gachaRoster(series) {
-            return series === 'star-trail' ? STAR_TRAIL_BEASTS : SHANHAIJING_BEASTS;
+            if (series === 'star-trail') return STAR_TRAIL_BEASTS;
+            if (series === 'sanguo') return SANGUO_BEASTS.filter(function (b) { return b && b.gachaEligible; });
+            return SHANHAIJING_BEASTS;
         }
 
         function gachaFeaturedRarity(beast) {
-            return beast && beast.rarity === 'SSR' ? 'SSR' : 'SR';
+            if (beast && beast.rarity === 'SSR') return 'SSR';
+            if (beast && beast.rarity === 'R') return 'R';
+            return 'SR';
         }
 
         function gachaRateTable(series) {
             const rows = [];
             let used = 0;
+            if (series === 'sanguo') {
+                const eligible = gachaRoster('sanguo');
+                const srs = eligible.filter(function (b) { return b.rarity === 'SR'; });
+                const rs = eligible.filter(function (b) { return b.rarity === 'R'; });
+                srs.forEach(function (beast) {
+                    rows.push({ id: beast.id, ppm: GACHA_SANGUO_SR_PPM, rarity: 'SR' });
+                    used += GACHA_SANGUO_SR_PPM;
+                });
+                const leftover = GACHA_PPM_SCALE - used;
+                const each = Math.floor(leftover / Math.max(1, rs.length));
+                let extra = leftover - each * rs.length;
+                rs.forEach(function (beast, index) {
+                    rows.push({ id: beast.id, ppm: each + (index < extra ? 1 : 0), rarity: 'R' });
+                });
+                return rows;
+            }
             gachaRoster(series).forEach(function (beast) {
                 const rarity = gachaFeaturedRarity(beast);
                 const ppm = rarity === 'SSR' ? GACHA_SSR_PPM : GACHA_SR_PPM;
@@ -11454,7 +11749,7 @@
 
         function pickGuaranteedSr(series, rand) {
             const srs = gachaRoster(series).filter(function (beast) {
-                return gachaFeaturedRarity(beast) !== 'SSR';
+                return series === 'sanguo' ? beast.rarity === 'SR' : gachaFeaturedRarity(beast) !== 'SSR';
             });
             const idx = Math.min(srs.length - 1, Math.floor(rand() * srs.length));
             return srs[idx];
@@ -11462,9 +11757,10 @@
 
         function drawGacha(count) {
             if (!currentUser || gachaBusy) return;
-            const series = activeGachaSeries === 'star-trail' ? 'star-trail' : 'shanhaijing';
+            const series = normalizeGachaSeries(activeGachaSeries);
             // 星軌池未開放或名單為空：唔扣金幣、唔寫背包。窗口留喺 gachaGuaranteeBySeries['star-trail']。
             if (series === 'star-trail' && !gachaPoolOpen(series)) return;
+            if (!gachaPoolOpen(series)) return;
 
             const singleCost = 200;
             const cost = count * singleCost;
@@ -11574,7 +11870,7 @@
                     </div>
                     <div class="font-extrabold text-xs text-white mt-1">${item.name}</div>
                     ${rarityBadgeHtml(item.rarity)}
-                    ${item.isMythic ? `<span class="text-[10px] bg-amber-500/40 text-amber-200 font-bold px-2 py-0.5 rounded mt-1 shadow">✨ ${item.series === 'star-trail' ? '星軌符文' : '山海經神獸'}</span>` : ''}
+                    ${item.isMythic || item.series === 'sanguo' ? `<span class="text-[10px] bg-amber-500/40 text-amber-200 font-bold px-2 py-0.5 rounded mt-1 shadow">${item.series === 'sanguo' ? ('⚔️ 三國英傑・' + (item.faction || '')) : ('✨ ' + (item.series === 'star-trail' ? '星軌符文' : '山海經神獸'))}</span>` : ''}
                     ${dupBadgeHtml}
                 `;
                 grid.appendChild(card);
@@ -11907,11 +12203,13 @@
             const seasonIdList = (typeof SEASON_LIMITED_BEASTS !== 'undefined' ? SEASON_LIMITED_BEASTS : []).map(function (b) { return b.id; });
             const eventIdList = (typeof EVENT_LIMITED_BEASTS !== 'undefined' ? EVENT_LIMITED_BEASTS : []).map(function (b) { return b.id; });
             const shanIdList = (typeof SHANHAIJING_BEASTS !== 'undefined' ? SHANHAIJING_BEASTS : []).map(function (b) { return b.id; });
+            const sanguoIdList = (typeof SANGUO_BEASTS !== 'undefined' ? SANGUO_BEASTS : []).map(function (b) { return b.id; });
             let allList = ['fire_base', 'water_base', 'grass_base', 'thunder_base', 'fight_base', 'rock_base', 'psy_base', 'holy_base'].concat(
                 shanIdList,
                 seasonIdList,
                 starIdList,
-                eventIdList
+                eventIdList,
+                sanguoIdList
             );
 
             const visibleItems = [];
@@ -11923,12 +12221,14 @@
                 let series = 'elemental';
                 const seasonBeast = (typeof SEASON_LIMITED_BEASTS !== 'undefined' ? SEASON_LIMITED_BEASTS : []).find(function (b) { return b && b.id === mId; });
                 const eventBeast = (typeof EVENT_LIMITED_BEASTS !== 'undefined' ? EVENT_LIMITED_BEASTS : []).find(function (b) { return b && b.id === mId; });
-                if (starIdList.indexOf(mId) !== -1 || (seasonBeast && seasonBeast.codexSeries === 'star-trail') || (eventBeast && eventBeast.codexSeries === 'star-trail')) series = 'star-trail';
+                if (sanguoIdList.indexOf(mId) !== -1) series = 'sanguo';
+                else if (starIdList.indexOf(mId) !== -1 || (seasonBeast && seasonBeast.codexSeries === 'star-trail') || (eventBeast && eventBeast.codexSeries === 'star-trail')) series = 'star-trail';
                 else if (shanIdList.indexOf(mId) !== -1 || seasonIdList.indexOf(mId) !== -1 || eventIdList.indexOf(mId) !== -1) series = 'mythic';
 
                 if (currentFilter === 'elemental' && series !== 'elemental') return;
                 if (currentFilter === 'mythic' && series !== 'mythic') return;
                 if (currentFilter === 'star-trail' && series !== 'star-trail') return;
+                if (currentFilter === 'sanguo' && series !== 'sanguo') return;
 
                 const monLevel = Math.min(40, reviewing ? 1 : (owned.level || 1));
                 const runtimeData = getMonsterRuntimeData(mId, monLevel);
@@ -11969,11 +12269,15 @@
                 card.className = `glass-card p-4 rounded-3xl flex flex-col justify-between relative border ${s1Kirin ? 'codex-card--s1 ' : ''}${runtimeData.isMythic ? 'border-amber-400/80 bg-amber-950/30 mythic-glow' : 'border-amber-700/50 opacity-100'}${rarityClass}`;
 
                 const elemBadge = getElementBadgeClass(runtimeData.element);
-                const seasonSubtitle = String(mId).indexOf('season_') !== 0
-                    ? ''
-                    : (seasonEpochEntry
-                        ? `<div class="codex-s1-label">賽季神獸 · S${seasonEpochEntry}</div>`
-                        : '<div class="text-center text-[10px] text-amber-300 font-black mt-1">賽季限定</div>');
+                const seasonSubtitle = runtimeData.series === 'sanguo'
+                    ? (runtimeData.rarity === 'SSR'
+                        ? `<div class="codex-s1-label">三國通關限定 · ${runtimeData.faction || ''}國</div>`
+                        : `<div class="text-center text-[10px] text-amber-300 font-black mt-1">${runtimeData.faction || ''}國名將</div>`)
+                    : (String(mId).indexOf('season_') !== 0
+                        ? ''
+                        : (seasonEpochEntry
+                            ? `<div class="codex-s1-label">賽季神獸 · S${seasonEpochEntry}</div>`
+                            : '<div class="text-center text-[10px] text-amber-300 font-black mt-1">賽季限定</div>'));
 
                 card.innerHTML = `
                     ${s1Kirin ? '<img class="codex-s1-badge" src="assets/bg/ui-codex-badge-s1-season.png" alt="" decoding="async" loading="lazy">' : ''}
@@ -12025,7 +12329,10 @@
                             ${(() => {
                                 const nextEvoLv = getNextEvoMinLevel(runtimeData.id, monLevel);
                                 if (nextEvoLv == null) {
-                                    return `<button disabled class="ui-btn ui-btn--secondary w-full text-xs"><i class="fa-solid fa-dna"></i>${runtimeData.isMythic ? '神獸無進化階' : '已達最終進化'}</button>`;
+                                    const noEvoLabel = runtimeData.series === 'sanguo'
+                                        ? '三國武將無進化階'
+                                        : (runtimeData.isMythic ? '神獸無進化階' : '已達最終進化');
+                                    return `<button disabled class="ui-btn ui-btn--secondary w-full text-xs"><i class="fa-solid fa-dna"></i>${noEvoLabel}</button>`;
                                 }
                                 const packsNeed = estimatePacksToReachLevel(monLevel, monExp, nextEvoLv, 100);
                                 const nextName = getMonsterRuntimeData(runtimeData.id, nextEvoLv).name;
