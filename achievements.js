@@ -8,18 +8,18 @@
         {
             id: 'adv_stars_15',
             icon: '🌟',
-            name: '星塔初探',
-            title: '星塔見習生',
-            desc: '冒險塔累計獲得 15 顆星',
+            name: '道館初探',
+            title: '道館見習生',
+            desc: '元素道館累計獲得 15 顆星',
             goal: 15,
             measure: function (ctx) { return ctx.advStars; }
         },
         {
             id: 'adv_stars_60',
             icon: '👑',
-            name: '神塔征服者',
-            title: '四神塔王者',
-            desc: '冒險塔 4 座神塔全滿 60 顆星',
+            name: '元素征服者',
+            title: '元素道館王者',
+            desc: '元素道館累計獲得 60 顆星',
             goal: 60,
             measure: function (ctx) { return ctx.advStars; }
         },
@@ -28,7 +28,7 @@
             icon: '∞',
             name: '無盡極限勇者',
             title: '深淵破浪者',
-            desc: '任一無限塔最佳紀錄達第 10 波',
+            desc: '任一元素道館無限模式最佳紀錄達第 10 波',
             goal: 10,
             measure: function (ctx) { return ctx.bestEndless; }
         },
@@ -140,7 +140,7 @@
         var advStars = 0;
         var bestEndless = 0;
         var prog = u.adventureProgress || {};
-        ['addition', 'subtraction', 'multiplication', 'division'].forEach(function (k) {
+        ['addition', 'subtraction', 'multiplication', 'division', 'mixed', 'compare', 'sequence', 'gradeMix'].forEach(function (k) {
             if (Array.isArray(prog[k])) {
                 prog[k].forEach(function (s) { advStars += Math.max(0, Math.min(3, Math.floor(Number(s) || 0))); });
             }
