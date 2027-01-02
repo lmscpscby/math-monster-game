@@ -510,15 +510,24 @@
             <div class="lobby-carousel" id="lobby-carousel" tabindex="0" aria-roledescription="carousel" aria-label="大廳宣傳">
                 <div class="lobby-carousel__viewport">
                     <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2 is-active" data-lobby-slide="0" aria-hidden="false">
-                        <button type="button" class="lobby-carousel__hit" onclick="switchView('ranked')" aria-label="進入排位賽，數理之王S4星軌命途：失落的王子・卡勒班">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s4-1920.jpg?v=abb25cd6" alt="數理之王S4星軌命途：失落的王子・卡勒班" fetchpriority="high">
+                        <button type="button" class="lobby-carousel__hit" onclick="openSanguoArena('campaign')" aria-label="三國亂鬥場宣傳片，進入三國演武場主線闖關">
+                            <video class="lobby-carousel__bg" width="1280" height="720" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/bg/ui-lobby-carousel-sanguo-poster.jpg?v=68af36f9" data-src="assets/bg/ui-lobby-carousel-sanguo-1920.mp4?v=72e09413" data-ssr-motion="lobby" aria-hidden="true"></video>
+                            <span class="lobby-carousel__scrim"></span>
+                            <span class="lobby-carousel__plate-cta">
+                                <span class="lobby-hero-cta"><span>⚔️ 進入三國亂鬥場</span></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="1" aria-hidden="true">
+                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，數理之王S4星軌命途：失落的王子・卡勒班">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s4-1920.jpg?v=abb25cd6" alt="數理之王S4星軌命途：失落的王子・卡勒班" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
                             <span class="lobby-carousel__plate-cta">
                                 <span class="lobby-hero-cta"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>進入排位賽</span></span>
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="1" aria-hidden="true">
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="2" aria-hidden="true">
                         <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranch')" aria-label="小小休憩區：星靈像素牧場，現正開放，前往牧場">
                             <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranch-1920.jpg?v=545c2738" alt="小小休憩區：星靈像素牧場（現正開放）" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
@@ -534,8 +543,9 @@
                 <div class="lobby-carousel__nav">
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-prev" aria-label="上一張宣傳">上一張</button>
                     <div class="lobby-carousel__dots" role="tablist" aria-label="選擇宣傳">
-                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="S4賽季限定：失落的王子・卡勒班" data-lobby-dot="0"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="1"></button>
+                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="三國亂鬥場：進入三國演武場" data-lobby-dot="0"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S4賽季限定：失落的王子・卡勒班" data-lobby-dot="1"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="2"></button>
                     </div>
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-next" aria-label="下一張宣傳">下一張</button>
                 </div>

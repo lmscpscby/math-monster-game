@@ -50,7 +50,7 @@ const stillBuf = fs.readFileSync(path.join(root, 'assets/monsters/ssr/xmas-elden
 const sofIdx = stillBuf.indexOf(Buffer.from([0xff, 0xc0]));
 assert(sofIdx !== -1 && stillBuf.readUInt16BE(sofIdx + 5) === 720 && stillBuf.readUInt16BE(sofIdx + 7) === 720, 'xmas-elden-ex.jpg is 720x720 square');
 
-// 2. 聖誕走馬燈已下架，活動彈窗與 艾爾德EX 卡片維持保留；現有走馬燈為 S4 -> 小小休憩區
+// 2. 聖誕走馬燈已下架，活動彈窗與 艾爾德EX 卡片維持保留；現有走馬燈為 三國亂鬥場影片 -> S4 -> 小小休憩區
 assert(html.includes('#xmas-event-modal.hidden'), '#xmas-event-modal.hidden covered in head CSS');
 assert(html.includes('id="xmas-event-modal"'), '#xmas-event-modal markup exists');
 
@@ -60,9 +60,10 @@ const activeCarousel = html.slice(cStart, cEnd).replace(/<!--[\s\S]*?-->/g, '');
 assert(!activeCarousel.includes('ui-lobby-carousel-xmas-1920.jpg'), 'Christmas slide is taken down from active carousel');
 assert(!activeCarousel.includes('ui-lobby-carousel-s3-1920.jpg'), 'S3 slide is taken down from active carousel');
 assert(!activeCarousel.includes('ui-lobby-carousel-ssr-1920.mp4'), 'SSR video slide is taken down from active carousel');
+const posSanguo = activeCarousel.indexOf('ui-lobby-carousel-sanguo-1920.mp4');
 const posS4 = activeCarousel.indexOf('ui-lobby-carousel-s4-1920.jpg');
 const posRanch = activeCarousel.indexOf('ui-lobby-carousel-ranch-1920.jpg');
-assert(posS4 > 0 && posS4 < posRanch, 'active carousel order is 1: S4 -> 2: Ranch');
+assert(posSanguo > 0 && posSanguo < posS4 && posS4 < posRanch, 'active carousel order is 1: Sanguo video -> 2: S4 -> 3: Ranch');
 assert(!activeCarousel.includes('ui-lobby-carousel-ranked-enter-1920.jpg'), 'Training slide stays out of active carousel');
 
 // 3. 前端 VM 測試：卡片數值、全戰場播片、5 日簽到與領獎防刷

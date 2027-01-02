@@ -123,8 +123,8 @@ assert(html.includes('function hideAuthOverlay'), 'hideAuthOverlay exists');
 assert(html.includes('function onAuthTabKey'), 'tab trap exists');
 assert(!/e\.key === 'Escape'|e\.key === "Escape"|key === 'Esc'/.test(html), 'Escape does not dismiss the gate');
 assert(html.includes("hit.setAttribute('tabindex', '-1')"), 'inactive carousel buttons lose tabindex');
-assert(html.includes('tabindex="-1" onclick="switchView(\'ranch\')"'), 'inactive ranch slide starts at tabindex -1');
-assert((html.match(/class="lobby-carousel__hit" tabindex="-1"/g) || []).length === 1, 'one inactive slide button starts untabbable');
+assert(html.includes('tabindex="-1" onclick="switchView(\'ranked\')"') && html.includes('tabindex="-1" onclick="switchView(\'ranch\')"'), 'inactive S4 and ranch slides start at tabindex -1');
+assert((html.match(/class="lobby-carousel__hit" tabindex="-1"/g) || []).length === 2, 'two inactive slide buttons start untabbable');
 
 const hoverSelectors = [
   '.glass-card:hover',
