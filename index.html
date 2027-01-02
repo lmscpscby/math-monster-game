@@ -54,6 +54,8 @@
         #header-avatar-img.hidden,
         #header-avatar-fallback.hidden,
         #adventure-result-modal.hidden,
+        #adventure-result-throne.hidden,
+        #gym-revenge-modal.hidden,
         #ranked-result-modal.hidden,
         #training-result-modal.hidden,
         #monster-evo-modal.hidden,
@@ -554,10 +556,10 @@
             <nav class="island-hub" aria-label="島嶼大廳">
                 <div class="island-stage">
                     <img class="island-stage__bg" src="assets/bg/lobby-island-map-blank-nolabels.jpg?v=d0a912c6" alt="">
-                    <button type="button" class="island-hotspot island-hotspot--adventure" onclick="enterAdventure()" aria-label="冒險塔，四座元素神塔">
+                    <button type="button" class="island-hotspot island-hotspot--adventure" onclick="enterAdventure()" aria-label="元素道館，八大元素道館與每週館主爭奪戰">
                         <span class="island-hotspot__bob">
                             <img src="assets/bg/ui-scroll-plate-blank-178.png?v=f22a2191" alt="">
-                            <span class="island-hotspot__plate-label">冒險塔</span>
+                            <span class="island-hotspot__plate-label">元素道館</span>
                         </span>
                     </button>
                     <button type="button" class="island-hotspot island-hotspot--arena" onclick="switchView('ranked')" aria-label="積分爭霸賽，進入積分塔">
@@ -725,7 +727,7 @@
             <div class="ui-panel ui-parchment missions-board">
                 <p class="missions-kicker">Daily Missions</p>
                 <h2 id="missions-title">每日任務</h2>
-                <p class="missions-draft">完成每日六項任務，每項可獲 10 個經驗包，六項共 60 個。鼓勵同學每日登入、練習同埋挑戰訓練場、冒險塔、積分爭霸與知識聖殿。</p>
+                <p class="missions-draft">完成每日六項任務，每項可獲 10 個經驗包，六項共 60 個。鼓勵同學每日登入、練習同埋挑戰訓練場、元素道館、積分爭霸與知識聖殿。</p>
                 <p class="missions-meta" id="missions-reset-line">香港時間 00:00 重置。</p>
                 <p class="missions-reward" id="missions-pack-line" aria-live="polite">已領經驗包 0 / 60（每項 10 個）</p>
                 <label class="missions-meter-label" for="missions-meter">今日完成</label>
@@ -1109,48 +1111,93 @@
             </div>
         </section>
 
-        <!-- VIEW 4: ADVENTURE — four element towers, floors 1–5, then endless. -->
+        <!-- VIEW 4: ELEMENTAL GYM — 8 element gyms (5 floors + Endless throne battle), 120s (-3s wrong), max 2 gyms/player, Mon 00:00 HKT reset. -->
         <section id="view-adventure" class="hidden adventure-view">
-            <div>
+            <div class="gym-topbar">
                 <button type="button" onclick="adventureBack()" class="adventure-back">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span id="adventure-back-label">返回主選單</span>
+                </button>
+                <button type="button" onclick="refreshGymLeadersFromCloud(true)" class="gym-refresh-btn" aria-label="重新整理本週館主榜">
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i><span>刷新館主榜</span>
                 </button>
             </div>
 
             <header class="adventure-banner">
                 <div class="adventure-banner__copy">
-                    <h2 id="adventure-banner-title">冒險塔<span id="adventure-banner-sub">加減乘除四神塔</span></h2>
-                    <p id="adventure-banner-note">通關前 5 層即可開啟無限挑戰。</p>
+                    <h2 id="adventure-banner-title">元素道館<span id="adventure-banner-sub">八大元素 · 5層＋無限</span></h2>
+                    <p id="adventure-banner-note">每場限時 120 秒（答錯扣 3 秒）。通關前 5 層解鎖無限館主爭奪戰；每人最多同時佔 2 座道館，每週一 00:00 (HKT) 重置！</p>
                 </div>
             </header>
 
-            <div id="adventure-total-strip" class="adventure-total-strip" aria-label="四神塔總進度">
-                <span id="adventure-total-label">★ 總星數：0 / 60 · 無限塔已解鎖 0 / 4 座</span>
+            <div id="adventure-total-strip" class="adventure-total-strip gym-total-strip" aria-label="元素道館總進度與館主規則">
+                <div class="gym-total-strip__top">
+                    <span id="adventure-total-label">★ 總星數：0 / 120 · 無限道館已解鎖 0 / 8 座</span>
+                    <span id="gym-weekly-summary" class="gym-weekly-summary">👑 本週佔領：0 / 2 座 · 每週一 00:00 (HKT) 重置</span>
+                </div>
                 <div class="adventure-total-strip__bar" aria-hidden="true">
                     <span id="adventure-total-fill" class="adventure-total-strip__fill" style="width: 0%"></span>
+                </div>
+                <div class="gym-grade-bar" role="group" aria-label="聖光本年級混合題道館年級">
+                    <span class="gym-grade-bar__label">✨ 聖光道館題庫年級：</span>
+                    <div id="gym-grade-pills" class="gym-grade-pills">
+                        <button type="button" class="gym-grade-pill" data-gym-grade="G1" onclick="selectGymGrade('G1')">小一</button>
+                        <button type="button" class="gym-grade-pill" data-gym-grade="G2" onclick="selectGymGrade('G2')">小二</button>
+                        <button type="button" class="gym-grade-pill" data-gym-grade="G3" onclick="selectGymGrade('G3')">小三</button>
+                        <button type="button" class="gym-grade-pill" data-gym-grade="G4" onclick="selectGymGrade('G4')">小四</button>
+                        <button type="button" class="gym-grade-pill" data-gym-grade="G5" onclick="selectGymGrade('G5')">小五</button>
+                        <button type="button" class="gym-grade-pill" data-gym-grade="G6" onclick="selectGymGrade('G6')">小六</button>
+                    </div>
                 </div>
             </div>
 
             <div id="adventure-hub" class="adventure-tower-grid">
-                <button type="button" class="adventure-tower-card adventure-tower-card--add" onclick="selectAdventureTower('addition')">
+                <button type="button" class="adventure-tower-card adventure-tower-card--add" data-gym-card="addition" onclick="selectAdventureTower('addition')">
                     <span class="adventure-tower-card__frame" aria-hidden="true"></span>
-                    <span class="adventure-tower-card__badge">火焰</span>
-                    <span class="adventure-tower-card__title">火焰加法塔<span class="adventure-tower-card__sub" id="adv-meta-addition">★ 0/15 · 進度 0/5</span></span>
+                    <span class="adventure-tower-card__badge">🔥 加法</span>
+                    <span class="gym-card-leader" id="adv-leader-addition">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">火焰加法道館<span class="adventure-tower-card__sub" id="adv-meta-addition">★ 0/15 · 進度 0/5</span></span>
                 </button>
-                <button type="button" class="adventure-tower-card adventure-tower-card--sub" onclick="selectAdventureTower('subtraction')">
+                <button type="button" class="adventure-tower-card adventure-tower-card--sub" data-gym-card="subtraction" onclick="selectAdventureTower('subtraction')">
                     <span class="adventure-tower-card__frame" aria-hidden="true"></span>
-                    <span class="adventure-tower-card__badge">冰霜</span>
-                    <span class="adventure-tower-card__title">冰霜減法塔<span class="adventure-tower-card__sub" id="adv-meta-subtraction">★ 0/15 · 進度 0/5</span></span>
+                    <span class="adventure-tower-card__badge">💧 減法</span>
+                    <span class="gym-card-leader" id="adv-leader-subtraction">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">冰霜減法道館<span class="adventure-tower-card__sub" id="adv-meta-subtraction">★ 0/15 · 進度 0/5</span></span>
                 </button>
-                <button type="button" class="adventure-tower-card adventure-tower-card--mul" onclick="selectAdventureTower('multiplication')">
+                <button type="button" class="adventure-tower-card adventure-tower-card--mul" data-gym-card="multiplication" onclick="selectAdventureTower('multiplication')">
                     <span class="adventure-tower-card__frame" aria-hidden="true"></span>
-                    <span class="adventure-tower-card__badge">翡翠</span>
-                    <span class="adventure-tower-card__title">翡翠乘法塔<span class="adventure-tower-card__sub" id="adv-meta-multiplication">★ 0/15 · 進度 0/5</span></span>
+                    <span class="adventure-tower-card__badge">🌿 乘法</span>
+                    <span class="gym-card-leader" id="adv-leader-multiplication">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">翡翠乘法道館<span class="adventure-tower-card__sub" id="adv-meta-multiplication">★ 0/15 · 進度 0/5</span></span>
                 </button>
-                <button type="button" class="adventure-tower-card adventure-tower-card--div" onclick="selectAdventureTower('division')">
+                <button type="button" class="adventure-tower-card adventure-tower-card--div" data-gym-card="division" onclick="selectAdventureTower('division')">
                     <span class="adventure-tower-card__frame" aria-hidden="true"></span>
-                    <span class="adventure-tower-card__badge">雷霆</span>
-                    <span class="adventure-tower-card__title">雷霆除法塔<span class="adventure-tower-card__sub" id="adv-meta-division">★ 0/15 · 進度 0/5</span></span>
+                    <span class="adventure-tower-card__badge">⚡ 除法</span>
+                    <span class="gym-card-leader" id="adv-leader-division">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">雷霆除法道館<span class="adventure-tower-card__sub" id="adv-meta-division">★ 0/15 · 進度 0/5</span></span>
+                </button>
+                <button type="button" class="adventure-tower-card adventure-tower-card--mixed" data-gym-card="mixed" onclick="selectAdventureTower('mixed')">
+                    <span class="adventure-tower-card__frame" aria-hidden="true"></span>
+                    <span class="adventure-tower-card__badge">🥊 四則</span>
+                    <span class="gym-card-leader" id="adv-leader-mixed">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">破軍四則混合道館<span class="adventure-tower-card__sub" id="adv-meta-mixed">★ 0/15 · 進度 0/5</span></span>
+                </button>
+                <button type="button" class="adventure-tower-card adventure-tower-card--compare" data-gym-card="compare" onclick="selectAdventureTower('compare')">
+                    <span class="adventure-tower-card__frame" aria-hidden="true"></span>
+                    <span class="adventure-tower-card__badge">🪨 比大小</span>
+                    <span class="gym-card-leader" id="adv-leader-compare">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">黑曜比大小道館<span class="adventure-tower-card__sub" id="adv-meta-compare">★ 0/15 · 進度 0/5</span></span>
+                </button>
+                <button type="button" class="adventure-tower-card adventure-tower-card--sequence" data-gym-card="sequence" onclick="selectAdventureTower('sequence')">
+                    <span class="adventure-tower-card__frame" aria-hidden="true"></span>
+                    <span class="adventure-tower-card__badge">🔮 數列</span>
+                    <span class="gym-card-leader" id="adv-leader-sequence">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">星界數列規律道館<span class="adventure-tower-card__sub" id="adv-meta-sequence">★ 0/15 · 進度 0/5</span></span>
+                </button>
+                <button type="button" class="adventure-tower-card adventure-tower-card--gradeMix" data-gym-card="gradeMix" onclick="selectAdventureTower('gradeMix')">
+                    <span class="adventure-tower-card__frame" aria-hidden="true"></span>
+                    <span class="adventure-tower-card__badge">✨ 綜合</span>
+                    <span class="gym-card-leader" id="adv-leader-gradeMix">👑 虛位以待</span>
+                    <span class="adventure-tower-card__title">穹頂綜合聖殿道館<span class="adventure-tower-card__sub" id="adv-meta-gradeMix">★ 0/15 · 進度 0/5</span></span>
                 </button>
             </div>
 
@@ -2921,6 +2968,7 @@
         <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-3 text-center">
             <h3 id="adventure-result-title" class="text-2xl font-black text-amber-900">樓層討伐成功！</h3>
             <p id="adventure-result-desc" class="text-sm font-bold text-amber-950/80">你成功擊敗了守護獸。</p>
+            <div id="adventure-result-throne" class="gym-result-throne hidden"></div>
             <div class="rounded-2xl border border-amber-900/20 bg-white/50 px-4 py-3 text-left space-y-2 text-sm">
                 <div id="adventure-result-stars-row" class="flex justify-between items-center">
                     <span class="text-amber-950/70">獲得評價</span>
@@ -2943,6 +2991,20 @@
             <div class="flex gap-2">
                 <button type="button" onclick="adventureResultBack()" class="ui-btn ui-btn--secondary flex-1 text-xs">返回關卡</button>
                 <button type="button" id="adventure-result-next" onclick="adventureResultNext()" class="ui-btn ui-btn--primary flex-1 text-xs">繼續挑戰</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Elemental Gym revenge alert modal (shown in lobby when player's gym throne is dethroned) -->
+    <div id="gym-revenge-modal" class="ui-modal-overlay fixed inset-0 z-50 flex justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="gym-revenge-title">
+        <div class="ui-modal ui-parchment w-full max-w-md my-auto space-y-3 text-center">
+            <div class="text-4xl leading-none" aria-hidden="true">⚔️</div>
+            <h3 id="gym-revenge-title" class="text-2xl font-black text-rose-800">道館被搶走啦！</h3>
+            <p id="gym-revenge-message" class="text-base font-black text-amber-950 leading-relaxed">⚔️ 同學奪走了你的道館！</p>
+            <p id="gym-revenge-sub" class="text-xs font-bold text-amber-900/80">派克制屬性星靈出戰可享總分 +15% 加成，快去奪回寶座！</p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="dismissGymRevengeModal()" class="ui-btn ui-btn--secondary flex-1 text-xs">稍後再戰</button>
+                <button type="button" id="gym-revenge-go-btn" onclick="launchGymRevenge()" class="ui-btn ui-btn--primary flex-1 text-xs">⚔️ 立即去復仇</button>
             </div>
         </div>
     </div>
@@ -4273,8 +4335,8 @@
         var DAILY_MISSION_DEFS = [
             { id: 'login', label: '今日登入', hint: '今日登入遊戲就計完成。', goal: 1, go: '', goLabel: '' },
             { id: 'training', label: '訓練場完成 1 場', hint: '打完一場訓練場，勝或負都計。', goal: 1, go: 'training', goLabel: '去訓練場' },
-            { id: 'correct', label: '答對 5 題（任何模式）', hint: '訓練場、冒險塔、積分爭霸同雲霄決鬥都計。唔使抽卡。', goal: 5, go: 'training', goLabel: '去練習' },
-            { id: 'tower', label: '冒險塔挑戰 1 層', hint: '打完冒險塔一層，勝、負或無限結束都計。', goal: 1, go: 'adventure', goLabel: '去冒險塔' },
+            { id: 'correct', label: '答對 5 題（任何模式）', hint: '訓練場、元素道館、積分爭霸同雲霄決鬥都計。唔使抽卡。', goal: 5, go: 'training', goLabel: '去練習' },
+            { id: 'tower', label: '元素道館挑戰 1 層', hint: '打完元素道館一層，勝、負或無限結束都計。', goal: 1, go: 'adventure', goLabel: '去元素道館' },
             { id: 'ranked', label: '積分爭霸完成 1 場', hint: '打完一場積分爭霸，勝或負都計。', goal: 1, go: 'ranked', goLabel: '去積分爭霸' },
             { id: 'temple', label: '進知識聖殿看 1 則故事', hint: '翻開星軌命途或山海經，睇到一則故事就計。', goal: 1, go: 'temple', goLabel: '去知識聖殿' }
         ];
@@ -8353,7 +8415,7 @@
                 leaderboardEpoch: currentClientSeasonEpoch(),
                 adventureClimbFloor: 1,
                 adventureClimbBest: 0,
-                adventureProgress: { level: 1, exp: 0, addition: [0, 0, 0, 0, 0], subtraction: [0, 0, 0, 0, 0], multiplication: [0, 0, 0, 0, 0], division: [0, 0, 0, 0, 0] },
+                adventureProgress: coerceAdventureProgress(null),
                 updatedAt: new Date().toISOString(),
                 ownedMonsters: [
                     { id: 'fire_base', level: 1, exp: 0 },
@@ -8648,6 +8710,9 @@
             activePassword = null;
             activeUserKey = null;
             lastCloudProfile = null;
+            gymRevengeCheckedKey = '';
+            gymRevengeQueue = [];
+            gymActiveRevengeAlert = null;
             localStorage.removeItem('math_monster_active_session');
             showAuthOverlay();
             document.getElementById('logout-btn').classList.add('hidden');
@@ -11078,6 +11143,7 @@
             if (viewName === 'home') {
                 updateAdminUiVisibility();
                 try { renderOnboardingGuide(); } catch (e) {}
+                try { if (typeof checkGymRevengeAlertsAsync === 'function') checkGymRevengeAlertsAsync(); } catch (e) {}
             }
             if (viewName === 'missions') {
                 try { window.scrollTo(0, 0); } catch (e) {}
@@ -11737,7 +11803,7 @@
             const cost = count * singleCost;
 
             if (currentUser.gold < cost) {
-                showSyncToast(`金幣不足！需要 ${cost} 金幣，先去冒險塔或排位賽賺取金幣吧！`);
+                showSyncToast(`金幣不足！需要 ${cost} 金幣，先去元素道館或排位賽賺取金幣吧！`);
                 return;
             }
 
@@ -12122,7 +12188,7 @@
                 }
             }
             const statusText = deck.length
-                ? `已鎖定 ${deck.length}/6 張出戰候選（訓練場、四神塔、排位賽及決鬥場只會在呢 ${deck.length} 張入面選）`
+                ? `已鎖定 ${deck.length}/6 張出戰候選（訓練場、元素道館、排位賽及決鬥場只會在呢 ${deck.length} 張入面選）`
                 : '尚未編隊：點擊下方卡片「加入主戰隊」（最多 6 隻，可排次序），選好後各場館只會從中選派';
             panel.innerHTML = `
                 <div class="deck-panel__head">
@@ -12580,7 +12646,7 @@
         function feedExpPack(monsterId) {
             if (!currentUser || feedExpBusy) return;
             if (currentUser.expPacks < 1) {
-                showSyncToast('EXP包不足！請完成訓練場、冒險塔或每日任務獲取經驗包。');
+                showSyncToast('EXP包不足！請完成訓練場、元素道館或每日任務獲取經驗包。');
                 return;
             }
 
@@ -12629,7 +12695,7 @@
         function feedExpPackMax(monsterId) {
             if (!currentUser || feedExpBusy) return;
             if (currentUser.expPacks < 1) {
-                showSyncToast('EXP包不足！請完成訓練場、冒險塔或每日任務獲取經驗包。');
+                showSyncToast('EXP包不足！請完成訓練場、元素道館或每日任務獲取經驗包。');
                 return;
             }
             const mon = currentUser.ownedMonsters.find(m => m.id === monsterId);
@@ -12672,7 +12738,7 @@
                 onConfirm: function () {
                     if (!currentUser || feedExpBusy) return;
                     if (currentUser.expPacks < 1) {
-                        showSyncToast('EXP包不足！請完成訓練場、冒險塔或每日任務獲取經驗包。');
+                        showSyncToast('EXP包不足！請完成訓練場、元素道館或每日任務獲取經驗包。');
                         return;
                     }
                     const curMon = currentUser.ownedMonsters.find(m => m.id === monsterId);
@@ -12725,21 +12791,241 @@
         }
 
         /**
-         * 四神塔：加法／減法／乘法／除法各 5 層 + 無限。
-         * 題目產生器跟同事原型 genAdd* / genSub* / genMul* / genDiv* / genEndlessQuestion。
+         * 四神塔 → 八大元素道館：每座道館 5 層 + 第 6 層無限（館主爭奪戰）。
+         * 每場限時 120 秒、答錯扣 3 秒；每週一 00:00 (HKT) 重置館主，每人最多同時佔 2 座道館。
          * 星星、金幣、EXP 寫入帳戶 adventureProgress；金幣同時入 currentUser.gold。
          */
         /* ADVENTURE_TOWER_LOGIC_START */
-        const ADVENTURE_TOWER_IDS = ['addition', 'subtraction', 'multiplication', 'division'];
+        const ADVENTURE_TOWER_IDS = ['addition', 'subtraction', 'multiplication', 'division', 'mixed', 'compare', 'sequence', 'gradeMix'];
         const ADVENTURE_TOWER_ELEMENT = {
             addition: 'fire',
             subtraction: 'water',
             multiplication: 'grass',
-            division: 'thunder'
+            division: 'thunder',
+            mixed: 'fight',
+            compare: 'rock',
+            sequence: 'psy',
+            gradeMix: 'holy'
         };
+        const GYM_TIME_LIMIT_SEC = 120;
+        const GYM_WRONG_TIME_PENALTY_SEC = 3;
+        const GYM_MAX_OCCUPY = 2;
+        const GYM_BASE_QUESTION_SCORE = 100;
+        const GYM_COUNTER_BONUS_RATE = 0.15;
+        const GYM_MAX_SCORE = 50000;
 
         function adventureTowerElement(towerId) {
             return ADVENTURE_TOWER_ELEMENT[towerId] || '';
+        }
+
+        function adventureComboMultiplier(combo) {
+            const c = Math.max(0, Math.floor(Number(combo) || 0));
+            if (c >= 10) return 2.0;
+            if (c >= 6) return 1.5;
+            if (c >= 3) return 1.2;
+            return 1.0;
+        }
+
+        function adventureSpeedBonus(elapsedMs) {
+            const ms = Math.max(0, Number(elapsedMs) || 0);
+            if (ms <= 3000) return 40;
+            if (ms <= 6000) return 25;
+            if (ms <= 10000) return 10;
+            return 0;
+        }
+
+        function adventureQuestionScore(combo, elapsedMs) {
+            const base = GYM_BASE_QUESTION_SCORE;
+            const speed = adventureSpeedBonus(elapsedMs);
+            const mult = adventureComboMultiplier(combo);
+            return {
+                base: base,
+                speed: speed,
+                comboMult: mult,
+                points: Math.round((base + speed) * mult)
+            };
+        }
+
+        function adventureAccuracyMultiplier(correct, asked) {
+            const c = Math.max(0, Math.floor(Number(correct) || 0));
+            const a = Math.max(0, Math.floor(Number(asked) || 0));
+            if (a < 3 || c <= 0) return 1.0;
+            const ratio = c / a;
+            if (ratio >= 1.0) return 1.1;
+            if (ratio >= 0.85) return 1.05;
+            if (ratio >= 0.7) return 1.0;
+            return 0.9;
+        }
+
+        function adventureTeamHasCounterElement(teamElements, gymElement, typeChart) {
+            const list = Array.isArray(teamElements) ? teamElements : [];
+            const chart = typeChart || {};
+            if (!gymElement) return false;
+            return list.some(function (el) {
+                return chart[el] && typeof chart[el][gymElement] === 'number' && chart[el][gymElement] > 1.0;
+            });
+        }
+
+        function computeGymFinalScore(rawScore, correct, asked, hasCounter) {
+            const raw = Math.max(0, Math.floor(Number(rawScore) || 0));
+            const accMult = adventureAccuracyMultiplier(correct, asked);
+            const counterBonus = Boolean(hasCounter);
+            const counterMult = counterBonus ? (1 + GYM_COUNTER_BONUS_RATE) : 1.0;
+            const finalScore = Math.min(GYM_MAX_SCORE, Math.max(0, Math.round(raw * accMult * counterMult)));
+            return {
+                rawScore: raw,
+                accMult: accMult,
+                counterBonus: counterBonus,
+                counterMult: counterMult,
+                finalScore: finalScore
+            };
+        }
+
+        function adventureApplyTimePenalty(remainingSec, penaltySec) {
+            const cur = Math.max(0, Math.floor(Number(remainingSec) || 0));
+            const pen = Math.max(0, Math.floor(Number(penaltySec == null ? GYM_WRONG_TIME_PENALTY_SEC : penaltySec) || 0));
+            return Math.max(0, cur - pen);
+        }
+
+        function adventureFormatCountdown(seconds) {
+            const s = Math.max(0, Math.floor(Number(seconds) || 0));
+            const m = String(Math.floor(s / 60)).padStart(2, '0');
+            const r = String(s % 60).padStart(2, '0');
+            return m + ':' + r;
+        }
+
+        /** 香港時間（UTC+8）本週一 00:00 對應的 YYYY-MM-DD 週期鍵。 */
+        function gymWeekKeyHK(now) {
+            const d = (now instanceof Date && isFinite(now.getTime())) ? now : new Date();
+            const hkMs = d.getTime() + 8 * 60 * 60 * 1000;
+            const hk = new Date(hkMs);
+            const dow = hk.getUTCDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+            const daysSinceMon = (dow + 6) % 7;
+            const mon = new Date(Date.UTC(hk.getUTCFullYear(), hk.getUTCMonth(), hk.getUTCDate() - daysSinceMon));
+            const y = mon.getUTCFullYear();
+            const m = String(mon.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(mon.getUTCDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+        }
+
+        function gymBeatsRecord(candidate, incumbent) {
+            if (!candidate || !(Math.floor(Number(candidate.score) || 0) >= 1)) return false;
+            if (!incumbent || !incumbent.key) return true;
+            const cs = Math.floor(Number(candidate.score) || 0);
+            const is = Math.floor(Number(incumbent.score) || 0);
+            if (cs !== is) return cs > is;
+            const cr = Math.max(0, Math.floor(Number(candidate.remainingSec) || 0));
+            const ir = Math.max(0, Math.floor(Number(incumbent.remainingSec) || 0));
+            return cr > ir;
+        }
+
+        /** 計算本週館主爭奪結果：強制每人最多同時佔領 2 座道館，且忽略舊週期紀錄。 */
+        function evaluateGymThroneClaim(leadersMap, claim, weekKey) {
+            const wk = String(weekKey || gymWeekKeyHK());
+            const active = {};
+            ADVENTURE_TOWER_IDS.forEach(function (id) {
+                const row = leadersMap && leadersMap[id];
+                if (row && row.key && String(row.weekKey || '') === wk) {
+                    active[id] = Object.assign({}, row);
+                } else {
+                    active[id] = null;
+                }
+            });
+            const gymId = claim && String(claim.gymId || '');
+            const playerKey = claim && String(claim.key || '').trim();
+            const score = Math.max(0, Math.min(GYM_MAX_SCORE, Math.floor(Number(claim && claim.score) || 0)));
+            const waves = Math.max(0, Math.min(180, Math.floor(Number(claim && claim.waves) || 0)));
+            const remainingSec = Math.max(0, Math.min(GYM_TIME_LIMIT_SEC, Math.floor(Number(claim && claim.remainingSec) || 0)));
+            const releaseGymId = claim && claim.releaseGymId ? String(claim.releaseGymId) : '';
+
+            function listHeldBy(k) {
+                return ADVENTURE_TOWER_IDS.filter(function (id) { return active[id] && active[id].key === k; });
+            }
+
+            if (!ADVENTURE_TOWER_ELEMENT[gymId] || !playerKey || score < 1) {
+                return { ok: false, status: 'invalid', weekKey: wk, maxGyms: GYM_MAX_OCCUPY, heldGyms: playerKey ? listHeldBy(playerKey) : [], leaders: active };
+            }
+
+            const incumbent = active[gymId];
+            const samePlayer = Boolean(incumbent && incumbent.key === playerKey);
+            const entry = {
+                weekKey: wk,
+                gymId: gymId,
+                element: ADVENTURE_TOWER_ELEMENT[gymId],
+                key: playerKey,
+                nickname: String((claim && claim.nickname) || playerKey).slice(0, 32),
+                className: String((claim && claim.className) || '').slice(0, 16),
+                school: String((claim && claim.school) || '').slice(0, 48),
+                score: score,
+                waves: waves,
+                remainingSec: remainingSec,
+                monsterId: String((claim && claim.monsterId) || '').slice(0, 48),
+                claimedAt: String((claim && claim.claimedAt) || '')
+            };
+
+            if (!gymBeatsRecord(entry, incumbent)) {
+                return {
+                    ok: true,
+                    status: samePlayer ? 'kept_record' : 'not_beaten',
+                    weekKey: wk,
+                    maxGyms: GYM_MAX_OCCUPY,
+                    heldGyms: listHeldBy(playerKey),
+                    currentLeader: incumbent,
+                    leaders: active
+                };
+            }
+
+            if (samePlayer) {
+                active[gymId] = entry;
+                return {
+                    ok: true,
+                    status: 'defended_improved',
+                    weekKey: wk,
+                    maxGyms: GYM_MAX_OCCUPY,
+                    heldGyms: listHeldBy(playerKey),
+                    leaders: active
+                };
+            }
+
+            const heldOther = ADVENTURE_TOWER_IDS.filter(function (id) {
+                return id !== gymId && active[id] && active[id].key === playerKey;
+            });
+            if (heldOther.length >= GYM_MAX_OCCUPY) {
+                if (releaseGymId && heldOther.indexOf(releaseGymId) >= 0) {
+                    active[releaseGymId] = null;
+                    active[gymId] = entry;
+                    return {
+                        ok: true,
+                        status: 'claimed_with_release',
+                        releasedGymId: releaseGymId,
+                        previousLeader: incumbent,
+                        weekKey: wk,
+                        maxGyms: GYM_MAX_OCCUPY,
+                        heldGyms: listHeldBy(playerKey),
+                        leaders: active
+                    };
+                }
+                return {
+                    ok: true,
+                    status: 'max_gyms_reached',
+                    weekKey: wk,
+                    maxGyms: GYM_MAX_OCCUPY,
+                    heldGyms: heldOther,
+                    currentLeader: incumbent,
+                    leaders: active
+                };
+            }
+
+            active[gymId] = entry;
+            return {
+                ok: true,
+                status: 'claimed',
+                previousLeader: incumbent,
+                weekKey: wk,
+                maxGyms: GYM_MAX_OCCUPY,
+                heldGyms: listHeldBy(playerKey),
+                leaders: active
+            };
         }
 
         function towerRandInt(min, max) {
@@ -12842,6 +13128,186 @@
             const dividend = divisor * ans;
             return { prompt: dividend + ' ÷ ' + divisor + ' = ?', ans: String(ans) };
         }
+
+        /* 🥊 四則混合產生器 */
+        function genMixedAddSub() {
+            const a = towerRandInt(8, 25);
+            const b = towerRandInt(4, 18);
+            const c = towerRandInt(2, Math.min(15, a + b - 1));
+            if (Math.random() > 0.5) {
+                return { prompt: a + ' + ' + b + ' - ' + c + ' = ?', ans: String(a + b - c) };
+            }
+            const big = Math.max(a, b) + 5;
+            const small = Math.min(a, b);
+            const add = towerRandInt(3, 15);
+            return { prompt: big + ' - ' + small + ' + ' + add + ' = ?', ans: String(big - small + add) };
+        }
+        function genMixedMulAdd() {
+            const a = towerRandInt(3, 25);
+            const b = towerRandInt(2, 9);
+            const c = towerRandInt(2, 9);
+            if (Math.random() > 0.5) {
+                return { prompt: a + ' + ' + b + ' × ' + c + ' = ?', ans: String(a + b * c) };
+            }
+            return { prompt: b + ' × ' + c + ' + ' + a + ' = ?', ans: String(b * c + a) };
+        }
+        function genMixedMulSub() {
+            const b = towerRandInt(3, 9);
+            const c = towerRandInt(3, 9);
+            const prod = b * c;
+            if (Math.random() > 0.5) {
+                const sub = towerRandInt(2, prod - 1);
+                return { prompt: b + ' × ' + c + ' - ' + sub + ' = ?', ans: String(prod - sub) };
+            }
+            const base = prod + towerRandInt(4, 30);
+            return { prompt: base + ' - ' + b + ' × ' + c + ' = ?', ans: String(base - prod) };
+        }
+        function genMixedParens() {
+            const c = towerRandInt(2, 9);
+            if (Math.random() > 0.5) {
+                const a = towerRandInt(3, 14);
+                const b = towerRandInt(2, 12);
+                return { prompt: '(' + a + ' + ' + b + ') × ' + c + ' = ?', ans: String((a + b) * c) };
+            }
+            const b = towerRandInt(2, 10);
+            const diff = towerRandInt(2, 12);
+            const a = b + diff;
+            return { prompt: '(' + a + ' - ' + b + ') × ' + c + ' = ?', ans: String(diff * c) };
+        }
+        function genMixedDivCombo() {
+            const d = towerRandInt(2, 9);
+            const q = towerRandInt(3, 12);
+            if (Math.random() > 0.5) {
+                const add = towerRandInt(5, 35);
+                return { prompt: add + ' + ' + (d * q) + ' ÷ ' + d + ' = ?', ans: String(add + q) };
+            }
+            const total = d * q;
+            const part1 = towerRandInt(2, total - 2);
+            const part2 = total - part1;
+            return { prompt: '(' + part1 + ' + ' + part2 + ') ÷ ' + d + ' = ?', ans: String(q) };
+        }
+
+        /* 🪨 比大小產生器（ans 為 '>' | '<' | '='，inputMode: 'compare'） */
+        function compareSign(leftVal, rightVal) {
+            if (Math.abs(leftVal - rightVal) < 1e-9) return '=';
+            return leftVal > rightVal ? '>' : '<';
+        }
+        function genCompare2Digit() {
+            const a = towerRandInt(10, 99);
+            const b = Math.random() < 0.2 ? a : towerRandInt(10, 99);
+            return { prompt: '比大小：' + a + '  ○  ' + b, ans: compareSign(a, b), inputMode: 'compare' };
+        }
+        function genCompare3Digit() {
+            const a = towerRandInt(100, 999);
+            const delta = Math.random() < 0.2 ? 0 : (Math.random() > 0.5 ? towerRandInt(1, 90) : -towerRandInt(1, 90));
+            const b = Math.max(100, Math.min(999, a + delta));
+            return { prompt: '比大小：' + a + '  ○  ' + b, ans: compareSign(a, b), inputMode: 'compare' };
+        }
+        function genCompareAddSub() {
+            const a = towerRandInt(15, 55);
+            const b = towerRandInt(8, 38);
+            const left = a + b;
+            const offset = [0, -3, -2, -1, 1, 2, 3, 5, -5][towerRandInt(0, 8)];
+            const right = Math.max(1, left + offset);
+            return { prompt: '比大小：' + a + ' + ' + b + '  ○  ' + right, ans: compareSign(left, right), inputMode: 'compare' };
+        }
+        function genCompareMulDiv() {
+            if (Math.random() > 0.5) {
+                const a = towerRandInt(3, 9);
+                const b = towerRandInt(3, 9);
+                const left = a * b;
+                const offset = [0, -4, -2, -1, 1, 2, 4][towerRandInt(0, 6)];
+                const right = Math.max(1, left + offset);
+                return { prompt: '比大小：' + a + ' × ' + b + '  ○  ' + right, ans: compareSign(left, right), inputMode: 'compare' };
+            }
+            const d = towerRandInt(2, 9);
+            const q = towerRandInt(3, 12);
+            const offset = [0, -2, -1, 1, 2][towerRandInt(0, 4)];
+            const right = Math.max(1, q + offset);
+            return { prompt: '比大小：' + (d * q) + ' ÷ ' + d + '  ○  ' + right, ans: compareSign(q, right), inputMode: 'compare' };
+        }
+        function genCompareFracDec() {
+            const kind = towerRandInt(0, 2);
+            if (kind === 0) {
+                const den = [4, 5, 6, 8, 10, 12][towerRandInt(0, 5)];
+                const n1 = towerRandInt(1, den - 1);
+                const n2 = towerRandInt(1, den - 1);
+                return { prompt: '比大小：' + n1 + '/' + den + '  ○  ' + n2 + '/' + den, ans: compareSign(n1 / den, n2 / den), inputMode: 'compare' };
+            }
+            if (kind === 1) {
+                const d1 = towerRandInt(2, 9);
+                const d2 = towerRandInt(2, 9);
+                return { prompt: '比大小：1/' + d1 + '  ○  1/' + d2, ans: compareSign(1 / d1, 1 / d2), inputMode: 'compare' };
+            }
+            const a = towerRandInt(1, 95) / 10;
+            const b = Math.random() < 0.2 ? a : (towerRandInt(10, 99) / 100 + Math.floor(a));
+            const aStr = a.toFixed(1);
+            const bStr = Number(b.toFixed(2)).toString();
+            return { prompt: '比大小：' + aStr + '  ○  ' + bStr, ans: compareSign(Number(aStr), Number(bStr)), inputMode: 'compare' };
+        }
+
+        /* 🔮 數列規律產生器 */
+        function genSeqArithBasic() {
+            const start = towerRandInt(2, 18);
+            const step = towerRandInt(2, 6);
+            const seq = [start, start + step, start + step * 2, start + step * 3];
+            return { prompt: '找規律：' + seq.join(', ') + ', ( ? )', ans: String(start + step * 4) };
+        }
+        function genSeqArithStep() {
+            if (Math.random() > 0.45) {
+                const start = towerRandInt(5, 30);
+                const step = towerRandInt(7, 13);
+                const seq = [start, start + step, start + step * 2, start + step * 3];
+                return { prompt: '找規律：' + seq.join(', ') + ', ( ? )', ans: String(start + step * 4) };
+            }
+            const step = towerRandInt(3, 8);
+            const last = towerRandInt(4, 20);
+            const seq = [last + step * 4, last + step * 3, last + step * 2, last + step];
+            return { prompt: '找規律：' + seq.join(', ') + ', ( ? )', ans: String(last) };
+        }
+        function genSeqGeo() {
+            const ratio = Math.random() > 0.35 ? 2 : 3;
+            const start = ratio === 2 ? towerRandInt(1, 6) : towerRandInt(1, 3);
+            const seq = [start, start * ratio, start * ratio * ratio, start * ratio * ratio * ratio];
+            return { prompt: '找規律：' + seq.join(', ') + ', ( ? )', ans: String(seq[3] * ratio) };
+        }
+        function genSeqGrowingDiff() {
+            const start = towerRandInt(1, 9);
+            const inc = towerRandInt(1, 3);
+            let cur = start;
+            let diff = towerRandInt(1, 3);
+            const seq = [cur];
+            for (let i = 0; i < 4; i++) {
+                cur += diff;
+                seq.push(cur);
+                diff += inc;
+            }
+            return { prompt: '找規律：' + seq.slice(0, 4).join(', ') + ', ( ? )', ans: String(seq[4]) };
+        }
+        function genSeqAdvanced() {
+            if (Math.random() > 0.5) {
+                const base = towerRandInt(1, 5);
+                const seq = [base, base + 1, base + 2, base + 3].map(function (n) { return n * n; });
+                return { prompt: '找規律：' + seq.join(', ') + ', ( ? )', ans: String((base + 4) * (base + 4)) };
+            }
+            const a = towerRandInt(1, 4);
+            const b = towerRandInt(2, 5);
+            const c = a + b;
+            const d = b + c;
+            const e = c + d;
+            return { prompt: '找規律：' + [a, b, c, d].join(', ') + ', ( ? )', ans: String(e) };
+        }
+
+        /* ✨ 本年級混合題（VM 安全 fallback；遊戲運行時優先抽本年級核實選擇題庫） */
+        function genGradeMixFallback(level) {
+            const lv = Math.max(1, Math.min(5, Math.floor(Number(level) || 1)));
+            if (lv === 1) return genAdd(5, 25, 4, 20);
+            if (lv === 2) return genSubBorrow2Digit();
+            if (lv === 3) return genMixedMulAdd();
+            if (lv === 4) return genMixedParens();
+            return genMixedDivCombo();
+        }
+
         function genEndlessQuestion(towerId, wave) {
             if (towerId === 'addition') {
                 if (wave < 5) return genAddCarry();
@@ -12855,6 +13321,28 @@
                 if (wave < 5) return genMul([12, 15, 18, 24], [3, 4, 5, 6]);
                 return genMul2DigitTens();
             }
+            if (towerId === 'division') {
+                if (wave < 5) return genDivRemainder(3, 8);
+                return genDivExact(3, 9, 15, 50);
+            }
+            if (towerId === 'mixed') {
+                if (wave < 4) return genMixedMulAdd();
+                if (wave < 8) return genMixedParens();
+                return genMixedDivCombo();
+            }
+            if (towerId === 'compare') {
+                if (wave < 4) return genCompareAddSub();
+                if (wave < 8) return genCompareMulDiv();
+                return genCompareFracDec();
+            }
+            if (towerId === 'sequence') {
+                if (wave < 4) return genSeqArithStep();
+                if (wave < 8) return genSeqGrowingDiff();
+                return genSeqAdvanced();
+            }
+            if (towerId === 'gradeMix') {
+                return genGradeMixFallback(Math.min(5, 1 + Math.floor(Number(wave) / 2)));
+            }
             if (wave < 5) return genDivRemainder(3, 8);
             return genDivExact(3, 9, 15, 50);
         }
@@ -12862,8 +13350,8 @@
         const ADVENTURE_TOWERS = {
             addition: {
                 id: 'addition',
-                name: '火焰加法塔',
-                elementName: '火焰元素',
+                name: '火焰加法道館',
+                elementName: '🔥 火系 · 加法',
                 element: 'fire',
                 blurb: '從一位數加法至三位數進位',
                 floors: [
@@ -12872,13 +13360,13 @@
                     { id: 3, title: '第三層：2位數 + 2位數 (無進位)', hp: 90, gold: 80, exp: 90, gen: function () { return genAddNoCarry(); } },
                     { id: 4, title: '第四層：2位數 + 2位數 (進位加法)', hp: 120, gold: 120, exp: 130, gen: function () { return genAddCarry(); } },
                     { id: 5, title: '第五層：3位數 + 3位數 (補零/進位)', hp: 160, gold: 180, exp: 180, gen: function () { return genAdd(100, 899, 100, 899); } },
-                    { id: 6, title: '【第六層】無限挑戰 (Endless Mode)', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
                 ]
             },
             subtraction: {
                 id: 'subtraction',
-                name: '冰霜減法塔',
-                elementName: '冰霜元素',
+                name: '冰霜減法道館',
+                elementName: '💧 水系 · 減法',
                 element: 'water',
                 blurb: '退位減法至連續退位演算',
                 floors: [
@@ -12887,13 +13375,13 @@
                     { id: 3, title: '第三層：2位數 - 2位數 (退位減法)', hp: 90, gold: 80, exp: 90, gen: function () { return genSubBorrow2Digit(); } },
                     { id: 4, title: '第四層：100以內整十/整百減法', hp: 120, gold: 120, exp: 130, gen: function () { return genSubTens(); } },
                     { id: 5, title: '第五層：3位數減法 (連續退位)', hp: 160, gold: 180, exp: 180, gen: function () { return genSub3DigitBorrow(); } },
-                    { id: 6, title: '【第六層】無限挑戰 (Endless Mode)', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
                 ]
             },
             multiplication: {
                 id: 'multiplication',
-                name: '翡翠乘法塔',
-                elementName: '翡翠元素',
+                name: '翡翠乘法道館',
+                elementName: '🌿 草系 · 乘法',
                 element: 'grass',
                 blurb: '九九乘法、連乘與兩位數乘法',
                 floors: [
@@ -12902,13 +13390,13 @@
                     { id: 3, title: '第三層：2位數 × 1位數', hp: 90, gold: 80, exp: 90, gen: function () { return genMul([12, 15, 24, 35, 48, 56], [2, 3, 4, 5, 6]); } },
                     { id: 4, title: '第四層：11~19經典平方 / 進階乘法', hp: 120, gold: 120, exp: 130, gen: function () { return genMul([11, 12, 13, 14, 15, 16, 17, 18, 19], [11, 12, 13, 14, 15, 16, 17, 18, 19]); } },
                     { id: 5, title: '第五層：2位數 × 整十數', hp: 160, gold: 180, exp: 180, gen: function () { return genMul2DigitTens(); } },
-                    { id: 6, title: '【第六層】無限挑戰 (Endless Mode)', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
                 ]
             },
             division: {
                 id: 'division',
-                name: '雷霆除法塔',
-                elementName: '雷霆元素',
+                name: '雷霆除法道館',
+                elementName: '⚡ 雷系 · 除法',
                 element: 'thunder',
                 blurb: '整除、帶餘數除法與多位數除法',
                 floors: [
@@ -12917,7 +13405,67 @@
                     { id: 3, title: '第三層：2位數 ÷ 1位數 (整除)', hp: 90, gold: 80, exp: 90, gen: function () { return genDivExact(2, 9, 11, 25); } },
                     { id: 4, title: '第四層：整百整十數除法', hp: 120, gold: 120, exp: 130, gen: function () { return genDivHundreds(); } },
                     { id: 5, title: '第五層：3位數 ÷ 1位數', hp: 160, gold: 180, exp: 180, gen: function () { return genDivExact(3, 9, 20, 99); } },
-                    { id: 6, title: '【第六層】無限挑戰 (Endless Mode)', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                ]
+            },
+            mixed: {
+                id: 'mixed',
+                name: '破軍四則混合道館',
+                elementName: '🥊 格鬥系 · 四則混合',
+                element: 'fight',
+                blurb: '先乘除後加減與括號綜合運算',
+                floors: [
+                    { id: 1, title: '第一層：加減混合運算', hp: 50, gold: 30, exp: 40, gen: function () { return genMixedAddSub(); } },
+                    { id: 2, title: '第二層：先乘後加混合', hp: 70, gold: 50, exp: 60, gen: function () { return genMixedMulAdd(); } },
+                    { id: 3, title: '第三層：先乘後減混合', hp: 90, gold: 80, exp: 90, gen: function () { return genMixedMulSub(); } },
+                    { id: 4, title: '第四層：括號優先乘法', hp: 120, gold: 120, exp: 130, gen: function () { return genMixedParens(); } },
+                    { id: 5, title: '第五層：括號與除法四則綜合', hp: 160, gold: 180, exp: 180, gen: function () { return genMixedDivCombo(); } },
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                ]
+            },
+            compare: {
+                id: 'compare',
+                name: '黑曜比大小道館',
+                elementName: '🪨 岩石系 · 比大小',
+                element: 'rock',
+                blurb: '整數、算式與分數小數精準比大小',
+                floors: [
+                    { id: 1, title: '第一層：兩位數比大小', hp: 50, gold: 30, exp: 40, gen: function () { return genCompare2Digit(); } },
+                    { id: 2, title: '第二層：三位數比大小', hp: 70, gold: 50, exp: 60, gen: function () { return genCompare3Digit(); } },
+                    { id: 3, title: '第三層：加減算式比大小', hp: 90, gold: 80, exp: 90, gen: function () { return genCompareAddSub(); } },
+                    { id: 4, title: '第四層：乘除算式比大小', hp: 120, gold: 120, exp: 130, gen: function () { return genCompareMulDiv(); } },
+                    { id: 5, title: '第五層：分數與小數比大小', hp: 160, gold: 180, exp: 180, gen: function () { return genCompareFracDec(); } },
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                ]
+            },
+            sequence: {
+                id: 'sequence',
+                name: '星界數列規律道館',
+                elementName: '🔮 念力系 · 數列規律',
+                element: 'psy',
+                blurb: '等差、倍數、階梯差與進階數列推理',
+                floors: [
+                    { id: 1, title: '第一層：基礎等差數列', hp: 50, gold: 30, exp: 40, gen: function () { return genSeqArithBasic(); } },
+                    { id: 2, title: '第二層：進階等差與倒數列', hp: 70, gold: 50, exp: 60, gen: function () { return genSeqArithStep(); } },
+                    { id: 3, title: '第三層：倍數幾何數列', hp: 90, gold: 80, exp: 90, gen: function () { return genSeqGeo(); } },
+                    { id: 4, title: '第四層：階梯遞增差數列', hp: 120, gold: 120, exp: 130, gen: function () { return genSeqGrowingDiff(); } },
+                    { id: 5, title: '第五層：平方與斐波那契數列', hp: 160, gold: 180, exp: 180, gen: function () { return genSeqAdvanced(); } },
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
+                ]
+            },
+            gradeMix: {
+                id: 'gradeMix',
+                name: '穹頂綜合聖殿道館',
+                elementName: '✨ 聖光系 · 本年級混合題',
+                element: 'holy',
+                blurb: '按你的所屬年級混合出題（核實題庫選擇題）',
+                floors: [
+                    { id: 1, title: '第一層：本年級綜合熱身', hp: 50, gold: 30, exp: 40, gen: function () { return genGradeMixFallback(1); } },
+                    { id: 2, title: '第二層：本年級進階混合', hp: 70, gold: 50, exp: 60, gen: function () { return genGradeMixFallback(2); } },
+                    { id: 3, title: '第三層：本年級速算實戰', hp: 90, gold: 80, exp: 90, gen: function () { return genGradeMixFallback(3); } },
+                    { id: 4, title: '第四層：本年級精英試煉', hp: 120, gold: 120, exp: 130, gen: function () { return genGradeMixFallback(4); } },
+                    { id: 5, title: '第五層：本年級聖殿終考', hp: 160, gold: 180, exp: 180, gen: function () { return genGradeMixFallback(5); } },
+                    { id: 6, title: '【第六層】無限挑戰 · 館主爭奪戰', hp: 999999, gold: 0, exp: 0, isEndless: true }
                 ]
             }
         };
@@ -13035,9 +13583,9 @@
             const prog = coerceAdventureProgress(profile && profile.adventureProgress);
             return ADVENTURE_TOWER_IDS.map(function (id) { return prog[id].join(','); }).join(';') + '|' + prog.level + ':' + prog.exp;
         }
-        /** Picker title. Numbered floors use the tower floor label; endless is 無限. */
+        /** Picker title. Numbered floors use the gym floor label; endless is 無限. */
         function adventureTeamSelectLabel(towerName, floor) {
-            const name = towerName ? String(towerName) : '冒險塔';
+            const name = towerName ? String(towerName) : '元素道館';
             if (!floor) return name;
             if (floor.isEndless) return name + ' · 無限';
             const title = floor.title ? String(floor.title) : ('第 ' + floor.id + ' 層');
@@ -13053,7 +13601,8 @@
             if (next < size) return next;
             return -1;
         }
-        function adventureBattleShouldEnd(endless, asked, enemyHp, playerHp, monsterIndex, teamSize) {
+        function adventureBattleShouldEnd(endless, asked, enemyHp, playerHp, monsterIndex, teamSize, remainingSec) {
+            if (remainingSec !== undefined && Number(remainingSec) <= 0) return true;
             const wiped = !(Number(playerHp) > 0) && adventureRelayIndex(monsterIndex, teamSize, playerHp) < 0;
             if (endless) return wiped;
             return Number(asked) >= 5 || Number(enemyHp) <= 0 || wiped;
@@ -13070,12 +13619,504 @@
         let adventureWave = 0;
         let adventureGoldRun = 0;
         let adventureExpRun = 0;
-        let adventureSeconds = 0;
+        let adventureScoreRun = 0;
+        let adventureQuestionShownAt = 0;
+        let adventureTeamHasCounter = false;
+        let adventureSeconds = GYM_TIME_LIMIT_SEC;
         let adventureClock = null;
         let adventureQuestion = null;
         let adventureSettled = false;
         let adventureLastWin = false;
         let adventureStageProbeToken = 0;
+        let gymSelectedGrade = '';
+        let gymLeadersWeekKey = gymWeekKeyHK();
+        let gymLeadersMap = {};
+        let gymLeadersLoading = false;
+        let gymPendingThroneClaim = null;
+        let gymRevengeQueue = [];
+        let gymActiveRevengeAlert = null;
+        let gymRevengeCheckedKey = '';
+        const GYM_LOCAL_LEADERS_KEY = 'mmg_gym_leaders_local_v1';
+        const GYM_LOCAL_REVENGE_KEY = 'mmg_gym_revenge_local_v1';
+
+        const GYM_REVENGE_SHORT_LABELS = {
+            addition: '🔥 火焰道館',
+            subtraction: '💧 冰霜道館',
+            multiplication: '🌿 翡翠道館',
+            division: '⚡ 雷霆道館',
+            mixed: '🥊 破軍道館',
+            compare: '🪨 黑曜道館',
+            sequence: '🔮 星界道館',
+            gradeMix: '✨ 聖光道館'
+        };
+
+        function gymRevengeDisplayName(gymId) {
+            return GYM_REVENGE_SHORT_LABELS[gymId] || (ADVENTURE_TOWERS[gymId] ? ADVENTURE_TOWERS[gymId].name : '元素道館');
+        }
+
+        function formatGymRevengeMessage(alert) {
+            const a = alert || {};
+            const cls = a.challengerClass ? (String(a.challengerClass).trim() + ' ') : '';
+            const name = String(a.challengerName || '挑戰者').trim();
+            const scoreStr = Math.max(0, Math.floor(Number(a.score) || 0)).toLocaleString('en-US');
+            return '⚔️ ' + cls + name + '以 ' + scoreStr + ' 分奪走了你的【' + gymRevengeDisplayName(a.gymId) + '】！';
+        }
+
+        function loadLocalGymRevenge(victimKey, weekKey) {
+            const wk = String(weekKey || gymWeekKeyHK());
+            try {
+                const raw = localStorage.getItem(GYM_LOCAL_REVENGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(list)) return [];
+                return list.filter(function (a) {
+                    return a && !a.read && a.victimKey === victimKey && String(a.weekKey || '') === wk;
+                });
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function recordLocalGymRevenge(victimKey, gymId, challengerName, challengerClass, score, weekKey) {
+            if (!victimKey || (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode)) return;
+            const wk = String(weekKey || gymWeekKeyHK());
+            try {
+                const raw = localStorage.getItem(GYM_LOCAL_REVENGE_KEY);
+                const list = Array.isArray(raw ? JSON.parse(raw) : null) ? JSON.parse(raw) : [];
+                const kept = list.filter(function (a) { return a && String(a.weekKey || '') === wk; });
+                kept.push({
+                    id: 'loc_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+                    weekKey: wk,
+                    victimKey: victimKey,
+                    gymId: gymId,
+                    challengerName: String(challengerName || '挑戰者'),
+                    challengerClass: String(challengerClass || ''),
+                    score: Math.max(0, Math.floor(Number(score) || 0)),
+                    read: false
+                });
+                localStorage.setItem(GYM_LOCAL_REVENGE_KEY, JSON.stringify(kept.slice(-40)));
+            } catch (e) {}
+        }
+
+        function markLocalGymRevengeRead(victimKey, alertId) {
+            try {
+                const raw = localStorage.getItem(GYM_LOCAL_REVENGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(list)) return;
+                list.forEach(function (a) {
+                    if (a && a.victimKey === victimKey && (!alertId || a.id === alertId)) a.read = true;
+                });
+                localStorage.setItem(GYM_LOCAL_REVENGE_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function showNextGymRevengeModal() {
+            const modal = document.getElementById('gym-revenge-modal');
+            const msgEl = document.getElementById('gym-revenge-message');
+            const subEl = document.getElementById('gym-revenge-sub');
+            if (!modal || !gymRevengeQueue.length) return;
+            const alert = gymRevengeQueue.shift();
+            gymActiveRevengeAlert = alert;
+            if (msgEl) msgEl.textContent = formatGymRevengeMessage(alert);
+            if (subEl) {
+                const gymObj = ADVENTURE_TOWERS[alert.gymId];
+                const gymElem = gymObj && gymObj.element;
+                const counters = gymElem ? ELEMENT_ORDER.filter(function (atk) {
+                    return TYPE_CHART[atk] && TYPE_CHART[atk][gymElem] > 1.0;
+                }).map(getElementZh).join('／') : '';
+                subEl.textContent = counters
+                    ? ('💡 復仇秘訣：派「' + counters + '」系星靈出戰可享總分 +15% 克制加成！')
+                    : '派克制屬性星靈出戰可享總分 +15% 加成，快去奪回寶座！';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        async function ackGymRevengeAlert(alert) {
+            if (!alert) return;
+            const myKey = currentGymPlayerKey();
+            markLocalGymRevengeRead(myKey, alert.id);
+            if (SHEET_REPORT_URL && activeUserKey && activePassword && alert.rowIndex) {
+                try {
+                    await callBridge({
+                        action: 'gymRevengeAck',
+                        key: activeUserKey,
+                        password: activePassword,
+                        gymId: alert.gymId,
+                        rowIndex: alert.rowIndex
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function dismissGymRevengeModal() {
+            const modal = document.getElementById('gym-revenge-modal');
+            if (modal) modal.classList.add('hidden');
+            const done = gymActiveRevengeAlert;
+            gymActiveRevengeAlert = null;
+            ackGymRevengeAlert(done);
+            if (gymRevengeQueue.length) {
+                setTimeout(showNextGymRevengeModal, 180);
+            }
+        }
+
+        function launchGymRevenge() {
+            const modal = document.getElementById('gym-revenge-modal');
+            if (modal) modal.classList.add('hidden');
+            const target = gymActiveRevengeAlert;
+            gymActiveRevengeAlert = null;
+            gymRevengeQueue = [];
+            ackGymRevengeAlert(target);
+            if (!target || !ADVENTURE_TOWERS[target.gymId]) {
+                enterAdventure();
+                return;
+            }
+            isClimbMode = false;
+            adventureTowerId = target.gymId;
+            adventureScreen = 'floors';
+            resolveDefaultGymGrade();
+            switchView('adventure');
+            refreshGymLeadersFromCloud(false);
+        }
+
+        async function checkGymRevengeAlertsAsync() {
+            if (!currentUser || (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode)) return;
+            const myKey = currentGymPlayerKey();
+            if (!myKey) return;
+            const wk = gymWeekKeyHK();
+            const token = myKey + '|' + wk;
+            if (gymRevengeCheckedKey === token) return;
+            gymRevengeCheckedKey = token;
+            let alerts = [];
+            if (SHEET_REPORT_URL && activeUserKey) {
+                try {
+                    const data = await callBridge({
+                        action: 'gymLeadersGet',
+                        key: activeUserKey
+                    });
+                    if (data && data.ok) {
+                        if (data.leaders) applyGymLeadersSnapshot(data.weekKey || wk, data.leaders);
+                        if (Array.isArray(data.revengeAlerts)) alerts = data.revengeAlerts;
+                    }
+                } catch (e) {}
+            }
+            const localAlerts = loadLocalGymRevenge(myKey, wk);
+            if (!alerts.length && localAlerts.length) alerts = localAlerts;
+            if (alerts.length) {
+                gymRevengeQueue = alerts.slice();
+                const home = document.getElementById('view-home');
+                if (home && !home.classList.contains('hidden')) {
+                    showNextGymRevengeModal();
+                }
+            }
+        }
+
+        function currentGymPlayerKey() {
+            if (typeof activeUserKey !== 'undefined' && activeUserKey) return String(activeUserKey);
+            if (currentUser && currentUser.nickname) return 'local_' + String(currentUser.nickname).trim();
+            return '';
+        }
+
+        function resolveDefaultGymGrade() {
+            if (gymSelectedGrade && GRADE_UNITS[gymSelectedGrade]) return gymSelectedGrade;
+            const myGrade = currentUser ? parseGradeFromClass(currentUser.className) : '';
+            if (myGrade && GRADE_UNITS[myGrade]) {
+                gymSelectedGrade = myGrade;
+                return gymSelectedGrade;
+            }
+            gymSelectedGrade = (selectedGrade && GRADE_UNITS[selectedGrade]) ? selectedGrade : 'G3';
+            return gymSelectedGrade;
+        }
+
+        function selectGymGrade(grade) {
+            if (!GRADE_UNITS[grade]) return;
+            gymSelectedGrade = grade;
+            selectedGrade = grade;
+            renderGymGradePills();
+        }
+
+        function renderGymGradePills() {
+            const cur = resolveDefaultGymGrade();
+            const host = document.getElementById('gym-grade-pills');
+            if (!host) return;
+            host.querySelectorAll('.gym-grade-pill').forEach(function (btn) {
+                const g = btn.getAttribute('data-gym-grade');
+                btn.classList.toggle('is-active', g === cur);
+                btn.setAttribute('aria-pressed', g === cur ? 'true' : 'false');
+            });
+        }
+
+        function loadLocalGymLeaders(weekKey) {
+            const wk = String(weekKey || gymWeekKeyHK());
+            try {
+                const raw = localStorage.getItem(GYM_LOCAL_LEADERS_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && parsed.weekKey === wk && parsed.leaders && typeof parsed.leaders === 'object') {
+                    return parsed.leaders;
+                }
+            } catch (e) {}
+            const empty = {};
+            ADVENTURE_TOWER_IDS.forEach(function (id) { empty[id] = null; });
+            return empty;
+        }
+
+        function saveLocalGymLeaders(weekKey, leaders) {
+            if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) return;
+            try {
+                localStorage.setItem(GYM_LOCAL_LEADERS_KEY, JSON.stringify({
+                    weekKey: String(weekKey || gymWeekKeyHK()),
+                    leaders: leaders || {}
+                }));
+            } catch (e) {}
+        }
+
+        function applyGymLeadersSnapshot(weekKey, leaders) {
+            const wk = String(weekKey || gymWeekKeyHK());
+            gymLeadersWeekKey = wk;
+            const next = {};
+            ADVENTURE_TOWER_IDS.forEach(function (id) {
+                const row = leaders && leaders[id];
+                next[id] = (row && row.key && String(row.weekKey || wk) === wk) ? row : null;
+            });
+            gymLeadersMap = next;
+            saveLocalGymLeaders(wk, next);
+            const advView = document.getElementById('view-adventure');
+            if (advView && !advView.classList.contains('hidden')) {
+                renderAdventureScreen();
+            }
+        }
+
+        function heldGymsForCurrentPlayer() {
+            const myKey = currentGymPlayerKey();
+            if (!myKey) return [];
+            const wk = gymWeekKeyHK();
+            return ADVENTURE_TOWER_IDS.filter(function (id) {
+                const row = gymLeadersMap && gymLeadersMap[id];
+                return row && row.key === myKey && String(row.weekKey || wk) === wk;
+            });
+        }
+
+        async function refreshGymLeadersFromCloud(showToast) {
+            const wk = gymWeekKeyHK();
+            if (!gymLeadersMap || gymLeadersWeekKey !== wk) {
+                gymLeadersWeekKey = wk;
+                gymLeadersMap = loadLocalGymLeaders(wk);
+            }
+            if (!SHEET_REPORT_URL || gymLeadersLoading) {
+                if (showToast && !SHEET_REPORT_URL) showSyncToast('目前為本機模式，顯示本機道館館主紀錄。');
+                return;
+            }
+            gymLeadersLoading = true;
+            try {
+                const data = await callBridge({
+                    action: 'gymLeadersGet',
+                    key: currentGymPlayerKey()
+                });
+                if (data && data.ok && data.leaders) {
+                    applyGymLeadersSnapshot(data.weekKey || wk, data.leaders);
+                    if (showToast) showSyncToast('已更新本週八大元素道館館主榜！');
+                }
+            } catch (err) {
+                if (showToast) showSyncToast('暫時無法連線雲端館主榜，顯示最近快取。');
+            } finally {
+                gymLeadersLoading = false;
+            }
+        }
+
+        async function releaseOwnGym(gymId) {
+            if (!ADVENTURE_TOWERS[gymId] || !currentUser) return;
+            if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) {
+                showSyncToast('🍎 課堂示範模式不可更改道館館主狀態。');
+                return;
+            }
+            const towerName = ADVENTURE_TOWERS[gymId].name;
+            const myKey = currentGymPlayerKey();
+            const wk = gymWeekKeyHK();
+            if (SHEET_REPORT_URL && activeUserKey && activePassword) {
+                try {
+                    const data = await callBridge({
+                        action: 'gymLeaderRelease',
+                        key: activeUserKey,
+                        password: activePassword,
+                        gymId: gymId
+                    });
+                    if (data && data.ok && data.leaders) {
+                        applyGymLeadersSnapshot(data.weekKey || wk, data.leaders);
+                        showSyncToast('已主動釋放【' + towerName + '】，騰出 1 個佔領名額！');
+                        return;
+                    }
+                } catch (e) {}
+            }
+            if (gymLeadersMap[gymId] && gymLeadersMap[gymId].key === myKey) {
+                gymLeadersMap[gymId] = null;
+                applyGymLeadersSnapshot(wk, gymLeadersMap);
+                showSyncToast('已主動釋放【' + towerName + '】！');
+            }
+        }
+
+        function renderThroneResultBanner(res, gymId, score, remainingSec, waves) {
+            const box = document.getElementById('adventure-result-throne');
+            if (!box) return;
+            const tower = ADVENTURE_TOWERS[gymId];
+            const gymName = tower ? tower.name : '元素道館';
+            const scoreStr = Math.max(0, Math.floor(Number(score) || 0)).toLocaleString('en-US');
+            box.replaceChildren();
+            if (!res) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            box.className = 'gym-result-throne';
+            if (res.status === 'pending') {
+                box.textContent = '⏳ 正在結算本週館主爭奪結果…';
+                return;
+            }
+            if (res.status === 'demo') {
+                box.textContent = '🍎 課堂示範模式：不會寫入進度或爭奪本週館主。';
+                return;
+            }
+            if (res.status === 'admin_excluded') {
+                box.textContent = '🍎 管理員帳號不參與學生館主榜佔領。';
+                return;
+            }
+            if (res.status === 'claimed' || res.status === 'claimed_with_release' || res.status === 'defended_improved') {
+                box.classList.add('is-win');
+                if (res.status === 'claimed_with_release') {
+                    const relName = (ADVENTURE_TOWERS[res.releasedGymId] && ADVENTURE_TOWERS[res.releasedGymId].name) || res.releasedGymId;
+                    box.textContent = '👑 已釋放【' + relName + '】並成功登基【' + gymName + '】本週館主！（' + scoreStr + ' 分）';
+                } else if (res.status === 'defended_improved') {
+                    box.textContent = '🛡️ 成功刷新你於【' + gymName + '】的館主防守紀錄！（' + scoreStr + ' 分）';
+                } else {
+                    box.textContent = '👑 恭喜登基【' + gymName + '】本週館主！（' + scoreStr + ' 分 · 佔領 ' + ((res.heldGyms && res.heldGyms.length) || 1) + '/' + GYM_MAX_OCCUPY + ' 座）';
+                }
+                return;
+            }
+            if (res.status === 'max_gyms_reached') {
+                box.classList.add('is-cap');
+                const msg = document.createElement('div');
+                msg.className = 'gym-result-throne__msg';
+                msg.textContent = '⚠️ 你已打破【' + gymName + '】紀錄（' + scoreStr + ' 分），但每人最多同時佔領 ' + GYM_MAX_OCCUPY + ' 座道館！選擇釋放以下其中 1 座即可改佔本館：';
+                box.appendChild(msg);
+                const actions = document.createElement('div');
+                actions.className = 'gym-result-throne__actions';
+                (res.heldGyms || []).forEach(function (heldId) {
+                    const heldName = (ADVENTURE_TOWERS[heldId] && ADVENTURE_TOWERS[heldId].name) || heldId;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'gym-swap-btn';
+                    btn.textContent = '釋放【' + heldName + '】並登基';
+                    btn.addEventListener('click', function () {
+                        btn.disabled = true;
+                        claimGymThroneAsync(gymId, score, remainingSec, heldId, waves);
+                    });
+                    actions.appendChild(btn);
+                });
+                box.appendChild(actions);
+                return;
+            }
+            const cur = res.currentLeader;
+            if (cur && cur.nickname) {
+                const curScore = Math.max(0, Math.floor(Number(cur.score) || 0)).toLocaleString('en-US');
+                box.textContent = '👑 本週現任館主：' + cur.nickname + (cur.className ? (' (' + cur.className + ')') : '') + ' · ' + curScore + ' 分。再挑戰破紀錄即可踢館！';
+            } else {
+                box.textContent = '答對至少 1 題即可爭奪本週館主寶座！';
+            }
+        }
+
+        async function claimGymThroneAsync(gymId, score, remainingSec, releaseGymId, waves) {
+            if (!ADVENTURE_TOWERS[gymId] || !currentUser) return;
+            if (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode) {
+                renderThroneResultBanner({ status: 'demo' }, gymId, score, remainingSec, waves);
+                return;
+            }
+            if (score < 1) {
+                renderThroneResultBanner({ status: 'not_beaten', currentLeader: gymLeadersMap[gymId] || null }, gymId, score, remainingSec, waves);
+                return;
+            }
+            renderThroneResultBanner({ status: 'pending' }, gymId, score, remainingSec, waves);
+            const wk = gymWeekKeyHK();
+            const leadMonId = (activePlayerMonster && activePlayerMonster.id) || (selectedBattleTeam && selectedBattleTeam[0]) || '';
+            const waveCount = Math.max(0, Math.floor(Number(waves) || 0));
+            if (SHEET_REPORT_URL && activeUserKey && activePassword) {
+                try {
+                    const data = await callBridge({
+                        action: 'gymLeaderClaim',
+                        key: activeUserKey,
+                        password: activePassword,
+                        gymId: gymId,
+                        score: score,
+                        waves: waveCount,
+                        remainingSec: remainingSec,
+                        monsterId: leadMonId,
+                        releaseGymId: releaseGymId || ''
+                    });
+                    if (data && data.ok) {
+                        if (data.leaders) applyGymLeadersSnapshot(data.weekKey || wk, data.leaders);
+                        renderThroneResultBanner(data, gymId, score, remainingSec, waveCount);
+                        return;
+                    }
+                } catch (e) {}
+            }
+            // 本機／離線安全 fallback：照足同一套 2 座防壟斷＋週一重置＋本機復仇通知規則
+            if (currentUser.isAdmin) {
+                renderThroneResultBanner({ status: 'admin_excluded' }, gymId, score, remainingSec, waveCount);
+                return;
+            }
+            const curMap = gymLeadersWeekKey === wk ? gymLeadersMap : loadLocalGymLeaders(wk);
+            const localRes = evaluateGymThroneClaim(curMap, {
+                gymId: gymId,
+                key: currentGymPlayerKey(),
+                nickname: currentUser.nickname || '挑戰者',
+                className: currentUser.className || '',
+                school: currentUser.school || '',
+                score: score,
+                waves: waveCount,
+                remainingSec: remainingSec,
+                monsterId: leadMonId,
+                releaseGymId: releaseGymId || '',
+                claimedAt: getHongKongDateString()
+            }, wk);
+            if (localRes && (localRes.status === 'claimed' || localRes.status === 'claimed_with_release')
+                && localRes.previousLeader && localRes.previousLeader.key
+                && localRes.previousLeader.key !== currentGymPlayerKey()) {
+                recordLocalGymRevenge(
+                    localRes.previousLeader.key,
+                    gymId,
+                    currentUser.nickname || '挑戰者',
+                    currentUser.className || '',
+                    score,
+                    wk
+                );
+            }
+            if (localRes && localRes.leaders) {
+                applyGymLeadersSnapshot(wk, localRes.leaders);
+            }
+            renderThroneResultBanner(localRes, gymId, score, remainingSec, waveCount);
+        }
+
+        function pickGymGradeMixQuestion(floorIndexOrWave) {
+            const g = resolveDefaultGymGrade();
+            const prevGrade = selectedGrade;
+            const prevStrand = pendingStrandId;
+            try {
+                selectedGrade = g;
+                pendingStrandId = null;
+                if (typeof generateDynamicQuestion === 'function') {
+                    const q = generateDynamicQuestion();
+                    if (q && q.question && Array.isArray(q.options) && q.options.length >= 2 && q.correctAnswer != null) {
+                        return {
+                            prompt: q.question,
+                            ans: String(q.correctAnswer),
+                            options: q.options.slice(),
+                            inputMode: 'choice'
+                        };
+                    }
+                }
+            } catch (e) {}
+            finally {
+                selectedGrade = prevGrade;
+                pendingStrandId = prevStrand;
+            }
+            return genGradeMixFallback(Math.min(5, Math.max(1, Number(floorIndexOrWave) || 1)));
+        }
 
         function migrateLegacyTowerSave(user) {
             if (!user || user.adventureProgress) return;
@@ -13114,7 +14155,7 @@
         }
 
         function adventureBattleReportExtra(result, correct, totalQuestions, goldDelta) {
-            const mode = isRankedMode ? '排位' : (isClimbMode ? '冒險塔' : '訓練場');
+            const mode = isRankedMode ? '排位' : (isClimbMode ? '元素道館' : '訓練場');
             const extra = {
                 mode: mode,
                 unit: currentBattleUnitLabel(),
@@ -13145,11 +14186,12 @@
             const note = document.getElementById('adventure-banner-note');
             const prog = currentUser ? coerceAdventureProgress(currentUser.adventureProgress) : coerceAdventureProgress(null);
             if (currentUser) currentUser.adventureProgress = prog;
+            renderGymGradePills();
             if (adventureScreen === 'floors' && adventureTowerId && ADVENTURE_TOWERS[adventureTowerId]) {
                 if (hub) hub.classList.add('hidden');
                 if (totalStrip) totalStrip.classList.add('hidden');
                 if (floors) floors.classList.remove('hidden');
-                if (back) back.textContent = '返回神塔';
+                if (back) back.textContent = '返回八大道館';
                 renderAdventureFloors(prog);
                 return;
             }
@@ -13158,8 +14200,11 @@
             if (totalStrip) totalStrip.classList.remove('hidden');
             if (floors) floors.classList.add('hidden');
             if (back) back.textContent = '返回主選單';
-            if (title) title.childNodes[0].textContent = '冒險塔';
-            if (sub) sub.textContent = '加減乘除四神塔';
+            if (title) title.childNodes[0].textContent = '元素道館';
+            if (sub) sub.textContent = '八大元素 · 5層＋無限';
+            const totalMaxStars = ADVENTURE_TOWER_IDS.length * 15;
+            const myKey = currentGymPlayerKey();
+            const wk = gymWeekKeyHK();
             let stars = 0;
             let endlessUnlockedCount = 0;
             ADVENTURE_TOWER_IDS.forEach(function (id) {
@@ -13172,21 +14217,41 @@
                 const meta = document.getElementById('adv-meta-' + id);
                 if (meta) {
                     const endlessNote = cleared >= 5
-                        ? (bestWave > 0 ? (' · 無限最佳 第 ' + bestWave + ' 波') : ' · 無限已解鎖')
+                        ? (bestWave > 0 ? (' · 無限最佳 ' + bestWave + ' 波') : ' · 無限已解鎖')
                         : '';
                     meta.textContent = '★ ' + sum + '/15 · 進度 ' + cleared + '/5' + endlessNote;
                 }
+                const leaderEl = document.getElementById('adv-leader-' + id);
+                const cardBtn = hub && hub.querySelector('[data-gym-card="' + id + '"]');
+                const leader = gymLeadersMap && gymLeadersMap[id] && String(gymLeadersMap[id].weekKey || wk) === wk ? gymLeadersMap[id] : null;
+                const heldByMe = Boolean(leader && myKey && leader.key === myKey);
+                if (cardBtn) cardBtn.classList.toggle('is-held-by-me', heldByMe);
+                if (leaderEl) {
+                    leaderEl.classList.toggle('is-mine', heldByMe);
+                    if (leader) {
+                        const cls = leader.className ? ('(' + leader.className + ')') : '';
+                        const sc = Math.max(0, Math.floor(Number(leader.score) || 0)).toLocaleString('en-US');
+                        leaderEl.textContent = (heldByMe ? '👑 駐守中 · ' : '👑 ') + leader.nickname + cls + ' · ' + sc + '分';
+                    } else {
+                        leaderEl.textContent = '👑 虛位以待';
+                    }
+                }
             });
+            const heldList = heldGymsForCurrentPlayer();
             const totalLabel = document.getElementById('adventure-total-label');
             const totalFill = document.getElementById('adventure-total-fill');
+            const weeklyEl = document.getElementById('gym-weekly-summary');
             if (totalLabel) {
-                totalLabel.textContent = '★ 總星數：' + stars + ' / 60 · 無限塔已解鎖 ' + endlessUnlockedCount + ' / 4 座';
+                totalLabel.textContent = '★ 總星數：' + stars + ' / ' + totalMaxStars + ' · 無限道館已解鎖 ' + endlessUnlockedCount + ' / ' + ADVENTURE_TOWER_IDS.length + ' 座';
+            }
+            if (weeklyEl) {
+                weeklyEl.textContent = '👑 本週佔領：' + heldList.length + ' / ' + GYM_MAX_OCCUPY + ' 座 · 週期 ' + wk + '（每週一 00:00 HKT 重置）';
             }
             if (totalFill) {
-                totalFill.style.width = Math.min(100, Math.round((stars / 60) * 100)) + '%';
+                totalFill.style.width = Math.min(100, Math.round((stars / totalMaxStars) * 100)) + '%';
             }
             if (note) {
-                note.textContent = '修為 Lv.' + prog.level + ' · 星星 ' + stars + '/60。通關前 5 層開啟無限挑戰。';
+                note.textContent = '修為 Lv.' + prog.level + ' · 快×準×連擊（3連×1.2 / 6連×1.5 / 10連×2.0）＋派克制星靈總分 +15%！限時 120 秒、答錯扣 3 秒。';
             }
         }
 
@@ -13197,11 +14262,53 @@
             const sub = document.getElementById('adventure-banner-sub');
             const note = document.getElementById('adventure-banner-note');
             if (!tower || !host) return;
+            const counterElems = ELEMENT_ORDER.filter(function (atk) {
+                return TYPE_CHART[atk] && TYPE_CHART[atk][tower.element] > 1.0;
+            }).map(getElementZh).join('／');
             if (title) title.childNodes[0].textContent = tower.name;
             if (sub) sub.textContent = tower.elementName;
-            if (note) note.textContent = '第 1 層開放。通過前一層才可挑戰下一層。五層全清開啟無限。';
+            if (note) {
+                note.textContent = '限時 120 秒（答錯 Combo 歸零 -3 秒）· 連擊倍率最高 ×2.0'
+                    + (counterElems ? (' · ⚡ 派「' + counterElems + '」系星靈出戰總分 +15%！') : '！');
+            }
             const stars = prog[tower.id];
             host.replaceChildren();
+
+            // 現任本週館主名牌（含自己駐守時的主動釋放按鈕）
+            const wk = gymWeekKeyHK();
+            const myKey = currentGymPlayerKey();
+            const leader = gymLeadersMap && gymLeadersMap[tower.id] && String(gymLeadersMap[tower.id].weekKey || wk) === wk ? gymLeadersMap[tower.id] : null;
+            const heldByMe = Boolean(leader && myKey && leader.key === myKey);
+            const leaderBar = document.createElement('div');
+            leaderBar.className = 'gym-floor-leader' + (heldByMe ? ' is-mine' : '');
+            const leaderCopy = document.createElement('div');
+            leaderCopy.className = 'gym-floor-leader__copy';
+            const lTitle = document.createElement('div');
+            lTitle.className = 'gym-floor-leader__title';
+            if (leader) {
+                const cls = leader.className ? (' (' + leader.className + ')') : '';
+                const sc = Math.max(0, Math.floor(Number(leader.score) || 0)).toLocaleString('en-US');
+                const wv = leader.waves ? (' · ' + leader.waves + '波') : '';
+                lTitle.textContent = (heldByMe ? '👑 你正是本週館主：' : '👑 本週現任館主：') + leader.nickname + cls + ' · ' + sc + ' 分' + wv;
+            } else {
+                lTitle.textContent = '👑 本週館主寶座虛位以待 — 通關前 5 層即可挑戰第六層奪冠！';
+            }
+            const lSub = document.createElement('div');
+            lSub.className = 'gym-floor-leader__sub';
+            lSub.textContent = '週期 ' + wk + '（每週一 00:00 HKT 重置）· 防壟斷上限：每人最多同時佔 ' + GYM_MAX_OCCUPY + ' 座道館（你目前佔 ' + heldGymsForCurrentPlayer().length + '/' + GYM_MAX_OCCUPY + ' 座）';
+            leaderCopy.appendChild(lTitle);
+            leaderCopy.appendChild(lSub);
+            leaderBar.appendChild(leaderCopy);
+            if (heldByMe) {
+                const relBtn = document.createElement('button');
+                relBtn.type = 'button';
+                relBtn.className = 'gym-release-btn';
+                relBtn.textContent = '釋放此道館';
+                relBtn.addEventListener('click', function () { releaseOwnGym(tower.id); });
+                leaderBar.appendChild(relBtn);
+            }
+            host.appendChild(leaderBar);
+
             tower.floors.forEach(function (floor, idx) {
                 const unlocked = adventureFloorUnlocked(stars, idx);
                 const earned = floor.isEndless ? 0 : adventureClampStar(stars[idx]);
@@ -13216,13 +14323,15 @@
                 h4.textContent = floor.title;
                 const meta = document.createElement('p');
                 meta.className = 'adventure-floor__meta';
-                meta.textContent = floor.isEndless ? '獎勵隨答題波次呈倍率增加' : ('金幣 +' + floor.gold + ' · EXP +' + floor.exp);
+                meta.textContent = floor.isEndless
+                    ? '限時 120 秒（錯 -3 秒）· 答對波數衝榜爭奪本週道館館主！'
+                    : ('限時 120 秒（錯 -3 秒）· 金幣 +' + floor.gold + ' · EXP +' + floor.exp);
                 main.appendChild(h4);
                 main.appendChild(meta);
                 const starEl = document.createElement('div');
                 starEl.className = 'adventure-floor__stars';
                 if (floor.isEndless) {
-                    starEl.textContent = unlocked ? '無限戰場' : '未解鎖';
+                    starEl.textContent = unlocked ? '館主爭奪' : '未解鎖';
                 } else {
                     for (let s = 1; s <= 3; s++) {
                         const mark = document.createElement('span');
@@ -13236,7 +14345,7 @@
                 btn.className = 'adventure-floor__go';
                 btn.disabled = !unlocked;
                 if (!unlocked) btn.textContent = '未解鎖';
-                else if (floor.isEndless) btn.textContent = '挑戰無限';
+                else if (floor.isEndless) btn.textContent = '爭奪館主';
                 else btn.textContent = earned > 0 ? '再次挑戰' : '開始討伐';
                 if (unlocked) {
                     btn.addEventListener('click', function () { startAdventureFloor(idx); });
@@ -13268,7 +14377,9 @@
         function enterAdventure() {
             isClimbMode = false;
             adventureScreen = 'hub';
+            resolveDefaultGymGrade();
             switchView('adventure');
+            refreshGymLeadersFromCloud(false);
         }
 
         var trainingGradeInitializedFor = '';
@@ -13293,10 +14404,12 @@
             adventureClock = null;
             const label = document.getElementById('boss-timer-label');
             const suffix = document.getElementById('boss-timer-suffix');
+            const badge = document.getElementById('boss-attack-timer-badge');
             const quiz = document.getElementById('battle-question-section');
             const hint = document.getElementById('battle-combo-text');
             if (label) label.textContent = 'Boss 襲擊倒數: ';
             if (suffix) suffix.textContent = 's';
+            if (badge && badge.classList) badge.classList.remove('is-urgent');
             if (quiz) quiz.classList.remove('battle-quiz--tower');
             if (hint) {
                 hint.innerHTML = '<span class="hidden sm:inline">答題無完場時限；每 20 秒唔答 Boss 會襲擊</span><span class="sm:hidden">無完場限；每20s襲擊</span>';
@@ -13307,35 +14420,65 @@
             const label = document.getElementById('boss-timer-label');
             const num = document.getElementById('boss-timer-num');
             const suffix = document.getElementById('boss-timer-suffix');
-            if (label) label.textContent = '耗時 ';
+            const badge = document.getElementById('boss-attack-timer-badge');
+            if (label) label.textContent = '道館倒數 ';
             if (suffix) suffix.textContent = '';
             if (num) {
-                const m = String(Math.floor(adventureSeconds / 60)).padStart(2, '0');
-                const s = String(adventureSeconds % 60).padStart(2, '0');
-                num.textContent = m + ':' + s;
+                num.textContent = adventureFormatCountdown(adventureSeconds);
+            }
+            if (badge && badge.classList) {
+                badge.classList.toggle('is-urgent', adventureSeconds <= 15);
             }
         }
 
         function startAdventureClock() {
             clearInterval(bossTimer);
             clearInterval(adventureClock);
-            adventureSeconds = 0;
+            adventureSeconds = GYM_TIME_LIMIT_SEC;
             paintAdventureClock();
             adventureClock = setInterval(function () {
-                adventureSeconds += 1;
+                if (adventureSettled || battleSettled) {
+                    clearInterval(adventureClock);
+                    adventureClock = null;
+                    return;
+                }
+                adventureSeconds = Math.max(0, adventureSeconds - 1);
                 paintAdventureClock();
+                if (adventureSeconds <= 0) {
+                    clearInterval(adventureClock);
+                    adventureClock = null;
+                    settleAdventureBattle();
+                }
             }, 1000);
         }
 
         function paintAdventureBattleHint() {
             const el = document.getElementById('battle-combo-text');
             if (!el) return;
-            const reward = adventureEndlessHitReward(adventureCombo, adventureWave);
-            let text = '';
-            if (adventureCombo > 1) text += 'COMBO x' + adventureCombo + ' · ';
-            if (adventureEndless) text += '倍率 ' + reward.multiplier.toFixed(1) + 'x · 金幣 +' + adventureGoldRun + ' · ';
-            text += adventureTowerId === 'division' ? '餘數寫成 7 r 2' : '按數字鍵後攻擊';
-            el.textContent = text;
+            const comboMult = adventureComboMultiplier(adventureCombo);
+            const parts = [];
+            if (adventureEndless) {
+                parts.push('分數 ' + adventureScoreRun.toLocaleString('en-US'));
+            }
+            if (adventureCombo >= 3) {
+                parts.push('連擊 x' + adventureCombo + ' (×' + comboMult.toFixed(1) + ')');
+            } else if (adventureCombo > 1) {
+                parts.push('COMBO x' + adventureCombo);
+            }
+            if (adventureTeamHasCounter) {
+                parts.push('⚡克制 +15%');
+            }
+            if (adventureEndless) {
+                parts.push('金幣 +' + adventureGoldRun);
+            }
+            if (adventureQuestion && adventureQuestion.inputMode === 'compare') {
+                parts.push('點選 > / = / < 作答（錯-3秒）');
+            } else if (adventureQuestion && adventureQuestion.inputMode === 'choice') {
+                parts.push('點選正確選項攻擊（錯-3秒）');
+            } else {
+                parts.push((adventureTowerId === 'division' ? '餘數寫成 7 r 2' : '按數字鍵後攻擊') + ' · 錯-3秒');
+            }
+            el.textContent = parts.join(' · ');
         }
 
         function adventureAnswerText() {
@@ -13362,6 +14505,43 @@
             const grid = document.getElementById('quiz-options-grid');
             if (!grid) return;
             grid.innerHTML = '';
+            const mode = adventureQuestion && adventureQuestion.inputMode;
+            if (mode === 'compare') {
+                const wrap = document.createElement('div');
+                wrap.className = 'tower-compare-pad';
+                [
+                    { val: '>', label: '＞', sub: '大於' },
+                    { val: '=', label: '＝', sub: '等於' },
+                    { val: '<', label: '＜', sub: '小於' }
+                ].forEach(function (item) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'tower-compare-btn';
+                    b.innerHTML = '<span class="tower-compare-btn__sym">' + item.label + '</span><span class="tower-compare-btn__sub">' + item.sub + '</span>';
+                    b.addEventListener('click', function () { submitAdventureAnswer(item.val); });
+                    wrap.appendChild(b);
+                });
+                grid.appendChild(wrap);
+                const figure = document.getElementById('quiz-question-figure');
+                if (figure) figure.classList.add('hidden');
+                return;
+            }
+            if (mode === 'choice' && Array.isArray(adventureQuestion.options) && adventureQuestion.options.length) {
+                const wrap = document.createElement('div');
+                wrap.className = 'tower-choice-pad';
+                adventureQuestion.options.forEach(function (opt) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'battle-option tower-choice-btn';
+                    b.textContent = String(opt);
+                    b.addEventListener('click', function () { submitAdventureAnswer(String(opt)); });
+                    wrap.appendChild(b);
+                });
+                grid.appendChild(wrap);
+                const figure = document.getElementById('quiz-question-figure');
+                if (figure) figure.classList.add('hidden');
+                return;
+            }
             const wrap = document.createElement('div');
             wrap.className = 'tower-answer';
             const row = document.createElement('div');
@@ -13405,13 +14585,21 @@
         }
 
         document.addEventListener('keydown', function (e) {
-            const display = document.getElementById('tower-answer-display');
-            if (!display || adventureSettled || isAnswerLocked) return;
+            if (adventureSettled || isAnswerLocked) return;
             const battle = document.getElementById('view-battle');
             if (!battle || battle.classList.contains('hidden')) return;
             const tag = e.target && e.target.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
             if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (isClimbMode && adventureQuestion && adventureQuestion.inputMode === 'compare') {
+                if (e.key === '>' || e.key === '<' || e.key === '=') {
+                    e.preventDefault();
+                    submitAdventureAnswer(e.key);
+                }
+                return;
+            }
+            const display = document.getElementById('tower-answer-display');
+            if (!display) return;
             if (e.key === 'Enter') {
                 e.preventDefault();
                 submitAdventureAnswer();
@@ -13440,7 +14628,8 @@
                 activeEnemy.hp,
                 activePlayerMonster.currentHp,
                 currentMonsterIndex,
-                teamSize
+                teamSize,
+                adventureSeconds
             );
         }
 
@@ -13463,10 +14652,14 @@
             if (adventureEndless) adventureWave += 1;
             const tower = ADVENTURE_TOWERS[adventureTowerId];
             const floor = tower.floors[adventureFloorIndex];
-            adventureQuestion = adventureEndless ? genEndlessQuestion(adventureTowerId, adventureWave) : floor.gen();
+            if (adventureTowerId === 'gradeMix') {
+                adventureQuestion = pickGymGradeMixQuestion(adventureEndless ? adventureWave : floor.id);
+            } else {
+                adventureQuestion = adventureEndless ? genEndlessQuestion(adventureTowerId, adventureWave) : floor.gen();
+            }
             currentQuestionObj = {
                 question: adventureQuestion.prompt,
-                options: [],
+                options: Array.isArray(adventureQuestion.options) ? adventureQuestion.options.slice() : [],
                 correctAnswer: adventureQuestion.ans
             };
             const numEl = document.getElementById('quiz-current-num');
@@ -13474,13 +14667,14 @@
             const qTextEl = document.getElementById('quiz-question-text');
             if (qTextEl) qTextEl.textContent = adventureQuestion.prompt;
             renderTowerAnswerPad();
+            adventureQuestionShownAt = Date.now();
             paintAdventureBattleHint();
             updateBattleUI();
         }
 
-        function submitAdventureAnswer() {
+        function submitAdventureAnswer(overrideRaw) {
             if (!adventureQuestion || isAnswerLocked || adventureSettled || battleSettled) return;
-            const raw = adventureAnswerText();
+            const raw = overrideRaw !== undefined ? String(overrideRaw) : adventureAnswerText();
             if (!String(raw).trim()) return;
             isAnswerLocked = true;
             const ok = adventureAnswersMatch(raw, adventureQuestion.ans);
@@ -13488,6 +14682,9 @@
                 adventureCombo += 1;
                 adventureCorrect += 1;
                 quizScore = adventureCorrect;
+                const elapsedMs = adventureQuestionShownAt > 0 ? Math.max(0, Date.now() - adventureQuestionShownAt) : 5000;
+                const qScore = adventureQuestionScore(adventureCombo, elapsedMs);
+                adventureScoreRun += qScore.points;
                 try { noteDailyMission('correct', 1); } catch (e) {}
                 if (window.BattleVfx) {
                     window.BattleVfx.playSound(adventureCombo >= 5 ? 'super' : 'hit', adventureCombo);
@@ -13501,8 +14698,9 @@
                     try {
                         if (window.BattleVfx) window.BattleVfx.playAttackSequence({ element: activePlayerMonster.element, targetSide: 'enemy', superEffective: adventureCombo >= 5, combo: adventureCombo });
                     } catch (e) {}
-                    showSkillPopup('player-skill-popup', '金幣 +' + gain.gold);
-                    spawnBattleFloatText('enemy-avatar-frame', '+' + gain.gold + ' 金幣', 'super');
+                    const multTag = qScore.comboMult > 1 ? (' · ×' + qScore.comboMult.toFixed(1)) : '';
+                    showSkillPopup('player-skill-popup', '+' + qScore.points + ' 分' + multTag + ' · 第 ' + adventureCorrect + ' 波');
+                    spawnBattleFloatText('enemy-avatar-frame', '+' + qScore.points + ' 分', qScore.comboMult >= 1.5 ? 'super' : 'hit');
                 } else {
                     const dmg = adventureHitDamage(activeEnemy.maxHp);
                     const bondAtk = (activePlayerMonster && activePlayerMonster.bondSummary) ? activePlayerMonster.bondSummary.atkPct : 0;
@@ -13522,6 +14720,8 @@
                 updateBattleComboBadge(adventureCombo);
             } else {
                 adventureCombo = 0;
+                adventureSeconds = adventureApplyTimePenalty(adventureSeconds, GYM_WRONG_TIME_PENALTY_SEC);
+                paintAdventureClock();
                 updateBattleComboBadge(0);
                 if (window.BattleVfx) {
                     window.BattleVfx.playSound('hurt', 0);
@@ -13535,8 +14735,8 @@
                             prompt: adventureQuestion.prompt,
                             userAnswer: raw,
                             correctAnswer: adventureQuestion.ans,
-                            options: [],
-                            source: advTowerObj ? advTowerObj.name : '冒險塔'
+                            options: Array.isArray(adventureQuestion.options) ? adventureQuestion.options : [],
+                            source: advTowerObj ? advTowerObj.name : '元素道館'
                         }, currentUser && currentUser.nickname);
                     }
                 } catch (e) {}
@@ -13552,8 +14752,8 @@
                         if (activePlayerMonster.currentHp <= 0) window.BattleVfx.playKoDissolve('player');
                     }
                 } catch (e) {}
-                showSkillPopup('enemy-skill-popup', '答錯 -' + dmg + ' HP');
-                spawnBattleFloatText('player-avatar-frame', '-' + dmg, 'hurt');
+                showSkillPopup('enemy-skill-popup', '答錯 -' + dmg + ' HP · -' + GYM_WRONG_TIME_PENALTY_SEC + '秒');
+                spawnBattleFloatText('player-avatar-frame', '-' + dmg + ' / -' + GYM_WRONG_TIME_PENALTY_SEC + 's', 'hurt');
             }
             updateBattleUI();
             paintAdventureBattleHint();
@@ -13569,6 +14769,7 @@
             const modal = document.getElementById('adventure-result-modal');
             const title = document.getElementById('adventure-result-title');
             const desc = document.getElementById('adventure-result-desc');
+            const throne = document.getElementById('adventure-result-throne');
             const starsRow = document.getElementById('adventure-result-stars-row');
             const stars = document.getElementById('adventure-result-stars');
             const waves = document.getElementById('adventure-result-waves');
@@ -13577,6 +14778,10 @@
             const next = document.getElementById('adventure-result-next');
             if (title) title.textContent = opts.title;
             if (desc) desc.textContent = opts.desc;
+            if (throne && !opts.keepThrone) {
+                throne.replaceChildren();
+                throne.classList.add('hidden');
+            }
             if (starsRow) starsRow.classList.toggle('hidden', !opts.showStars);
             if (stars && opts.showStars) {
                 let glyphs = '';
@@ -13619,46 +14824,64 @@
                 });
                 return;
             }
-            try { noteDailyMission('tower', 1); } catch (e) {}
+            const inDemo = (typeof isClassroomDemoMode !== 'undefined' && isClassroomDemoMode);
+            if (!inDemo) {
+                try { noteDailyMission('tower', 1); } catch (e) {}
+            }
             if (adventureEndless) {
                 adventureLastWin = true;
-                const goldReward = adventureGoldRun;
-                const grant = grantAdventureExp(adventureExpRun);
-                const prog = coerceAdventureProgress(currentUser.adventureProgress);
-                if (adventureTowerId && adventureCorrect > (prog.endlessBest[adventureTowerId] || 0)) {
-                    prog.endlessBest[adventureTowerId] = adventureCorrect;
+                const timeUp = adventureSeconds <= 0;
+                const scoreSummary = computeGymFinalScore(adventureScoreRun, adventureCorrect, adventureAsked, adventureTeamHasCounter);
+                const accuracyPct = adventureAsked > 0 ? Math.round((adventureCorrect / adventureAsked) * 100) : 0;
+                const bonusBits = [];
+                if (scoreSummary.accMult !== 1) bonusBits.push('準確 ×' + scoreSummary.accMult.toFixed(2));
+                if (scoreSummary.counterBonus) bonusBits.push('⚡克制 +15%');
+                const bonusSuffix = bonusBits.length ? ('（' + bonusBits.join(' · ') + '）') : '';
+                const scoreDisplay = scoreSummary.finalScore.toLocaleString('en-US');
+                const goldReward = inDemo ? 0 : adventureGoldRun;
+                const grant = inDemo ? { exp: 0, packs: 0 } : grantAdventureExp(adventureExpRun);
+                if (!inDemo) {
+                    const prog = coerceAdventureProgress(currentUser.adventureProgress);
+                    if (adventureTowerId && adventureCorrect > (prog.endlessBest[adventureTowerId] || 0)) {
+                        prog.endlessBest[adventureTowerId] = adventureCorrect;
+                    }
+                    currentUser.adventureProgress = prog;
+                    currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + goldReward;
+                    saveCurrentUserData();
+                    reportToTeacherSheet(buildStudentReportExtra(
+                        adventureBattleReportExtra('結束', adventureCorrect, adventureAsked, goldReward)
+                    ));
                 }
-                currentUser.adventureProgress = prog;
-                currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + goldReward;
-                saveCurrentUserData();
-                reportToTeacherSheet(buildStudentReportExtra(
-                    adventureBattleReportExtra('結束', adventureCorrect, adventureAsked, goldReward)
-                ));
                 showAdventureResult({
-                    title: '無限極限挑戰結束！',
-                    desc: '你在極限魔王攻擊下堅持了 ' + adventureCorrect + ' 波！',
+                    title: timeUp ? '⏰ 120 秒時間到！無限挑戰結束' : '無限館主爭奪戰結束！',
+                    desc: '你在【' + tower.name + '】總分 ' + scoreDisplay + ' 分！答對 ' + adventureCorrect + ' 題（準確率 ' + accuracyPct + '%，餘 ' + adventureSeconds + ' 秒）' + bonusSuffix + '。',
                     showStars: false,
-                    waves: adventureCorrect + ' 波',
+                    keepThrone: true,
+                    waves: scoreDisplay + ' 分 · ' + adventureCorrect + ' 波（' + accuracyPct + '%）',
                     exp: grant.exp,
                     packs: grant.packs,
                     gold: goldReward,
-                    nextLabel: '再次挑戰無限'
+                    nextLabel: '再次爭奪館主'
                 });
+                claimGymThroneAsync(tower.id, scoreSummary.finalScore, adventureSeconds, '', adventureCorrect);
                 return;
             }
+            const timeOut = adventureSeconds <= 0;
             const win = adventureStandardWin(activeEnemy.hp, activePlayerMonster.currentHp, adventureCorrect);
             adventureLastWin = win;
             const accuracy = Math.round((adventureCorrect / 5) * 100);
             if (!win) {
-                reportToTeacherSheet(buildStudentReportExtra(
-                    adventureBattleReportExtra('失敗', adventureCorrect, adventureAsked, 0)
-                ));
+                if (!inDemo) {
+                    reportToTeacherSheet(buildStudentReportExtra(
+                        adventureBattleReportExtra('失敗', adventureCorrect, adventureAsked, 0)
+                    ));
+                }
                 showAdventureResult({
-                    title: '討伐失敗…',
-                    desc: '守護獸還在。再算一次試試。',
+                    title: timeOut ? '⏰ 時間到！討伐失敗…' : '討伐失敗…',
+                    desc: timeOut ? '120 秒限時結束，守護獸還在！再挑戰一次吧。' : '守護獸還在。再算一次試試。',
                     showStars: true,
                     stars: 0,
-                    waves: adventureCorrect + ' / 5 題',
+                    waves: adventureCorrect + ' / 5 題（餘 ' + adventureSeconds + 's）',
                     exp: 0,
                     packs: 0,
                     gold: 0,
@@ -13667,27 +14890,29 @@
                 return;
             }
             const earned = adventureStarReward(adventureCorrect);
-            const prog = coerceAdventureProgress(currentUser.adventureProgress);
-            if (earned > prog[tower.id][adventureFloorIndex]) prog[tower.id][adventureFloorIndex] = earned;
-            currentUser.adventureProgress = prog;
-            const goldReward = adventureScaledReward(floor.gold, earned);
-            const expReward = adventureScaledReward(floor.exp, earned);
-            const grant = grantAdventureExp(expReward);
-            currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + goldReward;
-            saveCurrentUserData();
-            reportToTeacherSheet(buildStudentReportExtra(
-                adventureBattleReportExtra('勝利', adventureCorrect, adventureAsked, goldReward)
-            ));
+            const goldReward = inDemo ? 0 : adventureScaledReward(floor.gold, earned);
+            const expReward = inDemo ? 0 : adventureScaledReward(floor.exp, earned);
+            const grant = inDemo ? { exp: 0, packs: 0 } : grantAdventureExp(expReward);
+            if (!inDemo) {
+                const prog = coerceAdventureProgress(currentUser.adventureProgress);
+                if (earned > prog[tower.id][adventureFloorIndex]) prog[tower.id][adventureFloorIndex] = earned;
+                currentUser.adventureProgress = prog;
+                currentUser.gold = Math.max(0, Math.floor(Number(currentUser.gold) || 0)) + goldReward;
+                saveCurrentUserData();
+                reportToTeacherSheet(buildStudentReportExtra(
+                    adventureBattleReportExtra('勝利', adventureCorrect, adventureAsked, goldReward)
+                ));
+            }
             showAdventureResult({
                 title: '樓層討伐成功！',
-                desc: '成功戰勝守護獸。評價 ' + earned + ' 星（答對 ' + accuracy + '%）。',
+                desc: (inDemo ? '🍎 示範模式通關！' : '成功戰勝守護獸。') + '評價 ' + earned + ' 星（答對 ' + accuracy + '%，餘 ' + adventureSeconds + ' 秒）。',
                 showStars: true,
                 stars: earned,
                 waves: adventureCorrect + ' / 5 題（' + accuracy + '%）',
                 exp: grant.exp,
                 packs: grant.packs,
                 gold: goldReward,
-                nextLabel: adventureFloorIndex >= 4 ? '挑戰無限' : '挑戰下一層'
+                nextLabel: adventureFloorIndex >= 4 ? '挑戰無限館主戰' : '挑戰下一層'
             });
         }
 
@@ -13799,6 +15024,18 @@
             adventureWave = 0;
             adventureGoldRun = 0;
             adventureExpRun = 0;
+            adventureScoreRun = 0;
+            adventureQuestionShownAt = Date.now();
+            const teamElements = (selectedBattleTeam || []).map(function (mid) {
+                const owned = currentUser && Array.isArray(currentUser.ownedMonsters)
+                    ? currentUser.ownedMonsters.find(function (m) { return m && m.id === mid; })
+                    : null;
+                const rt = typeof getMonsterRuntimeData === 'function'
+                    ? getMonsterRuntimeData(mid, owned ? owned.level : 1)
+                    : null;
+                return rt && rt.element ? rt.element : '';
+            }).filter(Boolean);
+            adventureTeamHasCounter = adventureTeamHasCounterElement(teamElements, tower.element, TYPE_CHART);
             adventureSettled = false;
             adventureLastWin = false;
             adventureQuestion = null;
@@ -13836,6 +15073,9 @@
             updateBattleUI();
             playBattleEntrance('player');
             playBattleEntrance('enemy');
+            if (adventureTeamHasCounter) {
+                showSkillPopup('player-skill-popup', '⚡ 屬性克制發動！總分 +15%');
+            }
             startAdventureClock();
             adventurePresentQuestion();
         }
@@ -13851,7 +15091,7 @@
                 const tower = ADVENTURE_TOWERS[adventureTowerId];
                 const floor = tower.floors[adventureFloorIndex];
                 if (tag) tag.textContent = tower.name;
-                if (title) title.textContent = floor ? floor.title : '冒險塔';
+                if (title) title.textContent = floor ? floor.title : '元素道館';
                 return;
             }
             if (tag) tag.textContent = '訓練場';
@@ -13968,7 +15208,7 @@
                     : '太棒了！目前錯題本空空如也，繼續保持零錯題！';
             }
             if (!list.length) {
-                body.innerHTML = '<div class="rounded-2xl border border-emerald-700/25 bg-emerald-50/80 p-5 text-center text-sm font-black text-emerald-900">🌟 你已經清晒所有錯題！去訓練場或冒險塔繼續挑戰吧！</div>';
+                body.innerHTML = '<div class="rounded-2xl border border-emerald-700/25 bg-emerald-50/80 p-5 text-center text-sm font-black text-emerald-900">🌟 你已經清晒所有錯題！去訓練場或元素道館繼續挑戰吧！</div>';
                 footer.innerHTML = '<button type="button" onclick="closeWrongNoteModal()" class="ui-btn ui-btn--primary w-full text-xs">返回訓練場</button>';
                 return;
             }
@@ -15274,7 +16514,7 @@
                     return (b.attempts || 0) - (a.attempts || 0);
                 });
                 if (!units.length) {
-                    radarEl.innerHTML = '<div class="cp-unit-card"><div class="cp-unit-head"><span>📊 暫無近 14 日課題對戰紀錄</span></div><div class="text-xs text-[#78350f] mt-1">' + (payload.source === 'local' ? '目前顯示本機帳號快取；連接學校雲端試算表後會自動顯示全班近 14 日數學課題強弱分析。' : '同學最近 14 日尚未有訓練場／冒險塔／排位對戰紀錄。') + '</div></div>';
+                    radarEl.innerHTML = '<div class="cp-unit-card"><div class="cp-unit-head"><span>📊 暫無近 14 日課題對戰紀錄</span></div><div class="text-xs text-[#78350f] mt-1">' + (payload.source === 'local' ? '目前顯示本機帳號快取；連接學校雲端試算表後會自動顯示全班近 14 日數學課題強弱分析。' : '同學最近 14 日尚未有訓練場／元素道館／排位對戰紀錄。') + '</div></div>';
                 } else {
                     radarEl.innerHTML = units.slice(0, 12).map(function (u) {
                         var rate = Math.max(0, Math.min(100, Math.round(Number(u.passRate) || 0)));

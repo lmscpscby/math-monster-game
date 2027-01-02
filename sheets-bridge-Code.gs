@@ -316,7 +316,7 @@ function doGet() {
   return jsonOut({
     ok: true,
     service: 'math-monster-bridge',
-    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'honor-roll', 'ranch-social', 'ranch-decor-visit', 'playerStats', 'class-login', 'class-progress', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions'],
+    features: ['report', 'account-sync', 'pending-grants', 'leaderboard', 'honor-roll', 'ranch-social', 'ranch-decor-visit', 'playerStats', 'class-login', 'class-progress', 'season', 'lobby-avatar', 'leaderboard-avatar', 'daily-missions', 'elemental-gym'],
     serverNowMs: now.getTime(),
     serverDateHK: todayHK_(now),
     dailyMissionsServerManaged: true,
@@ -337,6 +337,10 @@ function doPost(e) {
     if (action === 'honorRoll') return honorRollList(data);
     if (action === 'ranchClassBoard') return ranchClassBoardList(data);
     if (action === 'ranchVisitInteract') return ranchVisitInteractHandler(data);
+    if (action === 'gymLeadersGet') return gymLeadersGetHandler(data);
+    if (action === 'gymLeaderClaim') return gymLeaderClaimHandler(data);
+    if (action === 'gymLeaderRelease') return gymLeaderReleaseHandler(data);
+    if (action === 'gymRevengeAck') return gymRevengeAckHandler(data);
     if (action === 'playerStats') return playerStats(data);
     if (action === 'classProgress') return classProgressAdmin(data);
     if (action === 'settleSeason') return settleSeasonAdmin(data);
@@ -2797,3 +2801,465 @@ function settleSeasonTrigger() {
     lock.releaseLock();
   }
 }
+
+/* ==========================================================================
+   ELEMENTAL GYM WEEKLY THRONE (8 道館 · 週一 00:00 HKT 重置 · 每人最多佔 2 座 · 復仇通知)
+   ========================================================================== */
+var ELEMENTAL_GYM_SHEET_ = '元素道館館主';
+var ELEMENTAL_GYM_REVENGE_SHEET_ = '元素道館復仇通知';
+var GYM_IDS_GS_ = ['addition', 'subtraction', 'multiplication', 'division', 'mixed', 'compare', 'sequence', 'gradeMix'];
+var GYM_ELEMENTS_GS_ = {
+  addition: 'fire',
+  subtraction: 'water',
+  multiplication: 'grass',
+  division: 'thunder',
+  mixed: 'fight',
+  compare: 'rock',
+  sequence: 'psy',
+  gradeMix: 'holy'
+};
+var GYM_MAX_OCCUPY_GS_ = 2;
+var GYM_TIME_LIMIT_GS_ = 120;
+var GYM_MAX_SCORE_GS_ = 50000;
+var GYM_MAX_WAVES_GS_ = 250;
+
+function gymWeekKeyHK_(now) {
+  var d = (now instanceof Date && isFinite(now.getTime())) ? now : new Date();
+  var hk = new Date(d.getTime() + 8 * 60 * 60 * 1000);
+  var dow = hk.getUTCDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  var daysSinceMon = (dow + 6) % 7;
+  var mon = new Date(Date.UTC(hk.getUTCFullYear(), hk.getUTCMonth(), hk.getUTCDate() - daysSinceMon));
+  var y = mon.getUTCFullYear();
+  var m = ('0' + (mon.getUTCMonth() + 1)).slice(-2);
+  var day = ('0' + mon.getUTCDate()).slice(-2);
+  return y + '-' + m + '-' + day;
+}
+
+function gymBeatsRecord_(candidate, incumbent) {
+  if (!candidate || !(Math.floor(Number(candidate.score) || 0) >= 1)) return false;
+  if (!incumbent || !incumbent.key) return true;
+  var cs = Math.floor(Number(candidate.score) || 0);
+  var is = Math.floor(Number(incumbent.score) || 0);
+  if (cs !== is) return cs > is;
+  var cr = Math.max(0, Math.floor(Number(candidate.remainingSec) || 0));
+  var ir = Math.max(0, Math.floor(Number(incumbent.remainingSec) || 0));
+  return cr > ir;
+}
+
+function evaluateGymThroneClaim_(leadersMap, claim, weekKey) {
+  var wk = String(weekKey || gymWeekKeyHK_(new Date()));
+  var active = {};
+  GYM_IDS_GS_.forEach(function (id) {
+    var row = leadersMap && leadersMap[id];
+    if (row && row.key && String(row.weekKey || '') === wk) {
+      active[id] = Object.assign({}, row);
+    } else {
+      active[id] = null;
+    }
+  });
+  var gymId = claim && String(claim.gymId || '');
+  var playerKey = claim && String(claim.key || '').trim();
+  var score = Math.max(0, Math.min(GYM_MAX_SCORE_GS_, Math.floor(Number(claim && claim.score) || 0)));
+  var waves = Math.max(0, Math.min(GYM_MAX_WAVES_GS_, Math.floor(Number(claim && claim.waves) || 0)));
+  var remainingSec = Math.max(0, Math.min(GYM_TIME_LIMIT_GS_, Math.floor(Number(claim && claim.remainingSec) || 0)));
+  var releaseGymId = claim && claim.releaseGymId ? String(claim.releaseGymId) : '';
+
+  function listHeldBy_(k) {
+    return GYM_IDS_GS_.filter(function (id) { return active[id] && active[id].key === k; });
+  }
+
+  if (!GYM_ELEMENTS_GS_[gymId] || !playerKey || score < 1) {
+    return { ok: false, status: 'invalid', weekKey: wk, maxGyms: GYM_MAX_OCCUPY_GS_, heldGyms: playerKey ? listHeldBy_(playerKey) : [], leaders: active };
+  }
+
+  var incumbent = active[gymId];
+  var samePlayer = Boolean(incumbent && incumbent.key === playerKey);
+  var entry = {
+    weekKey: wk,
+    gymId: gymId,
+    element: GYM_ELEMENTS_GS_[gymId],
+    key: playerKey,
+    nickname: String((claim && claim.nickname) || playerKey).slice(0, 32),
+    className: String((claim && claim.className) || '').slice(0, 16),
+    school: String((claim && claim.school) || '').slice(0, 48),
+    score: score,
+    waves: waves,
+    remainingSec: remainingSec,
+    monsterId: String((claim && claim.monsterId) || '').slice(0, 48),
+    claimedAt: String((claim && claim.claimedAt) || '')
+  };
+
+  if (!gymBeatsRecord_(entry, incumbent)) {
+    return {
+      ok: true,
+      status: samePlayer ? 'kept_record' : 'not_beaten',
+      weekKey: wk,
+      maxGyms: GYM_MAX_OCCUPY_GS_,
+      heldGyms: listHeldBy_(playerKey),
+      currentLeader: incumbent,
+      leaders: active
+    };
+  }
+
+  if (samePlayer) {
+    active[gymId] = entry;
+    return {
+      ok: true,
+      status: 'defended_improved',
+      weekKey: wk,
+      maxGyms: GYM_MAX_OCCUPY_GS_,
+      heldGyms: listHeldBy_(playerKey),
+      leaders: active
+    };
+  }
+
+  var heldOther = GYM_IDS_GS_.filter(function (id) {
+    return id !== gymId && active[id] && active[id].key === playerKey;
+  });
+  if (heldOther.length >= GYM_MAX_OCCUPY_GS_) {
+    if (releaseGymId && heldOther.indexOf(releaseGymId) >= 0) {
+      active[releaseGymId] = null;
+      active[gymId] = entry;
+      return {
+        ok: true,
+        status: 'claimed_with_release',
+        releasedGymId: releaseGymId,
+        previousLeader: incumbent,
+        weekKey: wk,
+        maxGyms: GYM_MAX_OCCUPY_GS_,
+        heldGyms: listHeldBy_(playerKey),
+        leaders: active
+      };
+    }
+    return {
+      ok: true,
+      status: 'max_gyms_reached',
+      weekKey: wk,
+      maxGyms: GYM_MAX_OCCUPY_GS_,
+      heldGyms: heldOther,
+      currentLeader: incumbent,
+      leaders: active
+    };
+  }
+
+  active[gymId] = entry;
+  return {
+    ok: true,
+    status: 'claimed',
+    previousLeader: incumbent,
+    weekKey: wk,
+    maxGyms: GYM_MAX_OCCUPY_GS_,
+    heldGyms: listHeldBy_(playerKey),
+    leaders: active
+  };
+}
+
+function gymLeadersHeaders_() {
+  return ['週期', '道館ID', '元素', '館主帳戶鍵', '館主暱稱', '班別', '學校', '分數', '波數', '剩餘秒數', '星靈ID', '登基時間'];
+}
+
+function gymRevengeHeaders_() {
+  return ['週期', '受害者帳戶鍵', '道館ID', '奪館者暱稱', '奪館者班別', '奪館分數', '奪館時間', '已讀'];
+}
+
+function loadGymLeadersMap_(weekKey) {
+  var sh = ensureSheet_(ELEMENTAL_GYM_SHEET_, gymLeadersHeaders_());
+  var values = sh.getDataRange().getValues();
+  var map = {};
+  GYM_IDS_GS_.forEach(function (id) { map[id] = null; });
+  var hasWavesCol = Boolean(values[0] && values[0].length >= 12 && String(values[0][8] || '').trim() === '波數');
+  for (var i = 1; i < values.length; i++) {
+    var rowWk = String(values[i][0] || '').trim();
+    var gid = String(values[i][1] || '').trim();
+    var key = String(values[i][3] || '').trim();
+    if (!GYM_ELEMENTS_GS_[gid] || !key || rowWk !== weekKey) continue;
+    var score = Math.max(0, Math.min(GYM_MAX_SCORE_GS_, Math.floor(Number(values[i][7]) || 0)));
+    if (score < 1) continue;
+    var waves = hasWavesCol ? Math.max(0, Math.min(GYM_MAX_WAVES_GS_, Math.floor(Number(values[i][8]) || 0))) : 0;
+    var remIdx = hasWavesCol ? 9 : 8;
+    var monIdx = hasWavesCol ? 10 : 9;
+    var timeIdx = hasWavesCol ? 11 : 10;
+    map[gid] = {
+      weekKey: rowWk,
+      gymId: gid,
+      element: GYM_ELEMENTS_GS_[gid],
+      key: key,
+      nickname: String(values[i][4] || '').trim(),
+      className: String(values[i][5] || '').trim(),
+      school: String(values[i][6] || '').trim(),
+      score: score,
+      waves: waves,
+      remainingSec: Math.max(0, Math.min(GYM_TIME_LIMIT_GS_, Math.floor(Number(values[i][remIdx]) || 0))),
+      monsterId: String(values[i][monIdx] || '').trim(),
+      claimedAt: String(values[i][timeIdx] || '').trim()
+    };
+  }
+  return { sheet: sh, map: map };
+}
+
+function saveGymLeadersMap_(sheet, leadersMap, weekKey) {
+  var headers = gymLeadersHeaders_();
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  var rows = GYM_IDS_GS_.map(function (gid) {
+    var e = leadersMap && leadersMap[gid];
+    if (!e || !e.key || String(e.weekKey || '') !== weekKey) {
+      return [weekKey, gid, GYM_ELEMENTS_GS_[gid], '', '', '', '', '', '', '', '', ''];
+    }
+    return [
+      weekKey,
+      gid,
+      GYM_ELEMENTS_GS_[gid],
+      e.key,
+      e.nickname || '',
+      e.className || '',
+      e.school || '',
+      e.score,
+      e.waves || 0,
+      e.remainingSec,
+      e.monsterId || '',
+      e.claimedAt || ''
+    ];
+  });
+  sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+}
+
+function recordGymRevengeAlert_(victimKey, gymId, challengerName, challengerClass, score, weekKey, claimedAt) {
+  if (!victimKey || !GYM_ELEMENTS_GS_[gymId]) return;
+  var sh = ensureSheet_(ELEMENTAL_GYM_REVENGE_SHEET_, gymRevengeHeaders_());
+  sh.appendRow([
+    String(weekKey || gymWeekKeyHK_(new Date())),
+    String(victimKey).trim(),
+    String(gymId).trim(),
+    String(challengerName || '挑戰者').trim().slice(0, 32),
+    String(challengerClass || '').trim().slice(0, 16),
+    Math.max(0, Math.min(GYM_MAX_SCORE_GS_, Math.floor(Number(score) || 0))),
+    String(claimedAt || nowHK()),
+    ''
+  ]);
+}
+
+function loadUnreadGymRevengeAlerts_(victimKey, weekKey) {
+  var target = String(victimKey || '').trim();
+  if (!target) return [];
+  var sh = ensureSheet_(ELEMENTAL_GYM_REVENGE_SHEET_, gymRevengeHeaders_());
+  var values = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < values.length; i++) {
+    var rowWk = String(values[i][0] || '').trim();
+    var rowVictim = String(values[i][1] || '').trim();
+    var gid = String(values[i][2] || '').trim();
+    var readMark = String(values[i][7] || '').trim().toUpperCase();
+    if (rowWk !== weekKey || rowVictim !== target || !GYM_ELEMENTS_GS_[gid]) continue;
+    if (readMark === 'YES' || readMark === 'TRUE' || readMark === '1') continue;
+    out.push({
+      rowIndex: i + 1,
+      weekKey: rowWk,
+      gymId: gid,
+      challengerName: String(values[i][3] || '挑戰者').trim(),
+      challengerClass: String(values[i][4] || '').trim(),
+      score: Math.max(0, Math.min(GYM_MAX_SCORE_GS_, Math.floor(Number(values[i][5]) || 0))),
+      claimedAt: String(values[i][6] || '').trim()
+    });
+  }
+  return out.slice(-5);
+}
+
+function ackGymRevengeAlert_(victimKey, gymId, rowIndex, weekKey) {
+  var target = String(victimKey || '').trim();
+  if (!target) return 0;
+  var sh = ensureSheet_(ELEMENTAL_GYM_REVENGE_SHEET_, gymRevengeHeaders_());
+  var values = sh.getDataRange().getValues();
+  var acked = 0;
+  var rIdx = Math.floor(Number(rowIndex) || 0);
+  if (rIdx >= 2 && rIdx <= values.length) {
+    var row = values[rIdx - 1];
+    if (String(row[1] || '').trim() === target && (!gymId || String(row[2] || '').trim() === gymId)) {
+      sh.getRange(rIdx, 8, 1, 1).setValues([['YES']]);
+      return 1;
+    }
+  }
+  for (var i = 1; i < values.length; i++) {
+    var rowWk = String(values[i][0] || '').trim();
+    var rowVictim = String(values[i][1] || '').trim();
+    var rowGym = String(values[i][2] || '').trim();
+    var readMark = String(values[i][7] || '').trim().toUpperCase();
+    if (rowWk !== weekKey || rowVictim !== target) continue;
+    if (gymId && rowGym !== gymId) continue;
+    if (readMark === 'YES' || readMark === 'TRUE' || readMark === '1') continue;
+    sh.getRange(i + 1, 8, 1, 1).setValues([['YES']]);
+    acked += 1;
+  }
+  return acked;
+}
+
+function publicGymLeaders_(leadersMap) {
+  var out = {};
+  GYM_IDS_GS_.forEach(function (gid) {
+    var e = leadersMap && leadersMap[gid];
+    if (!e || !e.key) {
+      out[gid] = null;
+      return;
+    }
+    out[gid] = {
+      weekKey: e.weekKey,
+      gymId: e.gymId,
+      element: e.element,
+      key: e.key,
+      nickname: e.nickname,
+      className: e.className,
+      school: e.school,
+      score: e.score,
+      waves: e.waves || 0,
+      remainingSec: e.remainingSec,
+      monsterId: e.monsterId,
+      claimedAt: e.claimedAt
+    };
+  });
+  return out;
+}
+
+function gymLeadersGetHandler(data) {
+  var now = new Date();
+  var weekKey = gymWeekKeyHK_(now);
+  var loaded = loadGymLeadersMap_(weekKey);
+  var reqKey = String((data && data.key) || '').trim();
+  var heldGyms = reqKey
+    ? GYM_IDS_GS_.filter(function (id) { return loaded.map[id] && loaded.map[id].key === reqKey; })
+    : [];
+  var revengeAlerts = reqKey ? loadUnreadGymRevengeAlerts_(reqKey, weekKey) : [];
+  return jsonOut({
+    ok: true,
+    weekKey: weekKey,
+    maxGyms: GYM_MAX_OCCUPY_GS_,
+    heldGyms: heldGyms,
+    revengeAlerts: revengeAlerts,
+    leaders: publicGymLeaders_(loaded.map),
+    serverNowMs: now.getTime()
+  });
+}
+
+function gymLeaderClaimHandler(data) {
+  return withAccountScriptLock_(function () {
+    return gymLeaderClaimUnlocked_(data);
+  });
+}
+
+function gymLeaderClaimUnlocked_(data) {
+  var key = String((data && data.key) || '').trim();
+  var password = String((data && data.password) || '');
+  var auth = authenticateAccount(key, password);
+  if (!auth) return jsonOut({ ok: false, error: 'auth_failed' });
+  var now = new Date();
+  var weekKey = gymWeekKeyHK_(now);
+  var loaded = loadGymLeadersMap_(weekKey);
+  if (isAdminProfile(auth.profile, key)) {
+    return jsonOut({
+      ok: true,
+      status: 'admin_excluded',
+      weekKey: weekKey,
+      maxGyms: GYM_MAX_OCCUPY_GS_,
+      heldGyms: [],
+      leaders: publicGymLeaders_(loaded.map)
+    });
+  }
+  var prof = auth.profile || {};
+  var claim = {
+    gymId: String((data && data.gymId) || '').trim(),
+    key: key,
+    nickname: String(prof.nickname || prof.displayName || (data && data.nickname) || key).trim(),
+    className: String(prof.className != null ? prof.className : (data && data.className) || '').trim(),
+    school: String(prof.school != null ? prof.school : (data && data.school) || '').trim(),
+    score: data && data.score,
+    waves: data && data.waves,
+    remainingSec: data && data.remainingSec,
+    monsterId: String((data && data.monsterId) || '').trim(),
+    releaseGymId: String((data && data.releaseGymId) || '').trim(),
+    claimedAt: nowHK()
+  };
+  var res = evaluateGymThroneClaim_(loaded.map, claim, weekKey);
+  if (res.ok && (res.status === 'claimed' || res.status === 'claimed_with_release' || res.status === 'defended_improved')) {
+    saveGymLeadersMap_(loaded.sheet, res.leaders, weekKey);
+    if ((res.status === 'claimed' || res.status === 'claimed_with_release')
+        && res.previousLeader && res.previousLeader.key && res.previousLeader.key !== key) {
+      var winner = res.leaders[claim.gymId];
+      recordGymRevengeAlert_(
+        res.previousLeader.key,
+        claim.gymId,
+        winner ? winner.nickname : claim.nickname,
+        winner ? winner.className : claim.className,
+        winner ? winner.score : claim.score,
+        weekKey,
+        claim.claimedAt
+      );
+    }
+  }
+  return jsonOut({
+    ok: res.ok,
+    status: res.status,
+    releasedGymId: res.releasedGymId || '',
+    weekKey: res.weekKey,
+    maxGyms: res.maxGyms,
+    heldGyms: res.heldGyms,
+    currentLeader: res.currentLeader || null,
+    leaders: publicGymLeaders_(res.leaders),
+    serverNowMs: now.getTime()
+  });
+}
+
+function gymLeaderReleaseHandler(data) {
+  return withAccountScriptLock_(function () {
+    return gymLeaderReleaseUnlocked_(data);
+  });
+}
+
+function gymLeaderReleaseUnlocked_(data) {
+  var key = String((data && data.key) || '').trim();
+  var password = String((data && data.password) || '');
+  var gymId = String((data && data.gymId) || '').trim();
+  var auth = authenticateAccount(key, password);
+  if (!auth) return jsonOut({ ok: false, error: 'auth_failed' });
+  var now = new Date();
+  var weekKey = gymWeekKeyHK_(now);
+  var loaded = loadGymLeadersMap_(weekKey);
+  var released = false;
+  if (GYM_ELEMENTS_GS_[gymId] && loaded.map[gymId] && loaded.map[gymId].key === key) {
+    loaded.map[gymId] = null;
+    saveGymLeadersMap_(loaded.sheet, loaded.map, weekKey);
+    released = true;
+  }
+  var heldGyms = GYM_IDS_GS_.filter(function (id) { return loaded.map[id] && loaded.map[id].key === key; });
+  return jsonOut({
+    ok: true,
+    released: released,
+    weekKey: weekKey,
+    maxGyms: GYM_MAX_OCCUPY_GS_,
+    heldGyms: heldGyms,
+    leaders: publicGymLeaders_(loaded.map),
+    serverNowMs: now.getTime()
+  });
+}
+
+function gymRevengeAckHandler(data) {
+  return withAccountScriptLock_(function () {
+    return gymRevengeAckUnlocked_(data);
+  });
+}
+
+function gymRevengeAckUnlocked_(data) {
+  var key = String((data && data.key) || '').trim();
+  var password = String((data && data.password) || '');
+  var auth = authenticateAccount(key, password);
+  if (!auth) return jsonOut({ ok: false, error: 'auth_failed' });
+  var now = new Date();
+  var weekKey = gymWeekKeyHK_(now);
+  var gymId = String((data && data.gymId) || '').trim();
+  var rowIndex = data && data.rowIndex;
+  var acked = ackGymRevengeAlert_(key, gymId, rowIndex, weekKey);
+  return jsonOut({
+    ok: true,
+    acked: acked,
+    weekKey: weekKey,
+    serverNowMs: now.getTime()
+  });
+}
+

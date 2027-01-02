@@ -14,26 +14,50 @@ const CARDS = {
   addition: {
     file: 'assets/bg/ui-adventure-tower-add-fire.webp',
     sha256: '6af9471105ddea25c6b5e68dc025784a6aa80171929418400c7e6349e9134350',
-    label: '火焰加法塔',
+    label: '火焰加法道館',
     element: 'fire'
   },
   subtraction: {
     file: 'assets/bg/ui-adventure-tower-sub-ice.webp',
     sha256: 'eca0daa04592270cffe38c2795a976e4b0e782d057c94f33a6ae589537bd1ed9',
-    label: '冰霜減法塔',
+    label: '冰霜減法道館',
     element: 'water'
   },
   multiplication: {
     file: 'assets/bg/ui-adventure-tower-mul-emerald.webp',
     sha256: 'cca7f249a3172d74da026f283c60befea38d3eb92c1c28e5721ca7ccf4aab633',
-    label: '翡翠乘法塔',
+    label: '翡翠乘法道館',
     element: 'grass'
   },
   division: {
     file: 'assets/bg/ui-adventure-tower-div-thunder.png',
     sha256: 'd1981da612a5653429abddf896edb1eb7002aa716ede8f5c4fa3feb3aa1e16a4',
-    label: '雷霆除法塔',
+    label: '雷霆除法道館',
     element: 'thunder'
+  },
+  mixed: {
+    file: 'assets/bg/ui-ranked-card-fight-scenic-wide.webp',
+    sha256: '1e039f87131d7a983f718f2e4b7d90b211c1dd8435afa84f6d484fd5d5711dcb',
+    label: '破軍四則混合道館',
+    element: 'fight'
+  },
+  compare: {
+    file: 'assets/bg/ui-ranked-card-rock-scenic-wide.webp',
+    sha256: 'b6646d6e086ed5834089300a6ef30dda01c7903fb11813f83729da41f71be292',
+    label: '黑曜比大小道館',
+    element: 'rock'
+  },
+  sequence: {
+    file: 'assets/bg/ui-ranked-card-psy-scenic-wide.webp',
+    sha256: '50921da3f664b83119a86bf1465b52765b263232874f42fe0795a6304b58c1c6',
+    label: '星界數列規律道館',
+    element: 'psy'
+  },
+  gradeMix: {
+    file: 'assets/bg/ui-ranked-card-holy-scenic-wide.webp',
+    sha256: 'eaa9c6a695c8524ab2fe9549922e855cd7f9d0d636f343a2c8a07a21d8c83aec',
+    label: '穹頂綜合聖殿道館',
+    element: 'holy'
   }
 };
 
@@ -41,7 +65,11 @@ const STAGES = {
   fire: 'assets/bg/ui-battle-stage-bg-fire-1920.webp',
   water: 'assets/bg/ui-battle-stage-bg-water-1920.jpg',
   grass: 'assets/bg/ui-battle-stage-bg-grass-1920.webp',
-  thunder: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp'
+  thunder: 'assets/bg/ui-battle-stage-bg-thunder-1920.webp',
+  fight: 'assets/bg/ui-battle-stage-bg-fight-1920.webp',
+  rock: 'assets/bg/ui-battle-stage-bg-rock-1920.webp',
+  psy: 'assets/bg/ui-battle-stage-bg-psy-1920.webp',
+  holy: 'assets/bg/ui-battle-stage-bg-holy-1920.webp'
 };
 
 function assert(cond, msg) {
