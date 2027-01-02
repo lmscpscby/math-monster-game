@@ -509,38 +509,16 @@
         <section id="view-home" class="space-y-6">
             <div class="lobby-carousel" id="lobby-carousel" tabindex="0" aria-roledescription="carousel" aria-label="大廳宣傳">
                 <div class="lobby-carousel__viewport">
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate is-active" data-lobby-slide="0" aria-hidden="false">
-                        <button type="button" class="lobby-carousel__hit" onclick="openXmasEventModal()" aria-label="聖誕活動：艾爾德EX登場，聖誕節登入5天即可獲得SSR卡牌，查看簽到進度">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-xmas-1920.jpg?v=f071575f" alt="艾爾德EX登場：聖誕．進擊的勇士（登入5天免費領SSR）" fetchpriority="high">
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><span>🎄 聖誕簽到領 SSR</span></span>
-                            </span>
-                        </button>
-                    </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2" data-lobby-slide="1" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranked')" aria-label="進入排位賽，虎威將軍・趙雲">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s3-1920.jpg?v=1b26cfe3" alt="S3賽季限定：虎威將軍・趙雲" loading="lazy" fetchpriority="low">
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate lobby-carousel__slide--s2 is-active" data-lobby-slide="0" aria-hidden="false">
+                        <button type="button" class="lobby-carousel__hit" onclick="switchView('ranked')" aria-label="進入排位賽，數理之王S4星軌命途：失落的王子・卡勒班">
+                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-s4-1920.jpg?v=abb25cd6" alt="數理之王S4星軌命途：失落的王子・卡勒班" fetchpriority="high">
                             <span class="lobby-carousel__scrim"></span>
                             <span class="lobby-carousel__plate-cta">
                                 <span class="lobby-hero-cta"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>進入排位賽</span></span>
                             </span>
                         </button>
                     </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="2" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('gacha')" aria-label="SSR卡強勢加入「數理之王」，前往神獸抽蛋">
-                            <video class="lobby-carousel__bg" width="1280" height="720" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/bg/ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85" data-src="assets/bg/ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba" data-ssr-motion="lobby" aria-hidden="true"></video>
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__copy">
-                                <span class="lobby-carousel__kicker">★ 全新限定 SSR 集結</span>
-                                <span class="lobby-carousel__sub">SSR卡強勢加入「數理之王」</span>
-                            </span>
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>神獸抽蛋</span></span>
-                            </span>
-                        </button>
-                    </div>
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="3" aria-hidden="true">
+                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="1" aria-hidden="true">
                         <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="switchView('ranch')" aria-label="小小休憩區：星靈像素牧場，現正開放，前往牧場">
                             <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranch-1920.jpg?v=545c2738" alt="小小休憩區：星靈像素牧場（現正開放）" loading="lazy" fetchpriority="low">
                             <span class="lobby-carousel__scrim"></span>
@@ -552,29 +530,12 @@
                             </span>
                         </button>
                     </div>
-                    <!-- 聖誕活動期間暫時收起，活動結束後可還原為第 4 張（訓練場宣傳）：
-                    <div class="lobby-carousel__slide lobby-carousel__slide--plate" data-lobby-slide="3" aria-hidden="true">
-                        <button type="button" class="lobby-carousel__hit" tabindex="-1" onclick="enterTraining()" aria-label="訓練場，分單元挑戰">
-                            <img class="lobby-carousel__bg" src="assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg?v=6799c4dd" alt="無限召喚：數理之王" loading="lazy" fetchpriority="low">
-                            <span class="lobby-carousel__scrim"></span>
-                            <span class="lobby-carousel__copy">
-                                <span class="lobby-carousel__kicker">無限召喚・數理之王</span>
-                                <span class="lobby-carousel__sub">踏入訓練場，分單元挑戰</span>
-                            </span>
-                            <span class="lobby-carousel__plate-cta">
-                                <span class="lobby-hero-cta"><i class="fa-solid fa-play" aria-hidden="true"></i><span>訓練場</span></span>
-                            </span>
-                        </button>
-                    </div>
-                    -->
                 </div>
                 <div class="lobby-carousel__nav">
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-prev" aria-label="上一張宣傳">上一張</button>
                     <div class="lobby-carousel__dots" role="tablist" aria-label="選擇宣傳">
-                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="聖誕活動：艾爾德EX 登入5天領SSR" data-lobby-dot="0"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="S3賽季限定：虎威將軍・趙雲" data-lobby-dot="1"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="SSR卡強勢加入「數理之王」" data-lobby-dot="2"></button>
-                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="3"></button>
+                        <button type="button" class="lobby-carousel__dot is-active" role="tab" aria-selected="true" aria-label="S4賽季限定：失落的王子・卡勒班" data-lobby-dot="0"></button>
+                        <button type="button" class="lobby-carousel__dot" role="tab" aria-selected="false" aria-label="小小休憩區：星靈像素牧場" data-lobby-dot="1"></button>
                     </div>
                     <button type="button" class="lobby-carousel__arrow" id="lobby-carousel-next" aria-label="下一張宣傳">下一張</button>
                 </div>

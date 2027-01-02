@@ -32,8 +32,8 @@ function fileHash(rel) {
 }
 
 // 1. 資產存在、雜湊一致、體積與 720×720 正方靜幀檢查
+assert(fs.existsSync(path.join(root, 'assets/bg/ui-lobby-carousel-xmas-1920.jpg')), 'archived xmas banner stays on disk');
 [
-  'assets/bg/ui-lobby-carousel-xmas-1920.jpg',
   'assets/monsters/ssr/xmas-elden-ex.jpg',
   'assets/monsters/ssr/xmas-elden-ex-poster.jpg',
   'assets/monsters/ssr/xmas-elden-ex.mp4'
@@ -50,19 +50,20 @@ const stillBuf = fs.readFileSync(path.join(root, 'assets/monsters/ssr/xmas-elden
 const sofIdx = stillBuf.indexOf(Buffer.from([0xff, 0xc0]));
 assert(sofIdx !== -1 && stillBuf.readUInt16BE(sofIdx + 5) === 720 && stillBuf.readUInt16BE(sofIdx + 7) === 720, 'xmas-elden-ex.jpg is 720x720 square');
 
-// 2. 走馬燈次序（1 聖誕、2 S3、3 SSR 影片、4 小小休憩區）與隱藏規則
+// 2. 聖誕走馬燈已下架，活動彈窗與 艾爾德EX 卡片維持保留；現有走馬燈為 S4 -> 小小休憩區
 assert(html.includes('#xmas-event-modal.hidden'), '#xmas-event-modal.hidden covered in head CSS');
 assert(html.includes('id="xmas-event-modal"'), '#xmas-event-modal markup exists');
 
 const cStart = html.indexOf('id="lobby-carousel"');
 const cEnd = html.indexOf('class="island-hub"');
 const activeCarousel = html.slice(cStart, cEnd).replace(/<!--[\s\S]*?-->/g, '');
-const posXmas = activeCarousel.indexOf('ui-lobby-carousel-xmas-1920.jpg');
-const posS3 = activeCarousel.indexOf('ui-lobby-carousel-s3-1920.jpg');
-const posSsr = activeCarousel.indexOf('ui-lobby-carousel-ssr-1920.mp4');
+assert(!activeCarousel.includes('ui-lobby-carousel-xmas-1920.jpg'), 'Christmas slide is taken down from active carousel');
+assert(!activeCarousel.includes('ui-lobby-carousel-s3-1920.jpg'), 'S3 slide is taken down from active carousel');
+assert(!activeCarousel.includes('ui-lobby-carousel-ssr-1920.mp4'), 'SSR video slide is taken down from active carousel');
+const posS4 = activeCarousel.indexOf('ui-lobby-carousel-s4-1920.jpg');
 const posRanch = activeCarousel.indexOf('ui-lobby-carousel-ranch-1920.jpg');
-assert(posXmas > 0 && posXmas < posS3 && posS3 < posSsr && posSsr < posRanch, 'carousel order is 1: Xmas -> 2: S3 -> 3: SSR -> 4: Ranch');
-assert(!activeCarousel.includes('ui-lobby-carousel-ranked-enter-1920.jpg'), 'Training slide is archived during Christmas event');
+assert(posS4 > 0 && posS4 < posRanch, 'active carousel order is 1: S4 -> 2: Ranch');
+assert(!activeCarousel.includes('ui-lobby-carousel-ranked-enter-1920.jpg'), 'Training slide stays out of active carousel');
 
 // 3. 前端 VM 測試：卡片數值、全戰場播片、5 日簽到與領獎防刷
 function makeEl() {

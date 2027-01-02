@@ -32,10 +32,7 @@ function assert(cond, msg) {
 const SERIES_ART = {
   'assets/bg/ui-gacha-banner-shanhai-1920.jpg': '3ab33a87',
   'assets/bg/ui-gacha-banner-star-trail-1920.jpg': 'f562b9a1',
-  'assets/bg/ui-lobby-carousel-ranked-enter-1920.jpg': '6799c4dd',
-  'assets/bg/ui-lobby-carousel-s3-1920.jpg': '1b26cfe3',
-  'assets/bg/ui-lobby-carousel-ssr-poster.jpg': 'ccbbaa85',
-  'assets/bg/ui-lobby-carousel-ssr-1920.mp4': 'b92dd7ba',
+  'assets/bg/ui-lobby-carousel-s4-1920.jpg': 'abb25cd6',
   'assets/bg/ui-lobby-carousel-ranch-1920.jpg': '545c2738',
   'assets/monsters/season_zhaoyun.jpg': '99e03f4f',
   'assets/bg/promo-star-trail-1920.webp': '29381d42'
@@ -97,17 +94,18 @@ const carouselStart = html.indexOf('id="lobby-carousel"');
 const carouselEnd = html.indexOf('class="island-hub"');
 assert(carouselStart >= 0 && carouselEnd > carouselStart, 'lobby carousel markers');
 const carousel = html.slice(carouselStart, carouselEnd).replace(/<!--[\s\S]*?-->/g, '');
-assert((carousel.match(/data-lobby-slide="/g) || []).length === 4, 'carousel has exactly 4 active slides');
-assert((carousel.match(/data-lobby-dot="/g) || []).length === 4, 'carousel has exactly 4 dots');
-assert(carousel.includes('data-lobby-slide="3"') && carousel.includes('data-lobby-dot="3"'), 'carousel ends on fourth slide and dot');
-assert(!carousel.includes('data-lobby-slide="4"') && !carousel.includes('data-lobby-dot="4"'), 'no fifth slide or dot exists');
+assert((carousel.match(/data-lobby-slide="/g) || []).length === 2, 'carousel has exactly 2 active slides');
+assert((carousel.match(/data-lobby-dot="/g) || []).length === 2, 'carousel has exactly 2 dots');
+assert(carousel.includes('data-lobby-slide="1"') && carousel.includes('data-lobby-dot="1"'), 'carousel ends on second slide and dot');
+assert(!carousel.includes('data-lobby-slide="2"') && !carousel.includes('data-lobby-dot="2"'), 'no third slide or dot exists');
 assert(!carousel.includes('ui-lobby-carousel-shanhai-1920.jpg') && !carousel.includes('ui-lobby-carousel-star-trail-1920.jpg'), 'shan-hai and star-trail slides are taken down from lobby carousel');
+assert(!carousel.includes('ui-lobby-carousel-xmas-1920.jpg') && !carousel.includes('ui-lobby-carousel-s3-1920.jpg') && !carousel.includes('ui-lobby-carousel-ssr-1920.mp4') && !carousel.includes('ui-lobby-carousel-ranked-enter-1920.jpg'), 'retired xmas, S3, SSR video, and training slides are taken down from lobby carousel');
 assert(!carousel.includes('ui-lobby-carousel-shanhai-1920.png') && !carousel.includes('ui-lobby-carousel-star-trail-1920.png') && !carousel.includes('ui-lobby-carousel-ranked-enter-1920.png') && !carousel.includes('ui-lobby-carousel-s2-1920.png'), 'carousel no longer references uncompressed png plates');
 assert(!carousel.includes('lobby-carousel__title'), 'poster slides do not overlay a large title class');
 assert(!carousel.includes('前往抽卡'), 'poster slides do not keep 前往抽卡');
-assert(carousel.includes('進入排位賽'), 'S3 slide CTA is 進入排位賽');
+assert(carousel.includes('進入排位賽'), 'S4 slide CTA is 進入排位賽');
 assert(!carousel.includes('積分爭霸') && !carousel.includes('進入積分爭霸'), 'carousel does not keep a ranked title slide');
-assert((carousel.match(/switchView\('ranked'\)/g) || []).length === 1, 'only the S3 slide opens ranked');
+assert((carousel.match(/switchView\('ranked'\)/g) || []).length === 1, 'only the S4 slide opens ranked');
 function carouselSlide(id) {
   const token = 'data-lobby-slide="' + id + '"';
   const start = carousel.indexOf(token);
@@ -115,20 +113,14 @@ function carouselSlide(id) {
   assert(start >= 0, 'carousel slide ' + id);
   return carousel.slice(start, next === -1 ? carousel.length : next);
 }
-const xmasSlide = carouselSlide('0');
-const s2Slide = carouselSlide('1');
-const ssrSlide = carouselSlide('2');
-const ranchSlide = carouselSlide('3');
-assert(xmasSlide.includes('ui-lobby-carousel-xmas-1920.jpg?v=f071575f') && !xmasSlide.includes('<video'), 'slide 0 hosts the Christmas 2026 event banner');
-assert(xmasSlide.includes('openXmasEventModal()') && xmasSlide.includes('🎄 聖誕簽到領 SSR') && xmasSlide.includes('lobby-hero-cta'), 'Christmas slide CTA opens Christmas event modal');
-assert(s2Slide.includes('ui-lobby-carousel-s3-1920.jpg?v=1b26cfe3') && !s2Slide.includes('<video'), 'slide 1 uses the static S3 poster image');
-assert(s2Slide.includes("switchView('ranked')") && s2Slide.includes('>進入排位賽<') && s2Slide.includes('lobby-hero-cta'), 'season slide CTA enters ranked');
-assert(/\.lobby-carousel__slide--s2 \.lobby-carousel__plate-cta\s*\{[^}]*left:\s*3\.2%[^}]*right:\s*auto/.test(html), 'S2 CTA sits on the left, clear of the badge');
-assert(ssrSlide.includes('ui-lobby-carousel-ssr-1920.mp4?v=b92dd7ba') && ssrSlide.includes('ui-lobby-carousel-ssr-poster.jpg?v=ccbbaa85'), 'slide 2 hosts the 8-SSR promo video and poster');
-assert(ssrSlide.includes('data-ssr-motion="lobby"') && ssrSlide.includes('preload="none"') && ssrSlide.includes('muted') && ssrSlide.includes('playsinline') && ssrSlide.includes('loop'), 'SSR promo video is lazy, muted, inline, looped');
-assert(ssrSlide.includes("switchView('gacha')") && ssrSlide.includes('>神獸抽蛋<') && ssrSlide.includes('lobby-hero-cta'), 'SSR slide CTA opens 神獸抽蛋');
-assert(xmasSlide.includes('lobby-carousel__scrim') && s2Slide.includes('lobby-carousel__scrim'), 'static image slides keep the scrim');
-assert(ranchSlide.includes('ui-lobby-carousel-ranch-1920.jpg?v=545c2738') && !ranchSlide.includes('<video'), 'slide 3 uses the static ranch poster image');
+const s4Slide = carouselSlide('0');
+const ranchSlide = carouselSlide('1');
+assert(s4Slide.includes('ui-lobby-carousel-s4-1920.jpg?v=abb25cd6') && !s4Slide.includes('<video'), 'slide 0 uses the static S4 poster image');
+assert(s4Slide.includes("switchView('ranked')") && s4Slide.includes('>進入排位賽<') && s4Slide.includes('lobby-hero-cta'), 'season S4 slide CTA enters ranked');
+assert(carousel.includes('lobby-carousel__slide--s2 is-active'), 'slide 0 uses the bottom-left CTA layout');
+assert(/\.lobby-carousel__slide--s2 \.lobby-carousel__plate-cta\s*\{[^}]*left:\s*3\.2%[^}]*right:\s*auto/.test(html), 'S2/S4 CTA sits on the left, clear of the poster art');
+assert(s4Slide.includes('lobby-carousel__scrim'), 'S4 static image slide keeps the scrim');
+assert(ranchSlide.includes('ui-lobby-carousel-ranch-1920.jpg?v=545c2738') && !ranchSlide.includes('<video'), 'slide 1 uses the static ranch poster image');
 assert(ranchSlide.includes("switchView('ranch')") && ranchSlide.includes('🏡 前往牧場') && ranchSlide.includes('lobby-hero-cta'), 'ranch slide CTA opens ranch');
 assert(ranchSlide.includes('🌱 新區域開放・小小休憩區'), 'ranch slide kicker matches approved copy');
 assert(ranchSlide.includes('lobby-carousel__scrim') && !ranchSlide.includes('<h2') && !ranchSlide.includes('lobby-carousel__title'), 'ranch slide keeps scrim and avoids overlay heading');
@@ -141,7 +133,7 @@ assert(html.includes('left: 3.5%') && html.includes('gap: 0.4rem'), 'plate copy 
 assert(!/\.lobby-carousel__slide--plate \.lobby-carousel__scrim[^{]*\{[^}]*display:\s*none/.test(html), 'plate scrim is not force-hidden');
 assert(html.includes('.lobby-carousel__slide--plate .lobby-carousel__copy h2'), 'plate h2 hide selector remains');
 assert(!/\.lobby-carousel__slide--plate \.lobby-carousel__copy\s*\{[^}]*display:\s*none/.test(html), 'plate copy block is not force-hidden');
-assert(carousel.includes('data-lobby-dot="0"') && carousel.includes('data-lobby-dot="1"') && carousel.includes('data-lobby-dot="2"') && carousel.includes('data-lobby-dot="3"'), 'carousel dots cover the four slides');
+assert(carousel.includes('data-lobby-dot="0"') && carousel.includes('data-lobby-dot="1"'), 'carousel dots cover the two slides');
 assert(html.includes('island-hotspot--arena') && html.includes("switchView('ranked')"), 'ranked stays reachable from the island map');
 assert(!view.includes('ui-parchment'), 'gacha view leaves the parchment frame');
 
